@@ -10,6 +10,7 @@
 #include "UdpLayer.h"
 #include "SystemUtils.h"
 #include "Serializers.h"
+#include <cstring>
 #include <sstream>
 
 using pcpp_tests::utils::createPacketFromHexResource;
@@ -289,7 +290,9 @@ PTF_TEST_CASE(IcmpParsingTest)
 	PTF_ASSERT_EQUAL(ipLayer->getNextLayer()->getProtocol(), pcpp::ICMP, enum);
 	icmpLayer = (pcpp::IcmpLayer*)ipLayer->getNextLayer();
 	PTF_ASSERT_EQUAL(icmpLayer->getMessageType(), pcpp::ICMP_ECHO_REQUEST, enum);
-	PTF_ASSERT_EQUAL(icmpLayer->getEchoRequestData()->header->id, 0x2);
+	// the redirect only quotes the first 8 bytes of the echo request, which can't hold icmp_echo_hdr
+	PTF_ASSERT_EQUAL(icmpLayer->getDataLen(), 8);
+	PTF_ASSERT_NULL(icmpLayer->getEchoRequestData());
 
 	{
 		std::ostringstream oss;
@@ -348,6 +351,67 @@ PTF_TEST_CASE(IcmpTruncatedPacketTest)
 	auto* payload = packet.getLayerOfType<pcpp::PayloadLayer>();
 	PTF_ASSERT_NOT_NULL(payload);
 	PTF_ASSERT_EQUAL(payload->getPayloadLen(), 7);
+
+	// ICMP router advertisement with advertisementCount larger than the actual
+	// number of entries must be rejected instead of trusting the count.
+	uint8_t routerAdv[16] = {};
+	routerAdv[0] = pcpp::ICMP_ROUTER_ADV;
+	routerAdv[4] = 200;  // advertisementCount
+	routerAdv[5] = 2;    // addressEntrySize
+	PTF_ASSERT_FALSE(pcpp::IcmpLayer::isDataValid(routerAdv, sizeof(routerAdv)));
+
+	routerAdv[4] = 1;
+	PTF_ASSERT_TRUE(pcpp::IcmpLayer::isDataValid(routerAdv, sizeof(routerAdv)));
+
+	auto rawRouterAdvPacket = createPacketFromHexResource("PacketExamples/IcmpRouterAdvInvalidCount.dat");
+	pcpp::Packet routerAdvPacket(rawRouterAdvPacket.get());
+	PTF_ASSERT_FALSE(routerAdvPacket.isPacketOfType(pcpp::ICMP));
+
+	// getRouterAddress() must not expose entries that aren't present in the layer data, even when
+	// advertisementCount claims more entries than the layer actually contains
+	pcpp::IcmpLayer routerAdvLayer;
+	std::vector<pcpp::icmp_router_address_structure> routerAddresses(1);
+	PTF_ASSERT_NOT_NULL(routerAdvLayer.setRouterAdvertisementData(0, 1800, routerAddresses));
+	auto* routerAdvData = routerAdvLayer.getRouterAdvertisementData();
+	PTF_ASSERT_NOT_NULL(routerAdvData);
+	PTF_ASSERT_NOT_NULL(routerAdvData->getRouterAddress(0));
+	routerAdvData->header->advertisementCount = 200;
+	PTF_ASSERT_NULL(routerAdvData->getRouterAddress(1));
+
+	// An echo request without payload is 8 bytes, shorter than icmp_echo_hdr which also holds a timestamp.
+	// The echo getters must not return a header that reads past the layer or a data length that underflows
+	auto rawPacketEcho = createPacketFromHexResource("PacketExamples/IcmpEchoRequestNoPayload.dat");
+	pcpp::Packet echoPacket(rawPacketEcho.get());
+	auto* icmpLayer = echoPacket.getLayerOfType<pcpp::IcmpLayer>();
+	PTF_ASSERT_NOT_NULL(icmpLayer);
+	PTF_ASSERT_TRUE(icmpLayer->isMessageOfType(pcpp::ICMP_ECHO_REQUEST));
+	PTF_ASSERT_EQUAL(icmpLayer->getDataLen(), 8);
+	PTF_ASSERT_NULL(icmpLayer->getEchoRequestData());
+	icmpLayer->getIcmpHeader()->type = static_cast<uint8_t>(pcpp::ICMP_ECHO_REPLY);
+	PTF_ASSERT_NULL(icmpLayer->getEchoReplyData());
+
+	// A time exceeded message (Eth / IPv4 / ICMP) quoting an IPv4 header whose IHL is 15 (60 bytes) while only the
+	// 20-byte base header is present. The checksum must cover the ICMP message only, not the bytes after the packet.
+	const uint8_t timeExceeded[] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x08,
+		                             0x00, 0x45, 0x00, 0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x40, 0x01, 0x00, 0x00,
+		                             0xc0, 0xa8, 0x00, 0x01, 0xc0, 0xa8, 0x00, 0x02, 0x0b, 0x00, 0x00, 0x00, 0x00,
+		                             0x00, 0x00, 0x00, 0x4f, 0x00, 0x00, 0x54, 0x00, 0x00, 0x00, 0x00, 0x40, 0x11,
+		                             0x00, 0x00, 0xc0, 0xa8, 0x00, 0x02, 0x08, 0x08, 0x08, 0x08 };
+	uint8_t timeExceededBuffer[sizeof(timeExceeded) + 40];
+	memset(timeExceededBuffer, 0xab, sizeof(timeExceededBuffer));
+	memcpy(timeExceededBuffer, timeExceeded, sizeof(timeExceeded));
+
+	timeval time{};
+	pcpp::RawPacket timeExceededRawPacket(timeExceededBuffer, sizeof(timeExceeded), time, false);
+	pcpp::Packet timeExceededPacket(&timeExceededRawPacket);
+	auto* timeExceededLayer = timeExceededPacket.getLayerOfType<pcpp::IcmpLayer>();
+	PTF_ASSERT_NOT_NULL(timeExceededLayer);
+	PTF_ASSERT_EQUAL(timeExceededLayer->getDataLen(), 28);
+	auto* quotedIpLayer = timeExceededPacket.getNextLayerOfType<pcpp::IPv4Layer>(timeExceededLayer);
+	PTF_ASSERT_NOT_NULL(quotedIpLayer);
+	PTF_ASSERT_EQUAL(quotedIpLayer->getHeaderLen(), 60);
+	timeExceededPacket.computeCalculateFields();
+	PTF_ASSERT_EQUAL(timeExceededLayer->getIcmpHeader()->checksum, htobe16(0xf4ff));
 }  // IcmpTruncatedPacketTest
 
 PTF_TEST_CASE(IcmpCreationTest)

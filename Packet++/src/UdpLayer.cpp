@@ -11,6 +11,7 @@
 #include "DhcpV6Layer.h"
 #include "DoIpLayer.h"
 #include "VxlanLayer.h"
+#include "GeneveLayer.h"
 #include "SipLayer.h"
 #include "RadiusLayer.h"
 #include "GtpLayer.h"
@@ -64,9 +65,8 @@ namespace pcpp
 				IPv4Address srcIP = static_cast<IPv4Layer*>(m_PrevLayer)->getSrcIPv4Address();
 				IPv4Address dstIP = static_cast<IPv4Layer*>(m_PrevLayer)->getDstIPv4Address();
 
-				checksumRes =
-				    pcpp::computePseudoHdrChecksum(reinterpret_cast<uint8_t*>(udpHdr), getDataLen(),
-				                                   IPAddress::IPv4AddressType, PACKETPP_IPPROTO_UDP, srcIP, dstIP);
+				checksumRes = pcpp::computePseudoHdrChecksum(reinterpret_cast<const uint8_t*>(udpHdr), getDataLen(),
+				                                             PACKETPP_IPPROTO_UDP, srcIP, dstIP);
 
 				PCPP_LOG_DEBUG("calculated IPv4 UDP checksum = 0x" << std::uppercase << std::hex << checksumRes);
 			}
@@ -75,8 +75,8 @@ namespace pcpp
 				IPv6Address srcIP = static_cast<IPv6Layer*>(m_PrevLayer)->getSrcIPv6Address();
 				IPv6Address dstIP = static_cast<IPv6Layer*>(m_PrevLayer)->getDstIPv6Address();
 
-				checksumRes = computePseudoHdrChecksum(reinterpret_cast<uint8_t*>(udpHdr), getDataLen(),
-				                                       IPAddress::IPv6AddressType, PACKETPP_IPPROTO_UDP, srcIP, dstIP);
+				checksumRes = computePseudoHdrChecksum(reinterpret_cast<const uint8_t*>(udpHdr), getDataLen(),
+				                                       PACKETPP_IPPROTO_UDP, srcIP, dstIP);
 
 				PCPP_LOG_DEBUG("calculated IPv6 UDP checksum = 0xX" << std::uppercase << std::hex << checksumRes);
 			}
@@ -112,6 +112,10 @@ namespace pcpp
 		{
 			tryConstructNextLayerWithFallback<VxlanLayer, PayloadLayer>(udpData, udpDataLen);
 		}
+		else if (GeneveLayer::isGenevePort(portDst))
+		{
+			tryConstructNextLayerWithFallback<GeneveLayer, PayloadLayer>(udpData, udpDataLen);
+		}
 		else if (DnsLayer::isDataValid(udpData, udpDataLen) &&
 		         (DnsLayer::isDnsPort(portDst) || DnsLayer::isDnsPort(portSrc)))
 		{
@@ -143,10 +147,12 @@ namespace pcpp
 		{
 			constructNextLayer<GtpV2Layer>(udpData, udpDataLen);
 		}
-		else if ((DhcpV6Layer::isDhcpV6Port(portSrc) || DhcpV6Layer::isDhcpV6Port(portDst)) &&
-		         (DhcpV6Layer::isDataValid(udpData, udpDataLen)))
+		else if (DhcpV6LayerBase::isDhcpV6Port(portSrc) || DhcpV6LayerBase::isDhcpV6Port(portDst))
 		{
-			constructNextLayer<DhcpV6Layer>(udpData, udpDataLen);
+			if (!tryConstructNextLayer<DhcpV6RelayLayer>(udpData, udpDataLen))
+			{
+				tryConstructNextLayer<DhcpV6Layer>(udpData, udpDataLen);
+			}
 		}
 		else if ((NtpLayer::isNTPPort(portSrc) || NtpLayer::isNTPPort(portDst)) &&
 		         NtpLayer::isDataValid(udpData, udpDataLen))

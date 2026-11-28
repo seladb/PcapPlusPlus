@@ -138,7 +138,61 @@ namespace pcpp
 			return OsiModelNetworkLayer;
 		}
 
+		/// @struct SerializedFields
+		/// Fields written by GreLayer's serializeLayer(), in addition to
+		/// Layer::SerializedFields.
+		struct SerializedFields : Layer::SerializedFields
+		{
+			/// @return All field descriptors for GreLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = Layer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{
+					StrictSourceRouteBit, SequenceNumBit, KeyBit,  RoutingBit, ChecksumBit,
+					RecursionControl,     Flags,          Version, Protocol,   SequenceNumber
+				};
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Strict source route bit (1 if set, 0 otherwise)
+			static const FieldDescriptor StrictSourceRouteBit;
+
+			/// @brief Sequence number present bit (1 if set, 0 otherwise)
+			static const FieldDescriptor SequenceNumBit;
+
+			/// @brief Key present bit (1 if set, 0 otherwise)
+			static const FieldDescriptor KeyBit;
+
+			/// @brief Routing present bit (1 if set, 0 otherwise)
+			static const FieldDescriptor RoutingBit;
+
+			/// @brief Checksum present bit (1 if set, 0 otherwise)
+			static const FieldDescriptor ChecksumBit;
+
+			/// @brief Number of additional encapsulations permitted (3-bit counter)
+			static const FieldDescriptor RecursionControl;
+
+			/// @brief Reserved flags (bits 8 to 12)
+			static const FieldDescriptor Flags;
+
+			/// @brief GRE protocol version (3 bits: 0 for GREv0, 1 for GREv1)
+			static const FieldDescriptor Version;
+
+			/// @brief Encapsulated protocol EtherType, in host byte order
+			static const FieldDescriptor Protocol;
+
+			/// @brief Sequence number, in host byte order (written if sequenceNumBit is set)
+			static const FieldDescriptor SequenceNumber;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = Layer::SerializedFields::MaxID + 10;
+		};
+
 	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
+
 		GreLayer(uint8_t* data, size_t dataLen, Layer* prevLayer, Packet* packet, ProtocolType protocol)
 		    : Layer(data, dataLen, prevLayer, packet, protocol)
 		{}
@@ -196,7 +250,7 @@ namespace pcpp
 		/// @param[out] checksum The returned checksum value if exists in layer. Else remain unchanged
 		/// @return True if checksum field exists in layer. In this case checksum parameter will be filled with the
 		/// value. Or false if checksum field doesn't exist in layer
-		bool getChecksum(uint16_t& checksum);
+		bool getChecksum(uint16_t& checksum) const;
 
 		/// Set checksum value. If checksum or offset fields already exist (gre_basic_header#checksumBit or
 		/// gre_basic_header#routingBit are set) then only the new value is set. If both fields don't exist a new 4-byte
@@ -246,7 +300,25 @@ namespace pcpp
 		/// @return True if the data is valid and can represent an GREv0 layer
 		static inline bool isDataValid(const uint8_t* data, size_t dataLen)
 		{
-			return data && dataLen >= sizeof(gre_basic_header);
+			if (!data || dataLen < sizeof(gre_basic_header))
+				return false;
+
+			// The optional fields (checksum/routing, key, sequence number, ack sequence number) each add 4 bytes
+			// to the header if their respective bit is set. Mirrors the length calculation in GreLayer::getHeaderLen()
+			// so that isDataValid() rejects truncated packets before any optional-field getter or setter accesses
+			// memory past the end of the buffer
+			auto* header = reinterpret_cast<const gre_basic_header*>(data);
+			size_t requiredLen = sizeof(gre_basic_header);
+			if (header->checksumBit || header->routingBit)
+				requiredLen += sizeof(uint32_t);
+			if (header->keyBit)
+				requiredLen += sizeof(uint32_t);
+			if (header->sequenceNumBit)
+				requiredLen += sizeof(uint32_t);
+			if (header->ackSequenceNumBit)
+				requiredLen += sizeof(uint32_t);
+
+			return dataLen >= requiredLen;
 		}
 
 		// implement abstract methods
@@ -257,6 +329,39 @@ namespace pcpp
 		void computeCalculateFields() override;
 
 		std::string toString() const override;
+
+		/// @struct SerializedFields
+		/// Fields written by GREv0Layer's serializeLayer(), in addition to
+		/// GreLayer::SerializedFields.
+		struct SerializedFields : GreLayer::SerializedFields
+		{
+			/// @return All field descriptors for GREv0Layer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = GreLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ Checksum, Offset, Key };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			// cppcheck-suppress duplInheritedMember
+			/// @brief Checksum value, in host byte order, written as a hexadecimal string (written if checksumBit is
+			/// set)
+			static const FieldDescriptor Checksum;
+
+			/// @brief Routing offset, in host byte order, in bytes (written if routingBit is set)
+			static const FieldDescriptor Offset;
+
+			/// @brief Key value, in host byte order (written if keyBit is set)
+			static const FieldDescriptor Key;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = GreLayer::SerializedFields::MaxID + 3;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 
 	/// @class GREv1Layer
@@ -316,7 +421,24 @@ namespace pcpp
 		/// @return True if the data is valid and can represent an GREv1 layer
 		static inline bool isDataValid(const uint8_t* data, size_t dataLen)
 		{
-			return data && dataLen >= sizeof(gre1_header);
+			if (!data || dataLen < sizeof(gre1_header))
+				return false;
+
+			// sizeof(gre1_header) assumes the key field (payload length + call ID), which is mandatory in GREv1, is
+			// present, so only the remaining optional fields (checksum/routing, sequence number, ack sequence number)
+			// can add 4 more bytes each. Mirrors the length calculation in GreLayer::getHeaderLen() so that
+			// isDataValid() rejects truncated packets before any optional-field getter or setter accesses memory past
+			// the end of the buffer
+			auto* header = reinterpret_cast<const gre_basic_header*>(data);
+			size_t requiredLen = sizeof(gre1_header);
+			if (header->checksumBit || header->routingBit)
+				requiredLen += sizeof(uint32_t);
+			if (header->sequenceNumBit)
+				requiredLen += sizeof(uint32_t);
+			if (header->ackSequenceNumBit)
+				requiredLen += sizeof(uint32_t);
+
+			return dataLen >= requiredLen;
 		}
 
 		// implement abstract methods
@@ -327,6 +449,41 @@ namespace pcpp
 		void computeCalculateFields() override;
 
 		std::string toString() const override;
+
+		/// @struct SerializedFields
+		/// Fields written by GREv1Layer's serializeLayer(), in addition to
+		/// GreLayer::SerializedFields.
+		struct SerializedFields : GreLayer::SerializedFields
+		{
+			/// @return All field descriptors for GREv1Layer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = GreLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ AckSequenceNumBit, PayloadLength, CallID,
+					                                          AcknowledgmentNumber };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Acknowledgment number present bit (1 if set, 0 otherwise)
+			static const FieldDescriptor AckSequenceNumBit;
+
+			/// @brief Size of the payload not including the GRE header, in bytes and in host byte order
+			static const FieldDescriptor PayloadLength;
+
+			/// @brief Peer Call ID for the PPTP session, in host byte order
+			static const FieldDescriptor CallID;
+
+			/// @brief Acknowledgment sequence number, in host byte order (written if ackSequenceNumBit is set)
+			static const FieldDescriptor AcknowledgmentNumber;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = GreLayer::SerializedFields::MaxID + 4;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 
 	/// @class PPP_PPTPLayer
@@ -389,6 +546,37 @@ namespace pcpp
 		{
 			return OsiModelSessionLayer;
 		}
+
+		/// @struct SerializedFields
+		/// Fields written by PPP_PPTPLayer's serializeLayer(), in addition to
+		/// Layer::SerializedFields.
+		struct SerializedFields : Layer::SerializedFields
+		{
+			/// @return All field descriptors for PPP_PPTPLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = Layer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ Address, Control, Protocol };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Broadcast address byte
+			static const FieldDescriptor Address;
+
+			/// @brief Control byte
+			static const FieldDescriptor Control;
+
+			/// @brief Protocol type of the next layer, in host byte order
+			static const FieldDescriptor Protocol;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by PPP_PPTPLayer
+			static constexpr uint16_t MaxID = Layer::SerializedFields::MaxID + 3;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 
 	bool PPP_PPTPLayer::isDataValid(const uint8_t* data, size_t dataLen)
