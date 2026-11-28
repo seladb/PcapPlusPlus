@@ -156,6 +156,16 @@ PTF_TEST_CASE(Igmpv3ParsingTest)
 	PTF_ASSERT_EQUAL(igmpv3QueryLayer->getSourceAddressAtIndex(50).toString(), "0.0.0.0");
 	PTF_ASSERT_EQUAL(igmpv3QueryLayer->getSourceAddressAtIndex(-1).toString(), "0.0.0.0");
 
+	// numOfSources is larger than the actual number of sources, serialize only the sources present in the layer
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		igmpv3QueryLayer->serialize(serializer);
+		PTF_ASSERT_EQUAL(
+		    oss.str(),
+		    R"({"protocolName":"IGMPv3","protocolId":24,"length":16,"type":17,"typeName":"MembershipQuery","maxResponseTime":1,"checksum":"0x2a6d","groupAddress":"224.0.0.9","suppressRouterSideProcessing":true,"robustnessVariable":7,"queryIntervalCode":0,"sources":["192.168.20.222"]})");
+	}
+
 	PTF_ASSERT_TRUE(igmpv3ReportPacket.isPacketOfType(pcpp::IGMPv3));
 	PTF_ASSERT_TRUE(igmpv3ReportPacket.isPacketOfType(pcpp::IGMP));
 	PTF_ASSERT_FALSE(igmpv3ReportPacket.isPacketOfType(pcpp::IGMPv1));
@@ -184,6 +194,23 @@ PTF_TEST_CASE(Igmpv3ParsingTest)
 		PTF_ASSERT_EQUAL(
 		    oss.str(),
 		    R"({"protocolName":"IGMPv3","protocolId":24,"length":20,"type":34,"typeName":"MembershipReportV3","checksum":"0x276d","groupRecords":[{"recordType":1,"auxDataLen":0,"multicastAddress":"224.0.0.9","sources":["192.168.20.222"]}]})");
+	}
+
+	// The group record's numOfSources is larger than the actual number of sources, serialize only the sources
+	// present in the layer
+	{
+		curGroup = igmpv3ReportLayer->getFirstGroupRecord();
+		PTF_ASSERT_NOT_NULL(curGroup);
+		curGroup->numOfSources = htobe16(100);
+
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		igmpv3ReportLayer->serialize(serializer);
+		PTF_ASSERT_EQUAL(
+		    oss.str(),
+		    R"({"protocolName":"IGMPv3","protocolId":24,"length":20,"type":34,"typeName":"MembershipReportV3","checksum":"0x276d","groupRecords":[{"recordType":1,"auxDataLen":0,"multicastAddress":"224.0.0.9","sources":["192.168.20.222"]}]})");
+
+		curGroup->numOfSources = htobe16(1);
 	}
 
 	// A report layer that ends in the middle of a group record must not hand that record out.

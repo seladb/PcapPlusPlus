@@ -632,7 +632,12 @@ namespace pcpp
 			obj.writeField(GroupRecordFields::AuxDataLen, record->auxDataLen);
 			obj.writeField(GroupRecordFields::MulticastAddress, record->getMulticastAddress().toString());
 			auto sources = obj.writeArray(GroupRecordFields::Sources);
-			for (size_t i = 0; i < record->getSourceAddressCount(); ++i)
+			// numOfSources may contain garbage, so limit the loop to the source addresses actually present
+			const size_t availableSources =
+			    static_cast<size_t>(m_Data + getHeaderLen() - record->sourceAddresses) / sizeof(uint32_t);
+			const size_t sourceCount =
+			    (std::min)(static_cast<size_t>(record->getSourceAddressCount()), availableSources);
+			for (size_t i = 0; i < sourceCount; ++i)
 			{
 				sources.writeField(GroupRecordFields::Source,
 				                   record->getSourceAddressAtIndex(static_cast<int>(i)).toString());
