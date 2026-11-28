@@ -227,7 +227,9 @@ namespace pcpp
 			/// @brief IGMP message type name, as a string
 			static const FieldDescriptor TypeName;
 
-			/// @brief Maximum response time in units of 1/10 second (100 ms)
+			/// @brief Max Response Time (IGMPv2) or Max Response Code (IGMPv3), as the raw integer value. In IGMPv2 and
+			/// in IGMPv3 values below 128 it's in units of 1/10 second, in IGMPv3 values of 128 and above it's encoded
+			/// as a floating-point value (RFC 3376 section 4.1.1). Unused in IGMPv1
 			static const FieldDescriptor MaxResponseTime;
 
 			/// @brief Checksum, in hexadecimal notation
@@ -432,7 +434,8 @@ namespace pcpp
 			/// @brief Querier's Robustness Variable (QRV)
 			static const FieldDescriptor RobustnessVariable;
 
-			/// @brief Querier's Query Interval Code (QQIC)
+			/// @brief Querier's Query Interval Code (QQIC), as the raw integer value. Values below 128 are in seconds,
+			/// values of 128 and above are encoded as a floating-point value (RFC 3376 section 4.1.7)
 			static const FieldDescriptor QueryIntervalCode;
 
 			/// @brief Array of unicast IPv4 source addresses; elements described by Source
