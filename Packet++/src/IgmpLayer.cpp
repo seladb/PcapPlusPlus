@@ -5,6 +5,7 @@
 #include "Logger.h"
 #include "EndianPortable.h"
 #include "Serializers.h"
+#include <algorithm>
 
 namespace pcpp
 {
@@ -593,11 +594,13 @@ namespace pcpp
 		IgmpLayer::serializeLayer(serializer);
 		serializer.writeField(SerializedFields::SuppressRouterSideProcessing,
 		                      (getIgmpV3QueryHeader()->s_qrv & 0x08) != 0);
-		serializer.writeField(SerializedFields::RobustnessVariable,
-		                      static_cast<uint64_t>(getIgmpV3QueryHeader()->s_qrv & 0x07));
-		serializer.writeField(SerializedFields::QueryIntervalCode, static_cast<uint64_t>(getIgmpV3QueryHeader()->qqic));
+		serializer.writeField(SerializedFields::RobustnessVariable, getIgmpV3QueryHeader()->s_qrv & 0x07);
+		serializer.writeField(SerializedFields::QueryIntervalCode, getIgmpV3QueryHeader()->qqic);
 		auto sources = serializer.writeArray(SerializedFields::Sources);
-		for (size_t i = 0; i < getSourceAddressCount(); ++i)
+		// numOfSources may contain garbage, so limit the loop to the source addresses actually present in the layer
+		const size_t availableSources = (getHeaderLen() - sizeof(igmpv3_query_header)) / sizeof(uint32_t);
+		const size_t sourceCount = (std::min)(static_cast<size_t>(getSourceAddressCount()), availableSources);
+		for (size_t i = 0; i < sourceCount; ++i)
 		{
 			sources.writeField(SerializedFields::Source, getSourceAddressAtIndex(static_cast<int>(i)).toString());
 		}
@@ -605,29 +608,33 @@ namespace pcpp
 
 	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::GroupRecords{ IgmpLayer::SerializedFields::MaxID + 1,
 		                                                                     "groupRecords" };
-	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::GroupRecord{ 0, "groupRecord" };
-	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::RecordType{ 0, "recordType" };
-	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::AuxDataLen{ 1, "auxDataLen" };
-	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::MulticastAddress{ 2, "multicastAddress" };
-	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::Sources{ 3, "sources" };
-	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::Source{ 0, "source" };
+	const IgmpV3ReportLayer::SerializedFields::GroupRecordObject IgmpV3GroupRecordObject{ 0, "groupRecord" };
+	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::GroupRecordObject::RecordType{ 0, "recordType" };
+	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::GroupRecordObject::AuxDataLen{ 1, "auxDataLen" };
+	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::GroupRecordObject::MulticastAddress{
+		2, "multicastAddress"
+	};
+	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::GroupRecordObject::Sources{ 3, "sources" };
+	const FieldDescriptor IgmpV3ReportLayer::SerializedFields::GroupRecordObject::Source{ 0, "source" };
 
 	void IgmpV3ReportLayer::serializeLayer(ObjectScope& serializer) const
 	{
+		using GroupRecordFields = SerializedFields::GroupRecordObject;
+
 		serializer.writeField(SerializedFields::Type, getReportHeader()->type);
 		serializer.writeField(SerializedFields::TypeName, igmpTypeToString(getType()));
 		serializer.writeHexField(SerializedFields::Checksum, be16toh(getReportHeader()->checksum));
 		auto groupRecords = serializer.writeArray(SerializedFields::GroupRecords);
 		for (auto* record = getFirstGroupRecord(); record != nullptr; record = getNextGroupRecord(record))
 		{
-			auto obj = groupRecords.writeObject(SerializedFields::GroupRecord);
-			obj.writeField(SerializedFields::RecordType, record->recordType);
-			obj.writeField(SerializedFields::AuxDataLen, record->auxDataLen);
-			obj.writeField(SerializedFields::MulticastAddress, record->getMulticastAddress().toString());
-			auto sources = obj.writeArray(SerializedFields::Sources);
+			auto obj = groupRecords.writeObject(IgmpV3GroupRecordObject);
+			obj.writeField(GroupRecordFields::RecordType, record->recordType);
+			obj.writeField(GroupRecordFields::AuxDataLen, record->auxDataLen);
+			obj.writeField(GroupRecordFields::MulticastAddress, record->getMulticastAddress().toString());
+			auto sources = obj.writeArray(GroupRecordFields::Sources);
 			for (size_t i = 0; i < record->getSourceAddressCount(); ++i)
 			{
-				sources.writeField(SerializedFields::Source,
+				sources.writeField(GroupRecordFields::Source,
 				                   record->getSourceAddressAtIndex(static_cast<int>(i)).toString());
 			}
 		}

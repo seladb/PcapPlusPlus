@@ -562,26 +562,36 @@ namespace pcpp
 				return result;
 			}
 
-			/// @brief Array of group records; elements described by GroupRecord
+			/// @struct GroupRecordObject
+			/// Fields describing one element of the GroupRecords array
+			struct GroupRecordObject : ObjectFieldDescriptor<GroupRecordObject>
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for one group record
+				static std::vector<FieldDescriptor> all()
+				{
+					return { RecordType, AuxDataLen, MulticastAddress, Sources };
+				}
+
+				/// @brief Group record type, as an integer
+				static const FieldDescriptor RecordType;
+
+				/// @brief Auxiliary data length, in 32-bit words
+				static const FieldDescriptor AuxDataLen;
+
+				/// @brief Multicast IPv4 address, as a string
+				static const FieldDescriptor MulticastAddress;
+
+				/// @brief Array of unicast IPv4 source addresses; elements described by Source
+				static const FieldDescriptor Sources;
+
+				/// @brief Unicast IPv4 source address, as a string; element of Sources, not included in all()
+				static const FieldDescriptor Source;
+			};
+
+			/// @brief Array of group records; elements described by GroupRecordObject
 			static const FieldDescriptor GroupRecords;
-
-			/// @brief Group record descriptor; not included in all()
-			static const FieldDescriptor GroupRecord;
-
-			/// @brief Group record type, as an integer; element of GroupRecord, not included in all()
-			static const FieldDescriptor RecordType;
-
-			/// @brief Auxiliary data length, in 32-bit words; element of GroupRecord, not included in all()
-			static const FieldDescriptor AuxDataLen;
-
-			/// @brief Multicast IPv4 address, as a string; element of GroupRecord, not included in all()
-			static const FieldDescriptor MulticastAddress;
-
-			/// @brief Array of unicast IPv4 source addresses; element of GroupRecord, not included in all()
-			static const FieldDescriptor Sources;
-
-			/// @brief Unicast IPv4 source address, as a string; element of Sources, not included in all()
-			static const FieldDescriptor Source;
 		};
 
 	protected:
