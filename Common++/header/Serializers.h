@@ -133,8 +133,7 @@ namespace pcpp
 		/// Write a field from a value provider, skipping the field if the provider throws.
 		/// @param[in] field The descriptor of the field
 		/// @param[in] getter A callable returning the value to write
-		template <typename Getter>
-		void tryWriteField(const FieldDescriptor& field, Getter&& getter)
+		template <typename Getter> void tryWriteField(const FieldDescriptor& field, Getter&& getter)
 		{
 			using ValueType = typename std::decay<decltype(getter())>::type;
 			std::unique_ptr<ValueType> value;
@@ -252,8 +251,7 @@ namespace pcpp
 		}
 
 		/// Write a field from a value provider through the owning serializer.
-		template <typename Getter>
-		void tryWriteField(const FieldDescriptor& field, Getter&& getter)
+		template <typename Getter> void tryWriteField(const FieldDescriptor& field, Getter&& getter)
 		{
 			m_Serializer->tryWriteField(field, std::forward<Getter>(getter));
 		}
