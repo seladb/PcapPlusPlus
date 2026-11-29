@@ -1036,6 +1036,7 @@ namespace pcpp
 	/// ==========
 
 	GtpV2Layer::GtpV2Layer(GtpV2MessageType messageType, uint32_t sequenceNumber, bool setTeid, uint32_t teid,
+	                       // cppcheck-suppress passedByValue
 	                       bool setMessagePriority, std::bitset<4> messagePriority)
 	{
 		size_t messageLength = sizeof(uint32_t) + (setTeid ? sizeof(uint32_t) : 0);
