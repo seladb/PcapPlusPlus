@@ -1,9 +1,13 @@
 #pragma once
 
 #include <cstdint>
+#include <exception>
 #include <iosfwd>
+#include <memory>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 /// @file
@@ -55,6 +59,16 @@ namespace pcpp
 		{}
 	};
 
+	/// @struct SerializationIssue
+	/// Describes a field that was skipped because its value provider threw.
+	struct SerializationIssue
+	{
+		/// Copy of the skipped field descriptor.
+		FieldDescriptor field;
+		/// Exception text associated with the skipped field.
+		std::string message;
+	};
+
 	class ScopeBase;
 	class ArrayScope;
 	class ObjectScope;
@@ -93,6 +107,61 @@ namespace pcpp
 		/// @param[in] field The descriptor of the object field
 		/// @return A scope representing the newly opened object
 		ObjectScope writeObject(const FieldDescriptor& field);
+
+		/// @return Diagnostics collected by safe field writes
+		const std::vector<SerializationIssue>& getSerializationIssues() const;
+
+		/// @return Number of skipped-field diagnostics
+		size_t getSerializationIssueCount() const;
+
+		/// Remove all skipped-field diagnostics.
+		void clearSerializationIssues();
+
+		/// Enable or disable strict safe writes.
+		/// @param[in] enabled If true, safe writes rethrow getter exceptions after recording them
+		void setStrictSerialization(bool enabled)
+		{
+			m_StrictSerialization = enabled;
+		}
+
+		/// @return True if safe writes rethrow getter exceptions
+		bool isStrictSerialization() const
+		{
+			return m_StrictSerialization;
+		}
+
+		/// Write a field from a value provider, skipping the field if the provider throws.
+		/// @param[in] field The descriptor of the field
+		/// @param[in] getter A callable returning the value to write
+		template <typename Getter>
+		void tryWriteField(const FieldDescriptor& field, Getter&& getter)
+		{
+			using ValueType = typename std::decay<decltype(getter())>::type;
+			std::unique_ptr<ValueType> value;
+			try
+			{
+				value.reset(new ValueType(std::forward<Getter>(getter)()));
+			}
+			catch (const std::exception& e)
+			{
+				recordSerializationIssue(field, e.what());
+				if (m_StrictSerialization)
+				{
+					throw;
+				}
+				return;
+			}
+			catch (...)
+			{
+				recordSerializationIssue(field, "unknown exception");
+				if (m_StrictSerialization)
+				{
+					throw;
+				}
+				return;
+			}
+			writeField(field, *value);
+		}
 
 	protected:
 		// --- Scalar field writes (canonical virtuals) ---
@@ -138,7 +207,11 @@ namespace pcpp
 		bool m_ShouldEnforceOneRoot = true;
 
 	private:
+		void recordSerializationIssue(const FieldDescriptor& field, const std::string& message);
+
 		bool m_RootWritten = false;
+		bool m_StrictSerialization = false;
+		std::vector<SerializationIssue> m_SerializationIssues;
 	};
 
 	/// @class ScopeBase
@@ -147,6 +220,43 @@ namespace pcpp
 	{
 	public:
 		using ISerializer::writeField;
+
+		/// @return Diagnostics collected by the owning serializer
+		const std::vector<SerializationIssue>& getSerializationIssues() const
+		{
+			return m_Serializer->getSerializationIssues();
+		}
+
+		/// @return Number of skipped-field diagnostics collected by the owning serializer
+		size_t getSerializationIssueCount() const
+		{
+			return m_Serializer->getSerializationIssueCount();
+		}
+
+		/// Remove all skipped-field diagnostics from the owning serializer.
+		void clearSerializationIssues()
+		{
+			m_Serializer->clearSerializationIssues();
+		}
+
+		/// Enable or disable strict safe writes on the owning serializer.
+		void setStrictSerialization(bool enabled)
+		{
+			m_Serializer->setStrictSerialization(enabled);
+		}
+
+		/// @return True if the owning serializer rethrows getter exceptions
+		bool isStrictSerialization() const
+		{
+			return m_Serializer->isStrictSerialization();
+		}
+
+		/// Write a field from a value provider through the owning serializer.
+		template <typename Getter>
+		void tryWriteField(const FieldDescriptor& field, Getter&& getter)
+		{
+			m_Serializer->tryWriteField(field, std::forward<Getter>(getter));
+		}
 
 		/// Write a string field.
 		/// @param[in] field The descriptor of the field
