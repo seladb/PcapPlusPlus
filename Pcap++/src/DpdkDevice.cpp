@@ -841,6 +841,7 @@ namespace pcpp
 		return false;
 	}
 
+	// cppcheck-suppress passedByValue
 	bool DpdkDevice::setFilter(std::string filterAsString)
 	{
 		// TODO: I think DPDK supports filters
