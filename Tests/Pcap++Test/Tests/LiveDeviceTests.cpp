@@ -961,7 +961,7 @@ PTF_TEST_CASE(TestMtuSize)
 		PTF_ASSERT_FALSE(liveDev->sendPacket(largePacket));
 
 		pcpp::RawPacket* rawLargePacketPtr = largePacket.getRawPacket();
-		pcpp::RawPacket& rawLargePacketRef = *rawLargePacketPtr;
+		const pcpp::RawPacket& rawLargePacketRef = *rawLargePacketPtr;
 		PTF_ASSERT_FALSE(liveDev->sendPacket(rawLargePacketRef, true));
 		PTF_ASSERT_FALSE(liveDev->sendPacket(rawLargePacketPtr->getRawData(), rawLargePacketPtr->getRawDataLen(), true,
 		                                     pcpp::LINKTYPE_ETHERNET));
