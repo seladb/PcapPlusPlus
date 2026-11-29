@@ -24,7 +24,7 @@
 // as `pcpp::Packet::toString` or `pcpp::Packet::computeCalculateFields` to trigger possible crashes.
 // The general rule is the functions do not modify the `parsedPacket`.
 // If you made changes to PcapPlusPlus and the code doesn't compile - fix the method call as any other unit test
-static void readParsedPacket(pcpp::Packet parsedPacket, pcpp::Layer* layer)
+static void readParsedPacket(const pcpp::Packet& parsedPacket, pcpp::Layer* layer)
 {
 	if (parsedPacket.isPacketOfType(pcpp::Telnet))
 	{
