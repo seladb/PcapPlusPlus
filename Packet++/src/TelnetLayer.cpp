@@ -123,8 +123,13 @@ namespace pcpp
 
 	size_t TelnetLayer::getFieldLen(uint8_t* startPos, size_t maxLength) const
 	{
+		if (!startPos)
+		{
+			return 0;
+		}
+
 		// Check first byte is IAC
-		if (startPos && (startPos[0] == static_cast<int>(TelnetCommand::InterpretAsCommand)) && (maxLength >= 2))
+		if (startPos[0] == static_cast<int>(TelnetCommand::InterpretAsCommand) && (maxLength >= 2))
 		{
 			// If subnegotiation parse until next IAC
 			if (startPos[1] == static_cast<int>(TelnetCommand::Subnegotiation))
