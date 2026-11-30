@@ -631,20 +631,38 @@ namespace pcpp
 
 	namespace internal
 	{
-		template <bool...> struct bool_pack
-		{
-		};
-		template <bool... Bs> using all_true = std::is_same<bool_pack<true, Bs...>, bool_pack<Bs..., true>>;
+		/// True if T, after removing references and cv-qualifiers, is derived from GeneralFilter
+		template <typename T> using IsFilter = std::is_base_of<GeneralFilter, std::decay_t<T>>;
 
-		// True only for exactly one argument that is a CompositeFilter (the copy/move case)
-		template <typename... Ts> struct is_single_composite : std::false_type
-		{
-		};
-		template <typename T>
-		struct is_single_composite<T> : std::is_base_of<CompositeFilter, typename std::decay<T>::type>
+		/// Helper for AllTrue
+		template <bool...> struct BoolPack
 		{
 		};
 
+		/// True if all the given booleans are true (C++14 replacement for a C++17 fold expression)
+		template <bool... Bs> using AllTrue = std::is_same<BoolPack<true, Bs...>, BoolPack<Bs..., true>>;
+
+		/// True only for exactly one argument whose type is a CompositeFilter. Such a call must resolve to the
+		/// copy/move constructor rather than to the variadic constructor.
+		template <typename... Ts> struct IsSingleComposite : std::false_type
+		{
+		};
+		template <typename T> struct IsSingleComposite<T> : std::is_base_of<CompositeFilter, std::decay_t<T>>
+		{
+		};
+
+		/// True if TFilters is a non-empty list of filter types, excluding a single CompositeFilter (the copy/move
+		/// case)
+		template <typename... TFilters>
+		using IsFilterList =
+		    std::integral_constant<bool, (sizeof...(TFilters) > 0) && AllTrue<IsFilter<TFilters>::value...>::value &&
+		                                     !IsSingleComposite<TFilters...>::value>;
+
+		/// Enables a function template only if TFilter is a filter type
+		template <typename TFilter> using EnableIfFilter = std::enable_if_t<IsFilter<TFilter>::value>;
+
+		/// Enables a function template only if TFilters is a list of filter types (see IsFilterList)
+		template <typename... TFilters> using EnableIfFilterList = std::enable_if_t<IsFilterList<TFilters...>::value>;
 	}  // namespace internal
 
 	/// @class CompositeFilter
@@ -674,11 +692,7 @@ namespace pcpp
 		/// least one filter must be provided.
 		/// @param[in] filters The filters to add. Each one is copied (lvalues) or moved (rvalues) into an instance
 		/// owned by this composite, so the originals do not need to outlive it.
-		template <typename... TFilters, typename = typename std::enable_if_t<
-		                                    (sizeof...(TFilters) > 0) &&
-		                                    internal::all_true<std::is_base_of<
-		                                        GeneralFilter, typename std::decay<TFilters>::type>::value...>::value &&
-		                                    !internal::is_single_composite<TFilters...>::value>>
+		template <typename... TFilters, typename = internal::EnableIfFilterList<TFilters...>>
 		CompositeFilter(TFilters&&... filters)
 		{
 			m_FilterList.reserve(sizeof...(TFilters));
@@ -705,8 +719,7 @@ namespace pcpp
 		/// @param[in] filter The filter to add. It is copied (lvalue) or moved (rvalue) into an instance owned by
 		/// the composite, so the original do not need to outlive it.
 		/// @return A pointer to the added filter, for use by removeFilter().
-		template <typename TFilter, typename = typename std::enable_if_t<
-		                                std::is_base_of<GeneralFilter, typename std::decay<TFilter>::type>::value>>
+		template <typename TFilter, typename = internal::EnableIfFilter<TFilter>>
 		const GeneralFilter* addFilter(TFilter&& filter)
 		{
 			m_FilterList.push_back(std::make_shared<std::decay_t<TFilter>>(std::forward<TFilter>(filter)));
@@ -738,11 +751,7 @@ namespace pcpp
 		/// least one filter must be provided.
 		/// @param[in] filters The new filters to set. The previous ones will be removed. Each one is copied (lvalues)
 		/// or moved (rvalues) into an instance owned by this composite, so the originals do not need to outlive it.
-		template <typename... TFilters, typename = typename std::enable_if_t<
-		                                    (sizeof...(TFilters) > 0) &&
-		                                    internal::all_true<std::is_base_of<
-		                                        GeneralFilter, typename std::decay<TFilters>::type>::value...>::value &&
-		                                    !internal::is_single_composite<TFilters...>::value>>
+		template <typename... TFilters, typename = internal::EnableIfFilterList<TFilters...>>
 		void setFilters(TFilters&&... filters)
 		{
 			m_FilterList.clear();
@@ -857,8 +866,7 @@ namespace pcpp
 		/// must be derived from GeneralFilter. The concrete type must be copy/move constructible and non-abstract.
 		/// @param[in] filterToInverse The filter to invert. It is copied (lvalue) or moved (rvalue) into an instance
 		/// owned by the constructed NotFilter, so the original do not need to outlive it.
-		template <typename TFilter, typename = typename std::enable_if_t<
-		                                std::is_base_of<GeneralFilter, typename std::decay<TFilter>::type>::value>>
+		template <typename TFilter, typename = internal::EnableIfFilter<TFilter>>
 		explicit NotFilter(TFilter&& filterToInverse)
 		    : m_FilterToInverse(std::make_shared<std::decay_t<TFilter>>(std::forward<TFilter>(filterToInverse)))
 		{}
@@ -880,8 +888,7 @@ namespace pcpp
 		/// must be derived from GeneralFilter. The concrete type must be copy/move constructible and non-abstract.
 		/// @param[in] filterToInverse The filter to invert. It is copied (lvalue) or moved (rvalue) into an instance
 		/// owned by the NotFilter, so the original do not need to outlive it.
-		template <typename TFilter, typename = typename std::enable_if_t<
-		                                std::is_base_of<GeneralFilter, typename std::decay<TFilter>::type>::value>>
+		template <typename TFilter, typename = internal::EnableIfFilter<TFilter>>
 		void setFilter(TFilter&& filterToInverse)
 		{
 			m_FilterToInverse = std::make_shared<std::decay_t<TFilter>>(std::forward<TFilter>(filterToInverse));
