@@ -655,14 +655,24 @@ namespace pcpp
 		/// case)
 		template <typename... TFilters>
 		using IsFilterList =
-		    std::integral_constant<bool, (sizeof...(TFilters) > 0) && AllTrue<IsFilter<TFilters>::value...>::value &&
-		                                     !IsSingleComposite<TFilters...>::value>;
+		    std::integral_constant<bool, (sizeof...(TFilters) > 0) && AllTrue<IsFilter<TFilters>::value...>::value>;
+
+		/// True if TFilters is a non-empty list of filter types, excluding a single CompositeFilter (the copy/move
+		/// case). Excluding a single CompositeFilter is necessary to avoid copy constructor hijacking.
+		template <typename... TFilters>
+		using IsConstructibleFilterList =
+		    std::integral_constant<bool, IsFilterList<TFilters...>::value && !IsSingleComposite<TFilters...>::value>;
 
 		/// Enables a function template only if TFilter is a filter type
 		template <typename TFilter> using EnableIfFilter = std::enable_if_t<IsFilter<TFilter>::value>;
 
 		/// Enables a function template only if TFilters is a list of filter types (see IsFilterList)
 		template <typename... TFilters> using EnableIfFilterList = std::enable_if_t<IsFilterList<TFilters...>::value>;
+
+		/// Enables a function template only if TFilters is a list of filter types that CompositeFilter can be
+		/// constructed from (see IsConstructibleFilterList)
+		template <typename... TFilters>
+		using EnableIfConstructibleFilterList = std::enable_if_t<IsConstructibleFilterList<TFilters...>::value>;
 	}  // namespace internal
 
 	/// @class CompositeFilter
@@ -693,7 +703,7 @@ namespace pcpp
 		/// least one filter must be provided.
 		/// @param[in] filters The filters to add. Each one is copied (lvalues) or moved (rvalues) into an instance
 		/// owned by this composite, so the originals do not need to outlive it.
-		template <typename... TFilters, typename = internal::EnableIfFilterList<TFilters...>>
+		template <typename... TFilters, typename = internal::EnableIfConstructibleFilterList<TFilters...>>
 		CompositeFilter(TFilters&&... filters)
 		{
 			m_FilterList.reserve(sizeof...(TFilters));
