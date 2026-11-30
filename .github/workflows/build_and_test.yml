@@ -754,8 +754,13 @@ jobs:
 
       - name: Setup OpenCppCoverage and add to PATH
         run: |
+          $exe = "C:\Program Files\OpenCppCoverage\OpenCppCoverage.exe"
           choco install OpenCppCoverage -y
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path $exe)) {
+              # choco can fail without a non-zero exit code, so check the expected install path
+              Write-Error "OpenCppCoverage was not installed"
+              exit 1
+          }
           echo "C:\Program Files\OpenCppCoverage" >> $env:GITHUB_PATH
 
       - name: Install WinPcap
