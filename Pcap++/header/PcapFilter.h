@@ -679,8 +679,9 @@ namespace pcpp
 		/// An empty constructor for this class. Use addFilter() to add filters to the composite filter.
 		CompositeFilter() = default;
 
-		/// A constructor that gets a list of pointers to filters and creates one filter from all filters
-		/// @param[in] filters The list of pointers to filters
+		/// Constructs a composite filter from a list of pointers to filters without taking ownership of them
+		/// @param[in] filters The filters to set. The composite keeps a reference to each entry in @p filters itself
+		/// rather than a copy, so the caller must keep those objects alive for as long as the composite may use them.
 		/// @deprecated Use the CompositeFilter(TFilters&&... filters) overload. This one does not take
 		/// ownership.
 		PCPP_DEPRECATED("Use the CompositeFilter(TFilters&&... filters) overload. This one does not take ownership.")
@@ -702,7 +703,9 @@ namespace pcpp
 				                0)... };
 		}
 
-		/// Add filter to the composite filter
+		/// Add filter to the composite filter without taking ownership
+		/// The composite keeps a reference to @p filter itself rather than a copy, so the caller must keep the object
+		/// alive for as long as the composite may use it. To remove it later, pass the same pointer to removeFilter().
 		/// @param[in] filter The filter to add
 		/// @deprecated Use the addFilter(TFilter&& filter) overload. This one does not take ownership.
 		PCPP_DEPRECATED("Use the addFilter(TFilter&& filter) overload. This one does not take ownership.")
@@ -718,6 +721,11 @@ namespace pcpp
 		/// be derived from GeneralFilter. The concrete type must be copy/move constructible and non-abstract.
 		/// @param[in] filter The filter to add. It is copied (lvalue) or moved (rvalue) into an instance owned by
 		/// the composite, so the original do not need to outlive it.
+		/// @return A pointer to the filter instance stored inside this composite. It remains valid until that filter is
+		/// removed (via removeFilter(), setFilters(), or similar) or the composite is destroyed. Do not delete it.
+		/// @note The returned pointer identifies the stored copy, not the object you passed in. To remove this filter
+		/// later, pass the returned pointer to removeFilter(). Passing the address of the original object (for example
+		/// `removeFilter(&myFilter)`) will not match anything, because the composite holds a different object.
 		/// @return A pointer to the added filter, for use by removeFilter().
 		template <typename TFilter, typename = internal::EnableIfFilter<TFilter>>
 		const GeneralFilter* addFilter(TFilter&& filter)
@@ -728,18 +736,38 @@ namespace pcpp
 		}
 
 		/// Removes the first matching filter from the composite filter
+		/// Filters are matched by identity (address), not by value. The pointer must be one of:
+		///  - a pointer returned by addFilter(TFilter&&), which identifies a filter stored by this composite, or
+		///  - the same raw pointer that was previously passed to addFilter(GeneralFilter*), which is stored non-owning.
+		///
+		/// Passing the address of an object that was added by value will not match, because the composite stores a copy
+		/// at a different address. Only direct children are searched; nested composites are not searched recursively.
+		///
+		/// @warning Removing a filter that the composite owns destroys it, so any pointer to it obtained earlier from
+		/// addFilter() becomes dangling.
 		/// @param[in] filter The filter to remove
 		/// @deprecated Use the removeFilter(const GeneralFilter*) overload
 		PCPP_DEPRECATED("Use the removeFilter(const GeneralFilter*) overload")
 		void removeFilter(GeneralFilter* filter);
 
 		/// Removes the first matching filter from the composite filter
+		/// Filters are matched by identity (address), not by value. The pointer must be one of:
+		///  - a pointer returned by addFilter(TFilter&&), which identifies a filter stored by this composite, or
+		///  - the same raw pointer that was previously passed to addFilter(GeneralFilter*), which is stored non-owning.
+		///
+		/// Passing the address of an object that was added by value will not match, because the composite stores a copy
+		/// at a different address. Only direct children are searched; nested composites are not searched recursively.
+		///
+		/// @warning Removing a filter that the composite owns destroys it, so any pointer to it obtained earlier from
+		/// addFilter() becomes dangling.
 		/// @param[in] filter The filter to remove
-		/// @return True if a filter was removed, false otherwise
+		/// @return True if a filter was found and removed, false otherwise.
 		bool removeFilter(const GeneralFilter* filter);
 
-		/// Remove the current filters and set new ones
-		/// @param[in] filters The new filters to set. The previous ones will be removed
+		/// Remove the current filters and set new ones without taking ownership
+		/// @param[in] filters The new filters to set. The previous ones will be removed. The composite keeps a
+		/// reference to each entry in @p filters itself rather than a copy, so the caller must keep those objects alive
+		/// for as long as the composite may use them.
 		/// @deprecated Use the setFilters(TFilters&&... filters) overload. This one does not take
 		/// ownership.
 		PCPP_DEPRECATED("Use the setFilters(TFilters&&... filters) overload. This one does not take ownership.")
@@ -852,8 +880,11 @@ namespace pcpp
 		std::shared_ptr<const GeneralFilter> m_FilterToInverse;
 
 	public:
-		/// A constructor that gets a pointer to a filter and create the inverse version of it
-		/// @param[in] filterToInverse A pointer to filter which the created filter be the inverse of
+		/// A constructor that gets a pointer to a filter and create the inverse version of it without taking ownership
+		/// of it.
+		/// @param[in] filterToInverse A pointer to filter which the created filter be the inverse of. The NotFilter
+		/// keeps a reference to @p filterToInverse itself rather than a copy, so the caller must keep the object alive
+		/// for as long as the NotFilter may use it.
 		/// @deprecated Use the NotFilter(TFilter&& filterToInverse) overload. This one does not take ownership.
 		PCPP_DEPRECATED("Use the NotFilter(TFilter&& filterToInverse) overload. This one does not take ownership.")
 		explicit NotFilter(GeneralFilter* filterToInverse)
@@ -873,8 +904,10 @@ namespace pcpp
 
 		void parseToString(std::string& result) const override;
 
-		/// Set a filter to create an inverse filter from
-		/// @param[in] filterToInverse A pointer to filter which the created filter be the inverse of
+		/// Set a filter to create an inverse filter from without taking ownership of it
+		/// @param[in] filterToInverse A pointer to filter which the created filter be the inverse of. The NotFilter
+		/// keeps a reference to @p filterToInverse itself rather than a copy, so the caller must keep the object alive
+		/// for as long as the NotFilter may use it.
 		/// @deprecated Use the setFilter(TFilter&& filterToInverse) overload. This one does not take ownership.
 		PCPP_DEPRECATED("Use the setFilter(TFilter&& filterToInverse) overload. This one does not take ownership.")
 		void setFilter(GeneralFilter* filterToInverse)
