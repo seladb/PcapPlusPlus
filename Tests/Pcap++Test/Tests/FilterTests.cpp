@@ -193,6 +193,8 @@ PTF_TEST_CASE(TestPcapFiltersLive)
 		capturedPackets.clear();
 	}
 
+	DISABLE_WARNING_PUSH;
+	DISABLE_WARNING_DEPRECATED;
 	{  // Deprecated overloads of AndFilter and OrFilter
 		//----------------
 		// IP & Port filter
@@ -295,6 +297,7 @@ PTF_TEST_CASE(TestPcapFiltersLive)
 		}
 		capturedPackets.clear();
 	}
+	DISABLE_WARNING_POP;
 
 	liveDev->close();
 #else
@@ -922,6 +925,8 @@ PTF_TEST_CASE(TestPcapFiltersOffline)
 		rawPacketVec.clear();
 	}
 
+	DISABLE_WARNING_PUSH;
+	DISABLE_WARNING_DEPRECATED;
 	{  // Deprecated overloads of AndFilter and OrFilter
 		//-----------------------
 		// And filter - Proto + IP
@@ -1021,6 +1026,7 @@ PTF_TEST_CASE(TestPcapFiltersOffline)
 		}
 		rawPacketVec.clear();
 	}
+	DISABLE_WARNING_POP;
 #else
 	PTF_SKIP_TEST("pcap not configured");
 #endif
