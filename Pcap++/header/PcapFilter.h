@@ -712,7 +712,7 @@ namespace pcpp
 		void addFilter(GeneralFilter* filter)
 		{
 			// Non-owning: shared_ptr aliasing constructor preserves the old semantics
-			m_FilterList.emplace_back(std::shared_ptr<GeneralFilter>(std::shared_ptr<void>(), filter));
+			m_FilterList.push_back(std::shared_ptr<GeneralFilter>(std::shared_ptr<void>(), filter));
 			invalidateCache();
 		}
 
