@@ -846,7 +846,7 @@ namespace pcpp
 		/// A constructor that gets a pointer to a filter and create the inverse version of it
 		/// @param[in] filterToInverse A pointer to filter which the created filter be the inverse of
 		/// @deprecated Use the NotFilter(TFilter&& filterToInverse) overload. This one does not take ownership.
-		PCPP_DEPRECATED("Use the shared_ptr overload. This one does not take ownership.")
+		PCPP_DEPRECATED("Use the NotFilter(TFilter&& filterToInverse) overload. This one does not take ownership.")
 		explicit NotFilter(GeneralFilter* filterToInverse)
 		    // Non-owning: shared_ptr aliasing constructor preserves the old semantics
 		    : m_FilterToInverse(std::shared_ptr<void>(), filterToInverse)
