@@ -991,7 +991,7 @@ PTF_TEST_CASE(TestRemoteCapture)
 	    pcpp::PcapRemoteDeviceList::getRemoteDeviceList(remoteDeviceIPAddr, remoteDevicePort);
 	PTF_ASSERT_NOT_NULL(remoteDevices);
 	for (pcpp::PcapRemoteDeviceList::RemoteDeviceListIterator remoteDevIter = remoteDevices->begin();
-	     remoteDevIter != remoteDevices->end(); remoteDevIter++)
+	     remoteDevIter != remoteDevices->end(); ++remoteDevIter)
 	{
 		PTF_ASSERT_FALSE((*remoteDevIter)->getName().empty());
 	}
