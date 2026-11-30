@@ -627,6 +627,7 @@ namespace pcpp
 		}
 	};
 
+	class NotFilter;
 	class CompositeFilter;
 
 	namespace internal
@@ -650,6 +651,15 @@ namespace pcpp
 		template <typename T> struct IsSingleComposite<T> : std::is_base_of<CompositeFilter, std::decay_t<T>>
 		{
 		};
+
+		/// True if T is a filter type that is not a NotFilter. Used to stop NotFilter's by-value constructor from
+		/// hijacking its copy/move constructor.
+		template <typename T>
+		using IsNonNotFilter =
+		    std::integral_constant<bool, IsFilter<T>::value && !std::is_base_of<NotFilter, std::decay_t<T>>::value>;
+
+		/// Enables a function template only if TFilter is a filter type other than NotFilter
+		template <typename TFilter> using EnableIfNonNotFilter = std::enable_if_t<IsNonNotFilter<TFilter>::value>;
 
 		/// True if TFilters is a non-empty list of filter types, excluding a single CompositeFilter (the copy/move
 		/// case)
@@ -904,10 +914,11 @@ namespace pcpp
 
 		/// Constructs an inverting filter from a filter object.
 		/// @tparam TFilter The type of the filter to invert. This type, after removing references and cv-qualifiers,
-		/// must be derived from GeneralFilter. The concrete type must be copy/move constructible and non-abstract.
+		/// must be derived from GeneralFilter and not a NotFilter. The concrete type must be copy/move constructible
+		/// and non-abstract.
 		/// @param[in] filterToInverse The filter to invert. It is copied (lvalue) or moved (rvalue) into an instance
 		/// owned by the constructed NotFilter, so the original do not need to outlive it.
-		template <typename TFilter, typename = internal::EnableIfFilter<TFilter>>
+		template <typename TFilter, typename = internal::EnableIfNonNotFilter<TFilter>>
 		explicit NotFilter(TFilter&& filterToInverse)
 		    : m_FilterToInverse(std::make_shared<std::decay_t<TFilter>>(std::forward<TFilter>(filterToInverse)))
 		{}
