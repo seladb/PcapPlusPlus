@@ -622,11 +622,33 @@ namespace pcpp
 		/// Fields written by LdapBindRequestLayer's serializeLayer(), in addition to LdapLayer::SerializedFields.
 		struct SerializedFields : LdapLayer::SerializedFields
 		{
+			/// @struct AuthenticationObject
+			/// Fields written by LdapBindRequestLayer's authentication object.
+			struct AuthenticationObject : ObjectFieldDescriptor<AuthenticationObject>
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for AuthenticationObject
+				static std::vector<FieldDescriptor> all()
+				{
+					return { AuthenticationType, Mechanism, Credentials, Value };
+				}
+
+				/// @brief The authentication type: "SASL" or "Simple"
+				static const FieldDescriptor AuthenticationType;
+				/// @brief The SASL mechanism, written only for SASL authentication
+				static const FieldDescriptor Mechanism;
+				/// @brief The SASL credentials as a hex string, written only for SASL authentication
+				static const FieldDescriptor Credentials;
+				/// @brief The Simple authentication value, written only for Simple authentication
+				static const FieldDescriptor Value;
+			};
+
 			/// @return All field descriptors for LdapBindRequestLayer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = LdapLayer::SerializedFields::all();
-				std::initializer_list<FieldDescriptor> extra{ Version, Name, AuthenticationType };
+				std::initializer_list<FieldDescriptor> extra{ Version, Name, Authentication };
 				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
 				return result;
 			}
@@ -635,8 +657,8 @@ namespace pcpp
 			static const FieldDescriptor Version;
 			/// @brief The distinguished name of the user to authenticate
 			static const FieldDescriptor Name;
-			/// @brief The authentication type as a string: "simple", "sasl" or "Unknown"
-			static const FieldDescriptor AuthenticationType;
+			/// @brief Descriptor for the authentication object, omitted if authentication is not applicable
+			static const AuthenticationObject Authentication;
 
 			// cppcheck-suppress duplInheritedMember
 			/// Maximum field ID used by the layer.

@@ -27,13 +27,20 @@ namespace pcpp
 		                                                                 "referral" };
 	const FieldDescriptor LdapResponseLayer::SerializedFields::ReferralUri{ 0, "referralUri" };
 
+	const FieldDescriptor LdapBindRequestLayer::SerializedFields::AuthenticationObject::AuthenticationType{
+		0, "authenticationType"
+	};
+	const FieldDescriptor LdapBindRequestLayer::SerializedFields::AuthenticationObject::Mechanism{ 1, "mechanism" };
+	const FieldDescriptor LdapBindRequestLayer::SerializedFields::AuthenticationObject::Credentials{ 2, "credentials" };
+	const FieldDescriptor LdapBindRequestLayer::SerializedFields::AuthenticationObject::Value{ 3, "value" };
+	const LdapBindRequestLayer::SerializedFields::AuthenticationObject
+	    LdapBindRequestLayer::SerializedFields::Authentication{ LdapLayer::SerializedFields::MaxID + 3,
+		                                                        "authentication" };
+
 	const FieldDescriptor LdapBindRequestLayer::SerializedFields::Version{ LdapLayer::SerializedFields::MaxID + 1,
 		                                                                   "version" };
 	const FieldDescriptor LdapBindRequestLayer::SerializedFields::Name{ LdapLayer::SerializedFields::MaxID + 2,
 		                                                                "name" };
-	const FieldDescriptor LdapBindRequestLayer::SerializedFields::AuthenticationType{
-		LdapLayer::SerializedFields::MaxID + 3, "authenticationType"
-	};
 
 	const FieldDescriptor LdapSearchRequestLayer::SerializedFields::BaseObject{ LdapLayer::SerializedFields::MaxID + 1,
 		                                                                        "baseObject" };
@@ -703,7 +710,31 @@ namespace pcpp
 		LdapLayer::serializeLayer(serializer);
 		serializer.writeField(SerializedFields::Version, getVersion());
 		serializer.writeField(SerializedFields::Name, getName());
-		serializer.writeField(SerializedFields::AuthenticationType, getExtendedInfoString());
+
+		switch (getAuthenticationType())
+		{
+		case AuthenticationType::Simple:
+		{
+			auto authenticationObject = serializer.writeObject(SerializedFields::Authentication);
+			authenticationObject.writeField(SerializedFields::AuthenticationObject::AuthenticationType, "Simple");
+			authenticationObject.writeField(SerializedFields::AuthenticationObject::Value, getSimpleAuthentication());
+			break;
+		}
+		case AuthenticationType::Sasl:
+		{
+			auto authenticationObject = serializer.writeObject(SerializedFields::Authentication);
+			auto saslAuthentication = getSaslAuthentication();
+			authenticationObject.writeField(SerializedFields::AuthenticationObject::AuthenticationType, "SASL");
+			authenticationObject.writeField(SerializedFields::AuthenticationObject::Mechanism,
+			                                saslAuthentication.mechanism);
+			authenticationObject.writeField(
+			    SerializedFields::AuthenticationObject::Credentials,
+			    byteArrayToHexString(saslAuthentication.credentials.data(), saslAuthentication.credentials.size()));
+			break;
+		}
+		default:
+			break;
+		}
 	}
 
 	// endregion
@@ -785,12 +816,16 @@ namespace pcpp
 
 	LdapSearchRequestLayer::SearchRequestScope LdapSearchRequestLayer::SearchRequestScope::fromUintValue(uint8_t value)
 	{
-		if (value <= 2)
+		switch (value)
 		{
-			return static_cast<LdapSearchRequestLayer::SearchRequestScope::Value>(value);
+		case BaseObject:
+		case SingleLevel:
+		case WholeSubtree:
+		case subordinateSubtree:
+			return static_cast<Value>(value);
+		default:
+			return Unknown;
 		}
-
-		return LdapSearchRequestLayer::SearchRequestScope::Unknown;
 	}
 
 	std::string LdapSearchRequestLayer::DerefAliases::toString() const
