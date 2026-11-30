@@ -918,6 +918,9 @@ namespace pcpp
 		/// and non-abstract.
 		/// @param[in] filterToInverse The filter to invert. It is copied (lvalue) or moved (rvalue) into an instance
 		/// owned by the constructed NotFilter, so the original do not need to outlive it.
+		/// @note Passing a NotFilter to this constructor does not create a double negation. A NotFilter argument
+		/// selects the copy/move constructor instead, so the result is a copy of the argument. To invert a NotFilter,
+		/// wrap it in another filter (for example a single-element AndFilter) or use the pointer overload.
 		template <typename TFilter, typename = internal::EnableIfNonNotFilter<TFilter>>
 		explicit NotFilter(TFilter&& filterToInverse)
 		    : m_FilterToInverse(std::make_shared<std::decay_t<TFilter>>(std::forward<TFilter>(filterToInverse)))
