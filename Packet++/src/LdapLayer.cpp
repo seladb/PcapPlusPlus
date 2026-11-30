@@ -637,8 +637,15 @@ namespace pcpp
 	{
 		try
 		{
-			auto serverSaslCredentialsRecord =
-			    getLdapOperationAsn1Record()->getSubRecords().back()->castAs<Asn1GenericRecord>();
+			const auto& subRecords = getLdapOperationAsn1Record()->getSubRecords();
+			// serverSaslCreds is optional and comes after the mandatory LDAPResult fields. Without any
+			// optional record there is nothing to return, and back() on an empty list is undefined behavior
+			if (subRecords.size() <= referralIndex)
+			{
+				return {};
+			}
+
+			auto serverSaslCredentialsRecord = subRecords.back()->castAs<Asn1GenericRecord>();
 			return { serverSaslCredentialsRecord->getValue(),
 				     serverSaslCredentialsRecord->getValue() + serverSaslCredentialsRecord->getValueLength() };
 		}
