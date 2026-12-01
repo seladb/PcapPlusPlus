@@ -647,7 +647,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup MSYS2
-        uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
         with:
           msystem: ${{matrix.sys}}
           install: >-
@@ -1010,7 +1010,7 @@ jobs:
           mv ${TOYVPN_PCAPPLUSPLUS}/include/pcapplusplus/*.h ${PCAPPLUSPLUS_INCLUDE_PATH}/
 
       - name: Set up JDK
-        uses: actions/setup-java@v6.2.0
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: "17"
           distribution: "zulu"
@@ -1084,7 +1084,7 @@ jobs:
 
       - name: Compare BPF Versions
         id: bpf-compare
-        uses: madhead/semver-utils@46f4caeac2202a1e850a7bbcabe22e750d28493c # v5.1.2
+        uses: madhead/semver-utils@b1422b43403574ed9de5b73bc37b3a33fa63ba48 # v5.1.2
         with:
           version: ${{ matrix.bpf_version }}
           satisfies: 1.x
