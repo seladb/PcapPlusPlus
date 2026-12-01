@@ -38,18 +38,11 @@ namespace pcpp
 		}
 	}  // namespace
 
-	PfRingDevice::PfRingDevice(const char* deviceName) : m_MacAddress(MacAddress::Zero)
+	PfRingDevice::PfRingDevice(const char* deviceName)
+	    : m_DeviceOpened(false), m_DeviceName(deviceName), m_InterfaceIndex(-1), m_MacAddress(MacAddress::Zero),
+	      m_DeviceMTU(0), m_StopThread(true), m_OnPacketsArriveCallback(nullptr), m_OnPacketsArriveUserCookie(nullptr),
+	      m_ReentrantMode(false), m_HwClockEnabled(false), m_IsFilterCurrentlySet(false)
 	{
-		m_DeviceOpened = false;
-		m_DeviceName = std::string(deviceName);
-		m_InterfaceIndex = -1;
-		m_StopThread = true;
-		m_OnPacketsArriveCallback = nullptr;
-		m_OnPacketsArriveUserCookie = nullptr;
-		m_ReentrantMode = false;
-		m_HwClockEnabled = false;
-		m_DeviceMTU = 0;
-		m_IsFilterCurrentlySet = false;
 
 		m_PfRingDescriptors.reserve(MAX_NUM_RX_CHANNELS);
 	}
