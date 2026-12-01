@@ -89,6 +89,12 @@ namespace pcpp
 		return "Unknown";
 	}
 
+	Asn1Record::Asn1Record(Asn1TagClass tagClass, bool isConstructed, uint8_t tagType, size_t valueLength,
+	                       size_t totalLength)
+	    : m_TagClass(tagClass), m_IsConstructed(isConstructed), m_TagType(tagType), m_ValueLength(valueLength),
+	      m_TotalLength(totalLength)
+	{}
+
 	std::unique_ptr<Asn1Record> Asn1Record::decode(const uint8_t* data, size_t dataLen, bool lazy)
 	{
 		uint8_t tagLen;
@@ -581,22 +587,18 @@ namespace pcpp
 	    : Asn1ConstructedRecord(Asn1TagClass::Universal, static_cast<uint8_t>(Asn1UniversalTagType::Set), subRecords)
 	{}
 
-	Asn1PrimitiveRecord::Asn1PrimitiveRecord(Asn1UniversalTagType tagType) : Asn1Record()
-	{
-		m_TagType = static_cast<uint8_t>(tagType);
-		m_TagClass = Asn1TagClass::Universal;
-		m_IsConstructed = false;
-	}
+	Asn1PrimitiveRecord::Asn1PrimitiveRecord(Asn1UniversalTagType tagType) : Asn1PrimitiveRecord(tagType, 0, 0)
+	{}
 
-	Asn1IntegerRecord::BigInt::BigInt(const std::string& value)
-	{
-		m_Value = initFromString(value);
-	}
+	Asn1PrimitiveRecord::Asn1PrimitiveRecord(Asn1UniversalTagType tagType, size_t valueLength, size_t totalLength)
+	    : Asn1Record(Asn1TagClass::Universal, false, static_cast<uint8_t>(tagType), valueLength, totalLength)
+	{}
 
-	Asn1IntegerRecord::BigInt::BigInt(const BigInt& other)
-	{
-		m_Value = other.m_Value;
-	}
+	Asn1IntegerRecord::BigInt::BigInt(const std::string& value) : m_Value(initFromString(value))
+	{}
+
+	Asn1IntegerRecord::BigInt::BigInt(const BigInt& other) : m_Value(other.m_Value)
+	{}
 
 	std::string Asn1IntegerRecord::BigInt::initFromString(const std::string& value)
 	{
@@ -667,10 +669,9 @@ namespace pcpp
 		return result;
 	}
 
-	Asn1IntegerRecord::Asn1IntegerRecord(uint64_t value) : Asn1PrimitiveRecord(Asn1UniversalTagType::Integer)
+	Asn1IntegerRecord::Asn1IntegerRecord(uint64_t value)
+	    : Asn1PrimitiveRecord(Asn1UniversalTagType::Integer), m_Value(value)
 	{
-		m_Value = value;
-
 		std::size_t length = 0;
 		while (value != 0)
 		{
@@ -682,9 +683,9 @@ namespace pcpp
 		m_TotalLength = m_ValueLength + 2;
 	}
 
-	Asn1IntegerRecord::Asn1IntegerRecord(const std::string& value) : Asn1PrimitiveRecord(Asn1UniversalTagType::Integer)
+	Asn1IntegerRecord::Asn1IntegerRecord(const std::string& value)
+	    : Asn1PrimitiveRecord(Asn1UniversalTagType::Integer), m_Value(value)
 	{
-		m_Value = value;
 		m_ValueLength = m_Value.size();
 		m_TotalLength = m_ValueLength + 2;
 	}
@@ -945,9 +946,8 @@ namespace pcpp
 	}
 
 	Asn1ObjectIdentifierRecord::Asn1ObjectIdentifierRecord(const Asn1ObjectIdentifier& value)
-	    : Asn1PrimitiveRecord(Asn1UniversalTagType::ObjectIdentifier)
+	    : Asn1PrimitiveRecord(Asn1UniversalTagType::ObjectIdentifier), m_Value(value)
 	{
-		m_Value = value;
 		m_ValueLength = value.toBytes().size();
 		m_TotalLength = m_ValueLength + 2;
 	}
@@ -1286,9 +1286,8 @@ namespace pcpp
 	}
 
 	Asn1BitStringRecord::Asn1BitStringRecord(const std::string& value)
-	    : Asn1PrimitiveRecord(Asn1UniversalTagType::BitString)
+	    : Asn1PrimitiveRecord(Asn1UniversalTagType::BitString), m_Value(value)
 	{
-		m_Value = value;
 		m_ValueLength = m_Value.sizeInBytes() + 1;
 		m_TotalLength = m_ValueLength + 2;
 	}

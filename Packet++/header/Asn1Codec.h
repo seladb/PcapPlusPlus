@@ -205,6 +205,7 @@ namespace pcpp
 		size_t m_TotalLength = 0;
 
 		Asn1Record() = default;
+		Asn1Record(Asn1TagClass tagClass, bool isConstructed, uint8_t tagType, size_t valueLength, size_t totalLength);
 
 		/// @brief Decodes the record value from a byte array into the mutable cache variables.
 		/// This method is marked as const as it can be called on a const instance of the record for lazy decoding.
@@ -397,6 +398,7 @@ namespace pcpp
 	protected:
 		Asn1PrimitiveRecord() = default;
 		explicit Asn1PrimitiveRecord(Asn1UniversalTagType tagType);
+		Asn1PrimitiveRecord(Asn1UniversalTagType tagType, size_t valueLength, size_t totalLength);
 	};
 
 	/// @class Asn1IntegerRecord

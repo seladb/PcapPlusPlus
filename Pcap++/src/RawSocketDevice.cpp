@@ -75,23 +75,17 @@ namespace pcpp
 #endif
 	};
 
-	RawSocketDevice::RawSocketDevice(const IPAddress& interfaceIP) : IDevice(), m_Socket(nullptr)
+	RawSocketDevice::RawSocketDevice(const IPAddress& interfaceIP)
+	    : IDevice(),
+#if defined(_WIN32)
+	      m_SockFamily(interfaceIP.getType() == IPAddress::IPv4AddressType ? IPv4 : IPv6),
+#else
+	      m_SockFamily(Ethernet),
+#endif
+	      m_Socket(nullptr), m_InterfaceIP(interfaceIP)
 	{
 #if defined(_WIN32)
-
 		WinSockInitializer::initialize();
-		m_InterfaceIP = interfaceIP;
-		m_SockFamily = (m_InterfaceIP.getType() == IPAddress::IPv4AddressType ? IPv4 : IPv6);
-
-#elif defined(__linux__)
-
-		m_InterfaceIP = interfaceIP;
-		m_SockFamily = Ethernet;
-
-#else
-
-		m_SockFamily = Ethernet;
-
 #endif
 	}
 

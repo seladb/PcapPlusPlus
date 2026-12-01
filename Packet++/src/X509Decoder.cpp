@@ -922,10 +922,8 @@ namespace pcpp
 
 	X509Certificate::X509Certificate(std::unique_ptr<uint8_t[]> derData, size_t derDataLen)
 	    : m_X509Internal(X509Internal::X509Certificate::decode(derData.get(), derDataLen)),
-	      m_TBSCertificate(m_X509Internal->getTbsCertificate())
-	{
-		m_DerData = std::move(derData);
-	}
+	      m_TBSCertificate(m_X509Internal->getTbsCertificate()), m_DerData(std::move(derData))
+	{}
 
 	X509Version X509Certificate::getVersion() const
 	{
