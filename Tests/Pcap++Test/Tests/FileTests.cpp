@@ -1159,6 +1159,22 @@ PTF_TEST_CASE(TestPcapNgSimplePacketBlockOverlongLength)
 	readerDev.close();
 }  // TestPcapNgSimplePacketBlockOverlongLength
 
+PTF_TEST_CASE(TestPcapNgShortBlockLength)
+{
+	// block_total_length is too small for the fixed fields of the block, nothing may be read past it
+	for (const auto* path :
+	     { "PcapExamples/PcapNgShortSectionHeader.pcapng", "PcapExamples/PcapNgShortEnhancedPacket.pcapng" })
+	{
+		pcpp::PcapNgFileReaderDevice readerDev(path);
+		pcpp::RawPacket rawPacket;
+		if (readerDev.open())
+		{
+			PTF_ASSERT_FALSE(readerDev.getNextPacket(rawPacket));
+		}
+		readerDev.close();
+	}
+}  // TestPcapNgShortBlockLength
+
 PTF_TEST_CASE(TestPcapSllFileReadWrite)
 {
 	pcpp::PcapFileReaderDevice readerDev(SLL_PCAP_PATH);
