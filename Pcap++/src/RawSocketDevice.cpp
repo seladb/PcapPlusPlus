@@ -86,6 +86,10 @@ namespace pcpp
 	{
 #if defined(_WIN32)
 		WinSockInitializer::initialize();
+#else
+		// m_SockFamily is only read on Windows. Kept on all platforms to preserve class layout (ABI).
+		// Reference it to avoid compiler errors from -Werror,-Wunused-private-field
+		(void)m_SockFamily;
 #endif
 	}
 
