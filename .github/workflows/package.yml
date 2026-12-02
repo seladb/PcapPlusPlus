@@ -69,7 +69,7 @@ jobs:
           printenv >> $GITHUB_ENV
 
       - name: Install rpm-build
-        if: matrix.image == 'rhel94' || matrix.image == 'fedora42'
+        if: startsWith(matrix.image, 'rhel') || startsWith(matrix.image, 'fedora')
         run: dnf install -y rpm-build
 
       - name: Debug Cmake
@@ -92,32 +92,27 @@ jobs:
           echo "Generated DEB packages: $deb_count"
           test "$deb_count" -eq 3
           for pkg in "$BUILD_DIR"/*.deb; do test -s "$pkg"; done
-          if command -v dpkg-deb >/dev/null 2>&1; then
-            for pkg in "$BUILD_DIR"/*.deb; do dpkg-deb -c "$pkg" > /dev/null; done
-            mkdir -p deb-extract
-            for pkg in "$BUILD_DIR"/*.deb; do dpkg-deb -x "$pkg" deb-extract; done
-            find deb-extract -name 'libPcap++.so*' | grep -q .
-            find deb-extract -name 'PcapPlusPlusConfig.cmake' | grep -q .
-          else
-            echo "dpkg-deb is not available; skipping content verification"
-          fi
+          apt-get install -y "$BUILD_DIR"/*.deb
+          dpkg -L pcapplusplus-runtime | grep -Fq 'libPcap++.so'
+          dpkg -L pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
+          cmake -S Tests/PackageSmokeTest -B package-smoke-build
+          cmake --build package-smoke-build -j
+          ./package-smoke-build/PackageSmokeTest
 
       - name: Smoke test RPM packages
-        if: matrix.image == 'rhel94' || matrix.image == 'fedora42'
+        if: startsWith(matrix.image, 'rhel') || startsWith(matrix.image, 'fedora')
         run: |
           set -e
           rpm_count=$(find "$BUILD_DIR" -maxdepth 1 -name '*.rpm' | wc -l)
           echo "Generated RPM packages: $rpm_count"
           test "$rpm_count" -eq 3
           for pkg in "$BUILD_DIR"/*.rpm; do test -s "$pkg"; done
-          if command -v rpm >/dev/null 2>&1; then
-            for pkg in "$BUILD_DIR"/*.rpm; do rpm -qlp "$pkg" > /dev/null; done
-            rpm -Uvh --nodeps "$BUILD_DIR"/*.rpm
-            rpm -ql pcapplusplus-runtime | grep -Fq 'libPcap++.so'
-            rpm -ql pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
-          else
-            echo "rpm is not available; skipping install verification"
-          fi
+          rpm -Uvh --nodeps "$BUILD_DIR"/*.rpm
+          rpm -ql pcapplusplus-runtime | grep -Fq 'libPcap++.so'
+          rpm -ql pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
+          cmake -S Tests/PackageSmokeTest -B package-smoke-build
+          cmake --build package-smoke-build -j
+          ./package-smoke-build/PackageSmokeTest
 
       - name: Generate artifact attestation
         if: github.ref_type == 'tag'
