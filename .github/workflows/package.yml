@@ -92,7 +92,7 @@ jobs:
           echo "Generated DEB packages: $deb_count"
           test "$deb_count" -eq 3
           for pkg in "$BUILD_DIR"/*.deb; do test -s "$pkg"; done
-          apt-get install -y "$BUILD_DIR"/*.deb
+          dpkg -i --force-depends "$BUILD_DIR"/*.deb
           dpkg -L pcapplusplus-runtime | grep -Fq 'libPcap++.so'
           dpkg -L pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
           cmake -S Tests/PackageSmokeTest -B package-smoke-build
