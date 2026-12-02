@@ -868,3 +868,35 @@ PTF_TEST_CASE(BgpMessageTooShortTest)
 		PTF_ASSERT_EQUAL(packet.getLayerOfType<pcpp::PayloadLayer>()->getDataLen(), 19);
 	}
 }  // BgpMessageTooShortTest
+
+PTF_TEST_CASE(BgpUpdateTruncatedPrefixDataTest)
+{
+	// UPDATE with a 1-byte NLRI region whose single byte is the prefix length 32:
+	// the prefix entry is truncated. The getters must reject it gracefully instead
+	// of reading past the end of the packet.
+	{
+		auto rawPacket = createPacketFromHexResource("PacketExamples/Bgp_update_nlri_truncated.dat");
+		pcpp::Packet packet(rawPacket.get());
+
+		auto* bgpLayer = packet.getLayerOfType<pcpp::BgpUpdateMessageLayer>();
+		PTF_ASSERT_NOT_NULL(bgpLayer);
+
+		std::vector<pcpp::BgpUpdateMessageLayer::prefix_and_ip> nlri;
+		bgpLayer->getNetworkLayerReachabilityInfo(nlri);
+		PTF_ASSERT_EQUAL(nlri.size(), 0);
+	}
+
+	// UPDATE with a 1-byte withdrawn-routes region whose single byte is the prefix
+	// length 32: same truncation, exercised through getWithdrawnRoutes.
+	{
+		auto rawPacket = createPacketFromHexResource("PacketExamples/Bgp_update_withdrawn_truncated.dat");
+		pcpp::Packet packet(rawPacket.get());
+
+		auto* bgpLayer = packet.getLayerOfType<pcpp::BgpUpdateMessageLayer>();
+		PTF_ASSERT_NOT_NULL(bgpLayer);
+
+		std::vector<pcpp::BgpUpdateMessageLayer::prefix_and_ip> withdrawn;
+		bgpLayer->getWithdrawnRoutes(withdrawn);
+		PTF_ASSERT_EQUAL(withdrawn.size(), 0);
+	}
+}  // BgpUpdateTruncatedPrefixDataTest
