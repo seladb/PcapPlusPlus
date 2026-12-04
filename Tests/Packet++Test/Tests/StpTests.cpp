@@ -4,8 +4,10 @@
 #include "GeneralUtils.h"
 #include "SystemUtils.h"
 #include "Packet.h"
+#include "PayloadLayer.h"
 #include "StpLayer.h"
 #include <sstream>
+#include <vector>
 
 using pcpp_tests::utils::createPacketFromHexResource;
 
@@ -21,7 +23,13 @@ PTF_TEST_CASE(StpConfigurationParsingTests)
 
 	pcpp::StpConfigurationBPDULayer* stpConfLayer = stpPacket.getLayerOfType<pcpp::StpConfigurationBPDULayer>();
 	PTF_ASSERT_NOT_NULL(stpConfLayer);
-	PTF_ASSERT_NOT_NULL(stpConfLayer->getNextLayer());
+	auto* stpConfNextLayer = dynamic_cast<pcpp::PayloadLayer*>(stpConfLayer->getNextLayer());
+	PTF_ASSERT_NOT_NULL(stpConfNextLayer);
+	PTF_ASSERT_EQUAL(static_cast<const void*>(stpConfNextLayer->getData()),
+	                 static_cast<const void*>(stpConfLayer->getLayerPayload()));
+	PTF_ASSERT_EQUAL(stpConfNextLayer->getDataLen(), 8);
+	const uint8_t expectedConfPadding[8] = { 0 };
+	PTF_ASSERT_BUF_COMPARE(stpConfNextLayer->getData(), expectedConfPadding, sizeof(expectedConfPadding));
 
 	// Stp Configuration Layer Tests
 	PTF_ASSERT_EQUAL(stpConfLayer->getProtoId(), 0x0);
@@ -154,7 +162,13 @@ PTF_TEST_CASE(StpTopologyChangeParsingTests)
 
 	pcpp::StpTopologyChangeBPDULayer* stpTopologyLayer = stpPacket.getLayerOfType<pcpp::StpTopologyChangeBPDULayer>();
 	PTF_ASSERT_NOT_NULL(stpTopologyLayer);
-	PTF_ASSERT_NOT_NULL(stpTopologyLayer->getNextLayer());
+	auto* stpTcnNextLayer = dynamic_cast<pcpp::PayloadLayer*>(stpTopologyLayer->getNextLayer());
+	PTF_ASSERT_NOT_NULL(stpTcnNextLayer);
+	PTF_ASSERT_EQUAL(static_cast<const void*>(stpTcnNextLayer->getData()),
+	                 static_cast<const void*>(stpTopologyLayer->getLayerPayload()));
+	PTF_ASSERT_EQUAL(stpTcnNextLayer->getDataLen(), 39);
+	const uint8_t expectedTcnPadding[39] = { 0 };
+	PTF_ASSERT_BUF_COMPARE(stpTcnNextLayer->getData(), expectedTcnPadding, sizeof(expectedTcnPadding));
 
 	// Stp Topology Change Layer Tests
 	PTF_ASSERT_EQUAL(stpTopologyLayer->getProtoId(), 0x0);
@@ -269,6 +283,25 @@ PTF_TEST_CASE(RapidStpParsingTests)
 		    R"("rootId":{"priority":24576,"systemIdExtension":1,"systemId":"00:0d:65:ad:f6:00"},"pathCost":10,)"
 		    R"("bridgeId":{"priority":32768,"systemIdExtension":1,"systemId":"00:0b:fd:86:0f:00"},"portId":32769,)"
 		    R"("messageAge":1,"maximumAge":20,"transmissionInterval":2,"forwardDelay":15,"version1Length":0})");
+	}
+
+	// Verify trailing payload after RSTP header starts past the RSTP header
+	{
+		const uint8_t trailingBytes[] = { 0xde, 0xad, 0xbe, 0xef };
+		std::vector<uint8_t> extendedBuf(rawPacket1->getRawData(),
+		                                 rawPacket1->getRawData() + rawPacket1->getRawDataLen());
+		extendedBuf.insert(extendedBuf.end(), trailingBytes, trailingBytes + sizeof(trailingBytes));
+		pcpp::RawPacket extendedRawPacket(extendedBuf.data(), static_cast<int>(extendedBuf.size()), time, false);
+		pcpp::Packet extendedPacket(&extendedRawPacket);
+
+		auto* rapidLayer = extendedPacket.getLayerOfType<pcpp::RapidStpLayer>();
+		PTF_ASSERT_NOT_NULL(rapidLayer);
+		auto* nextLayer = dynamic_cast<pcpp::PayloadLayer*>(rapidLayer->getNextLayer());
+		PTF_ASSERT_NOT_NULL(nextLayer);
+		PTF_ASSERT_EQUAL(static_cast<const void*>(nextLayer->getData()),
+		                 static_cast<const void*>(rapidLayer->getLayerPayload()));
+		PTF_ASSERT_EQUAL(nextLayer->getDataLen(), sizeof(trailingBytes));
+		PTF_ASSERT_BUF_COMPARE(nextLayer->getData(), trailingBytes, sizeof(trailingBytes));
 	}
 }  // RapidStpParsingTests
 
