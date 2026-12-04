@@ -203,7 +203,7 @@ namespace pcpp
 	{
 		if (m_DataLen > sizeof(stp_tcn_bpdu))
 		{
-			constructNextLayer<PayloadLayer>(m_Data, m_DataLen - sizeof(stp_tcn_bpdu));
+			constructNextLayer<PayloadLayer>(m_Data + sizeof(stp_tcn_bpdu), m_DataLen - sizeof(stp_tcn_bpdu));
 		}
 	}
 
@@ -350,7 +350,7 @@ namespace pcpp
 	{
 		if (m_DataLen > sizeof(stp_conf_bpdu))
 		{
-			constructNextLayer<PayloadLayer>(m_Data, m_DataLen - sizeof(stp_conf_bpdu));
+			constructNextLayer<PayloadLayer>(m_Data + sizeof(stp_conf_bpdu), m_DataLen - sizeof(stp_conf_bpdu));
 		}
 	}
 
@@ -367,7 +367,7 @@ namespace pcpp
 	{
 		if (m_DataLen > sizeof(rstp_conf_bpdu))
 		{
-			constructNextLayer<PayloadLayer>(m_Data, m_DataLen - sizeof(rstp_conf_bpdu));
+			constructNextLayer<PayloadLayer>(m_Data + sizeof(rstp_conf_bpdu), m_DataLen - sizeof(rstp_conf_bpdu));
 		}
 	}
 
