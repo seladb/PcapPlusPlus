@@ -25,6 +25,41 @@
 
 using pcpp_tests::utils::createPacketFromHexResource;
 
+namespace
+{
+	/// Counts the error logs emitted while it is alive, instead of printing them.
+	class ErrorLogCounter
+	{
+	public:
+		ErrorLogCounter()
+		{
+			pcpp::Logger::getInstance().setLogPrinter(
+			    [this](pcpp::LogLevel logLevel, const std::string&, const std::string&, const std::string&, const int) {
+				    if (logLevel == pcpp::LogLevel::Error)
+				    {
+					    ++m_Count;
+				    }
+			    });
+		}
+
+		~ErrorLogCounter()
+		{
+			pcpp::Logger::getInstance().resetLogPrinter();
+		}
+
+		ErrorLogCounter(const ErrorLogCounter&) = delete;
+		ErrorLogCounter& operator=(const ErrorLogCounter&) = delete;
+
+		int getCount() const
+		{
+			return m_Count;
+		}
+
+	private:
+		int m_Count = 0;
+	};
+}  // namespace
+
 PTF_TEST_CASE(InsertDataToPacket)
 {
 	// Creating a packet
@@ -1164,6 +1199,39 @@ PTF_TEST_CASE(PacketParseLayerLimitTest)
 	auto rawPacket1 = createPacketFromHexResource("PacketExamples/TcpPacketWithOptions3.dat");
 	pcpp::Packet packet1(rawPacket1.get(), pcpp::OsiModelTransportLayer);
 	PTF_ASSERT_EQUAL(packet1.getLastLayer()->getOsiModelLayer(), pcpp::OsiModelTransportLayer);
+}
+
+PTF_TEST_CASE(PacketParseLayerLimitNoExtraLayerTest)
+{
+	// DnsLayer logs an error when it parses the resources of this malformed packet,
+	// so the number of error logs tells whether a DnsLayer was constructed.
+
+	// Full parse: the DnsLayer is constructed and logs the error.
+	{
+		auto rawPacket = createPacketFromHexResource("PacketExamples/DnsTooManyResources.dat");
+		ErrorLogCounter errorLogCounter;
+		pcpp::Packet packet(rawPacket.get());
+		auto* dnsLayer = packet.getLayerOfType<pcpp::DnsLayer>();
+		PTF_ASSERT_NOT_NULL(dnsLayer);
+		PTF_ASSERT_EQUAL(errorLogCounter.getCount(), 1);
+
+		// The static OSI model layer, which the parser uses before the construction, must match the virtual method.
+		PTF_ASSERT_EQUAL(dnsLayer->getOsiModelLayer(), pcpp::DnsLayer::StaticOsiModelLayer, enum);
+	}
+
+	// Parse limited to the transport layer: no DnsLayer may be constructed.
+	{
+		auto rawPacket = createPacketFromHexResource("PacketExamples/DnsTooManyResources.dat");
+		ErrorLogCounter errorLogCounter;
+		pcpp::Packet packet(rawPacket.get(), pcpp::OsiModelTransportLayer);
+		PTF_ASSERT_EQUAL(packet.getLastLayer()->getProtocol(), pcpp::UDP, enum);
+		PTF_ASSERT_EQUAL(errorLogCounter.getCount(), 0);
+
+		// An incremental parse without a limit continues from the UDP layer and constructs the DnsLayer.
+		packet.parsePacket(pcpp::PacketParseOptions{});
+		PTF_ASSERT_NOT_NULL(packet.getLayerOfType<pcpp::DnsLayer>());
+		PTF_ASSERT_EQUAL(errorLogCounter.getCount(), 1);
+	}
 }
 
 PTF_TEST_CASE(PacketParseMultiLayerTest)
