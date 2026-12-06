@@ -2,9 +2,13 @@
 
 #include "Layer.h"
 #include "PointerVector.h"
+#include <algorithm>
+#include <initializer_list>
+#include <iterator>
 #include <memory>
 #include <ostream>
 #include <unordered_map>
+#include <vector>
 
 /// @file
 
@@ -524,31 +528,219 @@ namespace pcpp
 				return result;
 			}
 
-			/// @struct MessageObject
-			/// Fields describing one element of the Messages array
-			struct MessageObject : ObjectFieldDescriptor<MessageObject>
+			/// @struct MessageFields
+			/// Fields common to all Postgres messages.
+			struct MessageFields
 			{
-				using ObjectFieldDescriptor::ObjectFieldDescriptor;
-
-				/// @return All field descriptors for one message
+				/// @return The field descriptors common to all messages.
 				static std::vector<FieldDescriptor> all()
 				{
 					return { Type, Length };
 				}
 
-				/// @brief The message type as a string (e.g. "Backend_AuthenticationOk"), written as a string
+				/// @brief The message type as a string (e.g. "Backend_AuthenticationOk")
 				static const FieldDescriptor Type;
-
-				/// @brief The message length in bytes, written as a number. For messages with a type byte this excludes
-				/// that byte; for messages without one (e.g. StartupMessage) it is the raw protocol length field value.
+				/// @brief The message length in bytes
 				static const FieldDescriptor Length;
+			};
+
+			/// @struct ParameterObject
+			/// A name/value parameter pair, used by StartupMessage parameters and ErrorResponse fields.
+			struct ParameterObject : ObjectFieldDescriptor<ParameterObject>
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a parameter pair.
+				static std::vector<FieldDescriptor> all()
+				{
+					return { Name, Value };
+				}
+
+				static const FieldDescriptor Name;
+				static const FieldDescriptor Value;
+			};
+
+			/// @struct ColumnInfoObject
+			/// A column metadata entry of a RowDescription message.
+			struct ColumnInfoObject : ObjectFieldDescriptor<ColumnInfoObject>
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a column metadata entry.
+				static std::vector<FieldDescriptor> all()
+				{
+					return { Name, TableOID, ColumnIndex, TypeOID, TypeSize, TypeModifier, Format };
+				}
+
+				static const FieldDescriptor Name;
+				static const FieldDescriptor TableOID;
+				static const FieldDescriptor ColumnIndex;
+				static const FieldDescriptor TypeOID;
+				static const FieldDescriptor TypeSize;
+				static const FieldDescriptor TypeModifier;
+				static const FieldDescriptor Format;
+			};
+
+			/// @struct ColumnDataObject
+			/// A column value of a DataRow message.
+			struct ColumnDataObject : ObjectFieldDescriptor<ColumnDataObject>
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a column value.
+				static std::vector<FieldDescriptor> all()
+				{
+					return { IsNull, Value };
+				}
+
+				static const FieldDescriptor IsNull;
+				static const FieldDescriptor Value;
+			};
+
+			/// @struct MessageObject
+			/// Fields of a message with no type-specific fields.
+			struct MessageObject : ObjectFieldDescriptor<MessageObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+			};
+
+			/// @struct StartupMessageObject
+			/// Fields of a frontend StartupMessage.
+			struct StartupMessageObject : ObjectFieldDescriptor<StartupMessageObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a startup message.
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					std::initializer_list<FieldDescriptor> extra{ ProtocolVersion, Parameters };
+					std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+					return result;
+				}
+
+				static const FieldDescriptor ProtocolVersion;
+				static const FieldDescriptor Parameters;
+			};
+
+			/// @struct ParameterStatusObject
+			/// Fields of a backend ParameterStatus message.
+			struct ParameterStatusObject : ObjectFieldDescriptor<ParameterStatusObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a parameter status message.
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					std::initializer_list<FieldDescriptor> extra{ ParameterName, ParameterValue };
+					std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+					return result;
+				}
+
+				static const FieldDescriptor ParameterName;
+				static const FieldDescriptor ParameterValue;
+			};
+
+			/// @struct QueryMessageObject
+			/// Fields of a frontend Query message.
+			struct QueryMessageObject : ObjectFieldDescriptor<QueryMessageObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a query message.
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					std::initializer_list<FieldDescriptor> extra{ Query };
+					std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+					return result;
+				}
+
+				static const FieldDescriptor Query;
+			};
+
+			/// @struct RowDescriptionObject
+			/// Fields of a backend RowDescription message.
+			struct RowDescriptionObject : ObjectFieldDescriptor<RowDescriptionObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a row description message.
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					std::initializer_list<FieldDescriptor> extra{ Columns };
+					std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+					return result;
+				}
+
+				static const FieldDescriptor Columns;
+			};
+
+			/// @struct DataRowObject
+			/// Fields of a backend DataRow message.
+			struct DataRowObject : ObjectFieldDescriptor<DataRowObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a data row message.
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					std::initializer_list<FieldDescriptor> extra{ Columns };
+					std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+					return result;
+				}
+
+				static const FieldDescriptor Columns;
+			};
+
+			/// @struct ErrorResponseObject
+			/// Fields of a backend ErrorResponse message.
+			struct ErrorResponseObject : ObjectFieldDescriptor<ErrorResponseObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for an error response message.
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					std::initializer_list<FieldDescriptor> extra{ Fields };
+					std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+					return result;
+				}
+
+				static const FieldDescriptor Fields;
 			};
 
 			/// @brief The message origin ("Frontend" or "Backend"), written as a string
 			static const FieldDescriptor MessageOrigin;
 
-			/// @brief PostgreSQL messages as an array of {type, length} objects
+			/// @brief PostgreSQL messages in wire order
 			static const FieldDescriptor Messages;
+
+			/// @brief Array element for a message with no type-specific fields
+			static const MessageObject Message;
+			/// @brief Array element for a frontend StartupMessage
+			static const StartupMessageObject StartupMessage;
+			/// @brief Array element for a backend ParameterStatus message
+			static const ParameterStatusObject ParameterStatus;
+			/// @brief Array element for a frontend Query message
+			static const QueryMessageObject QueryMessage;
+			/// @brief Array element for a backend RowDescription message
+			static const RowDescriptionObject RowDescription;
+			/// @brief Array element for a backend DataRow message
+			static const DataRowObject DataRow;
+			/// @brief Array element for a backend ErrorResponse message
+			static const ErrorResponseObject ErrorResponse;
+
+			/// @brief Array element for a name/value parameter pair
+			static const ParameterObject Parameter;
+			/// @brief Array element for a column metadata entry
+			static const ColumnInfoObject ColumnInfo;
+			/// @brief Array element for a column value
+			static const ColumnDataObject ColumnData;
 
 			// cppcheck-suppress duplInheritedMember
 			/// Maximum field ID used by the layer.

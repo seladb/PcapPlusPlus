@@ -458,6 +458,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(CryptoKeyInvalidDataTest, "crypto");
 
 	PTF_RUN_TEST(PostgresLayerParsingTest, "postgres");
+	PTF_RUN_TEST(PostgresLayerSerializationTest, "postgres");
 	PTF_RUN_TEST(PostgresMessageParsingTest, "postgres");
 	PTF_RUN_TEST(PostgresInvalidDataTest, "postgres");
 

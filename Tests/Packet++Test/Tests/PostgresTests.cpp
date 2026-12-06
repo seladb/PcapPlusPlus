@@ -55,12 +55,18 @@ PTF_TEST_CASE(PostgresLayerParsingTest)
 			PTF_ASSERT_EQUAL(
 			    oss.str(),
 			    R"json({"protocolName":"Postgres","protocolId":62,"length":319,"messageOrigin":"Backend","messages":[)json"
-			    R"json({"type":"Backend_AuthenticationOk","length":8},{"type":"Backend_ParameterStatus","length":26},)json"
-			    R"json({"type":"Backend_ParameterStatus","length":25},{"type":"Backend_ParameterStatus","length":23},)json"
-			    R"json({"type":"Backend_ParameterStatus","length":25},{"type":"Backend_ParameterStatus","length":27},)json"
-			    R"json({"type":"Backend_ParameterStatus","length":21},{"type":"Backend_ParameterStatus","length":25},)json"
-			    R"json({"type":"Backend_ParameterStatus","length":24},{"type":"Backend_ParameterStatus","length":33},)json"
-			    R"json({"type":"Backend_ParameterStatus","length":35},{"type":"Backend_ParameterStatus","length":16},)json"
+			    R"json({"type":"Backend_AuthenticationOk","length":8},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":26,"parameterName":"application_name","parameterValue":"psql"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":25,"parameterName":"client_encoding","parameterValue":"UTF8"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":23,"parameterName":"DateStyle","parameterValue":"ISO, DMY"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":25,"parameterName":"integer_datetimes","parameterValue":"on"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":27,"parameterName":"IntervalStyle","parameterValue":"postgres"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":21,"parameterName":"is_superuser","parameterValue":"off"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":25,"parameterName":"server_encoding","parameterValue":"UTF8"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":24,"parameterName":"server_version","parameterValue":"10.6"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":33,"parameterName":"session_authorization","parameterValue":"reader"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":35,"parameterName":"standard_conforming_strings","parameterValue":"on"},)json"
+			    R"json({"type":"Backend_ParameterStatus","length":16,"parameterName":"TimeZone","parameterValue":"GB"},)json"
 			    R"json({"type":"Backend_BackendKeyData","length":12},{"type":"Backend_ReadyForQuery","length":5}]})json");
 		}
 	}
@@ -91,8 +97,99 @@ PTF_TEST_CASE(PostgresLayerParsingTest)
 			PTF_ASSERT_EQUAL(
 			    oss.str(),
 			    R"json({"protocolName":"Postgres","protocolId":62,"length":85,"messageOrigin":"Frontend","messages":[)json"
-			    R"json({"type":"Frontend_StartupMessage","length":85}]})json");
+			    R"json({"type":"Frontend_StartupMessage","length":85,"protocolVersion":768,"parameters":[)json"
+			    R"json({"name":"application_name","value":"psql"},)json"
+			    R"json({"name":"client_encoding","value":"UTF8"},)json"
+			    R"json({"name":"database","value":"pfmegrnargs"},)json"
+			    R"json({"name":"user","value":"reader"}]}]})json");
 		}
+	}
+}
+
+PTF_TEST_CASE(PostgresLayerSerializationTest)
+{
+	{
+		std::vector<uint8_t> errorData = {
+			0x45,                                            // message type 'E'
+			0x00, 0x00, 0x00, 0x13,                          // length (19)
+			0x53, 'E',  'R',  'R',  'O',  'R',  0x00,        // S: "ERROR"
+			0x43, '2',  '3',  '5',  '0',  '2',  0x00,        // C: "23502"
+			0x00                                             // terminator
+		};
+		std::vector<uint8_t> rowDescData = {
+			0x54,                       // message type 'T'
+			0x00, 0x00, 0x00, 0x1B,     // length (27)
+			0x00, 0x01,                 // one column
+			0x69, 0x64, 0x00,           // "id"
+			0x03, 0x2E, 0x96, 0xAE,     // table OID
+			0x00, 0x01,                 // column index
+			0x00, 0x00, 0x00, 0x14,     // type OID
+			0x00, 0x08,                 // type size
+			0xFF, 0xFF, 0xFF, 0xFF,     // type modifier (-1)
+			0x00, 0x00                  // text format
+		};
+		std::vector<uint8_t> dataRowData = {
+			0x44,                          // message type 'D'
+			0x00, 0x00, 0x00, 0x17,        // length (23)
+			0x00, 0x03,                    // three columns
+			0xFF, 0xFF, 0xFF, 0xFF,        // NULL
+			0x00, 0x00, 0x00, 0x05,        // length (5)
+			0x48, 0x65, 0x6C, 0x6C, 0x6F,  // "Hello"
+			0xFF, 0xFF, 0xFF, 0xFF         // NULL
+		};
+		std::vector<uint8_t> authOkData = {
+			0x52, 0x00, 0x00, 0x00, 0x08,  // message type 'R' + length
+			0x00, 0x00, 0x00, 0x00         // auth type 0
+		};
+
+		std::vector<uint8_t> backendData;
+		const auto appendData = [&backendData](const std::vector<uint8_t>& data) {
+			backendData.insert(backendData.end(), data.begin(), data.end());
+		};
+		appendData(errorData);
+		appendData(rowDescData);
+		appendData(dataRowData);
+		appendData(authOkData);
+
+		auto* layerData = new uint8_t[backendData.size()];
+		std::copy(backendData.begin(), backendData.end(), layerData);
+		std::unique_ptr<pcpp::PostgresLayer> layer(
+		    pcpp::PostgresLayer::parsePostgresBackendMessages(layerData, backendData.size(), nullptr, nullptr));
+		PTF_ASSERT_NOT_NULL(layer);
+
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		layer->serialize(serializer);
+		const auto output = oss.str();
+
+		PTF_ASSERT_CONTAINS(output,
+		                    R"json({"type":"Backend_ErrorResponse","length":19,"fields":[{"name":"C","value":"23502"},{"name":"S","value":"ERROR"}])json");
+		PTF_ASSERT_CONTAINS(output,
+		                    R"json({"type":"Backend_RowDescription","length":27,"columns":[{"name":"id","tableOID":53384878,"columnIndex":1,"typeOID":20,"typeSize":8,"typeModifier":-1,"format":"Text"}])json");
+		PTF_ASSERT_CONTAINS(output,
+		                    R"json({"type":"Backend_DataRow","length":23,"columns":[{"isNull":true,"value":""},{"isNull":false,"value":"48656c6c6f"},{"isNull":true,"value":""}])json");
+		PTF_ASSERT_CONTAINS(output, R"json({"type":"Backend_AuthenticationOk","length":8})json");
+	}
+
+	{
+		std::vector<uint8_t> queryData = {
+			0x51,                                            // message type 'Q'
+			0x00, 0x00, 0x00, 0x18,                          // length (24)
+			0x73, 0x65, 0x6c, 0x65, 0x63, 0x74, 0x20, 0x2a,  // "select * from blog;"
+			0x20, 0x66, 0x72, 0x6f, 0x6d, 0x20, 0x62, 0x6c, 0x6f, 0x67, 0x3b, 0x00
+		};
+
+		auto* layerData = new uint8_t[queryData.size()];
+		std::copy(queryData.begin(), queryData.end(), layerData);
+		std::unique_ptr<pcpp::PostgresLayer> layer(
+		    pcpp::PostgresLayer::parsePostgresFrontendMessages(layerData, queryData.size(), nullptr, nullptr));
+		PTF_ASSERT_NOT_NULL(layer);
+
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		layer->serialize(serializer);
+		PTF_ASSERT_CONTAINS(oss.str(),
+		                    R"json({"type":"Frontend_Query","length":24,"query":"select * from blog;"})json");
 	}
 }
 
