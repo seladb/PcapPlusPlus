@@ -49,7 +49,7 @@ namespace pcpp
 
 	/// @endcond
 
-	PfRingDeviceList::PfRingDeviceList() : m_PfRingVersion()
+	PfRingDeviceList::PfRingDeviceList()
 	{
 		bool moduleLoaded = false;
 		try
