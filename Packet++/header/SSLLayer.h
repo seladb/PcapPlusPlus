@@ -4,6 +4,10 @@
 #include "Layer.h"
 #include "SSLCommon.h"
 #include "SSLHandshake.h"
+#include <algorithm>
+#include <initializer_list>
+#include <iterator>
+#include <vector>
 
 #ifdef __GNUC__
 #	pragma GCC diagnostic push
@@ -248,10 +252,37 @@ namespace pcpp
 			return OsiModelPresentationLayer;
 		}
 
+		/// @struct SerializedFields
+		/// Fields written by SSLLayer's serializeLayer(), in addition to Layer::SerializedFields. These fields are
+		/// common to all SSL/TLS record layers.
+		struct SerializedFields : Layer::SerializedFields
+		{
+			/// @return All field descriptors for SSLLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = Layer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ RecordType, RecordVersion };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief The record type, one of: "ChangeCipherSpec", "Alert", "Handshake", "ApplicationData"
+			static const FieldDescriptor RecordType;
+
+			/// @brief The record SSL/TLS version as a string, e.g. "TLS 1.2"
+			static const FieldDescriptor RecordVersion;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = Layer::SerializedFields::MaxID + 2;
+		};
+
 	protected:
 		SSLLayer(uint8_t* data, size_t dataLen, Layer* prevLayer, Packet* packet)
 		    : Layer(data, dataLen, prevLayer, packet, SSL)
 		{}
+
+		void serializeLayer(ObjectScope& serializer) const override;
 
 	};  // class SSLLayer
 
@@ -345,6 +376,290 @@ namespace pcpp
 		void computeCalculateFields() override
 		{}
 
+		/// @struct SerializedFields
+		/// Fields written by SSLHandshakeLayer's serializeLayer(), in addition to SSLLayer::SerializedFields.
+		struct SerializedFields : SSLLayer::SerializedFields
+		{
+			/// @return All field descriptors for SSLHandshakeLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = SSLLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ Messages };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @struct MessageFields
+			/// Fields common to all handshake messages
+			struct MessageFields
+			{
+				/// @return The field descriptors common to all handshake messages
+				static std::vector<FieldDescriptor> all()
+				{
+					return { Type, MessageLength, IsComplete };
+				}
+
+				/// @brief The handshake message type, one of: "HelloRequest", "ClientHello", "ServerHello",
+				/// "NewSessionTicket", "EndOfEarlyData", "EncryptedExtensions", "Certificate", "ServerKeyExchange",
+				/// "CertificateRequest", "ServerHelloDone", "CertificateVerify", "ClientKeyExchange", "Finished",
+				/// "KeyUpdate". "Unknown" for unknown or encrypted messages
+				static const FieldDescriptor Type;
+				/// @brief The handshake message length in bytes (only the part that exists in the current packet)
+				static const FieldDescriptor MessageLength;
+				/// @brief Whether the entire handshake message exists in the current packet
+				static const FieldDescriptor IsComplete;
+			};
+
+			/// @struct ExtensionFields
+			/// Fields common to all hello message extensions
+			struct ExtensionFields
+			{
+				/// @return The field descriptors common to all extensions
+				static std::vector<FieldDescriptor> all()
+				{
+					return { Type, Length };
+				}
+
+				/// @brief The extension type name, in PascalCase, as registered by IANA, e.g. "ServerName". Unknown
+				/// extension types are written as "Unknown (0x<type>)", e.g. "Unknown (0x1a1a)"
+				static const FieldDescriptor Type;
+				/// @brief The extension data length in bytes (not including the type and length fields)
+				static const FieldDescriptor Length;
+			};
+
+			/// @struct ExtensionObject
+			/// Fields of an extension with no type-specific fields
+			struct ExtensionObject : ObjectFieldDescriptor<ExtensionObject>, ExtensionFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+			};
+
+			/// @struct ServerNameIndicationExtensionObject
+			/// Fields of a server name indication extension
+			struct ServerNameIndicationExtensionObject : ObjectFieldDescriptor<ServerNameIndicationExtensionObject>,
+			                                             ExtensionFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a server name indication extension
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = ExtensionFields::all();
+					result.push_back(HostName);
+					return result;
+				}
+
+				/// @brief The host name, e.g. "www.google.com"
+				static const FieldDescriptor HostName;
+			};
+
+			/// @struct SupportedVersionsExtensionObject
+			/// Fields of a supported versions extension
+			struct SupportedVersionsExtensionObject : ObjectFieldDescriptor<SupportedVersionsExtensionObject>,
+			                                          ExtensionFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a supported versions extension
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = ExtensionFields::all();
+					result.push_back(SupportedVersions);
+					return result;
+				}
+
+				/// @brief Array of supported SSL/TLS versions as strings, e.g. "TLS 1.3"
+				static const FieldDescriptor SupportedVersions;
+				/// @brief A single supported version (used as the array item type)
+				static const FieldDescriptor SupportedVersion;
+			};
+
+			/// @struct SupportedGroupsExtensionObject
+			/// Fields of a supported groups extension
+			struct SupportedGroupsExtensionObject : ObjectFieldDescriptor<SupportedGroupsExtensionObject>,
+			                                        ExtensionFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a supported groups extension
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = ExtensionFields::all();
+					result.push_back(SupportedGroups);
+					return result;
+				}
+
+				/// @brief Array of supported groups (also known as "elliptic curves") as numbers, e.g. 29 for x25519
+				static const FieldDescriptor SupportedGroups;
+				/// @brief A single supported group (used as the array item type)
+				static const FieldDescriptor SupportedGroup;
+			};
+
+			/// @struct ECPointFormatExtensionObject
+			/// Fields of an EC point formats extension
+			struct ECPointFormatExtensionObject : ObjectFieldDescriptor<ECPointFormatExtensionObject>, ExtensionFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for an EC point formats extension
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = ExtensionFields::all();
+					result.push_back(ECPointFormats);
+					return result;
+				}
+
+				/// @brief Array of EC point formats as numbers, e.g. 0 for uncompressed
+				static const FieldDescriptor ECPointFormats;
+				/// @brief A single EC point format (used as the array item type)
+				static const FieldDescriptor ECPointFormat;
+			};
+
+			/// @struct MessageObject
+			/// Fields of a handshake message with no type-specific fields (all messages except client-hello,
+			/// server-hello, certificate and certificate-request)
+			struct MessageObject : ObjectFieldDescriptor<MessageObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+			};
+
+			/// @struct ClientHelloMessageObject
+			/// Fields of a client-hello message
+			struct ClientHelloMessageObject : ObjectFieldDescriptor<ClientHelloMessageObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a client-hello message
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					std::initializer_list<FieldDescriptor> extra{ HandshakeVersion, SessionId, CipherSuites,
+						                                          CompressionMethod, Extensions };
+					std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+					return result;
+				}
+
+				/// @brief The handshake SSL/TLS version as a string, e.g. "TLS 1.2"
+				static const FieldDescriptor HandshakeVersion;
+				/// @brief The session ID as a hex string. Empty if there is no session ID
+				static const FieldDescriptor SessionId;
+				/// @brief Array of offered cipher-suite names, e.g. "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256". Unknown
+				/// cipher-suite IDs are written as "Unknown (0x<id>)", e.g. "Unknown (0x1a1a)"
+				static const FieldDescriptor CipherSuites;
+				/// @brief The compression method value
+				static const FieldDescriptor CompressionMethod;
+				/// @brief Array of extensions; each element is described by one of the extension objects, according to
+				/// the extension type
+				static const FieldDescriptor Extensions;
+			};
+
+			/// @struct ServerHelloMessageObject
+			/// Fields of a server-hello message
+			struct ServerHelloMessageObject : ObjectFieldDescriptor<ServerHelloMessageObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a server-hello message
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					std::initializer_list<FieldDescriptor> extra{ HandshakeVersion, SessionId, CipherSuite,
+						                                          CompressionMethod, Extensions };
+					std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+					return result;
+				}
+
+				/// @brief The handshake SSL/TLS version as a string, e.g. "TLS 1.3". For TLS 1.3 the version is taken
+				/// from the supported versions extension (see SSLServerHelloMessage#getHandshakeVersion())
+				static const FieldDescriptor HandshakeVersion;
+				/// @brief The session ID as a hex string. Empty if there is no session ID
+				static const FieldDescriptor SessionId;
+				/// @brief The selected cipher-suite name, e.g. "TLS_AES_256_GCM_SHA384". Unknown cipher-suite IDs are
+				/// written as "Unknown (0x<id>)". Null if the cipher-suite couldn't be parsed
+				static const FieldDescriptor CipherSuite;
+				/// @brief The compression method value
+				static const FieldDescriptor CompressionMethod;
+				/// @brief Array of extensions; each element is described by one of the extension objects, according to
+				/// the extension type
+				static const FieldDescriptor Extensions;
+			};
+
+			/// @struct CertificateMessageObject
+			/// Fields of a certificate message
+			struct CertificateMessageObject : ObjectFieldDescriptor<CertificateMessageObject>, MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a certificate message
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					result.push_back(NumOfCertificates);
+					return result;
+				}
+
+				/// @brief The number of certificates that exist in the current packet
+				static const FieldDescriptor NumOfCertificates;
+			};
+
+			/// @struct CertificateRequestMessageObject
+			/// Fields of a certificate-request message
+			struct CertificateRequestMessageObject : ObjectFieldDescriptor<CertificateRequestMessageObject>,
+			                                         MessageFields
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a certificate-request message
+				static std::vector<FieldDescriptor> all()
+				{
+					auto result = MessageFields::all();
+					result.push_back(CertificateTypes);
+					return result;
+				}
+
+				/// @brief Array of client certificate types, in PascalCase, as registered by IANA, e.g. "RsaSign",
+				/// "EcdsaSign". "Unknown" for unknown certificate types
+				static const FieldDescriptor CertificateTypes;
+				/// @brief A single client certificate type (used as the array item type)
+				static const FieldDescriptor CertificateType;
+			};
+
+			/// @brief Handshake messages in wire order. Each element is described by one of the message objects
+			/// below, according to the message type
+			static const FieldDescriptor Messages;
+
+			/// @brief Array element for a message with no type-specific fields
+			static const MessageObject Message;
+			/// @brief Array element for a client-hello message
+			static const ClientHelloMessageObject ClientHelloMessage;
+			/// @brief Array element for a server-hello message
+			static const ServerHelloMessageObject ServerHelloMessage;
+			/// @brief Array element for a certificate message
+			static const CertificateMessageObject CertificateMessage;
+			/// @brief Array element for a certificate-request message
+			static const CertificateRequestMessageObject CertificateRequestMessage;
+			/// @brief Array element for a cipher-suite name in the client-hello CipherSuites array
+			static const FieldDescriptor CipherSuite;
+			/// @brief Array element for an extension with no type-specific fields, in the client-hello and
+			/// server-hello Extensions arrays
+			static const ExtensionObject Extension;
+			/// @brief Array element for a server name indication extension
+			static const ServerNameIndicationExtensionObject ServerNameIndicationExtension;
+			/// @brief Array element for a supported versions extension
+			static const SupportedVersionsExtensionObject SupportedVersionsExtension;
+			/// @brief Array element for a supported groups extension
+			static const SupportedGroupsExtensionObject SupportedGroupsExtension;
+			/// @brief Array element for an EC point formats extension
+			static const ECPointFormatExtensionObject ECPointFormatExtension;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = SSLLayer::SerializedFields::MaxID + 1;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
+
 	private:
 		PointerVector<SSLHandshakeMessage> m_MessageList;
 	};  // class SSLHandshakeLayer
@@ -398,7 +713,7 @@ namespace pcpp
 
 		/// @return SSL/TLS alert description. Will return ::SSL_ALERT_ENCRYPTED if alert is encrypted or if the record
 		/// is too short to hold the alert description
-		SSLAlertDescription getAlertDescription();
+		SSLAlertDescription getAlertDescription() const;
 
 		// implement abstract methods
 
@@ -407,6 +722,35 @@ namespace pcpp
 		/// There are no calculated fields for this layer
 		void computeCalculateFields() override
 		{}
+
+		/// @struct SerializedFields
+		/// Fields written by SSLAlertLayer's serializeLayer(), in addition to SSLLayer::SerializedFields.
+		struct SerializedFields : SSLLayer::SerializedFields
+		{
+			/// @return All field descriptors for SSLAlertLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = SSLLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ AlertLevel, AlertDescription };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief The alert level, one of: "Warning", "Fatal", "Encrypted"
+			static const FieldDescriptor AlertLevel;
+
+			/// @brief The alert description, in PascalCase, as registered by IANA, e.g. "HandshakeFailure".
+			/// "Encrypted" if the alert is encrypted or its description is unknown (see
+			/// SSLAlertLayer#getAlertDescription())
+			static const FieldDescriptor AlertDescription;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = SSLLayer::SerializedFields::MaxID + 2;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};  // class SSLAlertLayer
 
 	/// @class SSLApplicationDataLayer
