@@ -752,11 +752,9 @@ namespace pcpp
 		return rawValue;
 	}
 
-	Asn1BooleanRecord::Asn1BooleanRecord(bool value) : Asn1PrimitiveRecord(Asn1UniversalTagType::Boolean)
+	Asn1BooleanRecord::Asn1BooleanRecord(bool value) : Asn1PrimitiveRecord(Asn1UniversalTagType::Boolean, 1, 3)
 	{
 		m_Value = value;
-		m_ValueLength = 1;
-		m_TotalLength = 3;
 	}
 
 	void Asn1BooleanRecord::decodeValue(uint8_t const* data) const
@@ -780,11 +778,8 @@ namespace pcpp
 		return { Asn1Record::toStringList().front() + ", Value: " + (getValue() ? "true" : "false") };
 	}
 
-	Asn1NullRecord::Asn1NullRecord() : Asn1PrimitiveRecord(Asn1UniversalTagType::Null)
-	{
-		m_ValueLength = 0;
-		m_TotalLength = 2;
-	}
+	Asn1NullRecord::Asn1NullRecord() : Asn1PrimitiveRecord(Asn1UniversalTagType::Null, 0, 2)
+	{}
 
 	Asn1ObjectIdentifier::Asn1ObjectIdentifier(const uint8_t* data, size_t dataLen)
 	{
