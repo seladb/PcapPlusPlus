@@ -298,11 +298,11 @@ PTF_TEST_CASE(SomeIpSdCreationTest)
 
 	// OfferService (Entry: OfferService, Option: IPv4Endpoint)
 	pcpp::SomeIpSdLayer someIpSdLayer(0xffff, 0x8100, 0, 0x2, 0x1, pcpp::SomeIpLayer::MsgType::NOTIFICATION, 0, 0xc0);
-	auto pEntry = std::make_unique<pcpp::SomeIpSdEntry>(
-	    pcpp::SomeIpSdEntry::EntryType::OfferService, 0xd05f, 2, 1, 3, 0);
-	auto pOption = std::make_unique<pcpp::SomeIpSdIPv4Option>(
-	    pcpp::SomeIpSdIPv4Option::IPv4OptionType::IPv4Endpoint,
-	    pcpp::IPv4Address("160.48.199.28"), 30502, pcpp::SomeIpSdProtocolType::SD_UDP);
+	auto pEntry =
+	    std::make_unique<pcpp::SomeIpSdEntry>(pcpp::SomeIpSdEntry::EntryType::OfferService, 0xd05f, 2, 1, 3, 0);
+	auto pOption = std::make_unique<pcpp::SomeIpSdIPv4Option>(pcpp::SomeIpSdIPv4Option::IPv4OptionType::IPv4Endpoint,
+	                                                          pcpp::IPv4Address("160.48.199.28"), 30502,
+	                                                          pcpp::SomeIpSdProtocolType::SD_UDP);
 	auto offsetEntry = someIpSdLayer.addEntry(*pEntry);
 	someIpSdLayer.addOptionTo(offsetEntry, *pOption);
 
@@ -315,13 +315,13 @@ PTF_TEST_CASE(SomeIpSdCreationTest)
 
 	// Subscribe (Entry: 2xSubscribeEventgroup, Option: IPv4Endpoint)
 	pcpp::SomeIpSdLayer someIpSdLayer2(0xffff, 0x8100, 0, 0x3, 0x1, pcpp::SomeIpLayer::MsgType::NOTIFICATION, 0, 0xc0);
-	auto pEntry2_1 = std::make_unique<pcpp::SomeIpSdEntry>(
-	    pcpp::SomeIpSdEntry::EntryType::SubscribeEventgroup, 0xd063, 1, 1, 3, 0, 1);
-	auto pEntry2_2 = std::make_unique<pcpp::SomeIpSdEntry>(
-	    pcpp::SomeIpSdEntry::EntryType::SubscribeEventgroup, 0xd066, 1, 1, 3, 0, 1);
-	auto pOption2 = std::make_unique<pcpp::SomeIpSdIPv4Option>(
-	    pcpp::SomeIpSdIPv4Option::IPv4OptionType::IPv4Endpoint,
-	    pcpp::IPv4Address("160.48.199.101"), 58358, pcpp::SomeIpSdProtocolType::SD_UDP);
+	auto pEntry2_1 = std::make_unique<pcpp::SomeIpSdEntry>(pcpp::SomeIpSdEntry::EntryType::SubscribeEventgroup, 0xd063,
+	                                                       1, 1, 3, 0, 1);
+	auto pEntry2_2 = std::make_unique<pcpp::SomeIpSdEntry>(pcpp::SomeIpSdEntry::EntryType::SubscribeEventgroup, 0xd066,
+	                                                       1, 1, 3, 0, 1);
+	auto pOption2 = std::make_unique<pcpp::SomeIpSdIPv4Option>(pcpp::SomeIpSdIPv4Option::IPv4OptionType::IPv4Endpoint,
+	                                                           pcpp::IPv4Address("160.48.199.101"), 58358,
+	                                                           pcpp::SomeIpSdProtocolType::SD_UDP);
 	auto offsetEntry2_1 = someIpSdLayer2.addEntry(*pEntry2_1);
 	someIpSdLayer2.addOptionTo(offsetEntry2_1, *pOption2);
 	auto offsetEntry2_2 = someIpSdLayer2.addEntry(*pEntry2_2);

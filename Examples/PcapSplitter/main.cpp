@@ -418,7 +418,8 @@ int main(int argc, char* argv[])
 			else
 			{
 				// if reader is pcap, create a pcap writer
-				outputFiles[fileNum] = std::make_unique<pcpp::PcapFileWriterDevice>(fileName, rawPacket.getLinkLayerType());
+				outputFiles[fileNum] =
+				    std::make_unique<pcpp::PcapFileWriterDevice>(fileName, rawPacket.getLinkLayerType());
 			}
 
 			// open the writer
@@ -445,7 +446,8 @@ int main(int argc, char* argv[])
 			else
 			{
 				// if reader is pcap, create a pcap writer
-				outputFiles[fileNum] = std::make_unique<pcpp::PcapFileWriterDevice>(fileName, rawPacket.getLinkLayerType());
+				outputFiles[fileNum] =
+				    std::make_unique<pcpp::PcapFileWriterDevice>(fileName, rawPacket.getLinkLayerType());
 			}
 
 			// open the writer in __append__ mode
