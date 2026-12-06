@@ -334,7 +334,7 @@ namespace pcpp
 				}
 				case Asn1UniversalTagType::Null:
 				{
-					newRecord.reset(new Asn1NullRecord());
+					newRecord = std::make_unique<Asn1NullRecord>();
 					break;
 				}
 				case Asn1UniversalTagType::ObjectIdentifier:
