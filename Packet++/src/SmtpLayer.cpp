@@ -3,7 +3,6 @@
 #include "SmtpLayer.h"
 
 #include <algorithm>
-#include <iterator>
 
 namespace pcpp
 {
