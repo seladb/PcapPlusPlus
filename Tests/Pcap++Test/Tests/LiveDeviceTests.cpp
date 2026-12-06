@@ -961,7 +961,7 @@ PTF_TEST_CASE(TestMtuSize)
 		PTF_ASSERT_FALSE(liveDev->sendPacket(largePacket));
 
 		pcpp::RawPacket* rawLargePacketPtr = largePacket.getRawPacket();
-		pcpp::RawPacket& rawLargePacketRef = *rawLargePacketPtr;
+		const pcpp::RawPacket& rawLargePacketRef = *rawLargePacketPtr;
 		PTF_ASSERT_FALSE(liveDev->sendPacket(rawLargePacketRef, true));
 		PTF_ASSERT_FALSE(liveDev->sendPacket(rawLargePacketPtr->getRawData(), rawLargePacketPtr->getRawDataLen(), true,
 		                                     pcpp::LINKTYPE_ETHERNET));
@@ -991,7 +991,7 @@ PTF_TEST_CASE(TestRemoteCapture)
 	    pcpp::PcapRemoteDeviceList::getRemoteDeviceList(remoteDeviceIPAddr, remoteDevicePort);
 	PTF_ASSERT_NOT_NULL(remoteDevices);
 	for (pcpp::PcapRemoteDeviceList::RemoteDeviceListIterator remoteDevIter = remoteDevices->begin();
-	     remoteDevIter != remoteDevices->end(); remoteDevIter++)
+	     remoteDevIter != remoteDevices->end(); ++remoteDevIter)
 	{
 		PTF_ASSERT_FALSE((*remoteDevIter)->getName().empty());
 	}

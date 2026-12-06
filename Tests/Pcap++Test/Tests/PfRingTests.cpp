@@ -435,7 +435,7 @@ PTF_TEST_CASE(TestPfRingMultiThreadSomeCores)
 PTF_TEST_CASE(TestPfRingSendPacket)
 {
 #ifdef USE_PF_RING
-	pcpp::PfRingDeviceList& devList = pcpp::PfRingDeviceList::getInstance();
+	const pcpp::PfRingDeviceList& devList = pcpp::PfRingDeviceList::getInstance();
 	pcpp::PcapLiveDevice* pcapLiveDev =
 	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets);
 	PTF_ASSERT_NOT_NULL(pcapLiveDev);
@@ -500,7 +500,7 @@ PTF_TEST_CASE(TestPfRingSendPacket)
 PTF_TEST_CASE(TestPfRingSendPackets)
 {
 #ifdef USE_PF_RING
-	pcpp::PfRingDeviceList& devList = pcpp::PfRingDeviceList::getInstance();
+	const pcpp::PfRingDeviceList& devList = pcpp::PfRingDeviceList::getInstance();
 	pcpp::PcapLiveDevice* pcapLiveDev =
 	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets);
 	PTF_ASSERT_NOT_NULL(pcapLiveDev);
@@ -543,7 +543,7 @@ PTF_TEST_CASE(TestPfRingSendPackets)
 PTF_TEST_CASE(TestPfRingFilters)
 {
 #ifdef USE_PF_RING
-	pcpp::PfRingDeviceList& devList = pcpp::PfRingDeviceList::getInstance();
+	const pcpp::PfRingDeviceList& devList = pcpp::PfRingDeviceList::getInstance();
 	pcpp::PcapLiveDevice* pcapLiveDev =
 	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets);
 	PTF_ASSERT_NOT_NULL(pcapLiveDev);
