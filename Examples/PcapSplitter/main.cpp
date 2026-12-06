@@ -301,51 +301,51 @@ int main(int argc, char* argv[])
 	if (method == SPLIT_BY_FILE_SIZE)
 	{
 		uint64_t paramAsUint64 = (paramWasSet ? strtoull(param, nullptr, 10) : 0);
-		splitter.reset(new FileSizeSplitter(paramAsUint64));
+		splitter = std::make_unique<FileSizeSplitter>(paramAsUint64);
 	}
 	else if (method == SPLIT_BY_PACKET_COUNT)
 	{
 		int paramAsInt = (paramWasSet ? atoi(param) : 0);
-		splitter.reset(new PacketCountSplitter(paramAsInt));
+		splitter = std::make_unique<PacketCountSplitter>(paramAsInt);
 	}
 	else if (method == SPLIT_BY_IP_CLIENT)
 	{
 		int paramAsInt = (paramWasSet ? atoi(param) : SplitterWithMaxFiles::UNLIMITED_FILES_MAGIC_NUMBER);
-		splitter.reset(new ClientIPSplitter(paramAsInt));
+		splitter = std::make_unique<ClientIPSplitter>(paramAsInt);
 	}
 	else if (method == SPLIT_BY_IP_SERVER)
 	{
 		int paramAsInt = (paramWasSet ? atoi(param) : SplitterWithMaxFiles::UNLIMITED_FILES_MAGIC_NUMBER);
-		splitter.reset(new ServerIPSplitter(paramAsInt));
+		splitter = std::make_unique<ServerIPSplitter>(paramAsInt);
 	}
 	else if (method == SPLIT_BY_SERVER_PORT)
 	{
 		int paramAsInt = (paramWasSet ? atoi(param) : SplitterWithMaxFiles::UNLIMITED_FILES_MAGIC_NUMBER);
-		splitter.reset(new ServerPortSplitter(paramAsInt));
+		splitter = std::make_unique<ServerPortSplitter>(paramAsInt);
 	}
 	else if (method == SPLIT_BY_CLIENT_PORT)
 	{
 		int paramAsInt = (paramWasSet ? atoi(param) : SplitterWithMaxFiles::UNLIMITED_FILES_MAGIC_NUMBER);
-		splitter.reset(new ClientPortSplitter(paramAsInt));
+		splitter = std::make_unique<ClientPortSplitter>(paramAsInt);
 	}
 	else if (method == SPLIT_BY_2_TUPLE)
 	{
 		int paramAsInt = (paramWasSet ? atoi(param) : SplitterWithMaxFiles::UNLIMITED_FILES_MAGIC_NUMBER);
-		splitter.reset(new TwoTupleSplitter(paramAsInt));
+		splitter = std::make_unique<TwoTupleSplitter>(paramAsInt);
 	}
 	else if (method == SPLIT_BY_5_TUPLE)
 	{
 		int paramAsInt = (paramWasSet ? atoi(param) : SplitterWithMaxFiles::UNLIMITED_FILES_MAGIC_NUMBER);
-		splitter.reset(new FiveTupleSplitter(paramAsInt));
+		splitter = std::make_unique<FiveTupleSplitter>(paramAsInt);
 	}
 	else if (method == SPLIT_BY_BPF_FILTER)
 	{
-		splitter.reset(new BpfCriteriaSplitter(std::string(param)));
+		splitter = std::make_unique<BpfCriteriaSplitter>(std::string(param));
 	}
 	else if (method == SPLIT_BY_ROUND_ROBIN)
 	{
 		int paramAsInt = (paramWasSet ? atoi(param) : 0);
-		splitter.reset(new RoundRobinSplitter(paramAsInt));
+		splitter = std::make_unique<RoundRobinSplitter>(paramAsInt);
 	}
 	else
 	{
@@ -413,12 +413,12 @@ int main(int argc, char* argv[])
 			if (isReaderPcapng)
 			{
 				// if reader is pcapng, create a pcapng writer
-				outputFiles[fileNum].reset(new pcpp::PcapNgFileWriterDevice(fileName));
+				outputFiles[fileNum] = std::make_unique<pcpp::PcapNgFileWriterDevice>(fileName);
 			}
 			else
 			{
 				// if reader is pcap, create a pcap writer
-				outputFiles[fileNum].reset(new pcpp::PcapFileWriterDevice(fileName, rawPacket.getLinkLayerType()));
+				outputFiles[fileNum] = std::make_unique<pcpp::PcapFileWriterDevice>(fileName, rawPacket.getLinkLayerType());
 			}
 
 			// open the writer
@@ -440,12 +440,12 @@ int main(int argc, char* argv[])
 			if (isReaderPcapng)
 			{
 				// if reader is pcapng, create a pcapng writer
-				outputFiles[fileNum].reset(new pcpp::PcapNgFileWriterDevice(fileName));
+				outputFiles[fileNum] = std::make_unique<pcpp::PcapNgFileWriterDevice>(fileName);
 			}
 			else
 			{
 				// if reader is pcap, create a pcap writer
-				outputFiles[fileNum].reset(new pcpp::PcapFileWriterDevice(fileName, rawPacket.getLinkLayerType()));
+				outputFiles[fileNum] = std::make_unique<pcpp::PcapFileWriterDevice>(fileName, rawPacket.getLinkLayerType());
 			}
 
 			// open the writer in __append__ mode
