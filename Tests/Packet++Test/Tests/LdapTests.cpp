@@ -283,6 +283,33 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_VECTORS_EQUAL(bindResponseLayer->getServerSaslCredentials(), std::vector<uint8_t>());
 	}
 
+	// BindResponse whose operation record has no sub-records
+	{
+		// Ethernet / IPv4 / TCP port 389 carrying:
+		//   30 05           SEQUENCE
+		//     02 01 01        messageId = 1
+		//     61 00           [APPLICATION 1] BindResponse, no sub-records
+		// clang-format off
+		const std::vector<uint8_t> packetBuffer = {
+			0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55,
+			0x08, 0x00, 0x45, 0x00, 0x00, 0x2f, 0x00, 0x00, 0x00, 0x00, 0x40, 0x06,
+			0x66, 0xc7, 0x0a, 0x00, 0x00, 0x01, 0x0a, 0x00, 0x00, 0x02, 0x01, 0x85,
+			0x9c, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x00,
+			0x00, 0x00, 0xca, 0xae, 0x00, 0x00, 0x30, 0x05, 0x02, 0x01, 0x01, 0x61,
+			0x00
+		};
+		// clang-format on
+
+		auto rawPacket1 = pcpp_tests::utils::PacketFactory().createFromBufferNonOwning(packetBuffer);
+		pcpp::Packet bindResponsePacket(rawPacket1.get());
+
+		auto bindResponseLayer = bindResponsePacket.getLayerOfType<pcpp::LdapBindResponseLayer>();
+		PTF_ASSERT_NOT_NULL(bindResponseLayer);
+		PTF_ASSERT_EQUAL(bindResponseLayer->getMessageID(), 1);
+		PTF_ASSERT_EQUAL(bindResponseLayer->getLdapOperationType(), pcpp::LdapOperationType::BindResponse, enum);
+		PTF_ASSERT_TRUE(bindResponseLayer->getServerSaslCredentials().empty());
+	}
+
 	// UnbindRequest
 	{
 		auto rawPacket1 = createPacketFromHexResource("PacketExamples/ldap_unbind_request.dat");
