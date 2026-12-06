@@ -392,6 +392,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(SomeIpTpParsingTest, "someip");
 	PTF_RUN_TEST(SomeIpTpCreationTest, "someip");
 	PTF_RUN_TEST(SomeIpTpEditTest, "someip");
+	PTF_RUN_TEST(SomeIpTpTruncatedHeaderTest, "someip");
 
 	PTF_RUN_TEST(SomeIpSdParsingTest, "someipsd");
 	PTF_RUN_TEST(SomeIpSdCreationTest, "someipsd");

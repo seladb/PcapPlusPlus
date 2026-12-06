@@ -82,8 +82,12 @@ namespace pcpp
 		{
 			return new SomeIpSdLayer(data, dataLen, prevLayer, packet);
 		}
-		else if ((hdr->msgType & (uint8_t)SomeIpLayer::MsgType::TP_REQUEST) != 0)
+		else if ((hdr->msgType & (uint8_t)SomeIpLayer::MsgType::TP_REQUEST) != 0 &&
+		         length >= sizeof(SomeIpTpLayer::someiptphdr) - 2 * sizeof(uint32_t))
 		{
+			// The TP flag is only honored when the length field covers the 4-byte TP offset/flags
+			// header. Without this a short segment is wrapped in a SomeIpTpLayer whose getOffset() and
+			// getMoreSegmentsFlag() read that field past the end of the buffer.
 			return new SomeIpTpLayer(data, dataLen, prevLayer, packet);
 		}
 		else
