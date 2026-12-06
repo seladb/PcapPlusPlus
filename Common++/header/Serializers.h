@@ -117,6 +117,11 @@ namespace pcpp
 		/// Remove all skipped-field diagnostics.
 		void clearSerializationIssues();
 
+		/// Record a serialization diagnostic for a field or layer.
+		/// @param[in] field The descriptor associated with the issue
+		/// @param[in] message A human-readable description of the issue
+		void recordSerializationIssue(const FieldDescriptor& field, const std::string& message);
+
 		/// Enable or disable strict safe writes.
 		/// @param[in] enabled If true, safe writes rethrow getter exceptions after recording them
 		void setStrictSerialization(bool enabled)
@@ -128,6 +133,21 @@ namespace pcpp
 		bool isStrictSerialization() const
 		{
 			return m_StrictSerialization;
+		}
+
+		/// Enable or disable safe serialization.
+		/// When enabled, exceptions thrown while serializing a layer are caught, recorded and
+		/// the remaining fields of that layer are skipped instead of aborting the whole packet.
+		/// @param[in] enabled If true, layer-level serialization exceptions are caught
+		void setSafeSerialization(bool enabled)
+		{
+			m_SafeSerialization = enabled;
+		}
+
+		/// @return True if layer-level serialization exceptions are caught
+		bool isSafeSerialization() const
+		{
+			return m_SafeSerialization;
 		}
 
 		/// Write a field from a value provider, skipping the field if the provider throws.
@@ -160,6 +180,16 @@ namespace pcpp
 				return;
 			}
 			writeField(field, *value);
+		}
+
+		/// Write a field from a const member getter, skipping the field if the getter throws.
+		/// @param[in] field The descriptor of the field
+		/// @param[in] obj The object to call the getter on
+		/// @param[in] getter A pointer to a const member function returning the value to write
+		template <typename C, typename R>
+		void tryWriteField(const FieldDescriptor& field, const C* obj, R (C::*getter)() const)
+		{
+			tryWriteField(field, [obj, getter]() -> R { return (obj->*getter)(); });
 		}
 
 	protected:
@@ -206,10 +236,9 @@ namespace pcpp
 		bool m_ShouldEnforceOneRoot = true;
 
 	private:
-		void recordSerializationIssue(const FieldDescriptor& field, const std::string& message);
-
 		bool m_RootWritten = false;
 		bool m_StrictSerialization = false;
+		bool m_SafeSerialization = false;
 		std::vector<SerializationIssue> m_SerializationIssues;
 	};
 
@@ -238,6 +267,12 @@ namespace pcpp
 			m_Serializer->clearSerializationIssues();
 		}
 
+		/// Record a serialization diagnostic on the owning serializer.
+		void recordSerializationIssue(const FieldDescriptor& field, const std::string& message)
+		{
+			m_Serializer->recordSerializationIssue(field, message);
+		}
+
 		/// Enable or disable strict safe writes on the owning serializer.
 		void setStrictSerialization(bool enabled)
 		{
@@ -250,10 +285,29 @@ namespace pcpp
 			return m_Serializer->isStrictSerialization();
 		}
 
+		/// Enable or disable safe serialization on the owning serializer.
+		void setSafeSerialization(bool enabled)
+		{
+			m_Serializer->setSafeSerialization(enabled);
+		}
+
+		/// @return True if the owning serializer catches layer-level serialization exceptions
+		bool isSafeSerialization() const
+		{
+			return m_Serializer->isSafeSerialization();
+		}
+
 		/// Write a field from a value provider through the owning serializer.
 		template <typename Getter> void tryWriteField(const FieldDescriptor& field, Getter&& getter)
 		{
 			m_Serializer->tryWriteField(field, std::forward<Getter>(getter));
+		}
+
+		/// Write a field from a const member getter through the owning serializer.
+		template <typename C, typename R>
+		void tryWriteField(const FieldDescriptor& field, const C* obj, R (C::*getter)() const)
+		{
+			m_Serializer->tryWriteField(field, obj, getter);
 		}
 
 		/// Write a string field.
