@@ -3,6 +3,7 @@
 #include "EndianPortable.h"
 #include "Packet.h"
 #include "SSLLayer.h"
+#include "Serializers.h"
 #include "SystemUtils.h"
 #include "Logger.h"
 #include <algorithm>
@@ -12,6 +13,17 @@
 #include <vector>
 
 using pcpp_tests::utils::createPacketFromHexResource;
+
+namespace
+{
+	std::string serializeToJson(const pcpp::Layer* layer)
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		layer->serialize(serializer);
+		return oss.str();
+	}
+}  // namespace
 
 PTF_TEST_CASE(SSLClientHelloParsingTest)
 {
@@ -142,6 +154,33 @@ PTF_TEST_CASE(SSLClientHelloParsingTest)
 		PTF_ASSERT_EQUAL(curExt->getLength(), extLength[i]);
 		PTF_ASSERT_EQUAL(clientHelloMessage->getExtensionOfType(extTypes[i]), curExt, ptr);
 	}
+
+	auto baseFieldCount = pcpp::Layer::SerializedFields::all().size();
+	PTF_ASSERT_EQUAL(pcpp::SSLLayer::SerializedFields::all().size(), baseFieldCount + 2);
+	PTF_ASSERT_EQUAL(pcpp::SSLHandshakeLayer::SerializedFields::all().size(), baseFieldCount + 3);
+	PTF_ASSERT_TRUE(pcpp::SSLHandshakeLayer::SerializedFields::ClientHelloMessage.hasChildren());
+	PTF_ASSERT_EQUAL(pcpp::SSLHandshakeLayer::SerializedFields::ClientHelloMessage.getChildren().size(), 8);
+	PTF_ASSERT_EQUAL(pcpp::SSLHandshakeLayer::SerializedFields::ServerHelloMessage.getChildren().size(), 8);
+	PTF_ASSERT_EQUAL(pcpp::SSLHandshakeLayer::SerializedFields::Message.getChildren().size(), 3);
+	PTF_ASSERT_EQUAL(serializeToJson(handshakeLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":188,"recordType":"Handshake",)json"
+	                 R"json("recordVersion":"TLS 1.0","messages":[{"type":"ClientHello","messageLength":183,)json"
+	                 R"json("isComplete":true,"handshakeVersion":"TLS 1.2","sessionId":"","cipherSuites":[)json"
+	                 R"json("TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",)json"
+	                 R"json("TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256","TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",)json"
+	                 R"json("TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA","TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",)json"
+	                 R"json("TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA","TLS_DHE_RSA_WITH_AES_128_CBC_SHA",)json"
+	                 R"json("TLS_DHE_RSA_WITH_AES_256_CBC_SHA","TLS_RSA_WITH_AES_128_CBC_SHA",)json"
+	                 R"json("TLS_RSA_WITH_AES_256_CBC_SHA","TLS_RSA_WITH_3DES_EDE_CBC_SHA"],)json"
+	                 R"json("compressionMethod":0,"extensions":[)json"
+	                 R"json({"type":"ServerName","length":19,"hostName":"www.google.com"},)json"
+	                 R"json({"type":"RenegotiationInfo","length":1},{"type":"SupportedGroups","length":8,)json"
+	                 R"json("supportedGroups":[23,24,25]},{"type":"EcPointFormats","length":2,)json"
+	                 R"json("ecPointFormats":[0]},{"type":"SessionTicket","length":0},)json"
+	                 R"json({"type":"Unknown (0x3374)","length":0},)json"
+	                 R"json({"type":"ApplicationLayerProtocolNegotiation","length":23},)json"
+	                 R"json({"type":"StatusRequest","length":5},)json"
+	                 R"json({"type":"SignatureAlgorithms","length":22}]}]})json");
 }  // SSLClientHelloParsingTest
 
 PTF_TEST_CASE(SSLHelloTruncatedVersionTest)
@@ -198,6 +237,9 @@ PTF_TEST_CASE(SSLAppDataParsingTest)
 	PTF_ASSERT_TRUE(appDataPacket.isPacketOfType(pcpp::SSL));
 	pcpp::SSLApplicationDataLayer* appDataLayer = appDataPacket.getLayerOfType<pcpp::SSLApplicationDataLayer>();
 	PTF_ASSERT_NOT_NULL(appDataLayer);
+	PTF_ASSERT_EQUAL(serializeToJson(appDataLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":885,)json"
+	                 R"json("recordType":"ApplicationData","recordVersion":"TLS 1.2"})json");
 
 	PTF_ASSERT_EQUAL(appDataLayer->getRecordVersion().asEnum(), pcpp::SSLVersion::TLS1_2, enum);
 	PTF_ASSERT_EQUAL(appDataLayer->getRecordType(), pcpp::SSL_APPLICATION_DATA, enum);
@@ -251,6 +293,17 @@ PTF_TEST_CASE(SSLAlertParsingTest)
 	PTF_ASSERT_EQUAL(encAlertLayer->getAlertDescription(), pcpp::SSL_ALERT_ENCRYPTED, enum);
 	PTF_ASSERT_EQUAL(encAlertLayer->getRecordLayer()->length, be16toh(26));
 	PTF_ASSERT_EQUAL(encAlertLayer->getHeaderLen(), 31);
+
+	PTF_ASSERT_EQUAL(pcpp::SSLAlertLayer::SerializedFields::all().size(),
+	                 pcpp::SSLLayer::SerializedFields::all().size() + 2);
+	PTF_ASSERT_EQUAL(serializeToJson(clearAlertLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":7,"recordType":"Alert",)json"
+	                 R"json("recordVersion":"TLS 1.0","alertLevel":"Fatal",)json"
+	                 R"json("alertDescription":"ProtocolVersion"})json");
+	PTF_ASSERT_EQUAL(serializeToJson(encAlertLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":31,"recordType":"Alert",)json"
+	                 R"json("recordVersion":"TLS 1.2","alertLevel":"Encrypted",)json"
+	                 R"json("alertDescription":"Encrypted"})json");
 }  // SSLAlertParsingTest
 
 /**
@@ -301,11 +354,24 @@ PTF_TEST_CASE(SSLMultipleRecordParsingTest)
 	PTF_ASSERT_EQUAL(ecPointFormatList.size(), 1);
 	PTF_ASSERT_EQUAL(ecPointFormatList.at(0), 0);
 
+	PTF_ASSERT_EQUAL(serializeToJson(handshakeLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":101,"recordType":"Handshake",)json"
+	                 R"json("recordVersion":"TLS 1.2","messages":[{"type":"ServerHello","messageLength":96,)json"
+	                 R"json("isComplete":true,"handshakeVersion":"TLS 1.2",)json"
+	                 R"json("sessionId":"bf9067ff8551c1c425ec44edc36a67c6c4e65c6a3d538a8ab3cec7f2e971b344",)json"
+	                 R"json("cipherSuite":"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256","compressionMethod":0,)json"
+	                 R"json("extensions":[{"type":"RenegotiationInfo","length":1},)json"
+	                 R"json({"type":"ApplicationLayerProtocolNegotiation","length":5},)json"
+	                 R"json({"type":"EcPointFormats","length":2,"ecPointFormats":[0]}]}]})json");
+
 	pcpp::SSLChangeCipherSpecLayer* ccsLayer = multipleRecordsPacket.getLayerOfType<pcpp::SSLChangeCipherSpecLayer>();
 	PTF_ASSERT_NOT_NULL(ccsLayer);
 	PTF_ASSERT_EQUAL(ccsLayer->getRecordVersion().asEnum(), pcpp::SSLVersion::TLS1_2, enum);
 	PTF_ASSERT_EQUAL(ccsLayer->getRecordType(), pcpp::SSL_CHANGE_CIPHER_SPEC, enum);
 	PTF_ASSERT_EQUAL(ccsLayer->getHeaderLen(), 6);
+	PTF_ASSERT_EQUAL(serializeToJson(ccsLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":6,)json"
+	                 R"json("recordType":"ChangeCipherSpec","recordVersion":"TLS 1.2"})json");
 
 	handshakeLayer = multipleRecordsPacket.getNextLayerOfType<pcpp::SSLHandshakeLayer>(handshakeLayer);
 	PTF_ASSERT_NOT_NULL(handshakeLayer);
@@ -314,6 +380,25 @@ PTF_TEST_CASE(SSLMultipleRecordParsingTest)
 	PTF_ASSERT_NOT_NULL(unknownMessage);
 	PTF_ASSERT_EQUAL(unknownMessage->getHandshakeType(), pcpp::SSL_HANDSHAKE_UNKNOWN, enum);
 	PTF_ASSERT_EQUAL(unknownMessage->getMessageLength(), 40);
+	PTF_ASSERT_EQUAL(serializeToJson(handshakeLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":45,"recordType":"Handshake",)json"
+	                 R"json("recordVersion":"TLS 1.2","messages":[)json"
+	                 R"json({"type":"Unknown","messageLength":40,"isComplete":true}]})json");
+
+	// Truncated server hello: the cipher-suite can't be parsed and is serialized as null
+	auto* sslLayer = multipleRecordsPacket.getLayerOfType<pcpp::SSLLayer>();
+	size_t sslOffset = sslLayer->getData() - rawPacket1->getRawData();
+	pcpp::RawPacket truncatedRawPacket(rawPacket1->getRawData(), static_cast<int>(sslOffset + 77),
+	                                   rawPacket1->getPacketTimeStamp(), false);
+	pcpp::Packet truncatedPacket(&truncatedRawPacket);
+	handshakeLayer = truncatedPacket.getLayerOfType<pcpp::SSLHandshakeLayer>();
+	PTF_ASSERT_NOT_NULL(handshakeLayer);
+	PTF_ASSERT_EQUAL(serializeToJson(handshakeLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":77,"recordType":"Handshake",)json"
+	                 R"json("recordVersion":"TLS 1.2","messages":[{"type":"ServerHello","messageLength":72,)json"
+	                 R"json("isComplete":false,"handshakeVersion":"TLS 1.2",)json"
+	                 R"json("sessionId":"bf9067ff8551c1c425ec44edc36a67c6c4e65c6a3d538a8ab3cec7f2e971b344",)json"
+	                 R"json("cipherSuite":null,"compressionMethod":255,"extensions":[]}]})json");
 }  // SSLMultipleRecordParsingTest
 
 /**
@@ -342,6 +427,11 @@ PTF_TEST_CASE(SSLMultipleRecordParsing2Test)
 	PTF_ASSERT_EQUAL(clientKeyExMsg->getClientKeyExchangeParams()[0], 0x41, hex);
 	PTF_ASSERT_EQUAL(clientKeyExMsg->getClientKeyExchangeParams()[10], 0xf2, hex);
 	PTF_ASSERT_EQUAL(clientKeyExMsg->getClientKeyExchangeParams()[65], 0xdc, hex);
+
+	PTF_ASSERT_EQUAL(serializeToJson(handshakeLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":75,"recordType":"Handshake",)json"
+	                 R"json("recordVersion":"TLS 1.2","messages":[)json"
+	                 R"json({"type":"ClientKeyExchange","messageLength":70,"isComplete":true}]})json");
 }  // SSLMultipleRecordParsing2Test
 
 /**
@@ -417,6 +507,19 @@ PTF_TEST_CASE(SSLMultipleRecordParsing3Test)
 	PTF_ASSERT_EQUAL(certReqMsg->getCertificateAuthorityData()[1], 0x6c, hex);
 	PTF_ASSERT_EQUAL(certReqMsg->getCertificateAuthorityData()[14], 0x2, hex);
 	PTF_ASSERT_EQUAL(certReqMsg->getCertificateAuthorityData()[47], 0x13, hex);
+
+	PTF_ASSERT_EQUAL(serializeToJson(handshakeLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":5521,"recordType":"Handshake",)json"
+	                 R"json("recordVersion":"TLS 1.0","messages":[{"type":"ServerHello","messageLength":81,)json"
+	                 R"json("isComplete":true,"handshakeVersion":"TLS 1.0",)json"
+	                 R"json("sessionId":"50a54f222919ee82879d9f98ffd855ce3ea2c0ada45087e5f76fac63143a280d",)json"
+	                 R"json("cipherSuite":"TLS_DHE_DSS_WITH_AES_256_CBC_SHA","compressionMethod":0,)json"
+	                 R"json("extensions":[{"type":"RenegotiationInfo","length":1}]},{"type":"Certificate",)json"
+	                 R"json("messageLength":4966,"isComplete":true,"numOfCertificates":3},)json"
+	                 R"json({"type":"ServerKeyExchange","messageLength":346,"isComplete":true},)json"
+	                 R"json({"type":"CertificateRequest","messageLength":119,"isComplete":true,)json"
+	                 R"json("certificateTypes":["RsaSign","DssSign"]},)json"
+	                 R"json({"type":"ServerHelloDone","messageLength":4,"isComplete":true}]})json");
 }  // SSLMultipleRecordParsing3Test
 
 /**
@@ -566,6 +669,11 @@ PTF_TEST_CASE(SSLNewSessionTicketParseTest)
 	PTF_ASSERT_EQUAL(newSessionTicketMsg->getSessionTicketData()[0], 0, hex);
 	PTF_ASSERT_EQUAL(newSessionTicketMsg->getSessionTicketData()[16], 0xf9, hex);
 	PTF_ASSERT_EQUAL(newSessionTicketMsg->getSessionTicketData()[213], 0x75, hex);
+
+	PTF_ASSERT_EQUAL(serializeToJson(handshakeLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":223,"recordType":"Handshake",)json"
+	                 R"json("recordVersion":"TLS 1.2","messages":[)json"
+	                 R"json({"type":"NewSessionTicket","messageLength":218,"isComplete":true}]})json");
 }  // SSLNewSessionTicketParseTest
 
 PTF_TEST_CASE(SSLMalformedPacketParsing)
@@ -773,6 +881,14 @@ PTF_TEST_CASE(TLS1_3ParsingTest)
 	PTF_ASSERT_EQUAL(versionVec.size(), 1);
 	PTF_ASSERT_EQUAL(versionVec[0].asEnum(), pcpp::SSLVersion::TLS1_3_D28, enum);
 	PTF_ASSERT_EQUAL(serverHelloMsg->getHandshakeVersion().asEnum(true), pcpp::SSLVersion::TLS1_3, enum);
+	PTF_ASSERT_EQUAL(serializeToJson(handshakeLayer),
+	                 R"json({"protocolName":"SSL","protocolId":18,"length":127,"recordType":"Handshake",)json"
+	                 R"json("recordVersion":"TLS 1.2","messages":[{"type":"ServerHello","messageLength":122,)json"
+	                 R"json("isComplete":true,"handshakeVersion":"TLS 1.3 (draft 28)",)json"
+	                 R"json("sessionId":"6f9d07f1953e99d8f36d97ee190b061bf4840bb68fccdee2d02d6b0c1f525313",)json"
+	                 R"json("cipherSuite":"TLS_AES_256_GCM_SHA384","compressionMethod":0,"extensions":[)json"
+	                 R"json({"type":"SupportedVersions","length":2,"supportedVersions":[)json"
+	                 R"json("TLS 1.3 (draft 28)"]},{"type":"KeyShare","length":36}]}]})json");
 
 	handshakeLayer = tls13ServerHello2.getLayerOfType<pcpp::SSLHandshakeLayer>();
 	PTF_ASSERT_NOT_NULL(handshakeLayer);
