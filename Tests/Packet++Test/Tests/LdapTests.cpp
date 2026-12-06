@@ -307,7 +307,7 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_NOT_NULL(bindResponseLayer);
 		PTF_ASSERT_EQUAL(bindResponseLayer->getMessageID(), 1);
 		PTF_ASSERT_EQUAL(bindResponseLayer->getLdapOperationType(), pcpp::LdapOperationType::BindResponse, enum);
-		PTF_ASSERT_VECTORS_EQUAL(bindResponseLayer->getServerSaslCredentials(), std::vector<uint8_t>());
+		PTF_ASSERT_TRUE(bindResponseLayer->getServerSaslCredentials().empty());
 	}
 
 	// UnbindRequest
