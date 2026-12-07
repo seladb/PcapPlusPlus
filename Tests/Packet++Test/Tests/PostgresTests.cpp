@@ -110,23 +110,23 @@ PTF_TEST_CASE(PostgresLayerSerializationTest)
 {
 	{
 		std::vector<uint8_t> errorData = {
-			0x45,                                            // message type 'E'
-			0x00, 0x00, 0x00, 0x13,                          // length (19)
-			0x53, 'E',  'R',  'R',  'O',  'R',  0x00,        // S: "ERROR"
-			0x43, '2',  '3',  '5',  '0',  '2',  0x00,        // C: "23502"
-			0x00                                             // terminator
+			0x45,                                    // message type 'E'
+			0x00, 0x00, 0x00, 0x13,                  // length (19)
+			0x53, 'E',  'R',  'R',  'O', 'R', 0x00,  // S: "ERROR"
+			0x43, '2',  '3',  '5',  '0', '2', 0x00,  // C: "23502"
+			0x00                                     // terminator
 		};
 		std::vector<uint8_t> rowDescData = {
-			0x54,                       // message type 'T'
-			0x00, 0x00, 0x00, 0x1B,     // length (27)
-			0x00, 0x01,                 // one column
-			0x69, 0x64, 0x00,           // "id"
-			0x03, 0x2E, 0x96, 0xAE,     // table OID
-			0x00, 0x01,                 // column index
-			0x00, 0x00, 0x00, 0x14,     // type OID
-			0x00, 0x08,                 // type size
-			0xFF, 0xFF, 0xFF, 0xFF,     // type modifier (-1)
-			0x00, 0x00                  // text format
+			0x54,                    // message type 'T'
+			0x00, 0x00, 0x00, 0x1B,  // length (27)
+			0x00, 0x01,              // one column
+			0x69, 0x64, 0x00,        // "id"
+			0x03, 0x2E, 0x96, 0xAE,  // table OID
+			0x00, 0x01,              // column index
+			0x00, 0x00, 0x00, 0x14,  // type OID
+			0x00, 0x08,              // type size
+			0xFF, 0xFF, 0xFF, 0xFF,  // type modifier (-1)
+			0x00, 0x00               // text format
 		};
 		std::vector<uint8_t> dataRowData = {
 			0x44,                          // message type 'D'
@@ -162,22 +162,23 @@ PTF_TEST_CASE(PostgresLayerSerializationTest)
 		layer->serialize(serializer);
 		const auto output = oss.str();
 
-		PTF_ASSERT_CONTAINS(output,
-		                    R"json({"type":"Backend_ErrorResponse","length":19,"fields":[{"name":"C","value":"23502"},{"name":"S","value":"ERROR"}])json");
-		PTF_ASSERT_CONTAINS(output,
-		                    R"json({"type":"Backend_RowDescription","length":27,"columns":[{"name":"id","tableOID":53384878,"columnIndex":1,"typeOID":20,"typeSize":8,"typeModifier":-1,"format":"Text"}])json");
-		PTF_ASSERT_CONTAINS(output,
-		                    R"json({"type":"Backend_DataRow","length":23,"columns":[{"isNull":true,"value":""},{"isNull":false,"value":"48656c6c6f"},{"isNull":true,"value":""}])json");
+		PTF_ASSERT_CONTAINS(
+		    output,
+		    R"json({"type":"Backend_ErrorResponse","length":19,"fields":[{"name":"C","value":"23502"},{"name":"S","value":"ERROR"}])json");
+		PTF_ASSERT_CONTAINS(
+		    output,
+		    R"json({"type":"Backend_RowDescription","length":27,"columns":[{"name":"id","tableOID":53384878,"columnIndex":1,"typeOID":20,"typeSize":8,"typeModifier":-1,"format":"Text"}])json");
+		PTF_ASSERT_CONTAINS(
+		    output,
+		    R"json({"type":"Backend_DataRow","length":23,"columns":[{"isNull":true,"value":""},{"isNull":false,"value":"48656c6c6f"},{"isNull":true,"value":""}])json");
 		PTF_ASSERT_CONTAINS(output, R"json({"type":"Backend_AuthenticationOk","length":8})json");
 	}
 
 	{
-		std::vector<uint8_t> queryData = {
-			0x51,                                            // message type 'Q'
-			0x00, 0x00, 0x00, 0x18,                          // length (24)
-			0x73, 0x65, 0x6c, 0x65, 0x63, 0x74, 0x20, 0x2a,  // "select * from blog;"
-			0x20, 0x66, 0x72, 0x6f, 0x6d, 0x20, 0x62, 0x6c, 0x6f, 0x67, 0x3b, 0x00
-		};
+		std::vector<uint8_t> queryData = { 0x51,                                            // message type 'Q'
+			                               0x00, 0x00, 0x00, 0x18,                          // length (24)
+			                               0x73, 0x65, 0x6c, 0x65, 0x63, 0x74, 0x20, 0x2a,  // "select * from blog;"
+			                               0x20, 0x66, 0x72, 0x6f, 0x6d, 0x20, 0x62, 0x6c, 0x6f, 0x67, 0x3b, 0x00 };
 
 		auto* layerData = new uint8_t[queryData.size()];
 		std::copy(queryData.begin(), queryData.end(), layerData);

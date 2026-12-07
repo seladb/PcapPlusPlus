@@ -110,8 +110,9 @@ namespace pcpp
 	const PostgresLayer::SerializedFields::ParameterStatusObject PostgresLayer::SerializedFields::ParameterStatus{
 		2, "message"
 	};
-	const PostgresLayer::SerializedFields::QueryMessageObject PostgresLayer::SerializedFields::QueryMessage{ 3,
-		                                                                                                     "message" };
+	const PostgresLayer::SerializedFields::QueryMessageObject PostgresLayer::SerializedFields::QueryMessage{
+		3, "message"
+	};
 	const PostgresLayer::SerializedFields::RowDescriptionObject PostgresLayer::SerializedFields::RowDescription{
 		4, "message"
 	};
@@ -1234,8 +1235,7 @@ namespace pcpp
 					auto columnObject = columnsArray.writeObject(SerializedFields::ColumnData);
 					columnObject.writeField(ColumnDataFields::IsNull, column.isNull());
 					const auto data = column.getData();
-					columnObject.writeField(ColumnDataFields::Value,
-					                        byteArrayToHexString(data.data(), data.size()));
+					columnObject.writeField(ColumnDataFields::Value, byteArrayToHexString(data.data(), data.size()));
 				}
 			}
 			else if (const auto* error = dynamic_cast<const PostgresErrorResponseMessage*>(message))
