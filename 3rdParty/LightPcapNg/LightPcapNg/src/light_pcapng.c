@@ -30,67 +30,87 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 
 // Documentation from: https://github.com/pcapng/pcapng
 
+// PCPP patch: computes the size of a block's options region in arithmetic that
+// cannot underflow. local_offset is the number of bytes from the start of the
+// block (including block type and length fields) to the start of the options
+// region; the 4 trailing bytes of block total length are excluded. Returns 0
+// when the block is too short to hold any options.
+static int32_t __options_region_size(uint32_t block_total_length, int32_t local_offset)
+{
+   int64_t size = (int64_t)block_total_length - (int64_t)local_offset - (int64_t)sizeof(uint32_t);
+   if (size <= 0)
+      return 0;
+   return size > INT32_MAX ? INT32_MAX : (int32_t)size;
+}
+// PCPP patch end
+
+// PCPP patch: systematic rewrite of the option parser.
+// The original implementation validated lengths with unsigned arithmetic like
+// (max_len - 2 * sizeof(*local_memory)), which underflows when max_len is small
+// and lets attacker-controlled option lengths drive reads past the end of the
+// input. It also recursed once per option, so a long option chain exhausted the
+// stack. This version tracks the remaining bytes in signed arithmetic, checks
+// the available space before every read, and iterates instead of recursing.
 static struct _light_option *__parse_options(uint32_t **memory, const int32_t max_len)
 {
-   if (max_len <= 0) {
-      return NULL;
-   }
-   else {
+   struct _light_option *head = NULL;
+   struct _light_option **tail = &head;
+   const int32_t header_size = 2 * (int32_t)sizeof(uint16_t); // option code + option length
+   int32_t remaining = max_len;
+   uint16_t *local_memory = (uint16_t*)*memory;
+
+   // Every iteration needs at least the 4-byte option header. Anything shorter
+   // is not parseable, so stop without reading it.
+   while (remaining >= header_size) {
+      uint16_t option_code = local_memory[0];
+      uint16_t option_length = local_memory[1];
+      // Padding to 32-bit alignment, computed in a wide enough type so a large
+      // option_length cannot wrap around.
+      int32_t actual_length = (option_length + 3) & ~3;
+      int32_t data_available = remaining - header_size;
+
+      if (actual_length > data_available) {
+         // The option body does not fit in the remaining input: malformed.
+         break;
+      }
+
       struct _light_option *opt = calloc(1, sizeof(struct _light_option));
-      uint16_t actual_length;
-      uint16_t alignment = sizeof(uint32_t);
+      if (opt == NULL)
+         break;
 
-      uint16_t *local_memory = (uint16_t*)*memory;
-      uint16_t remaining_size;
-
-      opt->custom_option_code = *local_memory++;
-      opt->option_length = *local_memory++;
-
-      // PCPP patch
-      // Validate option_length
-      if (opt->option_length > max_len - 2 * sizeof(*local_memory)) {
-          free(opt);
-          return NULL;
+      opt->custom_option_code = option_code;
+      opt->option_length = option_length;
+      opt->data = calloc(1, actual_length == 0 ? 1 : (size_t)actual_length);
+      if (opt->data == NULL)
+      {
+         free(opt);
+         break;
       }
-      // PCPP patch end
+      memcpy(opt->data, (uint8_t*)local_memory + header_size, actual_length);
 
-      actual_length = (opt->option_length % alignment) == 0 ?
-            opt->option_length :
-            (opt->option_length / alignment + 1) * alignment;
+      *tail = opt;
+      tail = &opt->next_option;
 
-      // PCPP patch
-      // Validate actual_length
-      if (actual_length <= 0 || actual_length > max_len - 2 * sizeof(*local_memory)) {
-          free(opt);
-          return NULL;
-      }
-      opt->data = calloc(1, actual_length);
-      memcpy(opt->data, local_memory, actual_length);
-      local_memory += (sizeof(**memory) / sizeof(*local_memory)) * (actual_length / alignment);
-      // PCPP patch end
+      int32_t consumed = header_size + actual_length;
+      local_memory += consumed / (int32_t)sizeof(*local_memory);
+      remaining -= consumed;
 
-      *memory = (uint32_t*)local_memory;
-      remaining_size = max_len - actual_length - 2 * sizeof(*local_memory);
-
-      if (opt->custom_option_code == 0) {
+      if (option_code == 0) {
          DCHECK_ASSERT(opt->option_length, 0, light_stop);
-         DCHECK_ASSERT(remaining_size, 0, light_stop);
-
-         if (remaining_size) {
-            // XXX: Treat the remaining data as garbage and discard it form the trace.
-            *memory += remaining_size / sizeof(uint32_t);
-         }
+         // End-of-options marker: the rest of the region is padding/garbage.
+         remaining = 0;
+         break;
       }
-      else {
-         opt->next_option = __parse_options(memory, remaining_size);
-      }
-
-      return opt;
    }
+
+   *memory = (uint32_t*)local_memory;
+   return head;
 }
+// PCPP patch end
 
 /// <summary>
 /// Provided with a block pointer with populated type and length, this will actually parse out the body and options
@@ -110,6 +130,17 @@ void parse_by_block_type(struct _light_pcapng *current, const uint32_t *local_da
          uint32_t version = 0;
          int32_t local_offset = 0;
 
+         // PCPP patch: the fixed section header fields are 16 bytes wide. A
+         // block too short to hold them is malformed; leave the body zeroed
+         // and parse no options instead of reading past the end of the input.
+         if (current->block_total_length < 8 + 16 + sizeof(current->block_total_length))
+         {
+            current->block_body = (uint32_t*)shb;
+            current->options = calloc(1, sizeof(struct _light_option));
+            break;
+         }
+         // PCPP patch end
+
          shb->byteorder_magic = *local_data++;
          // TODO check byte order.
          version = *local_data++;
@@ -119,8 +150,8 @@ void parse_by_block_type(struct _light_pcapng *current, const uint32_t *local_da
          local_data += 2;
 
          current->block_body = (uint32_t*)shb;
-         local_offset = (size_t)local_data - (size_t)block_start;
-         opt = __parse_options((uint32_t **)&local_data, current->block_total_length - local_offset - sizeof(current->block_total_length));
+         local_offset = (int32_t)((const uint8_t*)local_data - (const uint8_t*)block_start);
+         opt = __parse_options((uint32_t **)&local_data, __options_region_size(current->block_total_length, local_offset));
          if (opt == NULL)
             opt = calloc(1, sizeof(struct _light_option));
          current->options = opt;
@@ -132,15 +163,26 @@ void parse_by_block_type(struct _light_pcapng *current, const uint32_t *local_da
          DPRINT_HERE(LIGHT_INTERFACE_BLOCK);
          struct _light_interface_description_block *idb = calloc(1, sizeof(struct _light_interface_description_block));
          struct _light_option *opt = NULL;
-         uint32_t link_reserved = *local_data++;
          int32_t local_offset = 0;
 
+         // PCPP patch: the fixed interface description fields are 8 bytes wide.
+         // A block too short to hold them is malformed; leave the body zeroed
+         // and parse no options instead of reading past the end of the input.
+         if (current->block_total_length < 8 + 8 + sizeof(current->block_total_length))
+         {
+            current->block_body = (uint32_t*)idb;
+            current->options = calloc(1, sizeof(struct _light_option));
+            break;
+         }
+         // PCPP patch end
+
+         uint32_t link_reserved = *local_data++;
          idb->link_type = link_reserved & 0xFFFF;
          idb->reserved = (link_reserved >> 16) & 0xFFFF;
          idb->snapshot_length = *local_data++;
          current->block_body = (uint32_t*)idb;
-         local_offset = (size_t)local_data - (size_t)block_start;
-         opt = __parse_options((uint32_t **)&local_data, current->block_total_length - local_offset - sizeof(current->block_total_length));
+         local_offset = (int32_t)((const uint8_t*)local_data - (const uint8_t*)block_start);
+         opt = __parse_options((uint32_t **)&local_data, __options_region_size(current->block_total_length, local_offset));
          if (opt == NULL)
             opt = calloc(1, sizeof(struct _light_option));
          current->options = opt;
@@ -152,13 +194,30 @@ void parse_by_block_type(struct _light_pcapng *current, const uint32_t *local_da
          DPRINT_HERE(LIGHT_ENHANCED_PACKET_BLOCK);
          struct _light_enhanced_packet_block *epb = NULL;
          struct _light_option *opt = NULL;
-         uint32_t interface_id = *local_data++;
-         uint32_t timestamp_high = *local_data++;
-         uint32_t timestamp_low = *local_data++;
-         uint32_t captured_packet_length = *local_data++;
-         uint32_t original_packet_length = *local_data++;
+         uint32_t interface_id;
+         uint32_t timestamp_high;
+         uint32_t timestamp_low;
+         uint32_t captured_packet_length;
+         uint32_t original_packet_length;
          int32_t local_offset;
          uint32_t actual_len = 0;
+
+         // PCPP patch: the fixed enhanced packet fields are 20 bytes wide. A
+         // block too short to hold them is malformed; leave a zeroed body and
+         // parse no options instead of reading past the end of the input.
+         if (current->block_total_length < 8 + 20 + sizeof(current->block_total_length))
+         {
+            current->block_body = calloc(1, sizeof(struct _light_enhanced_packet_block));
+            current->options = calloc(1, sizeof(struct _light_option));
+            break;
+         }
+         // PCPP patch end
+
+         interface_id = *local_data++;
+         timestamp_high = *local_data++;
+         timestamp_low = *local_data++;
+         captured_packet_length = *local_data++;
+         original_packet_length = *local_data++;
 
          // PCPP Patch (GH #2180): captured_packet_length comes straight from the input.
          // Bound it to what this block can actually hold (as LIGHT_SIMPLE_PACKET_BLOCK does)
@@ -185,8 +244,8 @@ void parse_by_block_type(struct _light_pcapng *current, const uint32_t *local_da
          memcpy(epb->packet_data, local_data, captured_packet_length); // Maybe actual_len?
          local_data += actual_len / sizeof(uint32_t);
          current->block_body = (uint32_t*)epb;
-         local_offset = (size_t)local_data - (size_t)block_start;
-         opt = __parse_options((uint32_t **)&local_data, current->block_total_length - local_offset - sizeof(current->block_total_length));
+         local_offset = (int32_t)((const uint8_t*)local_data - (const uint8_t*)block_start);
+         opt = __parse_options((uint32_t **)&local_data, __options_region_size(current->block_total_length, local_offset));
          if (opt == NULL)
             opt = calloc(1, sizeof(struct _light_option));
          current->options = opt;
@@ -197,6 +256,19 @@ void parse_by_block_type(struct _light_pcapng *current, const uint32_t *local_da
       {
          DPRINT_HERE(LIGHT_SIMPLE_PACKET_BLOCK);
          struct _light_simple_packet_block *spb = NULL;
+
+         // PCPP patch: a simple packet block must hold its 4-byte original
+         // length field. Shorter blocks are malformed, and computing the data
+         // length from them would underflow; leave a zeroed body instead of
+         // reading past the end of the input.
+         if (current->block_total_length < 8 + 4 + sizeof(current->block_total_length))
+         {
+            current->block_body = calloc(1, sizeof(struct _light_enhanced_packet_block));
+            current->options = NULL; // No options defined by the standard for this block type.
+            break;
+         }
+         // PCPP patch end
+
          uint32_t original_packet_length = *local_data++;
          uint32_t actual_len = current->block_total_length - 2 * sizeof(current->block_total_length) - sizeof(current->block_type) - sizeof(original_packet_length);
 
@@ -215,11 +287,26 @@ void parse_by_block_type(struct _light_pcapng *current, const uint32_t *local_da
          DPRINT_HERE(LIGHT_CUSTOM_DATA_BLOCK);
          struct _light_custom_nonstandard_block *cnb = NULL;
          struct _light_option *opt = NULL;
-         uint32_t len = *local_data++;
-         uint32_t reserved0 = *local_data++;
-         uint32_t reserved1 = *local_data++;
+         uint32_t len;
+         uint32_t reserved0;
+         uint32_t reserved1;
          int32_t local_offset;
          uint32_t actual_len = 0;
+
+         // PCPP patch: the fixed custom block fields are 12 bytes wide. A
+         // block too short to hold them is malformed; leave a zeroed body and
+         // parse no options instead of reading past the end of the input.
+         if (current->block_total_length < 8 + 12 + sizeof(current->block_total_length))
+         {
+            current->block_body = calloc(1, sizeof(struct _light_custom_nonstandard_block));
+            current->options = calloc(1, sizeof(struct _light_option));
+            break;
+         }
+         // PCPP patch end
+
+         len = *local_data++;
+         reserved0 = *local_data++;
+         reserved1 = *local_data++;
 
          // PCPP Patch (GH #2180): bound the attacker-controlled len to what this block can
          // hold before it sizes the calloc()/memcpy().
@@ -243,8 +330,8 @@ void parse_by_block_type(struct _light_pcapng *current, const uint32_t *local_da
          memcpy(cnb->packet_data, local_data, len); // Maybe actual_len?
          local_data += actual_len / sizeof(uint32_t);
          current->block_body = (uint32_t*)cnb;
-         local_offset = (size_t)local_data - (size_t)block_start;
-         opt = __parse_options((uint32_t **)&local_data, current->block_total_length - local_offset - sizeof(current->block_total_length));
+         local_offset = (int32_t)((const uint8_t*)local_data - (const uint8_t*)block_start);
+         opt = __parse_options((uint32_t **)&local_data, __options_region_size(current->block_total_length, local_offset));
          if (opt == NULL)
             opt = calloc(1, sizeof(struct _light_option));
          current->options = opt;
@@ -254,7 +341,12 @@ void parse_by_block_type(struct _light_pcapng *current, const uint32_t *local_da
       default: // Could not find registered block type. Copying data as RAW.
       {
          DPRINT_HERE(default);
-         uint32_t raw_size = current->block_total_length - 2 * sizeof(current->block_total_length) - sizeof(current->block_type);
+         // PCPP patch: compute the raw body size only when the block is large
+         // enough to hold its framing, otherwise the subtraction underflows.
+         uint32_t raw_size = 0;
+         if (current->block_total_length >= 2 * sizeof(current->block_total_length) + sizeof(current->block_type))
+            raw_size = current->block_total_length - 2 * sizeof(current->block_total_length) - sizeof(current->block_type);
+         // PCPP patch end
          if (raw_size > 0)
          {
             current->block_body = calloc(raw_size, 1);
@@ -293,7 +385,12 @@ static size_t __parse_mem_copy(struct _light_pcapng **iter, const uint32_t *memo
       // here any block that is smaller than the mandatory framing or claims more bytes
       // than are left in the buffer. This runs before the block is allocated and linked,
       // so a rejected block leaves no half-initialised entry in the list.
-      if (block_total_length < 12 || block_total_length > remaining)
+      // PCPP patch addition: the length must also be a multiple of 4, as the
+      // format requires. An unaligned length desynchronises the block walk
+      // (the advance below truncates to whole uint32s) and produces option
+      // regions whose size is not a multiple of 4, which the option parser
+      // must never be asked to trust.
+      if (block_total_length < 12 || block_total_length > remaining || (block_total_length % 4) != 0)
       {
          break;
       }
@@ -386,12 +483,30 @@ void light_read_record(light_file fd, light_pcapng *record)
       return;
    }
 
-   //rules for file say this must be on 32bit boundary
-   assert((current->block_total_length % 4) == 0);
+   // PCPP patch: validate the attacker-controlled block length instead of
+   // asserting on it. assert() is compiled out in release builds (so it never
+   // protected anyone there) and is a denial of service in debug builds. The
+   // length must cover the block framing and be a multiple of 4; anything else
+   // is malformed input, which is a normal rejection, not a crash. This check
+   // also runs before the subtraction below, so bytesToRead cannot underflow.
+   if (current->block_total_length < 2 * sizeof(blockSize) + sizeof(blockType) ||
+       (current->block_total_length % 4) != 0)
+   {
+      free(current);
+      return;
+   }
+   // PCPP patch end
 
    //Pull out the block contents from the file
    const uint32_t bytesToRead = current->block_total_length - 2 * sizeof(blockSize) - sizeof(blockType);
    uint32_t *local_data = calloc(bytesToRead, 1);
+   // PCPP patch: a failed allocation must not be read into.
+   if (local_data == NULL)
+   {
+      free(current);
+      return;
+   }
+   // PCPP patch end
    bytesRead = light_read(fd, local_data, bytesToRead);
    if (bytesRead != bytesToRead || (bytesRead == EOF && feof(fd->file)))
    {
@@ -431,14 +546,16 @@ light_pcapng light_read_from_memory(const uint32_t *memory, size_t size)
 
 static void __free_option(struct _light_option *option)
 {
-   if (option == NULL)
-      return;
-
-   __free_option(option->next_option);
-
-   option->next_option = NULL;
-   free(option->data);
-   free(option);
+   // PCPP patch: iterate instead of recursing. Options are attacker-controlled
+   // in number, and the recursive version used one stack frame per option.
+   while (option != NULL)
+   {
+      struct _light_option *next = option->next_option;
+      free(option->data);
+      free(option);
+      option = next;
+   }
+   // PCPP patch end
 }
 
 void light_pcapng_release(light_pcapng pcapng)

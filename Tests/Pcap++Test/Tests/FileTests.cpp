@@ -1159,6 +1159,28 @@ PTF_TEST_CASE(TestPcapNgSimplePacketBlockOverlongLength)
 	readerDev.close();
 }  // TestPcapNgSimplePacketBlockOverlongLength
 
+PTF_TEST_CASE(TestPcapNgMalformedUnalignedBlockLength)
+{
+	// Regression test for a heap buffer over-read in the pcapng option parser
+	// (OSS-Fuzz issue 471491042). The fixture is a section header block whose
+	// total length is not a multiple of 4, which used to desynchronize the
+	// option parser's bounds arithmetic and drive reads past the end of the
+	// block buffer. The malformed file must be handled gracefully: no crash,
+	// no packets.
+	pcpp::PcapNgFileReaderDevice readerDev("PcapExamples/MalformedUnalignedShb.pcapng");
+	if (readerDev.open())
+	{
+		pcpp::RawPacket rawPacket;
+		int packetCount = 0;
+		while (readerDev.getNextPacket(rawPacket))
+			packetCount++;
+		PTF_ASSERT_EQUAL(packetCount, 0);
+		readerDev.close();
+	}
+	// open() rejecting the malformed file outright is equally correct; either
+	// way the parse must complete without a memory error.
+}  // TestPcapNgMalformedUnalignedBlockLength
+
 PTF_TEST_CASE(TestPcapSllFileReadWrite)
 {
 	pcpp::PcapFileReaderDevice readerDev(SLL_PCAP_PATH);
