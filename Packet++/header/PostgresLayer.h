@@ -390,7 +390,9 @@ namespace pcpp
 			/// A constructor that creates ColumnData from raw bytes
 			/// @param[in] data A pointer to the raw column data
 			/// @param[in] dataLen Size of the data in bytes
-			ColumnData(const uint8_t* data, size_t dataLen) : m_Data(data), m_DataLen(dataLen)
+			/// @param[in] isNull Whether the value is SQL NULL
+			ColumnData(const uint8_t* data, size_t dataLen, bool isNull = false)
+			    : m_Data(data), m_DataLen(dataLen), m_IsNull(isNull)
 			{}
 
 			/// @return The raw column data as a vector of bytes
@@ -406,18 +408,19 @@ namespace pcpp
 			/// @return The column data as a hex string
 			std::string toHexString() const;
 
-			/// @return The column data as a UTF-8 string (empty if conversion fails)
+			/// @return The column data as a string (empty for NULL or zero-length values)
 			std::string toString() const;
 
-			/// @return True if the column value is NULL
+			/// @return True if the column value is SQL NULL
 			bool isNull() const
 			{
-				return m_Data == nullptr;
+				return m_IsNull;
 			}
 
 		private:
 			const uint8_t* m_Data;
 			size_t m_DataLen;
+			bool m_IsNull;
 		};
 
 		/// A constructor that creates the layer from an existing packet raw data
@@ -556,7 +559,9 @@ namespace pcpp
 					return { Name, Value };
 				}
 
+				/// @brief The parameter name
 				static const FieldDescriptor Name;
+				/// @brief The parameter value
 				static const FieldDescriptor Value;
 			};
 
@@ -572,12 +577,19 @@ namespace pcpp
 					return { Name, TableOID, ColumnIndex, TypeOID, TypeSize, TypeModifier, Format };
 				}
 
+				/// @brief The column name
 				static const FieldDescriptor Name;
+				/// @brief The table object ID
 				static const FieldDescriptor TableOID;
+				/// @brief The column index
 				static const FieldDescriptor ColumnIndex;
+				/// @brief The data type object ID
 				static const FieldDescriptor TypeOID;
+				/// @brief The data type size in bytes
 				static const FieldDescriptor TypeSize;
+				/// @brief The data type modifier
 				static const FieldDescriptor TypeModifier;
+				/// @brief The column format, either "Text" or "Binary"
 				static const FieldDescriptor Format;
 			};
 
@@ -593,7 +605,9 @@ namespace pcpp
 					return { IsNull, Value };
 				}
 
+				/// @brief Whether the column value is NULL
 				static const FieldDescriptor IsNull;
+				/// @brief The column value as printable UTF-8 text, or as a hex string otherwise
 				static const FieldDescriptor Value;
 			};
 
@@ -614,12 +628,17 @@ namespace pcpp
 				static std::vector<FieldDescriptor> all()
 				{
 					auto result = MessageFields::all();
-					std::initializer_list<FieldDescriptor> extra{ ProtocolVersion, Parameters };
+					std::initializer_list<FieldDescriptor> extra{ ProtocolMajorVersion, ProtocolMinorVersion,
+						                                          Parameters };
 					std::copy(extra.begin(), extra.end(), std::back_inserter(result));
 					return result;
 				}
 
-				static const FieldDescriptor ProtocolVersion;
+				/// @brief The major version of the PostgreSQL protocol
+				static const FieldDescriptor ProtocolMajorVersion;
+				/// @brief The minor version of the PostgreSQL protocol
+				static const FieldDescriptor ProtocolMinorVersion;
+				/// @brief The startup parameters as name/value pairs
 				static const FieldDescriptor Parameters;
 			};
 
@@ -638,7 +657,9 @@ namespace pcpp
 					return result;
 				}
 
+				/// @brief The name of the parameter being reported
 				static const FieldDescriptor ParameterName;
+				/// @brief The value of the parameter being reported
 				static const FieldDescriptor ParameterValue;
 			};
 
@@ -657,6 +678,7 @@ namespace pcpp
 					return result;
 				}
 
+				/// @brief The SQL query text
 				static const FieldDescriptor Query;
 			};
 
@@ -675,6 +697,7 @@ namespace pcpp
 					return result;
 				}
 
+				/// @brief The column metadata entries in wire order
 				static const FieldDescriptor Columns;
 			};
 
@@ -693,6 +716,7 @@ namespace pcpp
 					return result;
 				}
 
+				/// @brief The column values in wire order
 				static const FieldDescriptor Columns;
 			};
 
@@ -711,6 +735,7 @@ namespace pcpp
 					return result;
 				}
 
+				/// @brief The error fields as readable name/value pairs
 				static const FieldDescriptor Fields;
 			};
 

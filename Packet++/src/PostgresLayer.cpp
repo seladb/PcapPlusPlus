@@ -66,6 +66,119 @@ namespace pcpp
 	const std::unordered_set<uint8_t> validErrorFieldTypes = { 'S', 'V', 'C', 'M', 'D', 'H', 'P', 'p', 'q',
 		                                                       'W', 's', 't', 'c', 'd', 'n', 'F', 'L', 'R' };
 
+	static constexpr const char* errorCodeToString(PostgresErrorResponseMessage::ErrorField error)
+	{
+		using ErrorField = PostgresErrorResponseMessage::ErrorField;
+		switch (error)
+		{
+		case ErrorField::Severity:
+			return "Severity";
+		case ErrorField::SeverityNonLocalized:
+			return "SeverityNonLocalized";
+		case ErrorField::SQLState:
+			return "SQLState";
+		case ErrorField::Message:
+			return "Message";
+		case ErrorField::Detail:
+			return "Detail";
+		case ErrorField::Hint:
+			return "Hint";
+		case ErrorField::Position:
+			return "Position";
+		case ErrorField::InternalPosition:
+			return "InternalPosition";
+		case ErrorField::InternalQuery:
+			return "InternalQuery";
+		case ErrorField::Where:
+			return "Where";
+		case ErrorField::Schema:
+			return "Schema";
+		case ErrorField::Table:
+			return "Table";
+		case ErrorField::Column:
+			return "Column";
+		case ErrorField::DataType:
+			return "DataType";
+		case ErrorField::Constraint:
+			return "Constraint";
+		case ErrorField::File:
+			return "File";
+		case ErrorField::Line:
+			return "Line";
+		case ErrorField::Routine:
+			return "Routine";
+		case ErrorField::Terminator:
+			return "Terminator";
+		default:
+			return "Unknown";
+		}
+	}
+
+	static bool isPrintableUtf8(const std::string& value)
+	{
+		size_t i = 0;
+		while (i < value.size())
+		{
+			const auto first = static_cast<uint8_t>(value[i]);
+			if (first < 0x20 || first == 0x7f)
+			{
+				return false;
+			}
+			if (first <= 0x7f)
+			{
+				++i;
+				continue;
+			}
+
+			size_t continuationCount = 0;
+			uint32_t codePoint = 0;
+			if ((first & 0xe0) == 0xc0)
+			{
+				continuationCount = 1;
+				codePoint = first & 0x1f;
+			}
+			else if ((first & 0xf0) == 0xe0)
+			{
+				continuationCount = 2;
+				codePoint = first & 0x0f;
+			}
+			else if ((first & 0xf8) == 0xf0)
+			{
+				continuationCount = 3;
+				codePoint = first & 0x07;
+			}
+			else
+			{
+				return false;
+			}
+
+			if (i + continuationCount >= value.size())
+			{
+				return false;
+			}
+
+			for (size_t j = 1; j <= continuationCount; ++j)
+			{
+				const auto next = static_cast<uint8_t>(value[i + j]);
+				if ((next & 0xc0) != 0x80)
+				{
+					return false;
+				}
+				codePoint = (codePoint << 6) | (next & 0x3f);
+			}
+
+			if ((continuationCount == 1 && codePoint < 0x80) || (continuationCount == 2 && codePoint < 0x800) ||
+			    (continuationCount == 3 && codePoint < 0x10000) || codePoint < 0xa0 || codePoint > 0x10ffff ||
+			    (codePoint >= 0xd800 && codePoint <= 0xdfff))
+			{
+				return false;
+			}
+
+			i += continuationCount + 1;
+		}
+		return true;
+	}
+
 	const FieldDescriptor PostgresLayer::SerializedFields::MessageFields::Type{ 0, "type" };
 	const FieldDescriptor PostgresLayer::SerializedFields::MessageFields::Length{ 1, "length" };
 
@@ -83,9 +196,11 @@ namespace pcpp
 	const FieldDescriptor PostgresLayer::SerializedFields::ColumnDataObject::IsNull{ 0, "isNull" };
 	const FieldDescriptor PostgresLayer::SerializedFields::ColumnDataObject::Value{ 1, "value" };
 
-	const FieldDescriptor PostgresLayer::SerializedFields::StartupMessageObject::ProtocolVersion{ 2,
-		                                                                                          "protocolVersion" };
-	const FieldDescriptor PostgresLayer::SerializedFields::StartupMessageObject::Parameters{ 3, "parameters" };
+	const FieldDescriptor PostgresLayer::SerializedFields::StartupMessageObject::ProtocolMajorVersion{ 2,
+		                                                                                               "majorVersion" };
+	const FieldDescriptor PostgresLayer::SerializedFields::StartupMessageObject::ProtocolMinorVersion{ 3,
+		                                                                                               "minorVersion" };
+	const FieldDescriptor PostgresLayer::SerializedFields::StartupMessageObject::Parameters{ 4, "parameters" };
 
 	const FieldDescriptor PostgresLayer::SerializedFields::ParameterStatusObject::ParameterName{ 2, "parameterName" };
 	const FieldDescriptor PostgresLayer::SerializedFields::ParameterStatusObject::ParameterValue{ 3, "parameterValue" };
@@ -890,7 +1005,7 @@ namespace pcpp
 			{
 				if (offset < m_DataLen)
 				{
-					rowData.emplace_back(nullptr, 0);
+					rowData.emplace_back(nullptr, 0, true);
 				}
 				break;
 			}
@@ -898,9 +1013,15 @@ namespace pcpp
 			const auto colLength = be32toh(*reinterpret_cast<const uint32_t*>(m_Data + offset));
 			offset += 4;
 
-			if (colLength == 0 || colLength == 0xffffffff)
+			if (colLength == 0xffffffff)  // NULL value
 			{
-				rowData.emplace_back(nullptr, 0);
+				rowData.emplace_back(nullptr, 0, true);
+				continue;
+			}
+
+			if (colLength == 0)  // zero-length value
+			{
+				rowData.emplace_back(nullptr, 0, false);
 				continue;
 			}
 
@@ -909,7 +1030,7 @@ namespace pcpp
 				break;
 			}
 
-			rowData.emplace_back(m_Data + offset, colLength);
+			rowData.emplace_back(m_Data + offset, colLength, false);
 			offset += colLength;
 		}
 
@@ -1179,7 +1300,8 @@ namespace pcpp
 			{
 				auto object = messagesArray.writeObject(SerializedFields::StartupMessage);
 				writeCommonFields(object, *startup);
-				object.writeField(StartupFields::ProtocolVersion, startup->getProtocolVersion());
+				object.writeField(StartupFields::ProtocolMajorVersion, startup->getProtocolMajorVersion());
+				object.writeField(StartupFields::ProtocolMinorVersion, startup->getProtocolMinorVersion());
 				auto paramsArray = object.writeArray(StartupFields::Parameters);
 				writeParameters(paramsArray, startup->getParameters());
 			}
@@ -1234,8 +1356,9 @@ namespace pcpp
 				{
 					auto columnObject = columnsArray.writeObject(SerializedFields::ColumnData);
 					columnObject.writeField(ColumnDataFields::IsNull, column.isNull());
-					const auto data = column.getData();
-					columnObject.writeField(ColumnDataFields::Value, byteArrayToHexString(data.data(), data.size()));
+					const auto text = column.toString();
+					const auto value = isPrintableUtf8(text) ? text : column.toHexString();
+					columnObject.writeField(ColumnDataFields::Value, value);
 				}
 			}
 			else if (const auto* error = dynamic_cast<const PostgresErrorResponseMessage*>(message))
@@ -1254,7 +1377,9 @@ namespace pcpp
 				for (const auto& field : sorted)
 				{
 					auto fieldObject = fieldsArray.writeObject(SerializedFields::Parameter);
-					fieldObject.writeField(ParamFields::Name, std::string(1, static_cast<char>(field.first)));
+					fieldObject.writeField(
+					    ParamFields::Name,
+					    errorCodeToString(static_cast<PostgresErrorResponseMessage::ErrorField>(field.first)));
 					fieldObject.writeField(ParamFields::Value, field.second);
 				}
 			}

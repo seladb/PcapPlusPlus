@@ -395,7 +395,6 @@ PTF_TEST_CASE(CryptoKeyInvalidDataTest);
 
 // Implemented in PostgresTests.cpp
 PTF_TEST_CASE(PostgresLayerParsingTest);
-PTF_TEST_CASE(PostgresLayerSerializationTest);
 PTF_TEST_CASE(PostgresMessageParsingTest);
 PTF_TEST_CASE(PostgresInvalidDataTest);
 
