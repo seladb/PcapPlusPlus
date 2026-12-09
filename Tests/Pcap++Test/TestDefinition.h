@@ -49,6 +49,7 @@ PTF_TEST_CASE(TestPcapNgFilePrecision);
 PTF_TEST_CASE(TestPcapNgSimplePacketBlockOverlongLength);
 PTF_TEST_CASE(TestPcapNgShortBlockLength);
 PTF_TEST_CASE(TestPcapFileWriterDeviceDestructor);
+PTF_TEST_CASE(TestIoUringPcapReaderDevice);
 PTF_TEST_CASE(PcapFileSerializeTest);
 
 // Implemented in LiveDeviceTests.cpp
