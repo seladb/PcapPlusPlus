@@ -490,10 +490,8 @@ namespace pcpp
 	// IFileDevice members
 	// ~~~~~~~~~~~~~~~~~~~
 
-	IFileDevice::IFileDevice(const std::string& fileName)
-	{
-		m_FileName = fileName;
-	}
+	IFileDevice::IFileDevice(const std::string& fileName) : m_FileName(fileName)
+	{}
 
 	std::string IFileDevice::getFileName() const
 	{
@@ -534,7 +532,7 @@ namespace pcpp
 	IFileReaderDevice* IFileReaderDevice::getReader(const std::string& fileName)
 	{
 		const auto extensionPos = fileName.find_last_of('.');
-		const auto fileExtension = extensionPos != std::string::npos ? fileName.substr(extensionPos) : "";
+		const std::string fileExtension = extensionPos != std::string::npos ? fileName.substr(extensionPos) : "";
 
 		if (fileExtension == ".pcapng" || fileExtension == ".zstd" || fileExtension == ".zst")
 			return new PcapNgFileReaderDevice(fileName);
@@ -1092,6 +1090,7 @@ namespace pcpp
 		{
 			if (!writePacket(*packet))
 			{
+				// cppcheck-suppress useStlAlgorithm
 				result = false;
 			}
 		}
