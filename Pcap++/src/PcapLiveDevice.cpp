@@ -1381,17 +1381,11 @@ namespace pcpp
 		}
 	}  // namespace
 
-	int PcapLiveDevice::sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch)
+	size_t PcapLiveDevice::sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch)
 	{
 		size_t batchSize = rawPacketBatch.getLength();
-		if (batchSize > static_cast<size_t>(std::numeric_limits<int>::max()))
-		{
-			// TODO: Packets can be handled in batches of max int size, but the reported number of sent packets will be
-			// wrong. For now, we just return 0 to indicate failure.
-			throw std::runtime_error("Batch size exceeds maximum int value: " + std::to_string(batchSize));
-		}
 
-		int packetsSent = 0;
+		size_t packetsSent = 0;
 		for (size_t i = 0; i < batchSize; i++)
 		{
 			if(sendPacketUnchecked(rawPacketBatch.getRawPacketAt(i)))

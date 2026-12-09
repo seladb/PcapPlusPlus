@@ -887,8 +887,7 @@ namespace pcpp
 		/// - Device is not opened. In this case no packets will be sent, return value will be 0
 		/// - Packet length is 0
 		/// - Packet could not be sent due to some error in libpcap/WinPcap/Npcap
-		/// @throws std::runtime_error if the batch length exceeds std::numeric_limits<int>::max().
-		virtual int sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch);
+		virtual size_t sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch);
 
 	private:
 		bool isNflogDevice() const;

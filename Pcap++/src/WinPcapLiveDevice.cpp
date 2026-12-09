@@ -3,6 +3,7 @@
 #include "WinPcapLiveDevice.h"
 #include "Logger.h"
 #include "TimespecTimeval.h"
+#include "AssertionUtils.h"
 #include "pcap.h"
 
 #include <memory>
@@ -101,7 +102,7 @@ namespace pcpp
 		};
 	}  // namespace
 
-	int WinPcapLiveDevice::sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch)
+	size_t WinPcapLiveDevice::sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch)
 	{
 		if (!m_DeviceOpened || m_PcapDescriptor == nullptr)
 		{
@@ -109,61 +110,87 @@ namespace pcpp
 			return 0;
 		}
 
-		size_t arrLengthLarge = rawPacketBatch.getLength();
-		if (arrLengthLarge == 0)
+		size_t arrLength = rawPacketBatch.getLength();
+		if (arrLength == 0)
 		{
 			PCPP_LOG_DEBUG("Empty array. No packets to send");
 			return 0;
 		}
 
-		if (arrLengthLarge > static_cast<size_t>((std::numeric_limits<int>::max)()))
-		{
-			throw std::runtime_error("Batch length exceeds maximum int value: " + std::to_string(arrLengthLarge));
-		}
+		// The send queue API is limited to uint32_t max data buffer size.
+		// Collect micro-batch of packets up to uint32_t max size data buffer.
+		size_t packetIndex = 0;
+		constexpr size_t maxMicroBatchDataSize = static_cast<size_t>((std::numeric_limits<std::uint32_t>::max)());
 
-		int arrLength = static_cast<int>(arrLengthLarge);
-		
-		int dataSize = 0;
-		int packetsSent = 0;
-		for (int i = 0; i < arrLength; i++)
+		do
 		{
-			dataSize += rawPacketBatch.getRawPacketAt(i).getRawDataLen();
-		}
-
-		auto sendQueue = PcapSendQueue(dataSize + arrLength * sizeof(pcap_pkthdr));
-		PCPP_LOG_DEBUG("Allocated send queue of size " << sendQueue.maxSizeBytes());
-
-		for (int i = 0; i < arrLength; i++)
-		{
-			if (sendQueue.pushPacket(rawPacketBatch.getRawPacketAt(i)) == -1)
+			const size_t microBatchStartIndex = packetIndex;
+			size_t microBatchSize = 0;
+			size_t microBatchDataSize = 0;
+			for (; packetIndex < arrLength; packetIndex++, microBatchSize++)
 			{
-				PCPP_LOG_ERROR("pcap_send_queue is too small for all packets. Sending only " << i << " packets");
-				break;
-			}
-			packetsSent++;
-		}
+				int packetLength = rawPacketBatch.getRawPacketAt(packetIndex).getRawDataLen();
+				PCPP_ASSERT(packetLength >= 0, "Packet length is negative");
+				size_t packetLengthSZ = static_cast<size_t>(packetLength);
 
-		PCPP_LOG_DEBUG(packetsSent << " packets were queued successfully");
-
-		size_t res = sendQueue.transmit(m_PcapDescriptor.get());
-		if (res < sendQueue.sizeBytes())
-		{
-			PCPP_LOG_ERROR("An error occurred sending the packets: " << m_PcapDescriptor.getLastError() << ". Only " << res
-			                                                         << " bytes were sent");
-			packetsSent = 0;
-			dataSize = 0;
-			for (int i = 0; i < arrLength; i++)
-			{
-				dataSize += rawPacketBatch.getRawPacketAt(i).getRawDataLen();
-				if (static_cast<size_t>(dataSize) > res)
+				// Check if adding this packet would exceed the maximum data buffer size for the send queue.
+				const size_t headerDataSize = (packetIndex - microBatchStartIndex + 1) * sizeof(pcap_pkthdr);
+				if (microBatchDataSize + packetLengthSZ + headerDataSize > maxMicroBatchDataSize)
 				{
-					return packetsSent;
+					break;  // Stop adding packets to the micro-batch if it would exceed the maximum size.
 				}
-				packetsSent++;
+
+				microBatchDataSize += packetLengthSZ;
 			}
-			return packetsSent;
-		}
+			// After the loop, packetIndex points to the next packet that would exceed the max size, or to arrLength
+			// if all packets fit.
+
+			// Push the micro-batch to the send queue.
+			// TODO: Cache the send queue across micro-batches.
+			PCPP_ASSERT(microBatchDataSize + microBatchSize * sizeof(pcap_pkthdr) <= maxMicroBatchDataSize,
+			            "Micro-batch size exceeds maximum micro-batch data size");
+			PcapSendQueue sendQueue(
+			    static_cast<std::uint32_t>(microBatchDataSize + microBatchSize * sizeof(pcap_pkthdr)));
+			PCPP_LOG_DEBUG("Allocated send queue of size " << sendQueue.maxSizeBytes());
+
+			for (size_t i = microBatchStartIndex; i < packetIndex; i++)
+			{
+				if (sendQueue.pushPacket(rawPacketBatch.getRawPacketAt(i)) == -1)
+				{
+					// PCPP_LOG_ERROR("pcap_send_queue is too small for all packets. Sending only " << i << " packets");
+					PCPP_ASSERT(
+					    false,
+					    "Failed to push packet to send queue. This should not happen as we already checked the size.");
+				}
+			}
+			PCPP_LOG_DEBUG(packetIndex - microBatchStartIndex << " packets were queued successfully");
+
+			// Transmit the micro-batch of packets.
+			size_t bytesTransmitted = sendQueue.transmit(m_PcapDescriptor.get());
+			PCPP_LOG_DEBUG("Transmitted " << bytesTransmitted << " bytes");
+			if (bytesTransmitted < sendQueue.sizeBytes())
+			{
+				PCPP_LOG_ERROR("An error occurred sending the packets: " << m_PcapDescriptor.getLastError() << ". Only "
+				                                                         << bytesTransmitted << " bytes were sent");
+
+				// Calculate how many packets were sent before the error occurred.
+				size_t microBatchPacketsSent = 0;
+				size_t microBatchDataSize = 0;
+				for (size_t i = microBatchStartIndex; i < packetIndex; i++, microBatchPacketsSent++)
+				{
+					size_t packetSize = static_cast<size_t>(rawPacketBatch.getRawPacketAt(i).getRawDataLen());
+					microBatchDataSize += packetSize + sizeof(pcap_pkthdr);
+					if (microBatchDataSize > bytesTransmitted)
+					{
+						break;  // Stop counting packets if the total size exceeds the number of bytes transmitted.
+					}
+				}
+				// Return the total number of packets sent successfully across all micro-batches.
+				return microBatchStartIndex + microBatchPacketsSent;
+			}
+		} while (packetIndex < arrLength);
+
 		PCPP_LOG_DEBUG("Packets were sent successfully");
-		return packetsSent;
+		return packetIndex;
 	}
 }  // namespace pcpp
