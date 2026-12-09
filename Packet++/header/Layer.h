@@ -60,23 +60,25 @@ namespace pcpp
 	class LayerParseContext
 	{
 	public:
-		/// A context without a limit
+		/// @brief A context without a limit
 		LayerParseContext() = default;
 
+		/// @brief A context with an OSI model layer limit
 		/// @param[in] parseUntilLayer The last OSI model layer that the parse can construct
 		explicit LayerParseContext(OsiModelLayer parseUntilLayer) : m_ParseUntilLayer(parseUntilLayer)
 		{}
 
+		/// @brief Check whether the layer must stop the construction of a next layer.
 		/// @return True if a next layer was identified, but it was beyond the limit. After that, no next layer can be
 		/// constructed with this context.
-		bool isStopped() const
+		bool shouldStop() const
 		{
-			return m_Stopped;
+			return m_ShouldStop;
 		}
 
 		/// @brief Check a next layer candidate against the limit.
 		///
-		/// If the candidate is beyond the limit, the context is marked as stopped. A layer type that does not declare
+		/// If the candidate is beyond the limit, the context requests a stop. A layer type that does not declare
 		/// `StaticOsiModelLayer` is not checked against the limit.
 		/// @tparam T The layer type of the candidate
 		/// @return True if the candidate can be constructed, false otherwise.
@@ -88,20 +90,20 @@ namespace pcpp
 	private:
 		template <typename T> bool acceptNextLayerImpl(std::true_type)
 		{
-			if (!m_Stopped && T::StaticOsiModelLayer > m_ParseUntilLayer)
+			if (!m_ShouldStop && T::StaticOsiModelLayer > m_ParseUntilLayer)
 			{
-				m_Stopped = true;
+				m_ShouldStop = true;
 			}
-			return !m_Stopped;
+			return !m_ShouldStop;
 		}
 
 		template <typename T> bool acceptNextLayerImpl(std::false_type)
 		{
-			return !m_Stopped;
+			return !m_ShouldStop;
 		}
 
 		OsiModelLayer m_ParseUntilLayer = OsiModelLayerUnknown;
-		bool m_Stopped = false;
+		bool m_ShouldStop = false;
 	};
 
 	namespace internal
@@ -317,8 +319,10 @@ namespace pcpp
 		/// Each layer is responsible for parsing the next layer
 		virtual void parseNextLayer() = 0;
 
-		/// Parse the next layer with the limits of the given context. A layer that overrides this method gives the
-		/// context to the methods that construct the next layer. The default implementation ignores the context.
+		/// @brief Parse the next layer with the limits of the given context.
+		///
+		/// A layer that overrides this method gives the context to the methods that construct the next layer. The
+		/// default implementation ignores the context.
 		/// @param[in] context The context of this call
 		virtual void parseNextLayer(LayerParseContext& context)
 		{
@@ -663,7 +667,7 @@ namespace pcpp
 		/// @param[in] data The data to construct the layer from
 		/// @param[in] dataLen The length of the data
 		/// @param[in] extraArgs Extra arguments to be forwarded to the layer constructor
-		/// @return The constructed layer, or nullptr if the context is stopped
+		/// @return The constructed layer, or nullptr if the context requests a stop
 		template <typename T, typename... Args>
 		Layer* constructNextLayer(LayerParseContext& context, uint8_t* data, size_t dataLen, Args&&... extraArgs)
 		{
@@ -674,7 +678,7 @@ namespace pcpp
 			return constructNextLayer<T>(data, dataLen, std::forward<Args>(extraArgs)...);
 		}
 
-		/// @brief Construct the next layer from a factory functor, unless the context is stopped.
+		/// @brief Construct the next layer from a factory functor, unless the context requests a stop.
 		///
 		/// The layer type that the factory constructs is not known before the call, so it is not checked against the
 		/// limit of the context.
@@ -683,12 +687,12 @@ namespace pcpp
 		/// @param[in] data The data to construct the layer from
 		/// @param[in] dataLen The length of the data
 		/// @param[in] extraArgs Extra arguments to be forwarded to the factory
-		/// @return The return value of the factory functor, or nullptr if the context is stopped
+		/// @return The return value of the factory functor, or nullptr if the context requests a stop
 		template <typename TFactory, typename... Args>
 		Layer* constructNextLayerFromFactory(LayerParseContext& context, TFactory factoryFn, uint8_t* data,
 		                                     size_t dataLen, Args&&... extraArgs)
 		{
-			if (context.isStopped())
+			if (context.shouldStop())
 			{
 				return nullptr;
 			}
@@ -697,19 +701,19 @@ namespace pcpp
 		}
 
 		/// @brief Try to construct the next layer, unless it is beyond the limit of the context.
-		/// @return The constructed layer, or nullptr if the data is invalid or the context is stopped
+		/// @return The constructed layer, or nullptr if the data is invalid or the context requests a stop
 		template <typename T, typename... Args>
 		Layer* tryConstructNextLayer(LayerParseContext& context, uint8_t* data, size_t dataLen, Args&&... extraArgs)
 		{
-			if (!context.isStopped() && T::isDataValid(data, dataLen))
+			if (!context.shouldStop() && T::isDataValid(data, dataLen))
 			{
 				return constructNextLayer<T>(context, data, dataLen, std::forward<Args>(extraArgs)...);
 			}
 			return nullptr;
 		}
 
-		/// @brief Try to construct the next layer with a fallback option, unless the context is stopped.
-		/// @return The constructed layer of type T or TFallback, or nullptr if the context is stopped
+		/// @brief Try to construct the next layer with a fallback option, unless the context requests a stop.
+		/// @return The constructed layer of type T or TFallback, or nullptr if the context requests a stop
 		template <typename T, typename TFallback, typename... Args>
 		Layer* tryConstructNextLayerWithFallback(LayerParseContext& context, uint8_t* data, size_t dataLen,
 		                                         Args&&... extraArgs)
@@ -723,8 +727,8 @@ namespace pcpp
 		}
 
 		/// @brief Try to construct the next layer from a factory functor with a fallback option, unless the context
-		/// is stopped.
-		/// @return The constructed layer, or nullptr if the context is stopped
+		/// requests a stop.
+		/// @return The constructed layer, or nullptr if the context requests a stop
 		template <typename TFallback, typename TFactory, typename... Args>
 		Layer* tryConstructNextLayerFromFactoryWithFallback(LayerParseContext& context, TFactory factoryFn,
 		                                                    uint8_t* data, size_t dataLen, Args&&... extraArgs)

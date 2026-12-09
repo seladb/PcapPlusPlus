@@ -366,8 +366,8 @@ namespace pcpp
 
 		std::string toString() const override;
 
-		/// The OSI model layer of this protocol. Lets the parser skip the construction of this layer when the parse
-		/// is limited to a lower OSI model layer.
+		/// @brief The OSI model layer of this protocol. Lets the parser skip the construction of this layer when the
+		/// parse is limited to a lower OSI model layer.
 		static constexpr OsiModelLayer StaticOsiModelLayer = OsiModelApplicationLayer;
 
 		OsiModelLayer getOsiModelLayer() const override
