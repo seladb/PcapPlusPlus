@@ -148,6 +148,7 @@ namespace pcpp
 			std::vector<uint8_t> rawDataBytes;
 			auto record = decodeAsn1Data(rawData, rawDataBytes);
 			auto basicConstraintsRecord = castRecordAs<Asn1SequenceRecord>(record.get(), "Basic Constraints", "Value");
+			// cppcheck-suppress shadowFunction
 			bool isCA = false;
 			uint8_t pathLenConstraint = 0;
 			if (basicConstraintsRecord->getSubRecords().size() > isCAOffset)
@@ -285,6 +286,7 @@ namespace pcpp
 		auto dataDecoder = X509Internal::X509ExtendedKeyUsageDataDecoder::create(rawExtensionData);
 		for (const auto& purpose : dataDecoder->getExtendedKeyUsagePurposes())
 		{
+			// cppcheck-suppress useStlAlgorithm
 			m_Purposes.push_back(X509ExtendedKeyUsagePurpose::fromOidValue(purpose));
 		}
 	}

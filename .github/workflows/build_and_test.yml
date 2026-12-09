@@ -32,22 +32,44 @@ jobs:
       - name: Fix checkout ownership
         run: chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
 
-      - name: Install dependencies
+      - name: Install cppcheck
         run: |
-          apk update && apk add python3-dev
-          git clone --branch $CPPCHECK_VERSION --single-branch https://github.com/danmar/cppcheck.git
-          cd cppcheck && mkdir build && cd build && cmake .. && cmake --build . && cmake --install . && cd ../../ && rm -rf cppcheck
+          git clone --branch $CPPCHECK_VERSION --depth 1 https://github.com/cppcheck-opensource/cppcheck.git
+          cmake -S cppcheck -B cppcheck/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build cppcheck/build --parallel $(nproc)
+          cmake --install cppcheck/build
+          rm -rf cppcheck
+
+      - name: Install pre-commit
+        run: |
           python3 -m venv .venv
           . .venv/bin/activate
-          python3 -m pip install pre-commit setuptools clang-format==19.1.6 clang-tidy==18.1.8
+          python3 -m pip install pre-commit
 
       - name: Run pre-commit
         run: |
           . .venv/bin/activate
           pre-commit run --all-files
 
+  clang-tidy:
+    runs-on: ubuntu-latest
+    container: seladb/alpine317
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Checkout is performed out of the container and doesn't match our user
+      - name: Fix checkout ownership
+        run: chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+
       - name: Configure PcapPlusPlus for Static analysis
         run: cmake -S . -B "$BUILD_DIR"
+
+      - name: Install clang-tidy
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          python3 -m pip install clang-tidy==18.1.8
 
       - name: Run clang-tidy on changed files
         run: |
@@ -129,18 +151,19 @@ jobs:
           python3 -m venv .venv
           . .venv/bin/activate
           python3 -m pip install -r ci/run_tests/requirements.txt
+          echo "IFACE=$(python3 ci/detect-iface.py)" >> "$GITHUB_ENV"
 
       - name: Test PcapPlusPlus
         run: |
           . .venv/bin/activate
-          python3 ci/run_tests/run_tests.py --interface eth0 ${{ matrix.additional-test-flags }} --build-dir "$BUILD_DIR"
+          python3 ci/run_tests/run_tests.py --interface "$IFACE" ${{ matrix.additional-test-flags }} --build-dir "$BUILD_DIR"
 
       - name: Test Examples
         run: |
           . .venv/bin/activate
           cd Tests/ExamplesTest
           python3 -m pip install -r requirements.txt
-          python3 -m pytest --interface eth0 --root-path=../../Dist/examples_bin
+          python3 -m pytest --interface "$IFACE" --root-path=../../Dist/examples_bin
 
       - name: Check installation
         run: |
@@ -163,7 +186,7 @@ jobs:
           gcovr -v -r . ${{ matrix.additional-gcov-flags }} $GCOVR_FLAGS -o coverage.xml
 
       - name: Upload Coverage Results
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./coverage.xml
           flags: ${{ matrix.image }},unittest
@@ -214,11 +237,12 @@ jobs:
           python3 -m venv .venv
           . .venv/bin/activate
           python3 -m pip install -r ci/run_tests/requirements.txt
+          echo "IFACE=$(python3 ci/detect-iface.py)" >> "$GITHUB_ENV"
 
       - name: Test PcapPlusPlus
         run: |
           . .venv/bin/activate
-          python3 ci/run_tests/run_tests.py --interface eth0 --test-suites "packet" --build-dir "$BUILD_DIR"
+          python3 ci/run_tests/run_tests.py --interface "$IFACE" --test-suites "packet" --build-dir "$BUILD_DIR"
 
       - name: Check installation
         run: |
@@ -233,7 +257,7 @@ jobs:
           gcovr -v -r . $GCOVR_FLAGS -o coverage.xml
 
       - name: Upload Coverage Results
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./coverage.xml
           flags: ${{ env.image }},unittest
@@ -284,11 +308,12 @@ jobs:
           python3 -m venv .venv
           . .venv/bin/activate
           python3 -m pip install -r ci/run_tests/requirements.txt
+          echo "IFACE=$(python3 ci/detect-iface.py)" >> "$GITHUB_ENV"
 
       - name: Test PcapPlusPlus
         run: |
           . .venv/bin/activate
-          python3 ci/run_tests/run_tests.py --interface eth0 --build-dir "$BUILD_DIR"
+          python3 ci/run_tests/run_tests.py --interface "$IFACE" --build-dir "$BUILD_DIR"
 
       - name: Check installation
         run: |
@@ -301,7 +326,7 @@ jobs:
           . .venv/bin/activate
           cd Tests/ExamplesTest
           python3 -m pip install -r requirements.txt
-          python3 -m pytest --interface eth0 --root-path=../../Dist/examples_bin -m no_pcap
+          python3 -m pytest --interface "$IFACE" --root-path=../../Dist/examples_bin -m no_pcap
 
       - name: Save Ccache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -382,11 +407,12 @@ jobs:
           python3 -m venv .venv
           . .venv/bin/activate
           python3 -m pip install -r ci/run_tests/requirements.txt
+          echo "IFACE=$(python3 ci/detect-iface.py)" >> "$GITHUB_ENV"
 
       - name: Test PcapPlusPlus
         run: |
           . .venv/bin/activate
-          python3 ci/run_tests/run_tests.py --interface eth0 --tcpreplay-interface veth1 --use-sudo --test-suites pcap --pcap-test-args "-t dpdk -d 0 -a --no-pci -a --vdev=net_af_packet0,iface=veth0" --build-dir "$BUILD_DIR"
+          python3 ci/run_tests/run_tests.py --interface "$IFACE" --tcpreplay-interface veth1 --use-sudo --test-suites pcap --pcap-test-args "-t dpdk -d 0 -a --no-pci -a --vdev=net_af_packet0,iface=veth0" --build-dir "$BUILD_DIR"
 
       - name: Create Cobertura Report
         run: |
@@ -395,7 +421,7 @@ jobs:
           gcovr -v -r . ${{ matrix.additional-gcov-flags }} $GCOVR_FLAGS -o coverage.xml
 
       - name: Upload Coverage Results
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./coverage.xml
           flags: ${{ matrix.dpdk_version }},unittest
@@ -486,7 +512,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           # support version: https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json
           python-version: "3.12"
@@ -559,7 +585,7 @@ jobs:
           gcovr -v -r . $GCOVR_FLAGS -o coverage.xml
 
       - name: Upload Coverage Results
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         if: ${{ matrix.host-arch == matrix.arch }}
         with:
           files: ./coverage.xml
@@ -621,7 +647,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup MSYS2
-        uses: msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884 # v2.32.0
+        uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
         with:
           msystem: ${{matrix.sys}}
           install: >-
@@ -631,7 +657,7 @@ jobs:
             mingw-w64-${{matrix.env}}-make
 
       - name: Setup Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -686,7 +712,7 @@ jobs:
         run: gcovr -v -g -k -r . $env:GCOVR_FLAGS.split() -o coverage.xml
 
       - name: Upload Coverage Results
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./coverage.xml
           flags: ${{ matrix.sys }},unittest
@@ -719,7 +745,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -728,7 +754,13 @@ jobs:
 
       - name: Setup OpenCppCoverage and add to PATH
         run: |
+          $exe = "C:\Program Files\OpenCppCoverage\OpenCppCoverage.exe"
           choco install OpenCppCoverage -y
+          if (-not (Test-Path $exe)) {
+              # choco can fail without a non-zero exit code, so check the expected install path
+              Write-Error "OpenCppCoverage was not installed"
+              exit 1
+          }
           echo "C:\Program Files\OpenCppCoverage" >> $env:GITHUB_PATH
 
       - name: Install WinPcap
@@ -776,7 +808,7 @@ jobs:
           python -m pytest --root-path=../../Dist/examples_bin
 
       - name: Upload Coverage Results
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./Dist/Tests/Pcap++Test/Debug/Pcap++Coverage.xml,./Dist/Tests/Packet++Test/Debug/Packet++Coverage.xml
           flags: ${{ matrix.os }},unittest,${{ matrix.pcap_lib }}
@@ -794,8 +826,6 @@ jobs:
       matrix:
         include:
           - os: windows-11-arm
-            platform: "Visual Studio 17 2022"
-          - os: windows-11-vs2026-arm
             platform: "Visual Studio 18 2026"
 
     runs-on: ${{ matrix.os }}
@@ -804,7 +834,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           # Use x64 Python (runs under emulation) since some pip dependencies (e.g. cryptography)
@@ -897,7 +927,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test in FreeBSD
         id: test
-        uses: vmactions/freebsd-vm@f0552d3b69211736abd97f02ff3d4674c56b73b1 # v1.5.5
+        uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
         with:
           release: ${{ matrix.version }}
           usesh: true
@@ -985,7 +1015,7 @@ jobs:
           mv ${TOYVPN_PCAPPLUSPLUS}/include/pcapplusplus/*.h ${PCAPPLUSPLUS_INCLUDE_PATH}/
 
       - name: Set up JDK
-        uses: actions/setup-java@v6.0.0
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: "17"
           distribution: "zulu"
@@ -1059,7 +1089,7 @@ jobs:
 
       - name: Compare BPF Versions
         id: bpf-compare
-        uses: madhead/semver-utils@4cf918affe9106ea59f86c6250e5ec4570ac4389 # v5.0.0
+        uses: madhead/semver-utils@b1422b43403574ed9de5b73bc37b3a33fa63ba48 # v5.1.2
         with:
           version: ${{ matrix.bpf_version }}
           satisfies: 1.x
@@ -1123,11 +1153,12 @@ jobs:
           python -m venv .venv
           . .venv/bin/activate
           python -m pip install -r ci/run_tests/requirements.txt
+          echo "IFACE=$(python ci/detect-iface.py)" >> "$GITHUB_ENV"
 
       - name: Test PcapPlusPlus
         run: |
           . .venv/bin/activate
-          python ci/run_tests/run_tests.py --interface eth0 --tcpreplay-interface veth1 --use-sudo --pcap-test-args "-e veth0 -t xdp" --build-dir "$BUILD_DIR"
+          python ci/run_tests/run_tests.py --interface "$IFACE" --tcpreplay-interface veth1 --use-sudo --pcap-test-args "-e veth0 -t xdp" --build-dir "$BUILD_DIR"
 
       - name: Create Cobertura Report
         run: |
@@ -1135,7 +1166,7 @@ jobs:
           gcovr -v -r . $GCOVR_FLAGS -o coverage.xml
 
       - name: Upload Coverage Results
-        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./coverage.xml
           flags: xdp,unittest

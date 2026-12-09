@@ -14,6 +14,10 @@
 /// @brief The main namespace for the PcapPlusPlus lib
 namespace pcpp
 {
+	struct FieldDescriptor;
+	class ObjectScope;
+	class SSLHandshakeMessage;
+
 	/// @class SSLCipherSuite
 	/// Represents a cipher-suite and enables access all information about it such as all algorithms it encapsulates,
 	/// its ID (as appears in the client-hello or server-hello messages),
@@ -165,6 +169,19 @@ namespace pcpp
 		}
 
 	protected:
+		friend class SSLHandshakeMessage;
+
+		/// @return The descriptor of the object this extension is serialized as, in the hello message's extensions
+		/// array. The default implementation returns SSLHandshakeLayer::SerializedFields::Extension. Derived classes
+		/// that parse additional data override it
+		virtual const FieldDescriptor& getSerializedObjectDescriptor() const;
+
+		/// Serialize the extension fields into the provided object. The default implementation writes the fields
+		/// common to all extensions. Derived classes that parse additional data override it and call the base
+		/// implementation first
+		/// @param[in] object The extension object scope to write into
+		virtual void serializeExtension(ObjectScope& object) const;
+
 		/// @struct SSLExtensionStruct
 		/// Represents the common fields of the extension
 		struct SSLExtensionStruct
@@ -199,6 +216,10 @@ namespace pcpp
 
 		/// @return The hostname written in the extension data
 		std::string getHostName() const;
+
+	protected:
+		const FieldDescriptor& getSerializedObjectDescriptor() const override;
+		void serializeExtension(ObjectScope& object) const override;
 	};
 
 	/// @class SSLSupportedVersionsExtension
@@ -211,6 +232,10 @@ namespace pcpp
 
 		/// @return The list of supported versions mentioned in the extension data
 		std::vector<SSLVersion> getSupportedVersions() const;
+
+	protected:
+		const FieldDescriptor& getSerializedObjectDescriptor() const override;
+		void serializeExtension(ObjectScope& object) const override;
 	};
 
 	/// @class TLSSupportedGroupsExtension
@@ -223,6 +248,10 @@ namespace pcpp
 
 		/// @return A vector of the supported groups (also known as "Elliptic Curves")
 		std::vector<uint16_t> getSupportedGroups() const;
+
+	protected:
+		const FieldDescriptor& getSerializedObjectDescriptor() const override;
+		void serializeExtension(ObjectScope& object) const override;
 	};
 
 	/// @class TLSECPointFormatExtension
@@ -235,6 +264,10 @@ namespace pcpp
 
 		/// @return A vector of the elliptic curves point formats
 		std::vector<uint8_t> getECPointFormatList() const;
+
+	protected:
+		const FieldDescriptor& getSerializedObjectDescriptor() const override;
+		void serializeExtension(ObjectScope& object) const override;
 	};
 
 	/// @class SSLx509Certificate
@@ -336,7 +369,27 @@ namespace pcpp
 		virtual std::string toString() const = 0;
 
 	protected:
+		friend class SSLHandshakeLayer;
+
 		SSLHandshakeMessage(uint8_t* data, size_t dataLen, SSLHandshakeLayer* container);
+
+		/// @return The descriptor of the object this message is serialized as, in SSLHandshakeLayer's messages array.
+		/// The default implementation returns SSLHandshakeLayer::SerializedFields::Message. Derived classes that have
+		/// additional fields override it
+		virtual const FieldDescriptor& getSerializedObjectDescriptor() const;
+
+		/// Serialize the message fields into the provided object. The default implementation writes the fields common
+		/// to all handshake messages. Derived classes that have additional fields override it and call the base
+		/// implementation first
+		/// @param[in] object The message object scope to write into
+		virtual void serializeMessage(ObjectScope& object) const;
+
+		/// Serialize a list of extensions as an array of extension objects
+		/// @param[in] object The message object scope to write the array into
+		/// @param[in] field The descriptor of the extensions array field
+		/// @param[in] extensions The extensions to serialize
+		static void serializeExtensions(ObjectScope& object, const FieldDescriptor& field,
+		                                const PointerVector<SSLExtension>& extensions);
 
 		uint8_t* m_Data;
 		size_t m_DataLen;
@@ -472,8 +525,8 @@ namespace pcpp
 
 		/// TLS fingerprinting is a way to identify client applications using the details in the TLS Client Hello
 		/// packet. It was initially introduced by Lee Brotherston in his 2015 research:
-		/// <https://blog.squarelemon.com/tls-fingerprinting/> This implementation of TLS fingerprint is a C++ version
-		/// of Salesforce's JA3 open source project (originally written in Python and Zeek):
+		/// <https://github.com/leebrotherston/tls-fingerprinting> This implementation of TLS fingerprint is a C++
+		/// version of Salesforce's JA3 open source project (originally written in Python and Zeek):
 		/// <https://engineering.salesforce.com/tls-fingerprinting-with-ja3-and-ja3s-247362855967>
 		/// @return A SSLClientHelloMessage#ClientHelloTLSFingerprint struct that contains all the elements needed for
 		/// creating a TLS fingerprint out of this Client Hello message. This struct has also methods to extract the TLS
@@ -483,6 +536,10 @@ namespace pcpp
 		// implement abstract methods
 
 		std::string toString() const override;
+
+	protected:
+		const FieldDescriptor& getSerializedObjectDescriptor() const override;
+		void serializeMessage(ObjectScope& object) const override;
 
 	private:
 		PointerVector<SSLExtension> m_ExtensionList;
@@ -618,6 +675,10 @@ namespace pcpp
 
 		std::string toString() const override;
 
+	protected:
+		const FieldDescriptor& getSerializedObjectDescriptor() const override;
+		void serializeMessage(ObjectScope& object) const override;
+
 	private:
 		PointerVector<SSLExtension> m_ExtensionList;
 	};
@@ -656,6 +717,10 @@ namespace pcpp
 		// implement abstract methods
 
 		std::string toString() const override;
+
+	protected:
+		const FieldDescriptor& getSerializedObjectDescriptor() const override;
+		void serializeMessage(ObjectScope& object) const override;
 
 	private:
 		PointerVector<SSLx509Certificate> m_CertificateList;
@@ -783,6 +848,10 @@ namespace pcpp
 		// implement abstract methods
 
 		std::string toString() const override;
+
+	protected:
+		const FieldDescriptor& getSerializedObjectDescriptor() const override;
+		void serializeMessage(ObjectScope& object) const override;
 
 	private:
 		std::vector<SSLClientCertificateType> m_ClientCertificateTypes;

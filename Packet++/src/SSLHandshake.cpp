@@ -9,6 +9,8 @@
 #include <cstring>
 #include "Logger.h"
 #include "SSLHandshake.h"
+#include "SSLLayer.h"
+#include "GeneralUtils.h"
 
 namespace pcpp
 {
@@ -1054,7 +1056,7 @@ namespace pcpp
 
 	SSLCipherSuite* SSLCipherSuite::getCipherSuiteByID(uint16_t id)
 	{
-		std::unordered_map<uint16_t, SSLCipherSuite*>::const_iterator pos = CipherSuiteIdToObjectMap.find(id);
+		auto pos = CipherSuiteIdToObjectMap.find(id);
 		if (pos == CipherSuiteIdToObjectMap.end())
 			return nullptr;
 		else
@@ -1064,12 +1066,203 @@ namespace pcpp
 	SSLCipherSuite* SSLCipherSuite::getCipherSuiteByName(std::string name)
 	{
 		uint32_t nameHash = hashString(std::move(name));
-		std::unordered_map<uint32_t, SSLCipherSuite*>::const_iterator pos = CipherSuiteStringToObjectMap.find(nameHash);
+		auto pos = CipherSuiteStringToObjectMap.find(nameHash);
 		if (pos == CipherSuiteStringToObjectMap.end())
 			return nullptr;
 		else
 			return pos->second;
 	}
+
+	namespace
+	{
+		using HandshakeFields = SSLHandshakeLayer::SerializedFields;
+
+		std::string unknownValueToString(uint16_t value)
+		{
+			uint8_t valueBytes[] = { static_cast<uint8_t>(value >> 8), static_cast<uint8_t>(value) };
+			return "Unknown (0x" + byteArrayToHexString(valueBytes, sizeof(valueBytes)) + ")";
+		}
+
+		std::string versionToString(SSLVersion version)
+		{
+			if (version.asEnum() == SSLVersion::Unknown)
+				return unknownValueToString(version.asUInt());
+
+			return version.toString();
+		}
+
+		std::string sessionIdToHexString(const uint8_t* sessionId, uint8_t sessionIdLength)
+		{
+			if (sessionId == nullptr || sessionIdLength == 0)
+				return "";
+
+			return byteArrayToHexString(sessionId, sessionIdLength);
+		}
+
+		std::string cipherSuiteToString(uint16_t cipherSuiteId, const SSLCipherSuite* cipherSuite)
+		{
+			if (cipherSuite != nullptr)
+				return cipherSuite->asString();
+
+			return unknownValueToString(cipherSuiteId);
+		}
+
+		// Handshake message type names, in PascalCase, as registered by IANA:
+		// https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-7
+		constexpr const char* handshakeTypeToString(SSLHandshakeType handshakeType)
+		{
+			switch (handshakeType)
+			{
+			case SSL_HELLO_REQUEST:
+				return "HelloRequest";
+			case SSL_CLIENT_HELLO:
+				return "ClientHello";
+			case SSL_SERVER_HELLO:
+				return "ServerHello";
+			case SSL_NEW_SESSION_TICKET:
+				return "NewSessionTicket";
+			case SSL_END_OF_EARLY_DATE:
+				return "EndOfEarlyData";
+			case SSL_ENCRYPTED_EXTENSIONS:
+				return "EncryptedExtensions";
+			case SSL_CERTIFICATE:
+				return "Certificate";
+			case SSL_SERVER_KEY_EXCHANGE:
+				return "ServerKeyExchange";
+			case SSL_CERTIFICATE_REQUEST:
+				return "CertificateRequest";
+			case SSL_SERVER_DONE:
+				return "ServerHelloDone";
+			case SSL_CERTIFICATE_VERIFY:
+				return "CertificateVerify";
+			case SSL_CLIENT_KEY_EXCHANGE:
+				return "ClientKeyExchange";
+			case SSL_FINISHED:
+				return "Finished";
+			case SSL_KEY_UPDATE:
+				return "KeyUpdate";
+			default:
+				return "Unknown";
+			}
+		}
+
+		// Client certificate type names, in PascalCase, as registered by IANA:
+		// https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-2
+		constexpr const char* certificateTypeToString(SSLClientCertificateType certificateType)
+		{
+			switch (certificateType)
+			{
+			case SSL_CCT_RSA_SIGN:
+				return "RsaSign";
+			case SSL_CCT_DSS_SIGN:
+				return "DssSign";
+			case SSL_CCT_RSA_FIXED_DH:
+				return "RsaFixedDh";
+			case SSL_CCT_DSS_FIXED_DH:
+				return "DssFixedDh";
+			case SSL_CCT_RSA_EPHEMERAL_DH_RESERVED:
+				return "RsaEphemeralDh";
+			case SSL_CCT_DSS_EPHEMERAL_DH_RESERVED:
+				return "DssEphemeralDh";
+			case SSL_CCT_FORTEZZA_DMS_RESERVED:
+				return "FortezzaDms";
+			case SSL_CCT_ECDSA_SIGN:
+				return "EcdsaSign";
+			case SSL_CCT_RSA_FIXED_ECDH:
+				return "RsaFixedEcdh";
+			case SSL_CCT_ECDSA_FIXED_ECDH:
+				return "EcdsaFixedEcdh";
+			default:
+				return "Unknown";
+			}
+		}
+
+		// Extension type names, in PascalCase, as registered by IANA:
+		// https://www.iana.org/assignments/tls-extensiontype-values/tls-extensiontype-values.xhtml
+		// Returns nullptr for extension types that aren't in ::SSLExtensionType
+		constexpr const char* extensionTypeToString(uint16_t extensionType)
+		{
+			switch (extensionType)
+			{
+			case SSL_EXT_SERVER_NAME:
+				return "ServerName";
+			case SSL_EXT_MAX_FRAGMENT_LENGTH:
+				return "MaxFragmentLength";
+			case SSL_EXT_CLIENT_CERTIFICATE_URL:
+				return "ClientCertificateUrl";
+			case SSL_EXT_TRUSTED_CA_KEYS:
+				return "TrustedCaKeys";
+			case SSL_EXT_TRUNCATED_HMAC:
+				return "TruncatedHmac";
+			case SSL_EXT_STATUS_REQUEST:
+				return "StatusRequest";
+			case SSL_EXT_USER_MAPPING:
+				return "UserMapping";
+			case SSL_EXT_CLIENT_AUTHZ:
+				return "ClientAuthz";
+			case SSL_EXT_SERVER_AUTHZ:
+				return "ServerAuthz";
+			case SSL_EXT_CERT_TYPE:
+				return "CertType";
+			case SSL_EXT_SUPPORTED_GROUPS:
+				return "SupportedGroups";
+			case SSL_EXT_EC_POINT_FORMATS:
+				return "EcPointFormats";
+			case SSL_EXT_SRP:
+				return "Srp";
+			case SSL_EXT_SIGNATURE_ALGORITHMS:
+				return "SignatureAlgorithms";
+			case SSL_EXT_USE_SRTP:
+				return "UseSrtp";
+			case SSL_EXT_HEARTBEAT:
+				return "Heartbeat";
+			case SSL_EXT_APPLICATION_LAYER_PROTOCOL_NEGOTIATION:
+				return "ApplicationLayerProtocolNegotiation";
+			case SSL_EXT_STATUS_REQUEST_V2:
+				return "StatusRequestV2";
+			case SSL_EXT_SIGNED_CERTIFICATE_TIMESTAMP:
+				return "SignedCertificateTimestamp";
+			case SSL_EXT_CLIENT_CERTIFICATE_TYPE:
+				return "ClientCertificateType";
+			case SSL_EXT_SERVER_CERTIFICATE_TYPE:
+				return "ServerCertificateType";
+			case SSL_EXT_PADDING:
+				return "Padding";
+			case SSL_EXT_ENCRYPT_THEN_MAC:
+				return "EncryptThenMac";
+			case SSL_EXT_EXTENDED_MASTER_SECRET:
+				return "ExtendedMasterSecret";
+			case SSL_EXT_TOKEN_BINDING:
+				return "TokenBinding";
+			case SSL_EXT_SESSIONTICKET_TLS:
+				return "SessionTicket";
+			case SSL_EXT_PRE_SHARED_KEY:
+				return "PreSharedKey";
+			case SSL_EXT_EARLY_DATA:
+				return "EarlyData";
+			case SSL_EXT_SUPPORTED_VERSIONS:
+				return "SupportedVersions";
+			case SSL_EXT_COOKIE:
+				return "Cookie";
+			case SSL_EXT_PSK_KEY_EXCHANGE_MODES:
+				return "PskKeyExchangeModes";
+			case SSL_EXT_CERTIFICATE_AUTHORITIES:
+				return "CertificateAuthorities";
+			case SSL_EXT_OLD_FILTERS:
+				return "OidFilters";
+			case SSL_EXT_POST_HANDSHAKE_AUTH:
+				return "PostHandshakeAuth";
+			case SSL_EXT_SIGNATURE_ALGORITHM_CERT:
+				return "SignatureAlgorithmsCert";
+			case SSL_EXT_KEY_SHARE:
+				return "KeyShare";
+			case SSL_EXT_RENEGOTIATION_INFO:
+				return "RenegotiationInfo";
+			default:
+				return nullptr;
+			}
+		}
+	}  // namespace
 
 	// --------------------
 	// SSLExtension methods
@@ -1131,6 +1324,21 @@ namespace pcpp
 		return be16toh(extensionDataLength);
 	}
 
+	const FieldDescriptor& SSLExtension::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::Extension;
+	}
+
+	void SSLExtension::serializeExtension(ObjectScope& object) const
+	{
+		const uint16_t extensionType = getTypeAsInt();
+		const char* extensionTypeName = extensionTypeToString(extensionType);
+		object.writeField(HandshakeFields::ExtensionFields::Type, extensionTypeName != nullptr
+		                                                              ? std::string(extensionTypeName)
+		                                                              : unknownValueToString(extensionType));
+		object.writeField(HandshakeFields::ExtensionFields::Length, getLength());
+	}
+
 	// ----------------------------------------
 	// SSLServerNameIndicationExtension methods
 	// ----------------------------------------
@@ -1138,7 +1346,10 @@ namespace pcpp
 	std::string SSLServerNameIndicationExtension::getHostName() const
 	{
 		auto* extensionDataPtr = getData();
-		if (extensionDataPtr == nullptr)
+		// server name list length + name type + host name length
+		constexpr size_t minExtensionDataLen = sizeof(uint16_t) + sizeof(uint8_t) + sizeof(uint16_t);
+		auto length = getLength();
+		if (extensionDataPtr == nullptr || length < minExtensionDataLen)
 		{
 			return "";
 		}
@@ -1148,7 +1359,7 @@ namespace pcpp
 
 		uint8_t const* hostNameDataIt = hostNameLengthPos + sizeof(uint16_t);
 		uint8_t const* hostNameDataEndIt = hostNameDataIt + hostNameLength;
-		uint8_t const* extensionDataEndIt = extensionDataPtr + getLength();
+		uint8_t const* extensionDataEndIt = extensionDataPtr + length;
 
 		if (hostNameDataEndIt > extensionDataEndIt)
 		{
@@ -1159,6 +1370,17 @@ namespace pcpp
 		return std::string(hostNameDataIt, hostNameDataEndIt);
 	}
 
+	const FieldDescriptor& SSLServerNameIndicationExtension::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::ServerNameIndicationExtension;
+	}
+
+	void SSLServerNameIndicationExtension::serializeExtension(ObjectScope& object) const
+	{
+		SSLExtension::serializeExtension(object);
+		object.writeField(HandshakeFields::ServerNameIndicationExtensionObject::HostName, getHostName());
+	}
+
 	// -------------------------------------
 	// SSLSupportedVersionsExtension methods
 	// -------------------------------------
@@ -1167,6 +1389,9 @@ namespace pcpp
 	{
 		std::vector<SSLVersion> result;
 		uint16_t extensionLength = getLength();
+		if (extensionLength == 0)
+			return result;  // bad extension data
+
 		if (extensionLength == 2)  // server hello message
 		{
 			result.push_back(SSLVersion(be16toh(*reinterpret_cast<uint16_t*>(getData()))));
@@ -1186,6 +1411,23 @@ namespace pcpp
 		}
 
 		return result;
+	}
+
+	const FieldDescriptor& SSLSupportedVersionsExtension::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::SupportedVersionsExtension;
+	}
+
+	void SSLSupportedVersionsExtension::serializeExtension(ObjectScope& object) const
+	{
+		using Fields = HandshakeFields::SupportedVersionsExtensionObject;
+
+		SSLExtension::serializeExtension(object);
+		auto supportedVersions = object.writeArray(Fields::SupportedVersions);
+		for (auto version : getSupportedVersions())
+		{
+			supportedVersions.writeField(Fields::SupportedVersion, versionToString(version));
+		}
 	}
 
 	// -----------------------------------
@@ -1214,6 +1456,23 @@ namespace pcpp
 		return result;
 	}
 
+	const FieldDescriptor& TLSSupportedGroupsExtension::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::SupportedGroupsExtension;
+	}
+
+	void TLSSupportedGroupsExtension::serializeExtension(ObjectScope& object) const
+	{
+		using Fields = HandshakeFields::SupportedGroupsExtensionObject;
+
+		SSLExtension::serializeExtension(object);
+		auto supportedGroups = object.writeArray(Fields::SupportedGroups);
+		for (const auto group : getSupportedGroups())
+		{
+			supportedGroups.writeField(Fields::SupportedGroup, group);
+		}
+	}
+
 	// ---------------------------------
 	// TLSECPointFormatExtension methods
 	// ---------------------------------
@@ -1240,6 +1499,23 @@ namespace pcpp
 		}
 
 		return result;
+	}
+
+	const FieldDescriptor& TLSECPointFormatExtension::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::ECPointFormatExtension;
+	}
+
+	void TLSECPointFormatExtension::serializeExtension(ObjectScope& object) const
+	{
+		using Fields = HandshakeFields::ECPointFormatExtensionObject;
+
+		SSLExtension::serializeExtension(object);
+		auto ecPointFormats = object.writeArray(Fields::ECPointFormats);
+		for (const auto format : getECPointFormatList())
+		{
+			ecPointFormats.writeField(Fields::ECPointFormat, format);
+		}
 	}
 
 	// --------------------------
@@ -1357,6 +1633,32 @@ namespace pcpp
 		ssl_tls_handshake_layer* handshakeLayer = reinterpret_cast<ssl_tls_handshake_layer*>(m_Data);
 		size_t len = sizeof(ssl_tls_handshake_layer) + be16toh(handshakeLayer->length2);
 		return len <= m_DataLen;
+	}
+
+	const FieldDescriptor& SSLHandshakeMessage::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::Message;
+	}
+
+	void SSLHandshakeMessage::serializeMessage(ObjectScope& object) const
+	{
+		object.writeField(HandshakeFields::MessageFields::Type, handshakeTypeToString(getHandshakeType()));
+		object.writeField(HandshakeFields::MessageFields::MessageLength, getMessageLength());
+		object.writeField(HandshakeFields::MessageFields::IsComplete, isMessageComplete());
+	}
+
+	void SSLHandshakeMessage::serializeExtensions(ObjectScope& object, const FieldDescriptor& field,
+	                                              const PointerVector<SSLExtension>& extensions)
+	{
+		auto extensionsArray = object.writeArray(field);
+		for (const auto* extension : extensions)
+		{
+			if (extension == nullptr)
+				continue;
+
+			auto extensionObject = extensionsArray.writeObject(extension->getSerializedObjectDescriptor());
+			extension->serializeExtension(extensionObject);
+		}
 	}
 
 	// -----------------------------
@@ -1688,6 +1990,37 @@ namespace pcpp
 		return std::pair<std::string, std::string>(str, md5(str));
 	}
 
+	const FieldDescriptor& SSLClientHelloMessage::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::ClientHelloMessage;
+	}
+
+	void SSLClientHelloMessage::serializeMessage(ObjectScope& object) const
+	{
+		using Fields = HandshakeFields::ClientHelloMessageObject;
+
+		SSLHandshakeMessage::serializeMessage(object);
+		object.writeField(Fields::HandshakeVersion, versionToString(getHandshakeVersion()));
+		object.writeField(Fields::SessionId, sessionIdToHexString(getSessionID(), getSessionIDLength()));
+
+		{
+			auto cipherSuites = object.writeArray(Fields::CipherSuites);
+			for (int i = 0; i < getCipherSuiteCount(); i++)
+			{
+				bool isValid = false;
+				uint16_t cipherSuiteId = getCipherSuiteID(i, isValid);
+				if (!isValid)
+					continue;
+
+				cipherSuites.writeField(HandshakeFields::CipherSuite,
+				                        cipherSuiteToString(cipherSuiteId, getCipherSuite(i)));
+			}
+		}
+
+		object.writeField(Fields::CompressionMethod, getCompressionMethodsValue());
+		serializeExtensions(object, Fields::Extensions, m_ExtensionList);
+	}
+
 	// -----------------------------
 	// SSLServerHelloMessage methods
 	// -----------------------------
@@ -1951,6 +2284,30 @@ namespace pcpp
 		return std::pair<std::string, std::string>(str, md5(str));
 	}
 
+	const FieldDescriptor& SSLServerHelloMessage::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::ServerHelloMessage;
+	}
+
+	void SSLServerHelloMessage::serializeMessage(ObjectScope& object) const
+	{
+		using Fields = HandshakeFields::ServerHelloMessageObject;
+
+		SSLHandshakeMessage::serializeMessage(object);
+		object.writeField(Fields::HandshakeVersion, versionToString(getHandshakeVersion()));
+		object.writeField(Fields::SessionId, sessionIdToHexString(getSessionID(), getSessionIDLength()));
+
+		bool isValid = false;
+		uint16_t cipherSuiteId = getCipherSuiteID(isValid);
+		if (isValid)
+			object.writeField(Fields::CipherSuite, cipherSuiteToString(cipherSuiteId, getCipherSuite()));
+		else
+			object.writeNullField(Fields::CipherSuite);
+
+		object.writeField(Fields::CompressionMethod, getCompressionMethodsValue());
+		serializeExtensions(object, Fields::Extensions, m_ExtensionList);
+	}
+
 	// -----------------------------
 	// SSLCertificateMessage methods
 	// -----------------------------
@@ -2023,6 +2380,17 @@ namespace pcpp
 		}
 
 		return const_cast<SSLx509Certificate*>(m_CertificateList.at(index));
+	}
+
+	const FieldDescriptor& SSLCertificateMessage::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::CertificateMessage;
+	}
+
+	void SSLCertificateMessage::serializeMessage(ObjectScope& object) const
+	{
+		SSLHandshakeMessage::serializeMessage(object);
+		object.writeField(HandshakeFields::CertificateMessageObject::NumOfCertificates, getNumOfCertificates());
 	}
 
 	// ------------------------------
@@ -2163,6 +2531,25 @@ namespace pcpp
 	std::string SSLCertificateRequestMessage::toString() const
 	{
 		return "Certificate Request message";
+	}
+
+	const FieldDescriptor& SSLCertificateRequestMessage::getSerializedObjectDescriptor() const
+	{
+		return HandshakeFields::CertificateRequestMessage;
+	}
+
+	void SSLCertificateRequestMessage::serializeMessage(ObjectScope& object) const
+	{
+		using Fields = HandshakeFields::CertificateRequestMessageObject;
+
+		SSLHandshakeMessage::serializeMessage(object);
+		{
+			auto certificateTypes = object.writeArray(Fields::CertificateTypes);
+			for (const auto certificateType : m_ClientCertificateTypes)
+			{
+				certificateTypes.writeField(Fields::CertificateType, certificateTypeToString(certificateType));
+			}
+		}
 	}
 
 	// -----------------------------------

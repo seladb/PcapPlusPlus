@@ -300,7 +300,7 @@
         "vendor": "Barco Control Rooms Gmbh"
     },
     "100": {
-        "vendor": "Yokogawa Digital Computer Corporation"
+        "vendor": "DTS INSIGHT Corporation"
     },
     "101": {
         "vendor": "Network General Corporation"
@@ -13785,7 +13785,7 @@
         "vendor": "AboCom"
     },
     "4623": {
-        "vendor": "Ieee 802.3"
+        "vendor": "IEEE 802.3 Working Group"
     },
     "4624": {
         "vendor": "WideRay Corp"
@@ -23346,7 +23346,7 @@
         "vendor": "SanDisk Corporation"
     },
     "7811": {
-        "vendor": "LAN/MAN Standards Association (LMSC)"
+        "vendor": "IEEE 802.1 Working Group"
     },
     "7812": {
         "vendor": "Pika Technologies Inc."
@@ -23505,7 +23505,7 @@
         "vendor": "TBTech, Co., Ltd."
     },
     "7864": {
-        "vendor": "Aloys, Inc"
+        "vendor": "Atlas Link Inc."
     },
     "7865": {
         "vendor": "Sing Fai Technology Limited"
@@ -30818,6 +30818,9 @@
     "13664": {
         "vendor": "Rosen Aviation"
     },
+    "13737": {
+        "vendor": "Juniper Networks"
+    },
     "13823": {
         "vendor": "Texas Instruments"
     },
@@ -30895,6 +30898,9 @@
     },
     "15987": {
         "vendor": "Mist Systems, Inc."
+    },
+    "16068": {
+        "vendor": "Huawei Device Co., Ltd."
     },
     "16097": {
         "vendor": "Apple, Inc."
@@ -32754,7 +32760,7 @@
         "vendor": "Netro Corp."
     },
     "24641": {
-        "vendor": "Yokogawa Digital Computer Corporation"
+        "vendor": "DTS INSIGHT Corporation"
     },
     "24642": {
         "vendor": "Tks (Usa), Inc."
@@ -33377,6 +33383,9 @@
     "26859": {
         "vendor": "HP Inc."
     },
+    "26878": {
+        "vendor": "UNINET Co.,Ltd."
+    },
     "26925": {
         "vendor": "Sunnovo International Limited"
     },
@@ -33436,6 +33445,9 @@
     },
     "29132": {
         "vendor": "Hon Hai Precision Ind. Co.,Ltd."
+    },
+    "29162": {
+        "vendor": "Qisda Corporation"
     },
     "29188": {
         "vendor": "Samsung Electronics Co., Ltd. ARTIK"
@@ -34110,7 +34122,7 @@
         "vendor": "Lanex Corporation"
     },
     "32962": {
-        "vendor": "IEEE 802.1 Chair"
+        "vendor": "IEEE 802.1 Working Group"
     },
     "32963": {
         "vendor": "Bicc Information Systems & Svc"
@@ -34352,6 +34364,9 @@
     "35446": {
         "vendor": "Apple, Inc."
     },
+    "35471": {
+        "vendor": "Siemens Power Automation Ltd."
+    },
     "35478": {
         "vendor": "Cisco Systems, Inc"
     },
@@ -34375,6 +34390,9 @@
     },
     "36314": {
         "vendor": "Link One Co., Ltd."
+    },
+    "36374": {
+        "vendor": "Milwaukee Tool"
     },
     "36467": {
         "vendor": "Cisco Systems, Inc"
@@ -35046,7 +35064,7 @@
         "vendor": "Teco Information Systems"
     },
     "37085": {
-        "vendor": "MIHARU COMMUNICATIONS Inc"
+        "vendor": "Furukawa Miharu Solutions Corporation"
     },
     "37086": {
         "vendor": "Cardkey Systems, Inc."
@@ -36250,6 +36268,9 @@
     },
     "46445": {
         "vendor": "David Electronics Co., LTD."
+    },
+    "46535": {
+        "vendor": "VusionGroup"
     },
     "46544": {
         "vendor": "Samsung Electronics Co.,Ltd"
@@ -38009,6 +38030,9 @@
     "53532": {
         "vendor": "Acetel"
     },
+    "53644": {
+        "vendor": "Guang zhou Xradio Technology Co., Ltd"
+    },
     "53881": {
         "vendor": "Vingroup Joint Stock Company"
     },
@@ -38847,7 +38871,7 @@
         "vendor": "Digicom Systems, Incorporated"
     },
     "57580": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "57581": {
         "vendor": "Silicom, Ltd."
@@ -38917,6 +38941,9 @@
     },
     "57740": {
         "vendor": "Intel Corporate"
+    },
+    "57848": {
+        "vendor": "BK Technologies.com"
     },
     "57900": {
         "vendor": "China Mobile Group Device Co.,Ltd."
@@ -39067,6 +39094,9 @@
     },
     "64222": {
         "vendor": "Motorola Mobility LLC, a Lenovo Company"
+    },
+    "64330": {
+        "vendor": "Espressif Inc."
     },
     "64505": {
         "vendor": "Axiado Corporation"
@@ -39298,6 +39328,9 @@
     },
     "271138": {
         "vendor": "Texas Instruments"
+    },
+    "271158": {
+        "vendor": "Zyxel Communications Corporation"
     },
     "271267": {
         "vendor": "Mellanox Technologies, Inc."
@@ -39680,6 +39713,9 @@
     "291155": {
         "vendor": "Sernet (Suzhou) Technologies Corporation"
     },
+    "291193": {
+        "vendor": "Hewlett Packard Enterprise"
+    },
     "291477": {
         "vendor": "Apple, Inc."
     },
@@ -39782,6 +39818,9 @@
     "297186": {
         "vendor": "Beats Electronics LLC"
     },
+    "297325": {
+        "vendor": "New H3C Technologies Co., Ltd"
+    },
     "297493": {
         "vendor": "Avaya Inc"
     },
@@ -39869,6 +39908,9 @@
     "302590": {
         "vendor": "Hivesystem"
     },
+    "302632": {
+        "vendor": "EM Microelectronic"
+    },
     "302854": {
         "vendor": "Smobile Co., Ltd."
     },
@@ -39919,6 +39961,9 @@
     },
     "305497": {
         "vendor": "New H3C Technologies Co., Ltd"
+    },
+    "305841": {
+        "vendor": "Growatt Technology Co.,Limited."
     },
     "305889": {
         "vendor": "Beijing Microvision Technology Co.,Ltd"
@@ -40336,6 +40381,9 @@
     },
     "323310": {
         "vendor": "Laplace System Co., Ltd."
+    },
+    "323425": {
+        "vendor": "Dell Inc."
     },
     "323617": {
         "vendor": "Compex Systems Pte Ltd"
@@ -41053,6 +41101,9 @@
     },
     "534530": {
         "vendor": "Shenzhen Chuangwei-Rgb Electronics Co.,Ltd"
+    },
+    "534942": {
+        "vendor": "Nokia"
     },
     "535248": {
         "vendor": "SRD Innovations Inc."
@@ -41888,6 +41939,9 @@
     "582466": {
         "vendor": "Cear, Inc."
     },
+    "582801": {
+        "vendor": "Shenzhen Jingxun Technology Co., Ltd."
+    },
     "582879": {
         "vendor": "Shenzhen Sande Dacom Electronics Co., Ltd"
     },
@@ -42004,6 +42058,9 @@
     },
     "587560": {
         "vendor": "GLOBO Multimedia Sp. z o.o. Sp.k."
+    },
+    "587660": {
+        "vendor": "Nintendo Co.,Ltd"
     },
     "587753": {
         "vendor": "HRCP Research and Development Partnership"
@@ -42155,6 +42212,9 @@
     "791138": {
         "vendor": "zte corporation"
     },
+    "791213": {
+        "vendor": "Hewlett Packard Enterprise"
+    },
     "791307": {
         "vendor": "Uniqoteq Ltd."
     },
@@ -42174,7 +42234,7 @@
         "vendor": "SDTEC Co., Ltd."
     },
     "792174": {
-        "vendor": "WirelessMobility Engineering Centre SDN. BHD"
+        "vendor": "Eagle Wireless Engineering Centre SDN BHD"
     },
     "792435": {
         "vendor": "Huawei Device Co., Ltd."
@@ -42296,6 +42356,9 @@
     "798640": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
+    "798673": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "798753": {
         "vendor": "Apple, Inc."
     },
@@ -42328,6 +42391,9 @@
     },
     "800732": {
         "vendor": "Huawei Technologies Co.,Ltd"
+    },
+    "800759": {
+        "vendor": "HP Inc."
     },
     "800830": {
         "vendor": "Fanvil Technology Co., Ltd."
@@ -42393,7 +42459,7 @@
         "vendor": "LG Electronics (Mobile Communications)"
     },
     "805062": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "805171": {
         "vendor": "Sichuan Jiuzhou Electronic Technology Co., Ltd."
@@ -42574,6 +42640,9 @@
     },
     "815833": {
         "vendor": "zte corporation"
+    },
+    "815867": {
+        "vendor": "Cisco Systems, Inc"
     },
     "815913": {
         "vendor": "Sercomm Corporation."
@@ -43076,6 +43145,9 @@
     "839163": {
         "vendor": "EDIC Systems Inc."
     },
+    "839275": {
+        "vendor": "Apple, Inc."
+    },
     "839414": {
         "vendor": "Guizhou Fortuneship Technology Co., Ltd"
     },
@@ -43208,6 +43280,9 @@
     "846356": {
         "vendor": "Ubiquiti Inc"
     },
+    "846527": {
+        "vendor": "Mellanox Technologies, Inc."
+    },
     "846537": {
         "vendor": "Commscope"
     },
@@ -43288,6 +43363,9 @@
     },
     "850466": {
         "vendor": "Flipper Devices Inc"
+    },
+    "850895": {
+        "vendor": "Apple, Inc."
     },
     "850968": {
         "vendor": "Huawei Technologies Co.,Ltd"
@@ -43417,6 +43495,9 @@
     },
     "1052854": {
         "vendor": "McCain Inc"
+    },
+    "1053185": {
+        "vendor": "Amd"
     },
     "1053202": {
         "vendor": "Vivo International Corporation Pty Ltd"
@@ -43982,6 +44063,9 @@
     "1080776": {
         "vendor": "Apple, Inc."
     },
+    "1080921": {
+        "vendor": "Calix Inc."
+    },
     "1081780": {
         "vendor": "Hunan Greatwall Galaxy Science and Technology Co.,Ltd."
     },
@@ -44204,6 +44288,9 @@
     "1091161": {
         "vendor": "Mobile Create Co.,Ltd."
     },
+    "1091354": {
+        "vendor": "Nanjing Qinheng Microelectronics Co., Ltd."
+    },
     "1091395": {
         "vendor": "SK Mtek Limited"
     },
@@ -44212,6 +44299,9 @@
     },
     "1091625": {
         "vendor": "Cisco Systems, Inc"
+    },
+    "1091675": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
     },
     "1091705": {
         "vendor": "Intel Corporate"
@@ -44489,6 +44579,9 @@
     "1104483": {
         "vendor": "Apple, Inc."
     },
+    "1104802": {
+        "vendor": "Texas Instruments"
+    },
     "1104970": {
         "vendor": "Fiberhome Telecommunication Technologies Co.,LTD"
     },
@@ -44681,6 +44774,9 @@
     "1311847": {
         "vendor": "SNK Technologies Co.,Ltd."
     },
+    "1311896": {
+        "vendor": "Apple, Inc."
+    },
     "1312137": {
         "vendor": "Motorola Mobility LLC, a Lenovo Company"
     },
@@ -44780,6 +44876,9 @@
     "1316220": {
         "vendor": "Tokyo Cosmos Electric Co.,Ltd."
     },
+    "1316492": {
+        "vendor": "IoTronix Technologies Sdn. Bhd."
+    },
     "1316509": {
         "vendor": "Cisco Systems, Inc"
     },
@@ -44866,6 +44965,9 @@
     },
     "1320053": {
         "vendor": "4DReplay, Inc"
+    },
+    "1320736": {
+        "vendor": "Bosch Rexroth (Changzhou) Co. Ltd."
     },
     "1321078": {
         "vendor": "Apple, Inc."
@@ -45365,6 +45467,9 @@
     "1347970": {
         "vendor": "Belkin International Inc."
     },
+    "1348266": {
+        "vendor": "Earda Technologies co Ltd"
+    },
     "1348345": {
         "vendor": "Sichuan AI-Link Technology Co., Ltd."
     },
@@ -45428,6 +45533,9 @@
     "1351065": {
         "vendor": "Apple, Inc."
     },
+    "1351088": {
+        "vendor": "Cloud Network Technology Singapore Pte. Ltd."
+    },
     "1351261": {
         "vendor": "JSC \"IB Reform\""
     },
@@ -45479,6 +45587,9 @@
     "1353260": {
         "vendor": "S.M. Dezac S.A."
     },
+    "1353401": {
+        "vendor": "Samsung Electronics Co.,Ltd"
+    },
     "1353515": {
         "vendor": "currentoptronics Pvt.Ltd"
     },
@@ -45499,6 +45610,9 @@
     },
     "1354582": {
         "vendor": "Wuxi Funide Digital Co.,Ltd"
+    },
+    "1354622": {
+        "vendor": "Ciena Corporation"
     },
     "1354693": {
         "vendor": "Intel Corporate"
@@ -45551,6 +45665,9 @@
     "1357261": {
         "vendor": "Liteon Technology Corporation"
     },
+    "1357395": {
+        "vendor": "Apple, Inc."
+    },
     "1357547": {
         "vendor": "CJ intelligent technology LTD."
     },
@@ -45572,11 +45689,17 @@
     "1358472": {
         "vendor": "Zhejiang Uniview Technologies Co.,Ltd."
     },
+    "1358498": {
+        "vendor": "Extreme Networks, Inc."
+    },
     "1358511": {
         "vendor": "BKS GmbH"
     },
     "1358702": {
         "vendor": "Samsung Electronics Co.,Ltd"
+    },
+    "1358796": {
+        "vendor": "Texas Instruments"
     },
     "1358952": {
         "vendor": "Cisco Systems, Inc"
@@ -45665,6 +45788,9 @@
     "1363123": {
         "vendor": "Ao \"Gk Nateks\""
     },
+    "1363175": {
+        "vendor": "Vizio, Inc"
+    },
     "1363853": {
         "vendor": "Ohsung"
     },
@@ -45697,6 +45823,9 @@
     },
     "1365303": {
         "vendor": "All Inspire Health Inc."
+    },
+    "1365340": {
+        "vendor": "Apple, Inc."
     },
     "1365446": {
         "vendor": "slash dev slash agents, inc"
@@ -46085,6 +46214,9 @@
     "1585826": {
         "vendor": "Laon Technology Co., Ltd."
     },
+    "1585886": {
+        "vendor": "Apple, Inc."
+    },
     "1586054": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
@@ -46429,6 +46561,9 @@
     },
     "1601325": {
         "vendor": "Shenzhen Sundray Technologies company Limited"
+    },
+    "1601447": {
+        "vendor": "Shen Zhen Tenda Technology Co.,Ltd"
     },
     "1601595": {
         "vendor": "Huawei Device Co., Ltd."
@@ -46934,6 +47069,9 @@
     "1628655": {
         "vendor": "Shuttle Inc."
     },
+    "1629064": {
+        "vendor": "Hewlett Packard Enterprise"
+    },
     "1629170": {
         "vendor": "Dell Inc."
     },
@@ -47363,6 +47501,9 @@
     "1848561": {
         "vendor": "Silicon Laboratories"
     },
+    "1848694": {
+        "vendor": "Samsung Electronics Co.,Ltd"
+    },
     "1848817": {
         "vendor": "NEW Lift Neue Elektronische Wege Steuerungsbau GmbH"
     },
@@ -47434,6 +47575,9 @@
     },
     "1852029": {
         "vendor": "Guangdong Oppo Mobile Telecommunications Corp.,Ltd"
+    },
+    "1852088": {
+        "vendor": "Taicang T&W Electronics"
     },
     "1852098": {
         "vendor": "Huawei Device Co., Ltd."
@@ -47620,6 +47764,9 @@
     },
     "1860543": {
         "vendor": "Shenzhen Broadtel Telecom Co.,Ltd"
+    },
+    "1860709": {
+        "vendor": "Espressif Inc."
     },
     "1860761": {
         "vendor": "Comtrend Corporation"
@@ -47842,6 +47989,9 @@
     },
     "1871590": {
         "vendor": "Vtech Telecommunications Limited"
+    },
+    "1871628": {
+        "vendor": "Microsoft Corporation"
     },
     "1871703": {
         "vendor": "Espressif Inc."
@@ -48074,6 +48224,9 @@
     "1884638": {
         "vendor": "Hewlett Packard"
     },
+    "1884690": {
+        "vendor": "Fortinet, Inc."
+    },
     "1884950": {
         "vendor": "Xiamen Milesight IoT Co., Ltd."
     },
@@ -48103,6 +48256,9 @@
     },
     "1887129": {
         "vendor": "TCT mobile ltd"
+    },
+    "1887437": {
+        "vendor": "Tecno Mobile Limited"
     },
     "1887446": {
         "vendor": "Xiaomi Communications Co Ltd"
@@ -48181,6 +48337,9 @@
     },
     "1893068": {
         "vendor": "Texas Instruments"
+    },
+    "1893579": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
     },
     "1893597": {
         "vendor": "Technicolor (China) Technology Co., Ltd."
@@ -48512,6 +48671,9 @@
     "2106834": {
         "vendor": "Fiberhome Telecommunication Technologies Co.,LTD"
     },
+    "2107008": {
+        "vendor": "Samsung Electronics Co.,Ltd"
+    },
     "2107009": {
         "vendor": "Tecno Mobile Limited"
     },
@@ -48736,6 +48898,9 @@
     },
     "2117863": {
         "vendor": "AMPAK Technology,Inc."
+    },
+    "2118053": {
+        "vendor": "NetApp, Inc."
     },
     "2118133": {
         "vendor": "Earda Technologies co Ltd"
@@ -49010,6 +49175,9 @@
     "2132945": {
         "vendor": "NXP Semiconductor (Tianjin) LTD."
     },
+    "2133002": {
+        "vendor": "Apple, Inc."
+    },
     "2133063": {
         "vendor": "Tenstorrent Inc"
     },
@@ -49045,6 +49213,9 @@
     },
     "2135847": {
         "vendor": "Teltonika Networks Uab"
+    },
+    "2135921": {
+        "vendor": "Gsd Viet Nam Technology Company Limited"
     },
     "2136206": {
         "vendor": "Shenzhen Feasycom Co., Ltd"
@@ -49274,6 +49445,9 @@
     "2149415": {
         "vendor": "Cisco Systems, Inc"
     },
+    "2149491": {
+        "vendor": "Samsung Electronics Co.,Ltd"
+    },
     "2149689": {
         "vendor": "Texas Instruments"
     },
@@ -49303,6 +49477,9 @@
     },
     "2151312": {
         "vendor": "Samsung Electronics Co.,Ltd"
+    },
+    "2151542": {
+        "vendor": "Amazon Technologies Inc."
     },
     "2151851": {
         "vendor": "Korea Infocom Co.,Ltd."
@@ -49387,6 +49564,9 @@
     },
     "2155931": {
         "vendor": "Panasonic Automotive Systems"
+    },
+    "2155940": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
     },
     "2156255": {
         "vendor": "eero inc."
@@ -49504,6 +49684,9 @@
     },
     "2162395": {
         "vendor": "M2M Solution S.A.S."
+    },
+    "2162444": {
+        "vendor": "Huawei Technologies Co.,Ltd"
     },
     "2162486": {
         "vendor": "Iflytek Co.,Ltd."
@@ -49678,6 +49861,9 @@
     },
     "2367276": {
         "vendor": "Calsys, Inc."
+    },
+    "2367290": {
+        "vendor": "Silicon Laboratories"
     },
     "2367305": {
         "vendor": "NXP Semiconductors Taiwan Ltd."
@@ -50111,6 +50297,9 @@
     "2389763": {
         "vendor": "Intel Corporate"
     },
+    "2389845": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "2390051": {
         "vendor": "Panasonic Entertainment & Communication Co., Ltd."
     },
@@ -50206,6 +50395,9 @@
     },
     "2396216": {
         "vendor": "Universal Biosensors Pty Ltd"
+    },
+    "2396451": {
+        "vendor": "SZ DJI Ronin Technology Co., Ltd."
     },
     "2396603": {
         "vendor": "Huawei Technologies Co.,Ltd"
@@ -52202,6 +52394,9 @@
     "2889185": {
         "vendor": "Phicomm (Shanghai) Co., Ltd."
     },
+    "2889497": {
+        "vendor": "Motorola Mobility LLC, a Lenovo Company"
+    },
     "2889696": {
         "vendor": "SYSTEMES ET TECHNOLOGIES IDENTIFICATION (STid)"
     },
@@ -52375,6 +52570,9 @@
     },
     "2897861": {
         "vendor": "Qingdao Haier Intelligent Home Appliance Technology Co.,Ltd"
+    },
+    "2897915": {
+        "vendor": "Nanjing Qinheng Microelectronics Co., Ltd."
     },
     "2898326": {
         "vendor": "Sagemcom Broadband SAS"
@@ -52781,6 +52979,9 @@
     "2920875": {
         "vendor": "AVM Audiovisuelles Marketing und Computersysteme GmbH"
     },
+    "2920943": {
+        "vendor": "Golmar Sistemas de Comunicacion SA"
+    },
     "2921004": {
         "vendor": "Kishu Giken Kogyou Company Ltd,."
     },
@@ -52879,6 +53080,9 @@
     },
     "2925236": {
         "vendor": "Fortify Technologies, LLC"
+    },
+    "2925285": {
+        "vendor": "Cisco Systems, Inc"
     },
     "2925326": {
         "vendor": "Power Dragon Development Limited"
@@ -53132,6 +53336,9 @@
     "2937924": {
         "vendor": "Fujitsu Limited"
     },
+    "2938696": {
+        "vendor": "Itron Inc"
+    },
     "2938879": {
         "vendor": "LANCOM Systems GmbH"
     },
@@ -53264,6 +53471,9 @@
     "2945117": {
         "vendor": "Micro-Star INTL CO., LTD."
     },
+    "2945130": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "2945186": {
         "vendor": "Apple, Inc."
     },
@@ -53374,6 +53584,9 @@
     },
     "3147683": {
         "vendor": "Shenzhen Skyworth Digital Technology CO., Ltd"
+    },
+    "3147755": {
+        "vendor": "Xiaomi Communications Co Ltd"
     },
     "3147853": {
         "vendor": "Trumpf Hüttinger"
@@ -53636,6 +53849,9 @@
     "3162228": {
         "vendor": "zte corporation"
     },
+    "3162362": {
+        "vendor": "EM Microelectronic"
+    },
     "3162484": {
         "vendor": "Altec Lansing Llc"
     },
@@ -53833,6 +54049,9 @@
     },
     "3172683": {
         "vendor": "Rim"
+    },
+    "3172943": {
+        "vendor": "Roku, Inc"
     },
     "3172997": {
         "vendor": "Samsung Electronics Co.,Ltd"
@@ -54041,6 +54260,9 @@
     "3184187": {
         "vendor": "Huawei Device Co., Ltd."
     },
+    "3184204": {
+        "vendor": "Egym Se"
+    },
     "3184379": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
@@ -54097,6 +54319,9 @@
     },
     "3188593": {
         "vendor": "Jiang Su Fulian Communication Technology Co.,Ltd"
+    },
+    "3188725": {
+        "vendor": "Apple, Inc."
     },
     "3188873": {
         "vendor": "Decimator Design"
@@ -54236,6 +54461,9 @@
     "3196313": {
         "vendor": "ASUSTek COMPUTER INC."
     },
+    "3196565": {
+        "vendor": "Overview Corporation"
+    },
     "3196587": {
         "vendor": "zte corporation"
     },
@@ -54352,6 +54580,9 @@
     },
     "3202635": {
         "vendor": "TP-Link Systems Inc"
+    },
+    "3202642": {
+        "vendor": "Samsung Electronics Co.,Ltd"
     },
     "3202694": {
         "vendor": "Cedac Software S.r.l."
@@ -54806,6 +55037,9 @@
     "3419405": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
+    "3419407": {
+        "vendor": "zte corporation"
+    },
     "3419555": {
         "vendor": "Fiberhome Telecommunication Technologies Co.,LTD"
     },
@@ -54865,6 +55099,9 @@
     },
     "3422486": {
         "vendor": "Google, Inc."
+    },
+    "3422514": {
+        "vendor": "Xiaomi Communications Co Ltd"
     },
     "3422752": {
         "vendor": "Hewlett Packard Enterprise"
@@ -55196,6 +55433,9 @@
     "3439653": {
         "vendor": "Apple, Inc."
     },
+    "3439955": {
+        "vendor": "Juniper Networks"
+    },
     "3440100": {
         "vendor": "Shenzhen Bilian Electronic Co.，Ltd"
     },
@@ -55218,7 +55458,7 @@
         "vendor": "Concept Pro Surveillance"
     },
     "3440653": {
-        "vendor": "Cavium Inc"
+        "vendor": "Marvell Semiconductors"
     },
     "3440819": {
         "vendor": "Xiaomi Communications Co Ltd"
@@ -55231,6 +55471,9 @@
     },
     "3441140": {
         "vendor": "SST Taiwan Ltd."
+    },
+    "3441302": {
+        "vendor": "Apple, Inc."
     },
     "3441349": {
         "vendor": "Samsung Electronics Co.,Ltd"
@@ -55358,6 +55601,9 @@
     "3446906": {
         "vendor": "Espressif Inc."
     },
+    "3446908": {
+        "vendor": "AltoBeam Inc."
+    },
     "3446965": {
         "vendor": "Netgear"
     },
@@ -55467,7 +55713,7 @@
         "vendor": "zte corporation"
     },
     "3452257": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "3452388": {
         "vendor": "Shanghai Chint Power Systems Co., Ltd."
@@ -55480,6 +55726,9 @@
     },
     "3452851": {
         "vendor": "Amazon Technologies Inc."
+    },
+    "3453222": {
+        "vendor": "TP-Link Systems Inc."
     },
     "3453419": {
         "vendor": "Apple, Inc."
@@ -55571,6 +55820,9 @@
     "3457513": {
         "vendor": "Ulak Communications Inc."
     },
+    "3457577": {
+        "vendor": "Calix Inc."
+    },
     "3457586": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
@@ -55609,6 +55861,9 @@
     },
     "3459075": {
         "vendor": "Nokia Corporation"
+    },
+    "3459380": {
+        "vendor": "Espressif Inc."
     },
     "3459389": {
         "vendor": "Intel Corporate"
@@ -55790,6 +56045,9 @@
     "3467412": {
         "vendor": "Tp-Link Technologies Co.,Ltd."
     },
+    "3467467": {
+        "vendor": "Apple, Inc."
+    },
     "3467537": {
         "vendor": "vivo Mobile Communication Co., Ltd."
     },
@@ -55876,6 +56134,9 @@
     },
     "3471470": {
         "vendor": "Parker Hannifin Corporation"
+    },
+    "3471504": {
+        "vendor": "Nanjing RISC-V Institute Co., Ltd."
     },
     "3471581": {
         "vendor": "Apple, Inc."
@@ -56140,6 +56401,9 @@
     },
     "3678964": {
         "vendor": "Huawei Device Co., Ltd."
+    },
+    "3679194": {
+        "vendor": "Even Realities Ltd."
     },
     "3679473": {
         "vendor": "Private"
@@ -56627,6 +56891,9 @@
     "3707055": {
         "vendor": "zte corporation"
     },
+    "3707134": {
+        "vendor": "New H3C Technologies Co., Ltd"
+    },
     "3707208": {
         "vendor": "zte corporation"
     },
@@ -56828,6 +57095,9 @@
     "3717551": {
         "vendor": "NXP Semiconductors Taiwan Ltd."
     },
+    "3717554": {
+        "vendor": "GD Midea Air-Conditioning Equipment Co.,Ltd."
+    },
     "3717808": {
         "vendor": "Broadcom"
     },
@@ -56867,6 +57137,9 @@
     "3719402": {
         "vendor": "Fortinet, Inc."
     },
+    "3719661": {
+        "vendor": "Xiaomi Communications Co Ltd"
+    },
     "3719725": {
         "vendor": "Mellanox Technologies, Inc."
     },
@@ -56878,6 +57151,9 @@
     },
     "3720424": {
         "vendor": "NSS Sp. z o.o."
+    },
+    "3720722": {
+        "vendor": "Phytium Technology Co.,Ltd."
     },
     "3720893": {
         "vendor": "Xiaomi Communications Co Ltd"
@@ -57034,6 +57310,9 @@
     },
     "3730087": {
         "vendor": "Hewlett Packard"
+    },
+    "3730141": {
+        "vendor": "Juniper Networks"
     },
     "3730247": {
         "vendor": "Huawei Technologies Co.,Ltd"
@@ -57222,7 +57501,7 @@
         "vendor": "LX Semicon co.,Ltd."
     },
     "3843064": {
-        "vendor": "IEEE 802.1 Chair"
+        "vendor": "IEEE 802.1 Working Group"
     },
     "3848759": {
         "vendor": "Cirrent"
@@ -57313,6 +57592,9 @@
     },
     "3935451": {
         "vendor": "Union Man Technology Co.,Ltd"
+    },
+    "3935501": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
     },
     "3935532": {
         "vendor": "Liquid-Markets GmbH"
@@ -57425,6 +57707,9 @@
     "3940021": {
         "vendor": "Apple, Inc."
     },
+    "3940178": {
+        "vendor": "eero inc."
+    },
     "3940499": {
         "vendor": "GD Midea Air-Conditioning Equipment Co.,Ltd."
     },
@@ -57439,6 +57724,9 @@
     },
     "3941115": {
         "vendor": "Apple, Inc."
+    },
+    "3941145": {
+        "vendor": "final Inc."
     },
     "3941386": {
         "vendor": "Huawei Device Co., Ltd."
@@ -57485,6 +57773,9 @@
     "3943590": {
         "vendor": "Beijing Xiaomi Electronics Co.,Ltd"
     },
+    "3943629": {
+        "vendor": "Apple, Inc."
+    },
     "3943838": {
         "vendor": "Vantiva - Connected Home"
     },
@@ -57508,6 +57799,9 @@
     },
     "3944559": {
         "vendor": "Huawei Technologies Co.,Ltd"
+    },
+    "3944714": {
+        "vendor": "Metro Electronics"
     },
     "3944820": {
         "vendor": "Google, Inc."
@@ -57752,6 +58046,9 @@
     "3957488": {
         "vendor": "Sercomm Corporation."
     },
+    "3957524": {
+        "vendor": "Gespant"
+    },
     "3957967": {
         "vendor": "TP-Link Systems Inc"
     },
@@ -57799,6 +58096,9 @@
     },
     "3960645": {
         "vendor": "Fiberpro Inc."
+    },
+    "3960693": {
+        "vendor": "Juniper Networks"
     },
     "3960731": {
         "vendor": "zte corporation"
@@ -58379,6 +58679,9 @@
     "3989921": {
         "vendor": "Universal Global Scientific Industrial., Ltd"
     },
+    "3990101": {
+        "vendor": "Espressif Inc."
+    },
     "3990379": {
         "vendor": "Zhejiang Dahua Technology Co., Ltd."
     },
@@ -58520,6 +58823,9 @@
     "3997656": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
+    "3997661": {
+        "vendor": "vivo Mobile Communication Co., Ltd."
+    },
     "3997668": {
         "vendor": "Siemens AG"
     },
@@ -58558,6 +58864,9 @@
     },
     "4196471": {
         "vendor": "Xiaomi Communications Co Ltd"
+    },
+    "4196761": {
+        "vendor": "Cisco Systems, Inc"
     },
     "4197095": {
         "vendor": "BSH Hausgeräte GmbH"
@@ -58706,6 +59015,9 @@
     "4205473": {
         "vendor": "Sony Corporation"
     },
+    "4205526": {
+        "vendor": "Espressif Inc."
+    },
     "4205812": {
         "vendor": "Universal Global Scientific Industrial., Ltd"
     },
@@ -58717,6 +59029,9 @@
     },
     "4206417": {
         "vendor": "Maxtek Optoelectronics Ltd"
+    },
+    "4206419": {
+        "vendor": "Apple, Inc."
     },
     "4206470": {
         "vendor": "LG Innotek"
@@ -58868,6 +59183,9 @@
     "4214326": {
         "vendor": "HTC Corporation"
     },
+    "4214430": {
+        "vendor": "Apple, Inc."
+    },
     "4214507": {
         "vendor": "Higher Way Electronic Co., Ltd."
     },
@@ -58888,6 +59206,9 @@
     },
     "4215692": {
         "vendor": "LG Electronics"
+    },
+    "4215731": {
+        "vendor": "Sunitec Technology Co.,Limited"
     },
     "4215955": {
         "vendor": "zte corporation"
@@ -58997,6 +59318,9 @@
     "4220776": {
         "vendor": "Huawei Device Co., Ltd."
     },
+    "4220818": {
+        "vendor": "Cisco Systems, Inc"
+    },
     "4220827": {
         "vendor": "Shenzhen Skyworth Digital Technology CO., Ltd"
     },
@@ -59065,6 +59389,9 @@
     },
     "4224937": {
         "vendor": "New H3C Technologies Co., Ltd"
+    },
+    "4225027": {
+        "vendor": "Guangzhou Shiyuan Electronic Technology Company Limited"
     },
     "4225130": {
         "vendor": "Motorola Mobility LLC, a Lenovo Company"
@@ -59222,6 +59549,9 @@
     "4233389": {
         "vendor": "Apple, Inc."
     },
+    "4233441": {
+        "vendor": "VusionGroup"
+    },
     "4233506": {
         "vendor": "AzureWave Technology Inc."
     },
@@ -59305,6 +59635,9 @@
     },
     "4237032": {
         "vendor": "Cisco Systems, Inc"
+    },
+    "4237126": {
+        "vendor": "Broadcom Limited"
     },
     "4237190": {
         "vendor": "Tecno Mobile Limited"
@@ -59618,6 +59951,9 @@
     "4253538": {
         "vendor": "Calix Inc."
     },
+    "4253543": {
+        "vendor": "Extreme Networks, Inc."
+    },
     "4253587": {
         "vendor": "Shenzhen Siviton Technology Co.,Ltd"
     },
@@ -59738,6 +60074,9 @@
     "4258953": {
         "vendor": "Commscope"
     },
+    "4259237": {
+        "vendor": "Mellanox Technologies, Inc."
+    },
     "4259315": {
         "vendor": "AMPAK Technology,Inc."
     },
@@ -59849,6 +60188,9 @@
     "4462330": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
+    "4462458": {
+        "vendor": "IZT Cloud, Inc."
+    },
     "4462483": {
         "vendor": "Espressif Inc."
     },
@@ -59912,6 +60254,9 @@
     "4464289": {
         "vendor": "Hewlett Packard"
     },
+    "4464304": {
+        "vendor": "Apple, Inc."
+    },
     "4464739": {
         "vendor": "AUMOVIO Germany GmbH"
     },
@@ -59938,6 +60283,9 @@
     },
     "4466107": {
         "vendor": "Bamboo Entertainment Corporation"
+    },
+    "4466164": {
+        "vendor": "Apple, Inc."
     },
     "4466478": {
         "vendor": "Huawei Device Co., Ltd."
@@ -60539,6 +60887,9 @@
     "4496565": {
         "vendor": "Alcomp, Inc"
     },
+    "4496758": {
+        "vendor": "Apple, Inc."
+    },
     "4497035": {
         "vendor": "Apple, Inc."
     },
@@ -60724,6 +61075,9 @@
     },
     "4506163": {
         "vendor": "Guangzhou Comet Technology Development Co.Ltd"
+    },
+    "4506231": {
+        "vendor": "Shenzhen Kingspec Electronics Technology Co., Ltd."
     },
     "4506374": {
         "vendor": "SIFROM Inc."
@@ -61124,6 +61478,9 @@
     "4723343": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
+    "4723480": {
+        "vendor": "zte corporation"
+    },
     "4723582": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
@@ -61184,6 +61541,9 @@
     "4727320": {
         "vendor": "Shenzhen Yipingfang Network Technology Co., Ltd."
     },
+    "4727325": {
+        "vendor": "Bose Corporation"
+    },
     "4727380": {
         "vendor": "TP-Link Systems Inc"
     },
@@ -61232,6 +61592,9 @@
     "4729571": {
         "vendor": "Wistron InfoComm(Kunshan)Co.,Ltd."
     },
+    "4729717": {
+        "vendor": "Apple, Inc."
+    },
     "4730016": {
         "vendor": "Xiaomi Communications Co Ltd"
     },
@@ -61267,6 +61630,9 @@
     },
     "4731355": {
         "vendor": "Huawei Device Co., Ltd."
+    },
+    "4731583": {
+        "vendor": "Rincom Tech India Private Limited"
     },
     "4731869": {
         "vendor": "Zennio Avance Y Tecnologia, S.L."
@@ -61562,6 +61928,9 @@
     "4747375": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
+    "4747476": {
+        "vendor": "Cisco Meraki"
+    },
     "4747545": {
         "vendor": "Sgb Group Ltd."
     },
@@ -61810,6 +62179,9 @@
     },
     "4759920": {
         "vendor": "Cisco Systems, Inc"
+    },
+    "4759930": {
+        "vendor": "EM Microelectronic"
     },
     "4759957": {
         "vendor": "Apple, Inc."
@@ -62283,7 +62655,7 @@
         "vendor": "Homa B.V."
     },
     "4851670": {
-        "vendor": "IEEE 802.1 Chair"
+        "vendor": "IEEE 802.1 Working Group"
     },
     "4855104": {
         "vendor": "sas de la Halle aux Fours"
@@ -62377,6 +62749,9 @@
     },
     "4982729": {
         "vendor": "COMPUTER OFFICE Co.,Ltd."
+    },
+    "4983067": {
+        "vendor": "Apple, Inc."
     },
     "4983191": {
         "vendor": "Arista Networks"
@@ -62801,6 +63176,9 @@
     "5006047": {
         "vendor": "Hangzhou Hikvision Digital Technology Co.,Ltd."
     },
+    "5006107": {
+        "vendor": "Huawei Technologies Co.,Ltd"
+    },
     "5006193": {
         "vendor": "Xiaomi Communications Co Ltd"
     },
@@ -62972,6 +63350,9 @@
     "5014526": {
         "vendor": "Shenzhen Mercury Communication Technologies Co.,Ltd."
     },
+    "5014561": {
+        "vendor": "Espressif Inc."
+    },
     "5014922": {
         "vendor": "Buffalo.Inc"
     },
@@ -63004,6 +63385,9 @@
     },
     "5017509": {
         "vendor": "Jastec"
+    },
+    "5017645": {
+        "vendor": "Fujian Star-Net Communication Co.,Ltd"
     },
     "5017819": {
         "vendor": "JL Audio"
@@ -63299,6 +63683,9 @@
     "5032597": {
         "vendor": "Huawei Device Co., Ltd."
     },
+    "5032938": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "5032949": {
         "vendor": "zte corporation"
     },
@@ -63448,6 +63835,9 @@
     },
     "5040612": {
         "vendor": "New H3C Technologies Co., Ltd"
+    },
+    "5040679": {
+        "vendor": "Shenzhen Skyworth Digital Technology CO., Ltd"
     },
     "5040814": {
         "vendor": "Guangdong Oppo Mobile Telecommunications Corp.,Ltd"
@@ -63758,6 +64148,9 @@
     "5253063": {
         "vendor": "TECHNART Co.,Ltd"
     },
+    "5253092": {
+        "vendor": "Marvell Semiconductors"
+    },
     "5253194": {
         "vendor": "Intel Corporate"
     },
@@ -63952,6 +64345,9 @@
     },
     "5260692": {
         "vendor": "Radisys"
+    },
+    "5260759": {
+        "vendor": "Arista Networks"
     },
     "5260791": {
         "vendor": "Liuhe Intelligence Technology Ltd."
@@ -64276,6 +64672,9 @@
     },
     "5275722": {
         "vendor": "Quectel Wireless Solutions Co.,Ltd."
+    },
+    "5275924": {
+        "vendor": "Apple, Inc."
     },
     "5275968": {
         "vendor": "HP Inc."
@@ -64697,6 +65096,9 @@
     "5299535": {
         "vendor": "Automation Components, Inc"
     },
+    "5299627": {
+        "vendor": "Samsung Electronics Co.,Ltd"
+    },
     "5299718": {
         "vendor": "Apple, Inc."
     },
@@ -64916,6 +65318,9 @@
     "5506358": {
         "vendor": "Vivago Oy"
     },
+    "5506374": {
+        "vendor": "Spintly Inc"
+    },
     "5506399": {
         "vendor": "Alcatel Lucent"
     },
@@ -65044,6 +65449,9 @@
     },
     "5510737": {
         "vendor": "Ruijie Networks Co.,LTD"
+    },
+    "5510821": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
     },
     "5511624": {
         "vendor": "vivo Mobile Communication Co., Ltd."
@@ -65360,6 +65768,9 @@
     "5527845": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
+    "5527976": {
+        "vendor": "Wuhan Jingchen Intelligent Identification Technology Co.,Ltd"
+    },
     "5528230": {
         "vendor": "Espressif Inc."
     },
@@ -65455,6 +65866,9 @@
     },
     "5533800": {
         "vendor": "VTech Communications Limited"
+    },
+    "5533867": {
+        "vendor": "China Mobile Group Device Co.,Ltd."
     },
     "5534173": {
         "vendor": "Huawei Device Co., Ltd."
@@ -65651,6 +66065,9 @@
     "5544999": {
         "vendor": "Plasma Cloud Limited"
     },
+    "5545066": {
+        "vendor": "Shenzhen Bilian Electronic Co.,Ltd"
+    },
     "5545349": {
         "vendor": "EnerAccess inc"
     },
@@ -65810,6 +66227,9 @@
     "5553911": {
         "vendor": "Pegatron Corporation"
     },
+    "5554005": {
+        "vendor": "Juniper Networks"
+    },
     "5554020": {
         "vendor": "Dell Inc."
     },
@@ -65887,6 +66307,9 @@
     },
     "5558898": {
         "vendor": "Nuki Home Solutions GmbH"
+    },
+    "5558937": {
+        "vendor": "TP-Link Systems Inc."
     },
     "5559407": {
         "vendor": "Cisco SPVTG"
@@ -66176,6 +66599,9 @@
     "5770885": {
         "vendor": "Sagemcom Broadband SAS"
     },
+    "5770982": {
+        "vendor": "Mellanox Technologies, Inc."
+    },
     "5771173": {
         "vendor": "Apple, Inc."
     },
@@ -66299,6 +66725,9 @@
     "5778186": {
         "vendor": "Texas Instruments"
     },
+    "5778387": {
+        "vendor": "Espressif Inc."
+    },
     "5778395": {
         "vendor": "Pax AB"
     },
@@ -66349,6 +66778,9 @@
     },
     "5781075": {
         "vendor": "Apple, Inc."
+    },
+    "5781214": {
+        "vendor": "HZC Skyverse(Chongqing)Microelectronics Co., Ltd"
     },
     "5781625": {
         "vendor": "Ricoh Company, Ltd."
@@ -66422,6 +66854,9 @@
     "5786946": {
         "vendor": "Dragos, Inc."
     },
+    "5787670": {
+        "vendor": "Juniper Networks"
+    },
     "5787766": {
         "vendor": "Linear Equipamentos Eletronicos SA"
     },
@@ -66436,6 +66871,9 @@
     },
     "5787885": {
         "vendor": "Hangzhou Hikvision Digital Technology Co.,Ltd."
+    },
+    "5788067": {
+        "vendor": "Apple, Inc."
     },
     "5788298": {
         "vendor": "Mitsubishi Electric Corporation"
@@ -66463,6 +66901,9 @@
     },
     "5789453": {
         "vendor": "Danfoss Solar Inverters"
+    },
+    "5789680": {
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "5789901": {
         "vendor": "Extreme Networks, Inc."
@@ -66583,6 +67024,9 @@
     },
     "5797573": {
         "vendor": "Digi I'S Ltd"
+    },
+    "5797891": {
+        "vendor": "Unitek A/S"
     },
     "5798241": {
         "vendor": "Microsoft Corporation"
@@ -66821,6 +67265,9 @@
     "5810408": {
         "vendor": "Amazon Technologies Inc."
     },
+    "5811195": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "5811320": {
         "vendor": "Cisco Systems, Inc"
     },
@@ -66850,6 +67297,9 @@
     },
     "5812495": {
         "vendor": "Samsung Electronics Co.,Ltd"
+    },
+    "5812549": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
     },
     "5812623": {
         "vendor": "Huawei Device Co., Ltd."
@@ -67048,6 +67498,9 @@
     },
     "5824368": {
         "vendor": "Private"
+    },
+    "5824421": {
+        "vendor": "Ruiyi(Hk)Telecommunication Technologies Limited"
     },
     "5824556": {
         "vendor": "Micro Technic A/S"
@@ -67390,6 +67843,9 @@
     },
     "6038466": {
         "vendor": "Apple, Inc."
+    },
+    "6038486": {
+        "vendor": "China Electronics Cloud Computing Technology Co., Ltd"
     },
     "6038559": {
         "vendor": "Qingdao Haier Technology Co.,Ltd"
@@ -67877,6 +68333,9 @@
     "6064538": {
         "vendor": "Tp-Link Technologies Co.,Ltd."
     },
+    "6064572": {
+        "vendor": "Apple, Inc."
+    },
     "6064596": {
         "vendor": "Beijing Banner Electric Co.,Ltd"
     },
@@ -67970,11 +68429,17 @@
     "6068952": {
         "vendor": "Fujitsu Limited"
     },
+    "6068961": {
+        "vendor": "Ericsson AB"
+    },
     "6069158": {
         "vendor": "Apple, Inc."
     },
     "6070380": {
         "vendor": "Realme Chongqing Mobile Telecommunications Corp.,Ltd."
+    },
+    "6070574": {
+        "vendor": "Apple, Inc."
     },
     "6070646": {
         "vendor": "Sichuan Tianyi Comheart Telecom Co.,LTD"
@@ -68034,7 +68499,7 @@
         "vendor": "Luma Home"
     },
     "6072994": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "6073085": {
         "vendor": "Sonos, Inc."
@@ -68246,6 +68711,9 @@
     "6082869": {
         "vendor": "Xtreme Power Systems"
     },
+    "6082972": {
+        "vendor": "Fantasia Trading LLC"
+    },
     "6083083": {
         "vendor": "Yytek Co., Ltd."
     },
@@ -68335,6 +68803,9 @@
     },
     "6087948": {
         "vendor": "Beijing Xiaomi Mobile Software Co., Ltd"
+    },
+    "6088308": {
+        "vendor": "NXP Semiconductors Taiwan Ltd."
     },
     "6088328": {
         "vendor": "VECOS Europe B.V."
@@ -68585,6 +69056,9 @@
     "6297031": {
         "vendor": "IdaTech"
     },
+    "6297331": {
+        "vendor": "Huaqin Technology Co., Ltd."
+    },
     "6297603": {
         "vendor": "Daikin Air-conditioning (Shanghai) Co., Ltd."
     },
@@ -68833,6 +69307,9 @@
     },
     "6309452": {
         "vendor": "Ligent Tech,Inc"
+    },
+    "6309588": {
+        "vendor": "Texas Instruments"
     },
     "6309642": {
         "vendor": "Shenzhen Zenith Intelligent Technology Co., Ltd."
@@ -69152,6 +69629,9 @@
     "6325437": {
         "vendor": "Buffalo.Inc"
     },
+    "6325797": {
+        "vendor": "FN-LINK TECHNOLOGY Ltd."
+    },
     "6325829": {
         "vendor": "Avery Weigh-Tronix, LLC"
     },
@@ -69305,6 +69785,9 @@
     "6333922": {
         "vendor": "Intel Corporate"
     },
+    "6333972": {
+        "vendor": "Mellanox Technologies, Inc."
+    },
     "6334149": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
@@ -69401,6 +69884,9 @@
     "6339340": {
         "vendor": "Beijing HuaqinWorld Technology Co,Ltd"
     },
+    "6339563": {
+        "vendor": "Huawei Technologies Co.,Ltd"
+    },
     "6339660": {
         "vendor": "EWM Hightec Welding GmbH"
     },
@@ -69467,11 +69953,17 @@
     "6342590": {
         "vendor": "Realme Chongqing Mobile Telecommunications Corp.,Ltd."
     },
+    "6342663": {
+        "vendor": "Apple, Inc."
+    },
     "6343040": {
         "vendor": "Trymus"
     },
     "6343082": {
         "vendor": "Nokia"
+    },
+    "6343226": {
+        "vendor": "Apple, Inc."
     },
     "6343675": {
         "vendor": "AirScape Inc."
@@ -69932,6 +70424,9 @@
     "6560645": {
         "vendor": "Vantiva USA LLC"
     },
+    "6560695": {
+        "vendor": "Itel Mobile Limited"
+    },
     "6560784": {
         "vendor": "Texas Instruments"
     },
@@ -70180,6 +70675,9 @@
     },
     "6575617": {
         "vendor": "Tp-Link Technologies Co.,Ltd."
+    },
+    "6575687": {
+        "vendor": "Nokia"
     },
     "6575797": {
         "vendor": "Samsung Electronics Co.,Ltd"
@@ -70544,6 +71042,9 @@
     "6594136": {
         "vendor": "MM Devices Pty. Ltd."
     },
+    "6594289": {
+        "vendor": "Texas Instruments"
+    },
     "6594291": {
         "vendor": "Cisco Systems, Inc"
     },
@@ -70606,6 +71107,9 @@
     },
     "6596663": {
         "vendor": "Juni Korea Co., Ltd"
+    },
+    "6596963": {
+        "vendor": "Huawei Device Co., Ltd."
     },
     "6596965": {
         "vendor": "Linkflow Co., Ltd."
@@ -70742,6 +71246,9 @@
     "6604202": {
         "vendor": "South African Broadcasting Corporation"
     },
+    "6604281": {
+        "vendor": "Shenzhen Tecno Technology"
+    },
     "6604391": {
         "vendor": "Barnes&Noble"
     },
@@ -70777,6 +71284,9 @@
     },
     "6605727": {
         "vendor": "Tecno Mobile Limited"
+    },
+    "6605728": {
+        "vendor": "Extreme Networks, Inc."
     },
     "6605731": {
         "vendor": "Pointmobile"
@@ -71019,7 +71529,7 @@
         "vendor": "EM Microelectronic"
     },
     "6616653": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "6616733": {
         "vendor": "Cisco Systems, Inc"
@@ -71063,6 +71573,9 @@
     "6618002": {
         "vendor": "PPC Broadband Inc."
     },
+    "6618062": {
+        "vendor": "Amplitech Group, Inc."
+    },
     "6618252": {
         "vendor": "Zonar Systems"
     },
@@ -71077,6 +71590,9 @@
     },
     "6618890": {
         "vendor": "WNC Corporation"
+    },
+    "6816037": {
+        "vendor": "Amazon Technologies Inc."
     },
     "6816309": {
         "vendor": "Konten Networks Inc."
@@ -71143,6 +71659,9 @@
     },
     "6821331": {
         "vendor": "R&G PLUS Sp. z o.o."
+    },
+    "6821348": {
+        "vendor": "Cisco Systems, Inc"
     },
     "6821381": {
         "vendor": "Systems And Electronic Development FZCO"
@@ -71459,6 +71978,9 @@
     "6836663": {
         "vendor": "PowerCloud Systems, Inc."
     },
+    "6836750": {
+        "vendor": "Sichuan Tianyi Comheart Telecom Co.,LTD"
+    },
     "6836752": {
         "vendor": "MCS Logic"
     },
@@ -71606,6 +72128,9 @@
     "6845148": {
         "vendor": "CETORY.TV Company Limited"
     },
+    "6845214": {
+        "vendor": "Mega Multimedia AI Inc"
+    },
     "6845991": {
         "vendor": "Zhuhai Dingzhi Electronic Technology Co., Ltd"
     },
@@ -71645,6 +72170,9 @@
     "6847076": {
         "vendor": "Intel Corporate"
     },
+    "6847452": {
+        "vendor": "Juniper Networks"
+    },
     "6847688": {
         "vendor": "Measurement Systems S. de R.L."
     },
@@ -71655,6 +72183,9 @@
         "vendor": "Shenzhen YOUHUA Technology Co., Ltd"
     },
     "6847851": {
+        "vendor": "Samsung Electronics Co.,Ltd"
+    },
+    "6847916": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
     "6847924": {
@@ -71695,6 +72226,9 @@
     },
     "6850215": {
         "vendor": "Cisco Systems, Inc"
+    },
+    "6850272": {
+        "vendor": "NXP Semiconductors Taiwan Ltd."
     },
     "6850279": {
         "vendor": "Orbotix, Inc."
@@ -72140,6 +72674,9 @@
     "6874526": {
         "vendor": "Cisco Systems, Inc"
     },
+    "6874585": {
+        "vendor": "Fiberhome Telecommunication Technologies Co.,LTD"
+    },
     "6874836": {
         "vendor": "Furuno Systems Co.,Ltd."
     },
@@ -72358,6 +72895,9 @@
     },
     "7079381": {
         "vendor": "Ethertronics Inc"
+    },
+    "7079577": {
+        "vendor": "Beijing Xiaomi Mobile Software Co., Ltd"
     },
     "7079638": {
         "vendor": "Huawei Device Co., Ltd."
@@ -72583,6 +73123,9 @@
     },
     "7090058": {
         "vendor": "Samsung Electronics Co.,Ltd"
+    },
+    "7090080": {
+        "vendor": "Espressif Inc."
     },
     "7090218": {
         "vendor": "Texas Instruments"
@@ -73325,8 +73868,14 @@
     "7128223": {
         "vendor": "Hewlett Packard Enterprise"
     },
+    "7128239": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
+    },
     "7128277": {
         "vendor": "HMD Global Oy"
+    },
+    "7128351": {
+        "vendor": "WNC Corporation"
     },
     "7128635": {
         "vendor": "Taicang T&W Electronics"
@@ -73348,6 +73897,9 @@
     },
     "7130692": {
         "vendor": "1More"
+    },
+    "7130934": {
+        "vendor": "Visionox Technology,Inc."
     },
     "7130937": {
         "vendor": "Shanghai StarFive Semiconductor Co., Ltd."
@@ -73441,6 +73993,9 @@
     },
     "7135756": {
         "vendor": "Hangzhou SDIC Microelectronics Inc."
+    },
+    "7135760": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
     },
     "7135955": {
         "vendor": "New H3C Technologies Co., Ltd"
@@ -74129,6 +74684,9 @@
     "7367002": {
         "vendor": "Cisco Systems, Inc"
     },
+    "7367205": {
+        "vendor": "Ningbo Sanxing Smart Electric Co.，Ltd"
+    },
     "7367369": {
         "vendor": "zte corporation"
     },
@@ -74371,6 +74929,9 @@
     },
     "7377912": {
         "vendor": "Space Monkey, Inc."
+    },
+    "7378464": {
+        "vendor": "Hewlett Packard Enterprise"
     },
     "7378564": {
         "vendor": "Apple, Inc."
@@ -74921,6 +75482,9 @@
     "7605168": {
         "vendor": "Hirschmann Automation and Control GmbH"
     },
+    "7605294": {
+        "vendor": "Cisco Systems, Inc"
+    },
     "7605486": {
         "vendor": "Huawei Device Co., Ltd."
     },
@@ -74977,6 +75541,9 @@
     },
     "7608586": {
         "vendor": "Samsung Electronics Co.,Ltd"
+    },
+    "7609107": {
+        "vendor": "New H3C Technologies Co., Ltd"
     },
     "7609145": {
         "vendor": "Convey India Private Limited"
@@ -75142,6 +75709,9 @@
     },
     "7616109": {
         "vendor": "Vodafone Italia S.p.A."
+    },
+    "7616117": {
+        "vendor": "Juniper Networks"
     },
     "7616303": {
         "vendor": "Tongfang Shenzhen Cloudcomputing Technology Co.,Ltd"
@@ -75319,6 +75889,9 @@
     },
     "7625386": {
         "vendor": "Huawei Technologies Co.,Ltd"
+    },
+    "7625774": {
+        "vendor": "Honor Device Co., Ltd."
     },
     "7625803": {
         "vendor": "GN Audio A/S"
@@ -75587,6 +76160,9 @@
     "7637179": {
         "vendor": "Cisco Systems, Inc"
     },
+    "7637287": {
+        "vendor": "Espressif Inc."
+    },
     "7637517": {
         "vendor": "Commscope"
     },
@@ -75613,6 +76189,9 @@
     },
     "7638536": {
         "vendor": "Bestek Corp."
+    },
+    "7638684": {
+        "vendor": "Shenzhen Yingchen Technology Co., Ltd."
     },
     "7638776": {
         "vendor": "Brocade Communications Systems LLC"
@@ -76082,6 +76661,9 @@
     "7660811": {
         "vendor": "Intel Corporate"
     },
+    "7660823": {
+        "vendor": "Microsoft Corporation"
+    },
     "7660855": {
         "vendor": "Radspin"
     },
@@ -76319,6 +76901,9 @@
     "7867632": {
         "vendor": "Cisco Systems, Inc"
     },
+    "7867966": {
+        "vendor": "Huawei Technologies Co.,Ltd"
+    },
     "7868113": {
         "vendor": "TRUMPF Werkzeugmaschinen GmbH+Co.KG"
     },
@@ -76378,6 +76963,9 @@
     },
     "7870967": {
         "vendor": "Juniper Networks"
+    },
+    "7871026": {
+        "vendor": "Huawei Device Co., Ltd."
     },
     "7871518": {
         "vendor": "Chongqing Yipingfang Technology Co., Ltd."
@@ -76895,6 +77483,9 @@
     "7893404": {
         "vendor": "Commscope"
     },
+    "7893434": {
+        "vendor": "Silicon Laboratories"
+    },
     "7893597": {
         "vendor": "Cisco Systems, Inc"
     },
@@ -77296,6 +77887,9 @@
     },
     "7913149": {
         "vendor": "STULZ GmbH"
+    },
+    "7913562": {
+        "vendor": "TP-Link Systems Inc."
     },
     "7913757": {
         "vendor": "Samsung Electronics Co.,Ltd"
@@ -77747,6 +78341,9 @@
     "8129682": {
         "vendor": "Suzhou Mobydata Smart System Co.,Ltd."
     },
+    "8129777": {
+        "vendor": "Beijing Xiaomi Mobile Software Co., Ltd"
+    },
     "8129782": {
         "vendor": "Guangdong Huiwei High-tech Co., Ltd."
     },
@@ -77791,6 +78388,9 @@
     },
     "8132473": {
         "vendor": "EM Microelectronic"
+    },
+    "8132501": {
+        "vendor": "New H3C Technologies Co., Ltd"
     },
     "8132813": {
         "vendor": "E-TRON Co.,Ltd."
@@ -77872,6 +78472,9 @@
     },
     "8136071": {
         "vendor": "chaowifi.com"
+    },
+    "8136099": {
+        "vendor": "Fortinet, Inc."
     },
     "8136154": {
         "vendor": "Fn-Link Technology Limited"
@@ -78335,6 +78938,12 @@
     "8160560": {
         "vendor": "Nokia"
     },
+    "8160855": {
+        "vendor": "Gtwave"
+    },
+    "8161011": {
+        "vendor": "zte corporation"
+    },
     "8161127": {
         "vendor": "Cisco Systems, Inc"
     },
@@ -78411,7 +79020,7 @@
         "vendor": "Fihonest communication co.,Ltd"
     },
     "8165219": {
-        "vendor": "Openmatics s.r.o."
+        "vendor": "ZF Friedrichshafen AG"
     },
     "8165345": {
         "vendor": "Huawei Device Co., Ltd."
@@ -79193,6 +79802,9 @@
     "8399252": {
         "vendor": "Vantiva USA LLC"
     },
+    "8399379": {
+        "vendor": "Realme Chongqing Mobile Telecommunications Corp.,Ltd."
+    },
     "8399528": {
         "vendor": "Ubiquiti Inc"
     },
@@ -79679,6 +80291,9 @@
     "8422390": {
         "vendor": "Apple, Inc."
     },
+    "8422438": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "8422537": {
         "vendor": "Intel Corporate"
     },
@@ -79975,6 +80590,9 @@
     },
     "8438512": {
         "vendor": "Xiamen Yeastar Digital Technology Co.,Ltd"
+    },
+    "8438567": {
+        "vendor": "Apple, Inc."
     },
     "8438714": {
         "vendor": "Sonova Consumer Hearing GmbH"
@@ -80732,6 +81350,9 @@
     "8677274": {
         "vendor": "Arm Ltd"
     },
+    "8677352": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "8677438": {
         "vendor": "Intel Corporate"
     },
@@ -81434,6 +82055,9 @@
     "8711151": {
         "vendor": "Cisco Systems, Inc"
     },
+    "8711188": {
+        "vendor": "Qingdao Goertek Horizons Technology Co.,LTD"
+    },
     "8711475": {
         "vendor": "BBMC Co.,Ltd"
     },
@@ -81553,6 +82177,9 @@
     },
     "8913749": {
         "vendor": "Arcadyan Corporation"
+    },
+    "8913822": {
+        "vendor": "Apple, Inc."
     },
     "8913897": {
         "vendor": "Guangdong Oppo Mobile Telecommunications Corp.,Ltd"
@@ -81761,6 +82388,9 @@
     "8924119": {
         "vendor": "Addénergie Technologies"
     },
+    "8924209": {
+        "vendor": "Apple, Inc."
+    },
     "8924499": {
         "vendor": "Baidu Online Network Technology (Beijing) Co., Ltd."
     },
@@ -81863,6 +82493,9 @@
     "8929623": {
         "vendor": "Shenzhen Atsmart Technology Co.,Ltd."
     },
+    "8929631": {
+        "vendor": "MitraStar Technology Corp."
+    },
     "8929729": {
         "vendor": "Orbisat Da Amazonia Ind E Aerol Sa"
     },
@@ -81913,6 +82546,9 @@
     },
     "8932732": {
         "vendor": "Apple, Inc."
+    },
+    "8932830": {
+        "vendor": "Nubia Technology Co.,Ltd."
     },
     "8933209": {
         "vendor": "Cisco Systems, Inc"
@@ -81978,7 +82614,7 @@
         "vendor": "Guangdong Oppo Mobile Telecommunications Corp.,Ltd"
     },
     "8935971": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "8936069": {
         "vendor": "WNC Corporation"
@@ -82039,6 +82675,9 @@
     },
     "8939334": {
         "vendor": "eero inc."
+    },
+    "8939376": {
+        "vendor": "Huizhou Desay SV Automotive Co.,ltd"
     },
     "8939484": {
         "vendor": "Huawei Technologies Co.,Ltd"
@@ -82315,6 +82954,9 @@
     },
     "8953494": {
         "vendor": "zte corporation"
+    },
+    "8953498": {
+        "vendor": "AltoBeam Inc."
     },
     "8953711": {
         "vendor": "Samsung Electronics Co.,Ltd"
@@ -83153,6 +83795,9 @@
     "9192704": {
         "vendor": "Murata Manufacturing Co., Ltd."
     },
+    "9192856": {
+        "vendor": "Espressif Inc."
+    },
     "9193343": {
         "vendor": "NambooSolution"
     },
@@ -83675,6 +84320,9 @@
     "9216072": {
         "vendor": "Beijing NeTopChip Technology Co.,LTD"
     },
+    "9216553": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "9216757": {
         "vendor": "Huawei Device Co., Ltd."
     },
@@ -83876,6 +84524,9 @@
     "9228466": {
         "vendor": "Beijing Xiaomi Mobile Software Co., Ltd"
     },
+    "9228577": {
+        "vendor": "Juniper Networks"
+    },
     "9228667": {
         "vendor": "CG Mobile"
     },
@@ -84035,8 +84686,14 @@
     "9237479": {
         "vendor": "solidotech"
     },
+    "9237749": {
+        "vendor": "Apple, Inc."
+    },
     "9237923": {
         "vendor": "Samsung Electro-Mechanics(Thailand)"
+    },
+    "9238141": {
+        "vendor": "Netgear"
     },
     "9238145": {
         "vendor": "Silicon Laboratories"
@@ -84659,6 +85316,9 @@
     "9464182": {
         "vendor": "Withrobot Inc."
     },
+    "9464201": {
+        "vendor": "Samsung Electronics Co.,Ltd"
+    },
     "9464468": {
         "vendor": "hangzhou huacheng network technology co., ltd"
     },
@@ -84901,6 +85561,9 @@
     },
     "9475082": {
         "vendor": "Analog Devices, Inc"
+    },
+    "9475090": {
+        "vendor": "Guangdong Oppo Mobile Telecommunications Corp.,Ltd"
     },
     "9475223": {
         "vendor": "Huawei Technologies Co.,Ltd"
@@ -85259,6 +85922,9 @@
     "9493318": {
         "vendor": "E-Lead Electronic Co., Ltd"
     },
+    "9493367": {
+        "vendor": "Arista Networks"
+    },
     "9493853": {
         "vendor": "Apple, Inc."
     },
@@ -85267,6 +85933,9 @@
     },
     "9494278": {
         "vendor": "Ciena Corporation"
+    },
+    "9494342": {
+        "vendor": "Shanghai Tosun Technology Ltd"
     },
     "9494397": {
         "vendor": "Realme Chongqing Mobile Telecommunications Corp.,Ltd."
@@ -85736,6 +86405,9 @@
     "9713376": {
         "vendor": "Sichuan Bihong Broadcast & Television New Technologies Co.,Ltd"
     },
+    "9713516": {
+        "vendor": "IoTronix Technologies Sdn. Bhd."
+    },
     "9713655": {
         "vendor": "Huawei Device Co., Ltd."
     },
@@ -85757,6 +86429,9 @@
     "9714466": {
         "vendor": "Netgear"
     },
+    "9714481": {
+        "vendor": "Arista Networks"
+    },
     "9714608": {
         "vendor": "New H3C Technologies Co., Ltd"
     },
@@ -85777,6 +86452,9 @@
     },
     "9715468": {
         "vendor": "Genexis B.V."
+    },
+    "9715560": {
+        "vendor": "Nanjing RISC-V Institute Co., Ltd."
     },
     "9715643": {
         "vendor": "JSC RPC Istok named after Shokin"
@@ -85822,6 +86500,9 @@
     },
     "9717680": {
         "vendor": "Beijing Eswin Computing Technology Co., Ltd"
+    },
+    "9717742": {
+        "vendor": "Fiberhome Telecommunication Technologies Co.,LTD"
     },
     "9718166": {
         "vendor": "WiSilica Inc"
@@ -85956,7 +86637,7 @@
         "vendor": "Hewlett Packard Enterprise"
     },
     "9724994": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "9725229": {
         "vendor": "OnePlus Technology (Shenzhen) Co., Ltd"
@@ -86005,6 +86686,9 @@
     },
     "9729719": {
         "vendor": "Samsung Electronics Co.,Ltd"
+    },
+    "9729731": {
+        "vendor": "FRITZ! Technology GmbH"
     },
     "9729835": {
         "vendor": "Huawei Technologies Co.,Ltd"
@@ -86144,6 +86828,9 @@
     "9737632": {
         "vendor": "Google, Inc."
     },
+    "9738018": {
+        "vendor": "AzureWave Technology Inc."
+    },
     "9738063": {
         "vendor": "Liteon Technology Corporation"
     },
@@ -86255,6 +86942,9 @@
     "9742858": {
         "vendor": "Fiberhome Telecommunication Technologies Co.,LTD"
     },
+    "9742974": {
+        "vendor": "Inveya Limited"
+    },
     "9743032": {
         "vendor": "Joview(Beijing) Technology Co. Ltd."
     },
@@ -86309,6 +86999,9 @@
     "9745423": {
         "vendor": "Hewlett Packard Enterprise"
     },
+    "9745466": {
+        "vendor": "Samsung Electronics Co.,Ltd"
+    },
     "9745749": {
         "vendor": "Espressif Inc."
     },
@@ -86341,6 +87034,9 @@
     },
     "9747030": {
         "vendor": "Shenzhen Coship Electronics Co., Ltd."
+    },
+    "9747098": {
+        "vendor": "Flextronics Technologies Mexico"
     },
     "9747267": {
         "vendor": "AzureWave Technology Inc."
@@ -86425,6 +87121,9 @@
     },
     "9750882": {
         "vendor": "Teseq AG"
+    },
+    "9751027": {
+        "vendor": "Bouffalo Lab (Nanjing) Co., Ltd."
     },
     "9751055": {
         "vendor": "Honeywell Analytics"
@@ -86627,6 +87326,9 @@
     "9759282": {
         "vendor": "Apple, Inc."
     },
+    "9759286": {
+        "vendor": "Telink Micro LLC"
+    },
     "9759463": {
         "vendor": "Lynq Technologies"
     },
@@ -86711,6 +87413,9 @@
     "9763113": {
         "vendor": "Meta Platforms, Inc."
     },
+    "9763415": {
+        "vendor": "Equalizer Technologies"
+    },
     "9763560": {
         "vendor": "Shenzhen Eycom Technology Co., Ltd"
     },
@@ -86719,6 +87424,9 @@
     },
     "9763762": {
         "vendor": "Shenzhen Gongjin Electronics Co.,Lt"
+    },
+    "9763844": {
+        "vendor": "Dongguan Amsamotion Automation Technology Co.,Ltd."
     },
     "9763975": {
         "vendor": "Hirschmann Automation and Control GmbH"
@@ -86806,6 +87514,9 @@
     },
     "9963309": {
         "vendor": "Texas Instruments"
+    },
+    "9963370": {
+        "vendor": "Apple, Inc."
     },
     "9963522": {
         "vendor": "Orbis Bv"
@@ -87104,6 +87815,9 @@
     "9978539": {
         "vendor": "GN Hearing A/S"
     },
+    "9978613": {
+        "vendor": "Apple, Inc."
+    },
     "9978842": {
         "vendor": "Intertech"
     },
@@ -87181,6 +87895,9 @@
     },
     "9982115": {
         "vendor": "Signaltek Jsc"
+    },
+    "9982460": {
+        "vendor": "Huawei Device Co., Ltd."
     },
     "9982471": {
         "vendor": "Huawei Technologies Co.,Ltd"
@@ -87389,6 +88106,9 @@
     "9996140": {
         "vendor": "Huawei Device Co., Ltd."
     },
+    "9996236": {
+        "vendor": "AltoBeam Inc."
+    },
     "9996396": {
         "vendor": "Huawei Device Co., Ltd."
     },
@@ -87454,6 +88174,9 @@
     },
     "10000337": {
         "vendor": "MitraStar Technology Corp."
+    },
+    "10000529": {
+        "vendor": "zte corporation"
     },
     "10000635": {
         "vendor": "Google, Inc."
@@ -87669,6 +88392,9 @@
         "vendor": "Shanghai SIMCOM Ltd."
     },
     "10013235": {
+        "vendor": "Apple, Inc."
+    },
+    "10013365": {
         "vendor": "Apple, Inc."
     },
     "10013479": {
@@ -87968,6 +88694,9 @@
     "10099490": {
         "vendor": "InfoCore Co.,Ltd."
     },
+    "10103189": {
+        "vendor": "Shenzhen Rundian Innovation Technology Co., Ltd."
+    },
     "10114635": {
         "vendor": "Cubix Corporation"
     },
@@ -87988,6 +88717,9 @@
     },
     "10223889": {
         "vendor": "Shenzhen Newabel Electronic Co., Ltd."
+    },
+    "10224147": {
+        "vendor": "NXP Semiconductors Germany GmbH"
     },
     "10224280": {
         "vendor": "Samsung Electronics Co.,Ltd"
@@ -88033,6 +88765,9 @@
     },
     "10226122": {
         "vendor": "Huawei Device Co., Ltd."
+    },
+    "10226355": {
+        "vendor": "Vantiva USA LLC"
     },
     "10226437": {
         "vendor": "eero inc."
@@ -88796,6 +89531,9 @@
     "10264842": {
         "vendor": "Scle Sfe"
     },
+    "10264856": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "10264884": {
         "vendor": "Nike, Inc."
     },
@@ -89312,6 +90050,9 @@
     "10489985": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
+    "10490391": {
+        "vendor": "Guangdong Oppo Mobile Telecommunications Corp.,Ltd"
+    },
     "10490512": {
         "vendor": "Avaya Inc"
     },
@@ -89825,6 +90566,9 @@
     "10516666": {
         "vendor": "Pantech Co., Ltd."
     },
+    "10517826": {
+        "vendor": "Compal Information (Kunshan) Co., Ltd."
+    },
     "10517916": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
@@ -90004,6 +90748,9 @@
     },
     "10525721": {
         "vendor": "Cig Shanghai Co Ltd"
+    },
+    "10525890": {
+        "vendor": "Nokia Solutions and Networks India Private Limited"
     },
     "10525986": {
         "vendor": "Apple, Inc."
@@ -91511,6 +92258,9 @@
     "10800178": {
         "vendor": "Inficomm Co., Ltd"
     },
+    "10800183": {
+        "vendor": "Silicon Laboratories"
+    },
     "10800307": {
         "vendor": "Xiaomi Communications Co Ltd"
     },
@@ -91679,6 +92429,9 @@
     "10807459": {
         "vendor": "Fujian Newland Auto-ID Tech Co.,Ltd."
     },
+    "10807666": {
+        "vendor": "Espressif Inc."
+    },
     "10807669": {
         "vendor": "Apple, Inc."
     },
@@ -91702,6 +92455,9 @@
     },
     "10808919": {
         "vendor": "Seiko Epson Corporation"
+    },
+    "10809100": {
+        "vendor": "Mellanox Technologies, Inc."
     },
     "10809109": {
         "vendor": "AltoBeam Inc."
@@ -91840,6 +92596,9 @@
     },
     "11013601": {
         "vendor": "Huawei Technologies Co.,Ltd"
+    },
+    "11014090": {
+        "vendor": "Juniper Networks"
     },
     "11014279": {
         "vendor": "Texas Instruments"
@@ -92038,6 +92797,9 @@
     },
     "11026443": {
         "vendor": "Visteon Corporation"
+    },
+    "11026465": {
+        "vendor": "zte corporation"
     },
     "11026469": {
         "vendor": "Oxide Computer Company"
@@ -92329,6 +93091,9 @@
     },
     "11040078": {
         "vendor": "Nexlawn Intelligent Technology (Suzhou) Co., Ltd."
+    },
+    "11040106": {
+        "vendor": "Juniper Networks"
     },
     "11040214": {
         "vendor": "FreeTek International Co., Ltd."
@@ -92762,6 +93527,9 @@
     "11064697": {
         "vendor": "Beijing Chushang Science and Technology Co.,Ltd"
     },
+    "11064833": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "11065049": {
         "vendor": "Cloud Network Technology Singapore Pte. Ltd."
     },
@@ -92924,11 +93692,17 @@
     "11074368": {
         "vendor": "Nokia Solutions and Networks GmbH & Co. KG"
     },
+    "11074373": {
+        "vendor": "Google, Inc."
+    },
     "11074416": {
         "vendor": "WiseSec L.t.d"
     },
     "11074743": {
         "vendor": "Consolidated Resource Imaging"
+    },
+    "11074823": {
+        "vendor": "Espressif Inc."
     },
     "11075229": {
         "vendor": "Apple, Inc."
@@ -93221,6 +93995,9 @@
     "11284392": {
         "vendor": "Humannix Co.,Ltd."
     },
+    "11284453": {
+        "vendor": "Canon Inc."
+    },
     "11284505": {
         "vendor": "Shenzhen Hailingwei Electronics Co., Ltd."
     },
@@ -93397,6 +94174,9 @@
     },
     "11292261": {
         "vendor": "Fiberhome Telecommunication Technologies Co.,LTD"
+    },
+    "11292276": {
+        "vendor": "Shen Zhen Tenda Technology Co.,Ltd"
     },
     "11292305": {
         "vendor": "Huawei Technologies Co.,Ltd"
@@ -93749,6 +94529,9 @@
     "11308340": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
+    "11308643": {
+        "vendor": "China Dragon Technology Limited"
+    },
     "11308733": {
         "vendor": "Microsoft Corporation"
     },
@@ -93838,6 +94621,9 @@
     },
     "11313708": {
         "vendor": "Baycity Technologies Ltd"
+    },
+    "11313770": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
     },
     "11313950": {
         "vendor": "Hewlett Packard Enterprise"
@@ -94093,6 +94879,9 @@
     },
     "11326459": {
         "vendor": "Arycs Technologies Inc"
+    },
+    "11326464": {
+        "vendor": "Cisco Systems, Inc"
     },
     "11326820": {
         "vendor": "Chongqing Fugui Electronics Co.,Ltd."
@@ -94376,6 +95165,9 @@
     "11537186": {
         "vendor": "Huawei Device Co., Ltd."
     },
+    "11537378": {
+        "vendor": "Xiaomi Communications Co Ltd"
+    },
     "11537565": {
         "vendor": "Quectel Wireless Solutions Co.,Ltd."
     },
@@ -94496,6 +95288,9 @@
     "11546336": {
         "vendor": "Huawei Device Co., Ltd."
     },
+    "11546400": {
+        "vendor": "VIM technology CO., LTD."
+    },
     "11546709": {
         "vendor": "China Mobile IOT Company Limited"
     },
@@ -94579,6 +95374,9 @@
     },
     "11550564": {
         "vendor": "Apple, Inc."
+    },
+    "11550576": {
+        "vendor": "Sichuan Tianyi Comheart Telecom Co.,LTD"
     },
     "11550675": {
         "vendor": "Espressif Inc."
@@ -94681,6 +95479,9 @@
     },
     "11555350": {
         "vendor": "Hon Hai Precision Ind. Co.,Ltd."
+    },
+    "11555359": {
+        "vendor": "Dyson Limited"
     },
     "11555398": {
         "vendor": "NXP Semiconductor (Tianjin) LTD."
@@ -94987,6 +95788,9 @@
     },
     "11572622": {
         "vendor": "Tp-Link Technologies Co.,Ltd."
+    },
+    "11572808": {
+        "vendor": "Vantiva USA LLC"
     },
     "11572844": {
         "vendor": "Lanbowan Technology Ltd."
@@ -95936,6 +96740,9 @@
     "11818723": {
         "vendor": "Apple, Inc."
     },
+    "11818739": {
+        "vendor": "Westermo Network Technologies AB"
+    },
     "11818746": {
         "vendor": "IOPSYS Software Solutions"
     },
@@ -96007,6 +96814,9 @@
     },
     "11822744": {
         "vendor": "Zealabs srl"
+    },
+    "11822911": {
+        "vendor": "Shenzhen Shokz Co., Ltd."
     },
     "11823081": {
         "vendor": "Qingdao GoerTek Technology Co., Ltd."
@@ -96404,6 +97214,9 @@
     "11844732": {
         "vendor": "Texas Instruments"
     },
+    "11845206": {
+        "vendor": "Camnex Innovations Private Limited"
+    },
     "11845609": {
         "vendor": "Espressif Inc."
     },
@@ -96531,7 +97344,7 @@
         "vendor": "iota Computing, Inc."
     },
     "11852689": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "11852809": {
         "vendor": "Guangzhou Dawei Communication Co.,Ltd"
@@ -96740,6 +97553,9 @@
     "11861644": {
         "vendor": "Centro Sicurezza Italia SpA"
     },
+    "11861685": {
+        "vendor": "Espressif Systems (Singapore) Pte. Ltd"
+    },
     "11861912": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
@@ -96890,6 +97706,9 @@
     "12067340": {
         "vendor": "Apple, Inc."
     },
+    "12067367": {
+        "vendor": "Texas Instruments"
+    },
     "12067407": {
         "vendor": "Sichuan Tianyi Comheart Telecom Co.,LTD"
     },
@@ -96958,6 +97777,9 @@
     },
     "12071489": {
         "vendor": "Wuhan Tianyu Information Industry Co., Ltd."
+    },
+    "12071504": {
+        "vendor": "Suzhou Comay Information Technology Co., LTD"
     },
     "12071567": {
         "vendor": "eero inc."
@@ -97676,6 +98498,9 @@
     "12108194": {
         "vendor": "Dragon Path Technologies Co., Limited"
     },
+    "12108213": {
+        "vendor": "Hanshow Technology Co.,Ltd."
+    },
     "12108327": {
         "vendor": "PSTec"
     },
@@ -97831,6 +98656,9 @@
     },
     "12114744": {
         "vendor": "Google, Inc."
+    },
+    "12114749": {
+        "vendor": "SIMCom Wireless Solutions Limited"
     },
     "12114984": {
         "vendor": "Extreme Networks, Inc."
@@ -98033,6 +98861,9 @@
     "12211692": {
         "vendor": "Ieee 802.15"
     },
+    "12212524": {
+        "vendor": "Guglielmo S.r.l."
+    },
     "12215058": {
         "vendor": "Idteck"
     },
@@ -98141,6 +98972,9 @@
     "12325407": {
         "vendor": "Accton Technology Corporation"
     },
+    "12325423": {
+        "vendor": "LCFC(Hefei) Electronics Technology co., ltd"
+    },
     "12325470": {
         "vendor": "Beijing WisVideo INC."
     },
@@ -98149,6 +98983,9 @@
     },
     "12325889": {
         "vendor": "Hitron Technologies. Inc"
+    },
+    "12325897": {
+        "vendor": "Arista Networks"
     },
     "12325993": {
         "vendor": "Phyplus Technology (Shanghai) Co., Ltd"
@@ -98168,6 +99005,9 @@
     "12326316": {
         "vendor": "Vodafone Italia S.p.A."
     },
+    "12326486": {
+        "vendor": "Guangzhou Shiyuan Electronic Technology Company Limited"
+    },
     "12326501": {
         "vendor": "Cisco Systems, Inc"
     },
@@ -98180,8 +99020,17 @@
     "12326840": {
         "vendor": "Intel Corporate"
     },
+    "12326951": {
+        "vendor": "Apple, Inc."
+    },
     "12327062": {
         "vendor": "Huawei Technologies Co.,Ltd"
+    },
+    "12327206": {
+        "vendor": "Espressif Inc."
+    },
+    "12327215": {
+        "vendor": "Texas Instruments"
     },
     "12327527": {
         "vendor": "YF Technology Co., Ltd"
@@ -98221,6 +99070,9 @@
     },
     "12329874": {
         "vendor": "BYD Precision Manufacture Company Ltd."
+    },
+    "12329887": {
+        "vendor": "vivo Mobile Communication Co., Ltd."
     },
     "12330001": {
         "vendor": "Proxmox Server Solutions GmbH"
@@ -98263,6 +99115,9 @@
     },
     "12331571": {
         "vendor": "Quectel Wireless Solutions Co.,Ltd."
+    },
+    "12331601": {
+        "vendor": "Apple, Inc."
     },
     "12331778": {
         "vendor": "China Dragon Technology Limited"
@@ -98344,6 +99199,9 @@
     },
     "12334565": {
         "vendor": "Hydro Systems Company"
+    },
+    "12334839": {
+        "vendor": "Huawei Technologies Co.,Ltd"
     },
     "12335059": {
         "vendor": "Apple, Inc."
@@ -98801,6 +99659,9 @@
     "12358442": {
         "vendor": "Silicon Laboratories"
     },
+    "12358536": {
+        "vendor": "Nokia Solutions (Shanghai) Co.,Ltd."
+    },
     "12358692": {
         "vendor": "TCT mobile ltd"
     },
@@ -98926,6 +99787,9 @@
     },
     "12364179": {
         "vendor": "Cambium Networks Limited"
+    },
+    "12364242": {
+        "vendor": "Quectel Wireless Solutions Co.,Ltd."
     },
     "12364246": {
         "vendor": "Cyber-Rain, Inc."
@@ -99146,6 +100010,9 @@
     "12376020": {
         "vendor": "Roku, Inc"
     },
+    "12376137": {
+        "vendor": "TP-Link Systems Inc."
+    },
     "12376384": {
         "vendor": "ASR Co,.Ltd."
     },
@@ -99211,6 +100078,9 @@
     },
     "12381023": {
         "vendor": "Fujian Beifeng Telecom Technology Co., Ltd."
+    },
+    "12381160": {
+        "vendor": "Samsung Electronics Co.,Ltd"
     },
     "12381219": {
         "vendor": "Shenzhen Chuangwei-Rgb Electronics Co.,Ltd"
@@ -99279,7 +100149,7 @@
         "vendor": "zte corporation"
     },
     "12384754": {
-        "vendor": "Teko"
+        "vendor": "Cjsc \"Stc \"Teko\""
     },
     "12384952": {
         "vendor": "Guangzhou Shiyuan Electronic Technology Company Limited"
@@ -99457,6 +100327,9 @@
     },
     "12593293": {
         "vendor": "Logitech, Inc"
+    },
+    "12593303": {
+        "vendor": "Cisco Systems, Inc"
     },
     "12593523": {
         "vendor": "Audyssey Laboratories Inc."
@@ -99830,6 +100703,9 @@
     "12612781": {
         "vendor": "Grandstream Networks, Inc."
     },
+    "12613184": {
+        "vendor": "Trivedi Advanced Technologies LLC"
+    },
     "12613681": {
         "vendor": "Huawei Device Co., Ltd."
     },
@@ -100094,6 +100970,9 @@
     "12626536": {
         "vendor": "OSASI Technos Inc."
     },
+    "12626713": {
+        "vendor": "Mellanox Technologies, Inc."
+    },
     "12626731": {
         "vendor": "Huawei Device Co., Ltd."
     },
@@ -100135,6 +101014,9 @@
     },
     "12629463": {
         "vendor": "Chongqing Fugui Electronics Co.,Ltd."
+    },
+    "12629469": {
+        "vendor": "Silicon Laboratories"
     },
     "12629592": {
         "vendor": "Apple, Inc."
@@ -100382,6 +101264,9 @@
     "12642402": {
         "vendor": "Apple, Inc."
     },
+    "12642538": {
+        "vendor": "Fiberhome Telecommunication Technologies Co.,LTD"
+    },
     "12642577": {
         "vendor": "RealNetworks"
     },
@@ -100547,6 +101432,9 @@
     "12848709": {
         "vendor": "ACK Networks,Inc."
     },
+    "12848823": {
+        "vendor": "IoTronix Technologies Sdn. Bhd."
+    },
     "12848904": {
         "vendor": "Intel Corporate"
     },
@@ -100634,6 +101522,9 @@
     "12852942": {
         "vendor": "HMI Sources Ltd."
     },
+    "12853589": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "12853689": {
         "vendor": "zte corporation"
     },
@@ -100651,6 +101542,9 @@
     },
     "12854178": {
         "vendor": "PT. Emsonic Indonesia"
+    },
+    "12854242": {
+        "vendor": "WNC Corporation"
     },
     "12854318": {
         "vendor": "Galvanic Applied Sciences Inc"
@@ -100856,6 +101750,9 @@
     "12865055": {
         "vendor": "BlueN"
     },
+    "12865117": {
+        "vendor": "Texas Instruments"
+    },
     "12865196": {
         "vendor": "Shenzhen Shiningworth Technology Co., Ltd."
     },
@@ -100888,6 +101785,9 @@
     },
     "12866628": {
         "vendor": "Quanta Computer Inc."
+    },
+    "12866829": {
+        "vendor": "Huawei Technologies Co.,Ltd"
     },
     "12866982": {
         "vendor": "Cadac Holdings Ltd"
@@ -100960,6 +101860,9 @@
     },
     "12870027": {
         "vendor": "Apple, Inc."
+    },
+    "12870042": {
+        "vendor": "Texas Instruments"
     },
     "12870087": {
         "vendor": "Microsoft Corporation"
@@ -101665,6 +102568,9 @@
     },
     "12905320": {
         "vendor": "VusionGroup"
+    },
+    "12905345": {
+        "vendor": "Apple, Inc."
     },
     "12905443": {
         "vendor": "Rrcn Sas"
@@ -102497,6 +103403,9 @@
     "13148208": {
         "vendor": "Texas Instruments"
     },
+    "13148514": {
+        "vendor": "Dji Baiwang Technology Co Ltd"
+    },
     "13148598": {
         "vendor": "Shenzhen Longway Technologies Co., Ltd"
     },
@@ -102710,6 +103619,9 @@
     "13158515": {
         "vendor": "Chipsen Inc."
     },
+    "13158681": {
+        "vendor": "Broadcom Limited"
+    },
     "13158802": {
         "vendor": "Beijing Roborock Technology Co., Ltd."
     },
@@ -102887,11 +103799,17 @@
     "13166767": {
         "vendor": "eero inc."
     },
+    "13167217": {
+        "vendor": "Espressif Inc."
+    },
     "13167352": {
         "vendor": "zte corporation"
     },
     "13167596": {
         "vendor": "Shenzhen YOUHUA Technology Co., Ltd"
+    },
+    "13168011": {
+        "vendor": "Espressif Inc."
     },
     "13168124": {
         "vendor": "Shenzhen Ideaform Industrial Product Design Co., Ltd"
@@ -103023,7 +103941,7 @@
         "vendor": "Suzhou Motor-comm Electronic Technology Co.,Ltd"
     },
     "13250751": {
-        "vendor": "IEEE 802.1 Chair"
+        "vendor": "IEEE 802.1 Working Group"
     },
     "13252482": {
         "vendor": "Storbyte, Inc."
@@ -103042,6 +103960,9 @@
     },
     "13275045": {
         "vendor": "Advanced TS Migrations, Co"
+    },
+    "13280551": {
+        "vendor": "Bobi"
     },
     "13288054": {
         "vendor": "Saab Seaeye Ltd"
@@ -103232,6 +104153,9 @@
     "13379117": {
         "vendor": "Verifi, LLC"
     },
+    "13379215": {
+        "vendor": "Oraimo Technology Limited"
+    },
     "13379398": {
         "vendor": "Apple, Inc."
     },
@@ -103318,6 +104242,9 @@
     },
     "13383375": {
         "vendor": "Cisco Systems, Inc"
+    },
+    "13383593": {
+        "vendor": "Askey Computer Corp"
     },
     "13383595": {
         "vendor": "Edgecore Networks Corporation"
@@ -103531,6 +104458,9 @@
     },
     "13393656": {
         "vendor": "Cloud Network Technology Singapore Pte. Ltd."
+    },
+    "13393663": {
+        "vendor": "Nokia Solutions and Network India Private Limited"
     },
     "13393855": {
         "vendor": "Topwise 3G Communication Co., Ltd."
@@ -103852,6 +104782,9 @@
     },
     "13409994": {
         "vendor": "HMD Global Oy"
+    },
+    "13410027": {
+        "vendor": "Elentec"
     },
     "13410101": {
         "vendor": "Transbit Sp. z o.o."
@@ -104207,6 +105140,9 @@
     "13428358": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
+    "13428530": {
+        "vendor": "Espressif Inc."
+    },
     "13428632": {
         "vendor": "My Social Stuff"
     },
@@ -104382,7 +105318,7 @@
         "vendor": "Hosiden Corporation"
     },
     "13634219": {
-        "vendor": "Yokogawa Digital Computer Corporation"
+        "vendor": "DTS INSIGHT Corporation"
     },
     "13634343": {
         "vendor": "Murata Manufacturing Co., Ltd."
@@ -104504,6 +105440,9 @@
     "13641608": {
         "vendor": "Hon Hai Precision Ind. Co.,Ltd."
     },
+    "13641617": {
+        "vendor": "TP-Link Systems Inc."
+    },
     "13641914": {
         "vendor": "Realme Chongqing MobileTelecommunications Corp Ltd"
     },
@@ -104605,6 +105544,9 @@
     },
     "13648670": {
         "vendor": "Dell Inc."
+    },
+    "13648705": {
+        "vendor": "Sichuan AI-Link Technology Co., Ltd."
     },
     "13648947": {
         "vendor": "Clourney Semiconductor"
@@ -104770,6 +105712,9 @@
     },
     "13655162": {
         "vendor": "Sartura d.o.o."
+    },
+    "13655297": {
+        "vendor": "TP-Link Systems Inc."
     },
     "13655983": {
         "vendor": "Shenzhen C-Data Technology Co., Ltd."
@@ -105209,6 +106154,9 @@
     "13681087": {
         "vendor": "Xiaomi Communications Co Ltd"
     },
+    "13681174": {
+        "vendor": "Decawave Ltd"
+    },
     "13681230": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
@@ -105376,6 +106324,9 @@
     },
     "13689930": {
         "vendor": "Murata Manufacturing Co., Ltd."
+    },
+    "13689996": {
+        "vendor": "WITS Co., Ltd"
     },
     "13690189": {
         "vendor": "Commscope"
@@ -105547,6 +106498,9 @@
     },
     "13896861": {
         "vendor": "SiFly Aviation, Inc"
+    },
+    "13896957": {
+        "vendor": "Apple, Inc."
     },
     "13897131": {
         "vendor": "Shenzhen Cudy Technology Co., Ltd."
@@ -105793,6 +106747,9 @@
     },
     "13909963": {
         "vendor": "Commscope"
+    },
+    "13910223": {
+        "vendor": "Apple, Inc."
     },
     "13910224": {
         "vendor": "OCOSMOS Co., LTD"
@@ -106235,6 +107192,9 @@
     "13929945": {
         "vendor": "Meld Technology, Inc"
     },
+    "13930115": {
+        "vendor": "Apple, Inc."
+    },
     "13930291": {
         "vendor": "Microsoft Corporation"
     },
@@ -106361,6 +107321,9 @@
     "13934189": {
         "vendor": "Wuhan Zhongyuan Huadian Science & Technology Co.,"
     },
+    "13934316": {
+        "vendor": "Topsun (Vietnam) Company Limited"
+    },
     "13934377": {
         "vendor": "Fiberhome Telecommunication Technologies Co.,LTD"
     },
@@ -106426,6 +107389,9 @@
     },
     "13937538": {
         "vendor": "Commscope"
+    },
+    "13937567": {
+        "vendor": "Vizio, Inc"
     },
     "13937613": {
         "vendor": "Hui Zhou Gaoshengda Technology Co.,LTD"
@@ -106555,6 +107521,9 @@
     },
     "13945266": {
         "vendor": "Quanergy Solutions Inc"
+    },
+    "13945303": {
+        "vendor": "Apple, Inc."
     },
     "13945327": {
         "vendor": "Hewlett Packard"
@@ -106991,6 +107960,9 @@
     "14163813": {
         "vendor": "Private"
     },
+    "14163865": {
+        "vendor": "Hitron Technologies. Inc"
+    },
     "14163916": {
         "vendor": "Brocade Communications Systems LLC"
     },
@@ -107220,7 +108192,7 @@
         "vendor": "Canon Inc."
     },
     "14174655": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "14174763": {
         "vendor": "zte corporation"
@@ -107633,6 +108605,9 @@
     "14195854": {
         "vendor": "Comcast Cable Corporation"
     },
+    "14195987": {
+        "vendor": "Samsung Electronics Co.,Ltd"
+    },
     "14196071": {
         "vendor": "Hewlett Packard"
     },
@@ -107704,6 +108679,9 @@
     },
     "14199385": {
         "vendor": "Tonly Technology Co. Ltd"
+    },
+    "14199853": {
+        "vendor": "Mellanox Technologies, Inc."
     },
     "14200137": {
         "vendor": "Honor Device Co., Ltd."
@@ -108182,6 +109160,9 @@
     "14418096": {
         "vendor": "Freebox Sas"
     },
+    "14418297": {
+        "vendor": "Sky Uk Limited"
+    },
     "14418533": {
         "vendor": "Meditech Kft"
     },
@@ -108452,6 +109433,9 @@
     "14432633": {
         "vendor": "Cisco Systems, Inc"
     },
+    "14432765": {
+        "vendor": "Extreme Networks, Inc."
+    },
     "14432862": {
         "vendor": "Roku, Inc."
     },
@@ -108592,6 +109576,9 @@
     },
     "14441777": {
         "vendor": "Itel Mobile Limited"
+    },
+    "14441865": {
+        "vendor": "Cisco Systems, Inc"
     },
     "14442038": {
         "vendor": "Paterson Technology"
@@ -109040,6 +110027,9 @@
     "14465942": {
         "vendor": "Full Solution Telecom"
     },
+    "14466042": {
+        "vendor": "Cisco Meraki"
+    },
     "14466426": {
         "vendor": "Guangzhou Shiyuan Electronic Technology Company Limited"
     },
@@ -109185,7 +110175,7 @@
         "vendor": "Espressif Inc."
     },
     "14473805": {
-        "vendor": "Celestica Inc."
+        "vendor": "Celestica Platform and Cloud Solution Malaysia Sdn Bhd"
     },
     "14473807": {
         "vendor": "Getck Technology, Inc"
@@ -109472,6 +110462,9 @@
     "14685246": {
         "vendor": "Modoosis Inc."
     },
+    "14685451": {
+        "vendor": "Huawei Technologies Co.,Ltd"
+    },
     "14685873": {
         "vendor": "Advanced Design Technology co.,ltd."
     },
@@ -109708,6 +110701,9 @@
     },
     "14696706": {
         "vendor": "zte corporation"
+    },
+    "14696739": {
+        "vendor": "Huawei Device Co., Ltd."
     },
     "14696758": {
         "vendor": "MitraStar Technology Corp."
@@ -110171,6 +111167,9 @@
     "14723803": {
         "vendor": "Nanjing PANENG Technology Development Co.,Ltd"
     },
+    "14724035": {
+        "vendor": "Mellanox Technologies, Inc."
+    },
     "14724094": {
         "vendor": "Orb Networks, Inc."
     },
@@ -110273,8 +111272,14 @@
     "14728707": {
         "vendor": "Lite-On Network Communication (Dongguan) Limited"
     },
+    "14728971": {
+        "vendor": "Silicon Laboratories"
+    },
     "14729138": {
         "vendor": "Apple, Inc."
+    },
+    "14729396": {
+        "vendor": "Huawei Device Co., Ltd."
     },
     "14729425": {
         "vendor": "CK Telecom (Shenzhen) Limited"
@@ -110302,6 +111307,9 @@
     },
     "14730227": {
         "vendor": "zte corporation"
+    },
+    "14730241": {
+        "vendor": "EM Microelectronic"
     },
     "14730639": {
         "vendor": "China Mobile IOT Company Limited"
@@ -110615,6 +111623,9 @@
     "14745591": {
         "vendor": "Softiron Inc."
     },
+    "14942523": {
+        "vendor": "Apple, Inc."
+    },
     "14942583": {
         "vendor": "SafeOwl, Inc."
     },
@@ -110638,6 +111649,9 @@
     },
     "14944043": {
         "vendor": "Huawei Device Co., Ltd."
+    },
+    "14944180": {
+        "vendor": "Huawei Technologies Co.,Ltd"
     },
     "14944487": {
         "vendor": "Quectel Wireless Solutions Co.,Ltd."
@@ -110680,6 +111694,9 @@
     },
     "14947164": {
         "vendor": "Cisco Systems, Inc"
+    },
+    "14947744": {
+        "vendor": "SCHRAML GmbH"
     },
     "14947830": {
         "vendor": "Texas Instruments"
@@ -110854,6 +111871,9 @@
     },
     "14957166": {
         "vendor": "Shenzhen Zeroone Technology CO.,LTD"
+    },
+    "14957189": {
+        "vendor": "Cisco Systems, Inc"
     },
     "14957513": {
         "vendor": "Hisense Visual Technology Co.,Ltd"
@@ -111431,6 +112451,9 @@
     "14986621": {
         "vendor": "SCL Elements"
     },
+    "14986698": {
+        "vendor": "Murata Manufacturing Co., Ltd."
+    },
     "14986980": {
         "vendor": "Tuya Smart Inc."
     },
@@ -111518,6 +112541,9 @@
     "14991857": {
         "vendor": "SHENZHEN SPOTMAU INFORMATION TECHNOLIGY CO., Ltd"
     },
+    "14991896": {
+        "vendor": "Silicon Laboratories"
+    },
     "14992081": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
@@ -111589,6 +112615,9 @@
     },
     "14996339": {
         "vendor": "Huawei Technologies Co.,Ltd"
+    },
+    "14996376": {
+        "vendor": "Xiaomi Communications Co Ltd"
     },
     "14996394": {
         "vendor": "Fcnt Llc"
@@ -112184,6 +113213,9 @@
     "15226457": {
         "vendor": "Advanced-Connectek Inc."
     },
+    "15226490": {
+        "vendor": "zte corporation"
+    },
     "15226582": {
         "vendor": "NCTech Ltd"
     },
@@ -112210,6 +113242,9 @@
     },
     "15227999": {
         "vendor": "FN-LINK TECHNOLOGY Ltd."
+    },
+    "15228097": {
+        "vendor": "Qingdao Intelligent&Precise Electronics Co.,Ltd."
     },
     "15228267": {
         "vendor": "Luminate Wireless"
@@ -112568,6 +113603,9 @@
     "15247240": {
         "vendor": "Xiamen Leelen Technology Co., Ltd"
     },
+    "15247286": {
+        "vendor": "Bouffalo Lab (Nanjing) Co., Ltd."
+    },
     "15247346": {
         "vendor": "sTraffic"
     },
@@ -112648,6 +113686,9 @@
     },
     "15251272": {
         "vendor": "Cisco Systems, Inc"
+    },
+    "15251440": {
+        "vendor": "NocTel"
     },
     "15251539": {
         "vendor": "Gsd Viet Nam Technology Company Limited"
@@ -112814,6 +113855,9 @@
     "15259673": {
         "vendor": "AzureWave Technology Inc."
     },
+    "15259676": {
+        "vendor": "Quectel Wireless Solutions Co.,Ltd."
+    },
     "15259774": {
         "vendor": "Amazon Technologies Inc."
     },
@@ -112948,6 +113992,9 @@
     },
     "15265029": {
         "vendor": "Commscope"
+    },
+    "15265213": {
+        "vendor": "Espressif Inc."
     },
     "15265238": {
         "vendor": "Fortinet, Inc."
@@ -113189,6 +114236,9 @@
     "15471933": {
         "vendor": "Beijing Yaxunhongda Technology Co., Ltd."
     },
+    "15472126": {
+        "vendor": "Hangzhou Hikstorage Technology Co.,Ltd."
+    },
     "15472431": {
         "vendor": "Tp-Link Technologies Co.,Ltd."
     },
@@ -113426,6 +114476,9 @@
     "15483787": {
         "vendor": "Yaptv"
     },
+    "15483844": {
+        "vendor": "MitraStar Technology Corp."
+    },
     "15483878": {
         "vendor": "AWCER Ltd."
     },
@@ -113473,6 +114526,9 @@
     },
     "15486850": {
         "vendor": "Calix Inc."
+    },
+    "15487018": {
+        "vendor": "Funshion Online Technologies Co.,Ltd"
     },
     "15487142": {
         "vendor": "Sagemcom Broadband SAS"
@@ -114104,6 +115160,9 @@
     "15521032": {
         "vendor": "Apple, Inc."
     },
+    "15521307": {
+        "vendor": "Espressif Inc."
+    },
     "15521418": {
         "vendor": "Shenzhen JMicron Intelligent Technology Developmen"
     },
@@ -114163,6 +115222,9 @@
     },
     "15525205": {
         "vendor": "Hirschmann Automation"
+    },
+    "15525390": {
+        "vendor": "Apple, Inc."
     },
     "15525405": {
         "vendor": "Huawei Device Co., Ltd."
@@ -114425,6 +115487,9 @@
     "15737087": {
         "vendor": "Intel Corporate"
     },
+    "15737102": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "15737208": {
         "vendor": "Unionman Technology Co.,Ltd"
     },
@@ -114505,6 +115570,9 @@
     },
     "15740497": {
         "vendor": "Casa Systems"
+    },
+    "15740538": {
+        "vendor": "Motorola Mobility LLC, a Lenovo Company"
     },
     "15740747": {
         "vendor": "Apple, Inc."
@@ -114644,6 +115712,9 @@
     "15748564": {
         "vendor": "Sagemcom Broadband SAS"
     },
+    "15748661": {
+        "vendor": "Pica8 Software Inc"
+    },
     "15748772": {
         "vendor": "HP Inc."
     },
@@ -114694,6 +115765,9 @@
     },
     "15752405": {
         "vendor": "Apple, Inc."
+    },
+    "15752584": {
+        "vendor": "Huawei Technologies Co.,Ltd"
     },
     "15752585": {
         "vendor": "Dycon Limited"
@@ -115118,6 +116192,9 @@
     "15775467": {
         "vendor": "Poslab Technology Co., Ltd."
     },
+    "15775509": {
+        "vendor": "Huawei Device Co., Ltd."
+    },
     "15776104": {
         "vendor": "Itel Mobile Limited"
     },
@@ -115315,6 +116392,9 @@
     },
     "15786972": {
         "vendor": "Tecon MT, LLC"
+    },
+    "15787046": {
+        "vendor": "Samsung Electronics Co.,Ltd"
     },
     "15787170": {
         "vendor": "Huawei Technologies Co.,Ltd"
@@ -115796,6 +116876,9 @@
     "16006528": {
         "vendor": "FAG Industrial Services GmbH"
     },
+    "16006726": {
+        "vendor": "Xenox IT & Kommunikations GmbH"
+    },
     "16006753": {
         "vendor": "Shenzhen Gongjin Electronics Co.,Lt"
     },
@@ -116120,6 +117203,9 @@
     "16022366": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
+    "16022927": {
+        "vendor": "Google, Inc."
+    },
     "16023023": {
         "vendor": "Samsung Electronics Co.,Ltd"
     },
@@ -116290,6 +117376,9 @@
     },
     "16034199": {
         "vendor": "Canon Inc."
+    },
+    "16034215": {
+        "vendor": "Honor Device Co., Ltd."
     },
     "16034512": {
         "vendor": "Ohsung"
@@ -116651,6 +117740,9 @@
     "16052126": {
         "vendor": "Sgsg Science & Technology Co. Ltd"
     },
+    "16052274": {
+        "vendor": "Ciena Corporation"
+    },
     "16052570": {
         "vendor": "Apple, Inc."
     },
@@ -116776,6 +117868,9 @@
     },
     "16255952": {
         "vendor": "Datang Telecom communication terminal (Tianjin) Co., Ltd."
+    },
+    "16256078": {
+        "vendor": "Espressif Inc."
     },
     "16256088": {
         "vendor": "Taicang T&W Electronics"
@@ -116945,6 +118040,9 @@
     "16263369": {
         "vendor": "Huawei Technologies Co.,Ltd"
     },
+    "16263482": {
+        "vendor": "Huawei Technologies Co.,Ltd"
+    },
     "16263552": {
         "vendor": "Dongguan Ruilian Xiangtong Technology Co., Ltd"
     },
@@ -117098,6 +118196,9 @@
     "16270075": {
         "vendor": "Yasuda Joho Co.,ltd."
     },
+    "16270318": {
+        "vendor": "Espressif Inc."
+    },
     "16270319": {
         "vendor": "Xiaomi Communications Co Ltd"
     },
@@ -117204,7 +118305,7 @@
         "vendor": "Texas Instruments"
     },
     "16274763": {
-        "vendor": "WirelessMobility Engineering Centre SDN. BHD"
+        "vendor": "Eagle Wireless Engineering Centre SDN BHD"
     },
     "16274893": {
         "vendor": "Visteon Corporation"
@@ -117439,6 +118540,9 @@
     },
     "16286208": {
         "vendor": "CaptionCall"
+    },
+    "16286346": {
+        "vendor": "Qingdao Haier Technology Co.Ltd"
     },
     "16286470": {
         "vendor": "Beijing Xiaomi Mobile Software Co., Ltd"
@@ -118127,6 +119231,9 @@
     "16396009": {
         "vendor": "OCA Alliance, Inc."
     },
+    "16399302": {
+        "vendor": "Shenzhen K&D Technology Co., Ltd."
+    },
     "16403575": {
         "vendor": "Occitaline"
     },
@@ -118155,7 +119262,7 @@
         "vendor": "Panasonic Automotive Systems Co., Ltd."
     },
     "16422129": {
-        "vendor": "IEEE 802.1 Chair"
+        "vendor": "IEEE 802.1 Working Group"
     },
     "16431749": {
         "vendor": "APAT Optoelectronics Components Co., Ltd."
@@ -118216,6 +119323,9 @@
     },
     "16517024": {
         "vendor": "LRE Medical GmbH"
+    },
+    "16517069": {
+        "vendor": "Realme Chongqing Mobile Telecommunications Corp.,Ltd."
     },
     "16517194": {
         "vendor": "Fujitsu Limited"
@@ -118327,6 +119437,9 @@
     },
     "16522401": {
         "vendor": "Nokia"
+    },
+    "16522470": {
+        "vendor": "PSG Germany GmbH"
     },
     "16522538": {
         "vendor": "vivo Mobile Communication Co., Ltd."
@@ -119165,6 +120278,9 @@
     "16564428": {
         "vendor": "Yunke China Information Technology Limited"
     },
+    "16564605": {
+        "vendor": "Xiaomi Communications Co Ltd"
+    },
     "16564787": {
         "vendor": "ASUSTek COMPUTER INC."
     },
@@ -119182,6 +120298,9 @@
     },
     "16566071": {
         "vendor": "Shaanxi Gangsion Electronic Technology Co., Ltd"
+    },
+    "16566118": {
+        "vendor": "Huawei Device Co., Ltd."
     },
     "16566423": {
         "vendor": "zte corporation"
@@ -122919,6 +124038,31 @@
             }
         ]
     },
+    "5013950": {
+        "vendor": "",
+        "maskedFilters": [
+            {
+                "mask": 28,
+                "vendors": {
+                    "84120122163200": "Polaris Elektronik",
+                    "84120123211776": "EUROSONIC Ultraschall GmbH & Co. KG",
+                    "84120124260352": "Annapurna labs",
+                    "84120125308928": "Beijing REMANG Technology Co., Ltd.",
+                    "84120126357504": "Suzhou APAQI Robotics Technology Co., Ltd.",
+                    "84120127406080": "Pratap digital communications pvt ltd",
+                    "84120128454656": "Shenzhen Ultra Meta Industrial Control Technology Co.,Ltd.",
+                    "84120129503232": "Renson NV",
+                    "84120130551808": "Port Of London Authority",
+                    "84120131600384": "Shenzhen Jooan Technology Co., Ltd",
+                    "84120132648960": "Shenzhen Sinevolt Technology Co., Ltd",
+                    "84120133697536": "Guangdong Lidun New Energy Technology Co., Ltd.",
+                    "84120134746112": "Shenzhen Huiqincai Network Communication Co., Ltd.",
+                    "84120135794688": "Beijing Cunyin Chengqi Technology Co., Ltd.",
+                    "84120136843264": "Nidec corporation"
+                }
+            }
+        ]
+    },
     "5017978": {
         "vendor": "",
         "maskedFilters": [
@@ -123742,6 +124886,28 @@
                     "101738526801920": "Dragonglass Technology(Shenzhen)Co.,Ltd.",
                     "101738527850496": "Zilia Technologies",
                     "101738528899072": "Beijing Townsky Technology Co.,Ltd"
+                }
+            }
+        ]
+    },
+    "6073122": {
+        "vendor": "",
+        "maskedFilters": [
+            {
+                "mask": 28,
+                "vendors": {
+                    "101890079588352": "InfraShield Inc.",
+                    "101890081685504": "Santiam Labs",
+                    "101890082734080": "Xiamen Joint Tech. CO.,Ltd.",
+                    "101890083782656": "Comet Technologies Denmark A/S",
+                    "101890085879808": "Shanghai Jiweijiu Intelligent Technology Co., Ltd.",
+                    "101890086928384": "Chubb France",
+                    "101890087976960": "FEEL Group LLC",
+                    "101890089025536": "Kiwee Broadband",
+                    "101890090074112": "Wuxi Bravechip Technologies Co.,Ltd",
+                    "101890091122688": "Digicare Biomedical Technology, Inc.",
+                    "101890092171264": "Link-Card Tech Co.Ltd.",
+                    "101890093219840": "Stadium Grow Lighting B.V"
                 }
             }
         ]
@@ -125360,7 +126526,7 @@
                     "145906592645120": "Velocio Networks, Inc.",
                     "145906593693696": "Sineng electric CO., Ltd",
                     "145906594742272": "Palomar Products Inc",
-                    "145906595790848": "Dongguan Amsamotion Automation Technology Co., Ltd",
+                    "145906595790848": "Dongguan Amsamotion Automation Technology Co.,Ltd.",
                     "145906596839424": "Ningbo Xinsuan Technology Co.,Ltd"
                 }
             }
@@ -126504,7 +127670,7 @@
                     "175931693989888": "Danriver Technologies Corp.",
                     "175931695038464": "SomaDetect Inc",
                     "175931696087040": "Argos Solutions AS",
-                    "175931697135616": "Dongguan Amsamotion Automation Technology Co., Ltd",
+                    "175931697135616": "Dongguan Amsamotion Automation Technology Co.,Ltd.",
                     "175931698184192": "Xiaojie Technology (Shenzhen) Co., Ltd",
                     "175931699232768": "Ennebi Elettronica Srl",
                     "175931700281344": "Beijing Lyratone Technology Co., Ltd",
@@ -126686,7 +127852,7 @@
                     "176772036427776": "Viettronimex JSC",
                     "176772037476352": "CoolR Group Inc",
                     "176772038524928": "Impulse Networks Pte Ltd",
-                    "176772039573504": "Serious Integrated, Inc.",
+                    "176772039573504": "e2ip Technologies",
                     "176772040622080": "Oray.com co., LTD.",
                     "176772041670656": "Glooko inc",
                     "176772042719232": "UnaliWear, Inc.",
@@ -128179,6 +129345,31 @@
             }
         ]
     },
+    "13168906": {
+        "vendor": "",
+        "maskedFilters": [
+            {
+                "mask": 28,
+                "vendors": {
+                    "220937580445696": "Clever Logger Technologies Pty Ltd",
+                    "220937581494272": "Beijing Ubinexus Technology Development Co.,Ltd.",
+                    "220937582542848": "E2 Invest",
+                    "220937583591424": "CiDi Inc.",
+                    "220937584640000": "Wislink Vision (Hongkong) Technologies Co., Limited",
+                    "220937585688576": "Shenzhen DO Intelligent Technology Co., Ltd",
+                    "220937586737152": "Nanjing Brome Communications Technology CO.,LTD",
+                    "220937587785728": "Moon Investment (Hong Kong) Limited",
+                    "220937588834304": "Bwell Technology International Limited",
+                    "220937589882880": "dss Co,. Ltd",
+                    "220937590931456": "FSG Fernsteuergeräte Mess- und Regeltechnik GmbH",
+                    "220937591980032": "Vebo Genossenschaft",
+                    "220937593028608": "Changzhou Siri Electric Technology Co.,Ltd.",
+                    "220937594077184": "I2V Systems Pvt. Ltd.",
+                    "220937595125760": "Shenzhen Emeet Intelligent Technology Co., Ltd."
+                }
+            }
+        ]
+    },
     "13170134": {
         "vendor": "",
         "maskedFilters": [
@@ -128330,6 +129521,31 @@
             }
         ]
     },
+    "13402747": {
+        "vendor": "",
+        "maskedFilters": [
+            {
+                "mask": 28,
+                "vendors": {
+                    "224860781412352": "Tedee Sp. z o.o.",
+                    "224860782460928": "Cron AI",
+                    "224860783509504": "ACS Motion Control",
+                    "224860784558080": "Shenzhen Fengruixiang Intelligent Technology Co., Ltd.",
+                    "224860785606656": "Mistlabs Limited",
+                    "224860786655232": "Talentpros System Innovation Co., Ltd.",
+                    "224860787703808": "Uniworld Vision Pvt Ltd",
+                    "224860788752384": "Opsys Tech Inc",
+                    "224860789800960": "UNILEAP Technology Inc.",
+                    "224860790849536": "Ecotron Corporation",
+                    "224860791898112": "Converging Systems Inc.",
+                    "224860792946688": "iGentAI Computing Technology(Shenzhen) Co., Ltd.",
+                    "224860793995264": "RNL Technology(Shenzhen) Co., Ltd",
+                    "224860795043840": "Good Trend Technology Co.Ltd.(Shanghai).",
+                    "224860796092416": "Applied Materials"
+                }
+            }
+        ]
+    },
     "13419105": {
         "vendor": "",
         "maskedFilters": [
@@ -128426,6 +129642,31 @@
                     "225296246636544": "Guangdong Sirivision Communication Technology Co.,LTD.",
                     "225296247685120": "Juke Audio",
                     "225296248733696": "Shenzhen Xingyi Intelligent Technology Co.,Ltd"
+                }
+            }
+        ]
+    },
+    "13432610": {
+        "vendor": "",
+        "maskedFilters": [
+            {
+                "mask": 28,
+                "vendors": {
+                    "225361799413760": "Op Core",
+                    "225361800462336": "Lucky Tone Technology Co., Ltd.",
+                    "225361801510912": "Everfox Ltd",
+                    "225361802559488": "InfiMaker(Shenzhen)Limited",
+                    "225361803608064": "Menuit inc.",
+                    "225361804656640": "Foritec GmbH",
+                    "225361805705216": "Riverside Solutions Private Limited",
+                    "225361806753792": "Electronic Security Wholesalers Pty Ltd",
+                    "225361807802368": "75F Engineering Services India Private Ltd",
+                    "225361808850944": "deutherm cooling GmbH",
+                    "225361809899520": "Wiworld Co.,Ltd",
+                    "225361810948096": "Sep",
+                    "225361811996672": "Walnut Medical Private Limited",
+                    "225361813045248": "Konec Solutions Pty Ltd",
+                    "225361814093824": "Asml Us, Lp"
                 }
             }
         ]
@@ -129567,9 +130808,18 @@
                     "260284480487424": "femrice",
                     "260284481536000": "Heizomat Gerätebau GmbH",
                     "260284482584576": "Safety electronic technology(huizhou) Co.,Ltd",
+                    "260284483633152": "Sterlite Technologies Limited",
+                    "260284484681728": "Citizen T.I.C. Co., Ltd.",
                     "260284485730304": "Aeon Super Ai Inc.",
+                    "260284486778880": "Zhejiang Wanyou Intelligent Technology Co.,Ltd.",
                     "260284487827456": "Meva Avi̇yoni̇k Si̇stemler Teknoloji̇ Sanayi̇ Ve Ti̇caret A.Ş.",
-                    "260284494118912": "Scenario Automation"
+                    "260284488876032": "Dongguan Neith Electronic Industry Co., LTD",
+                    "260284489924608": "Digitus Biometrics, Inc.",
+                    "260284490973184": "Shenzhen Yidao Intelligent Technology Co.,Ltd.",
+                    "260284492021760": "Qasky Technology Co.,Ltd.",
+                    "260284493070336": "Newtech Synergy Systems Pvt Ltd",
+                    "260284494118912": "Scenario Automation",
+                    "260284495167488": "Green ACS Sp. z o.o."
                 }
             }
         ]
@@ -129962,7 +131212,7 @@
                     "268932014407680": "Equinox Power",
                     "268932015456256": "Merry Electronics Co., Ltd.",
                     "268932016504832": "Warner Technology Corp",
-                    "268932017553408": "camnex innovation pvt ltd",
+                    "268932017553408": "Camnex Innovations Private Limited",
                     "268932018601984": "Luxshare - Ict(Nghe An) Limited",
                     "268932019650560": "Smart Access Designs, LLC",
                     "268932020699136": "Beijing Jiaxin Technology Co., Ltd",
@@ -139279,6 +140529,7 @@
                     "154066449690624": "Farmote Limited",
                     "154066449694720": "Rax-Tech International",
                     "154066449702912": "Paragraf",
+                    "154066449707008": "Fujitsu Defense & National Security Limited",
                     "154066449711104": "Suzhou Nihone Electronic Technology Co.,Ltd.",
                     "154066449715200": "Nordson Corporation",
                     "154066449719296": "SCIREQ Scientific Respiratory Equipment Inc",
@@ -139293,6 +140544,7 @@
                     "154066449760256": "eyrise B.V.",
                     "154066449764352": "Hunan Shengyun Photoelectric Technology Co.,LTD",
                     "154066449768448": "DEUTA Werke GmbH",
+                    "154066449776640": "Lanpoe",
                     "154066449780736": "Shenzhen Tezesk Energy Technology Co.,LTD",
                     "154066449788928": "SOLIDpower SpA",
                     "154066449793024": "AvanTimes",
@@ -139334,6 +140586,7 @@
                     "154066449993728": "Micron Systems",
                     "154066449997824": "Aton Green Storage Spa",
                     "154066450001920": "Efftronics Systems (P) Ltd",
+                    "154066450006016": "Cube Telecom Pvt Ltd",
                     "154066450014208": "Siemens Energy Global GmbH & Co. KG",
                     "154066450018304": "Genius Vision Digital Private Limited",
                     "154066450022400": "Shenzhen ROLSTONE Technology Co., Ltd",
@@ -139360,6 +140613,7 @@
                     "154066450137088": "KST technology",
                     "154066450141184": "Sorb Engineering Llc",
                     "154066450145280": "WEPTECH elektronik GmbH",
+                    "154066450149376": "Benchmark Electronics BV",
                     "154066450157568": "Anser-Net Co., Ltd",
                     "154066450165760": "Shanghai Shenxu Technology Co., Ltd",
                     "154066450169856": "eviateg GmbH",
@@ -139382,10 +140636,12 @@
                     "154066450243584": "IWS Global Pty Ltd",
                     "154066450247680": "MB connect line GmbH Fernwartungssysteme",
                     "154066450251776": "Techniwave",
+                    "154066450255872": "Televic Rail GmbH",
                     "154066450259968": "Best",
                     "154066450264064": "Fischer & Connectors SA",
                     "154066450268160": "Dynamic Research, Inc.",
                     "154066450272256": "Gomero Nordic AB",
+                    "154066450280448": "Tevel d.o.o.",
                     "154066450284544": "SamabaNova Systems",
                     "154066450288640": "RFT Corp.",
                     "154066450292736": "Di3 Infotech Llp",
@@ -139443,6 +140699,7 @@
                     "154066450595840": "AW-SOM Technologies LLC",
                     "154066450599936": "Vishay Nobel AB",
                     "154066450608128": "Combilent",
+                    "154066450612224": "INVENTIS S.r.l.",
                     "154066450616320": "ikan International LLC",
                     "154066450620416": "Nautel LTD",
                     "154066450632704": "CEI Ptd Ltd",
@@ -139487,6 +140744,7 @@
                     "154066450853888": "Vtron Pty Ltd",
                     "154066450857984": "LyconSys GmbH & Co.KG",
                     "154066450862080": "Yuval Fichman",
+                    "154066450870272": "Altronics Distributors Pty Ltd",
                     "154066450874368": "Vissavi sp. z o.o.",
                     "154066450886656": "SDELcc",
                     "154066450890752": "SiFive Inc",
@@ -139525,6 +140783,7 @@
                     "154066451099648": "Codasip s.r.o.",
                     "154066451103744": "Fracarro Radioindustrie Srl",
                     "154066451107840": "Maxphotoics GmbH",
+                    "154066451116032": "iPronics",
                     "154066451120128": "KST technology",
                     "154066451124224": "Wuhan YiValley Opto-electric technology Co.,Ltd",
                     "154066451128320": "Leidos Inc",
@@ -139543,6 +140802,7 @@
                     "154066451189760": "Biotage Gb Ltd",
                     "154066451193856": "Breas Medical AB",
                     "154066451197952": "Sicon srl",
+                    "154066451206144": "Herutu Electronics Corporation",
                     "154066451210240": "Network Rail",
                     "154066451214336": "M-Pulse GmbH & Co.KG",
                     "154066451226624": "J1-LED Intelligent Transport Systems Pty Ltd",
@@ -139644,6 +140904,7 @@
                     "154066451808256": "LLC \"EMS-Expert\"",
                     "154066451816448": "The Bionetics Corporation",
                     "154066451828736": "Yuansiang Optoelectronics Co.,Ltd.",
+                    "154066451836928": "Loonson Technology Corporation Limited",
                     "154066451841024": "PHB Eletronica Ltda.",
                     "154066451849216": "Colossus Computing, Inc.",
                     "154066451853312": "Digilens",
@@ -139656,6 +140917,7 @@
                     "154066451910656": "Marson Technology Co., Ltd.",
                     "154066451918848": "MB connect line GmbH",
                     "154066451927040": "Shekel Scales 2008 Ltd",
+                    "154066451939328": "Weltek Technologies Co. Ltd.",
                     "154066451943424": "Mokila Networks Pvt Ltd",
                     "154066451947520": "Quantum Blockchains Sp. z o.o.",
                     "154066451955712": "HuiTong intelligence Company",
@@ -139715,7 +140977,6 @@
                     "154066452262912": "Power Electronics Espana, S.L.",
                     "154066452267008": "Sakura Seiki Co.,Ltd.",
                     "154066452271104": "AVA Monitoring AB",
-                    "154066452279296": "MDA SatConn UK",
                     "154066452283392": "Ubiq Technologies International Ltd",
                     "154066452287488": "Jiangsu Ruidong Electric Power Technology Co.,Ltd",
                     "154066452291584": "Gogo Business Aviation",
@@ -139749,6 +141010,7 @@
                     "154066452418560": "U -Mei-Dah Int'L Enterprise Co.,Ltd.",
                     "154066452422656": "Infosoft Digital Design and Services P L",
                     "154066452430848": "Sonel S.A.",
+                    "154066452434944": "XTEC Industries Pte Ltd",
                     "154066452439040": "Stercom Power Solutions GmbH",
                     "154066452447232": "Veinland GmbH",
                     "154066452451328": "Ultrasonic Engineering Co., Ltd.",
@@ -139799,6 +141061,7 @@
                     "154066452733952": "VERSITRON, Inc.",
                     "154066452742144": "Abbott Diagnostics Technologies AS",
                     "154066452746240": "Agar Corporation Inc.",
+                    "154066452750336": "Brandmaier Messen, Steuern, Software",
                     "154066452754432": "IntelliPlanner Software System India Pvt Ltd",
                     "154066452758528": "Jemac Sweden AB",
                     "154066452762624": "VivoKey Technologies Inc.",
@@ -139823,6 +141086,7 @@
                     "154066452869120": "STV Electronic GmbH",
                     "154066452873216": "VITREA Smart Home Technologies Ltd.",
                     "154066452889600": "Kinetic Technologies",
+                    "154066452897792": "Famas System S.p.A. Unipersonale",
                     "154066452901888": "Deutescher Wetterdienst",
                     "154066452905984": "Com Video Security Systems Co., Ltd.",
                     "154066452910080": "YUYAMA MFG Co.,Ltd",
@@ -139842,6 +141106,7 @@
                     "154066453012480": "TimeMachines Inc.",
                     "154066453016576": "Syscom Instruments SA",
                     "154066453024768": "Kreafeuer AG, Swiss finsh",
+                    "154066453028864": "Sin Yi Integration Co., Ltd.",
                     "154066453032960": "Plut d.o.o.",
                     "154066453037056": "Breas Medical AB",
                     "154066453041152": "Waves System",
@@ -139878,11 +141143,13 @@
                     "154066453200896": "WOLF Advanced Technology",
                     "154066453204992": "Limab Ab",
                     "154066453209088": "WINK Streaming",
+                    "154066453213184": "Pin Kuan Technology Co., Ltd.",
                     "154066453217280": "Accord Communications Ltd",
                     "154066453221376": "Duevi Srl",
                     "154066453225472": "DIAS Infrared GmbH",
                     "154066453229568": "Solotech",
                     "154066453233664": "spar Power Technologies Inc.",
+                    "154066453237760": "Transducers Direct LLC",
                     "154066453241856": "Getqcall",
                     "154066453245952": "Mitsubishi Electric India Pvt. Ltd.",
                     "154066453250048": "Moiz",
@@ -139892,6 +141159,7 @@
                     "154066453266432": "Yslab",
                     "154066453270528": "TimeMachines Inc.",
                     "154066453274624": "Shenzhen ROLSTONE Technology Co., Ltd",
+                    "154066453278720": "Urbidermis, S.L. (VAT ESB66435017)",
                     "154066453282816": "Tango Tango",
                     "154066453286912": "Multilane Inc",
                     "154066453295104": "Omnivision",
@@ -139927,6 +141195,7 @@
                     "154066453463040": "Flextronics International Kft",
                     "154066453467136": "Panoramic Power",
                     "154066453471232": "Real Digital",
+                    "154066453475328": "Tieline Research Pty Ltd",
                     "154066453483520": "Svms",
                     "154066453487616": "Tex Computer Srl",
                     "154066453491712": "Ai-Blox",
@@ -139934,6 +141203,7 @@
                     "154066453504000": "Mitsubishi Electric India Pvt. Ltd.",
                     "154066453508096": "Clausal Computing Oy",
                     "154066453516288": "Oriux",
+                    "154066453520384": "Adit Innovation Private Limited",
                     "154066453528576": "Snek",
                     "154066453532672": "Suzhou Lianshichuangzhi Technology Co., Ltd",
                     "154066453536768": "Samuel Cosgrove",
@@ -139947,6 +141217,7 @@
                     "154066453573632": "Anhui Wenxiang Technology Co.,Ltd.",
                     "154066453581824": "Sejong security system Cor.",
                     "154066453585920": "Mahindr & Mahindra",
+                    "154066453590016": "GS Elektromedizinsiche Geräte G. Stemple GmbH",
                     "154066453594112": "Tripltek",
                     "154066453598208": "EMIT GmbH",
                     "154066453602304": "UVIRCO Technologies",
@@ -139968,8 +141239,10 @@
                     "154066453696512": "Heitec Ag",
                     "154066453700608": "Chipscape Security Systems",
                     "154066453704704": "Samwell International Inc",
+                    "154066453708800": "SPEKTRA Schwingungstechnik und Akustik GmbH Dresden",
                     "154066453712896": "The Exploration Company",
                     "154066453716992": "BnB Information Technology",
+                    "154066453725184": "Supracontrol d.o.o.",
                     "154066453733376": "Surya Electronics",
                     "154066453737472": "Cambrian Works, Inc.",
                     "154066453741568": "Actelser S.L.",
@@ -139981,13 +141254,16 @@
                     "154066453782528": "Plum sp. z.o.o.",
                     "154066453786624": "Uisee(Shanghai) Automotive Technologies Ltd.",
                     "154066453798912": "Integer.pl S.A.",
+                    "154066453811200": "Digital Way",
                     "154066453815296": "Anda Telecom Pvt Ltd",
                     "154066453819392": "broadtek",
                     "154066453823488": "techone system",
                     "154066453831680": "Enki Multimedia",
+                    "154066453835776": "WHOI-AComms",
                     "154066453839872": "Sichuan Aiyijan Technology Company Ltd.",
                     "154066453843968": "PROFITT Ltd",
                     "154066453848064": "Baker Hughes EMEA",
+                    "154066453852160": "Fuzhou Tucsen Photonics Co.,Ltd",
                     "154066453856256": "Roboteq",
                     "154066453860352": "Pioneer Century Infocomm Pte Ltd",
                     "154066453864448": "Comercial Electronica Studio-2 s.l.",
@@ -140031,6 +141307,7 @@
                     "154066454081536": "Marvaus Technologies Private Limited",
                     "154066454085632": "Förster-Technik GmbH",
                     "154066454093824": "Onbitel",
+                    "154066454102016": "Radi International CO., LTD.",
                     "154066454106112": "Design and Manufacturing Vista Electronics Pvt.Ltd.",
                     "154066454110208": "GVA Lighting, Inc.",
                     "154066454114304": "RealD, Inc.",
@@ -140192,10 +141469,12 @@
                     "154066455027712": "CLOUD TELECOM Inc.",
                     "154066455035904": "SIPazon AB",
                     "154066455040000": "EA Elektro-Automatik GmbH",
+                    "154066455044096": "Seongwon Eng Co.,Ltd",
                     "154066455048192": "Boeing India Private Limited",
                     "154066455052288": "Surya Electronics",
                     "154066455056384": "Columbus McKinnon",
                     "154066455060480": "Beijing Lxtv Technology Co.,Ltd",
+                    "154066455068672": "InstruVU",
                     "154066455076864": "TPVision Europe B.V",
                     "154066455080960": "REFU Storage System GmbH",
                     "154066455085056": "Filgis Elektronik",
@@ -140288,6 +141567,7 @@
                     "154066455588864": "Vortex Sp. z o.o.",
                     "154066455597056": "ViewSonic Corp",
                     "154066455601152": "Connectcom System Co., Ltd",
+                    "154066455605248": "Powell Electronics Inc.",
                     "154066455609344": "Heitec Ag",
                     "154066455613440": "MPT-Service project",
                     "154066455617536": "Benchmark Electronics BV",
@@ -140296,6 +141576,7 @@
                     "154066455642112": "Cooltera Limited",
                     "154066455646208": "Active Research Limited",
                     "154066455650304": "Systems With Intelligence Inc.",
+                    "154066455658496": "WOTA Corp.",
                     "154066455662592": "Abbott Diagnostics Technologies AS",
                     "154066455666688": "Vitaltrace PTY LTD",
                     "154066455670784": "dinosys",
@@ -140313,6 +141594,7 @@
                     "154066455736320": "GlobalInvacom",
                     "154066455748608": "SekureTrak Inc. dba TraknProtect",
                     "154066455752704": "Roesch Walter Industrie-Elektronik GmbH",
+                    "154066455756800": "Everest Audio Labs",
                     "154066455760896": "Power Electronics Espana, S.L.",
                     "154066455769088": "Nixer Ltd",
                     "154066455773184": "Wuxi Zetai Microelectronics Co., LTD",
@@ -140340,6 +141622,7 @@
                     "154066455891968": "Camius",
                     "154066455896064": "Power Electronics Espana, S.L.",
                     "154066455900160": "Fuku Energy Technology Co., Ltd.",
+                    "154066455904256": "LeafLabs, LLC",
                     "154066455908352": "Xacti Corporation",
                     "154066455912448": "NodOn SAS",
                     "154066455916544": "Nanjing Aotong Intelligent Technology Co.,Ltd",
@@ -140410,6 +141693,7 @@
                     "154066456289280": "Suzhou Leamore Optronics Co., Ltd.",
                     "154066456293376": "mal-tech Technological Solutions Ltd/CRISP",
                     "154066456297472": "Thermoeye Inc",
+                    "154066456301568": "RIVI Networks Ltd",
                     "154066456313856": "Johnson and Johnson Medtech",
                     "154066456326144": "Currux Vision LLC",
                     "154066456330240": "Lineage Power Pvt Ltd.,",
@@ -140421,6 +141705,7 @@
                     "154066456367104": "Transit Solutions, LLC.",
                     "154066456371200": "sdt.net AG",
                     "154066456375296": "Frey S.J.",
+                    "154066456383488": "Guangdong Gospower Electric Technology Co., Ltd.",
                     "154066456387584": "MG s.r.l.",
                     "154066456391680": "Wi-DAS LLC",
                     "154066456395776": "Ensto Protrol AB",
@@ -140517,6 +141802,7 @@
                     "154066456899584": "EddyWorks Co.,Ltd",
                     "154066456903680": "Proiker Technology Sl",
                     "154066456907776": "Anddoro Llc",
+                    "154066456911872": "Idneo Technologies,S.A.U.",
                     "154066456915968": "Exatron Servers Manufacturing Pvt Ltd",
                     "154066456920064": "HM Systems A/S",
                     "154066456936448": "Quantaflow",
@@ -140530,6 +141816,7 @@
                     "154066456985600": "Broyce Control Ltd",
                     "154066456989696": "Solace Systems Inc.",
                     "154066456993792": "OvercomTech",
+                    "154066456997888": "SUS Corporation",
                     "154066457001984": "Zengar Institute Inc",
                     "154066457006080": "Jiangsu Ruichi Broadcom Communications Technoligy Co., Ltd.",
                     "154066457010176": "Nexion Data Systems P/L",
@@ -140656,6 +141943,7 @@
                     "154066457702400": "Kotsu Dengyosha Co., Ltd.",
                     "154066457706496": "GO development GmbH",
                     "154066457714688": "inomatic GmbH",
+                    "154066457718784": "Drs RADA Technologies",
                     "154066457726976": "Rail Telematics Corp",
                     "154066457731072": "CTI Intl Solutions",
                     "154066457735168": "The Blue Box Biomedical Solutions, SL",
@@ -140685,6 +141973,7 @@
                     "154066457858048": "Heitec Ag",
                     "154066457862144": "Aaronn Electronic GmbH",
                     "154066457866240": "Une Srl",
+                    "154066457870336": "Peter Huber Kaeltemaschinenbau SE",
                     "154066457882624": "robert juliat",
                     "154066457886720": "EA Elektro-Automatik GmbH",
                     "154066457894912": "Abbott Diagnostics Technologies AS",
@@ -140737,6 +142026,7 @@
                     "154066458136576": "MTU Aero Engines AG",
                     "154066458144768": "Meisol Co., Ltd.",
                     "154066458148864": "Aurcore Technology Inc.",
+                    "154066458152960": "Potter Electric Signal Company",
                     "154066458161152": "Flow Power",
                     "154066458165248": "Power Electronics Espana, S.L.",
                     "154066458177536": "AnySignal",
@@ -140776,6 +142066,7 @@
                     "154066458361856": "Zing 5g Communications Canada Inc.",
                     "154066458370048": "Apen Group S.p.A. (VAT IT08767740155)",
                     "154066458374144": "NEC Asia Pacific Pte Ltd",
+                    "154066458378240": "Gogo BA",
                     "154066458382336": "AvioNova (Chengdu) Technology Company Limited",
                     "154066458390528": "EngiNe srl",
                     "154066458394624": "IMI Thomson Valves",
@@ -140841,6 +142132,7 @@
                     "154066458779648": "Cirrus Systems, Inc.",
                     "154066458787840": "Hermes Network Inc",
                     "154066458791936": "NextT Microwave Inc",
+                    "154066458800128": "Makita Industrial Tools Corporation",
                     "154066458804224": "Potter Electric Signal Co. LLC",
                     "154066458808320": "RoboCore Tecnologia",
                     "154066458812416": "YUYAMA MFG Co.,Ltd",
@@ -140882,6 +142174,7 @@
                     "154066459013120": "Televic Rail GmbH",
                     "154066459025408": "Potter Electric Signal Co. LLC",
                     "154066459029504": "Kruger DB Series Indústria Eletrônica ltda",
+                    "154066459033600": "Auta Comunicaciones Sl",
                     "154066459037696": "Comrex",
                     "154066459041792": "TimeMachines Inc.",
                     "154066459045888": "Portrait Displays, Inc.",
@@ -140945,6 +142238,7 @@
                     "154066459406336": "Qualitel Corporation",
                     "154066459410432": "Fasetto, Inc.",
                     "154066459418624": "Landis+Gyr Equipamentos de Medição Ltda",
+                    "154066459422720": "Invixium Access Inc",
                     "154066459430912": "Jmv Bharat Private Limited",
                     "154066459435008": "Umano Medical Inc.",
                     "154066459439104": "Gogo Business Aviation",
@@ -141005,6 +142299,8 @@
                     "154066459734016": "Dave Srl",
                     "154066459738112": "Hangzhou Jingtang Communication Technology Co.,Ltd.",
                     "154066459742208": "Potter Electric Signal Co. LLC",
+                    "154066459750400": "Advanced Mechatronics GmbH",
+                    "154066459754496": "Karman",
                     "154066459762688": "Emerson Rosemount Analytical",
                     "154066459766784": "Böckelt GmbH",
                     "154066459774976": "Berkeley Nucleonics Corp",
@@ -141021,6 +142317,7 @@
                     "154066459836416": "Indra Heera Network Private Limited",
                     "154066459840512": "Pacton Technologies Pty Ltd",
                     "154066459844608": "Golding Audio Ltd",
+                    "154066459848704": "Sanmina SCI Medical",
                     "154066459860992": "EDC Acoustics",
                     "154066459865088": "Shanghai Sizhong Information Technology Co., Ltd",
                     "154066459873280": "JiangYu Innovative Medical Technology",
@@ -141036,6 +142333,7 @@
                     "154066459947008": "astTECS Communications Private Limited",
                     "154066459951104": "Druck Ltd.",
                     "154066459959296": "Technology for Energy Corp",
+                    "154066459963392": "E-Globaledge Corporation",
                     "154066459967488": "RMDS innovation inc.",
                     "154066459971584": "Schunk Sonosystems GmbH",
                     "154066459975680": "MB connect line GmbH Fernwartungssysteme",
@@ -141075,6 +142373,7 @@
                     "154066460164096": "Uplusit",
                     "154066460168192": "See All AI Inc.",
                     "154066460176384": "Pneumax Spa",
+                    "154066460184576": "Power Electronics Espana, S.L.",
                     "154066460192768": "Zilica Limited",
                     "154066460196864": "manageon",
                     "154066460200960": "MYIR Electronics Limited",
@@ -141114,6 +142413,7 @@
                     "154066460397568": "DEUTA-WERKE GmbH",
                     "154066460401664": "Syscom Instruments SA",
                     "154066460405760": "Ascon Tecnologic S.r.l.",
+                    "154066460409856": "Simply Embededded Inc",
                     "154066460413952": "Babtel",
                     "154066460418048": "Tiama",
                     "154066460434432": "Flextronics International Kft",
@@ -141129,6 +142429,7 @@
                     "154066460491776": "Vigor Electric Corp.",
                     "154066460499968": "vtt systems Inc.",
                     "154066460504064": "Electrovymir LLC",
+                    "154066460508160": "AvMap srlu",
                     "154066460516352": "Sphere Com Services Pvt Ltd",
                     "154066460524544": "Arctic Instruments Oy",
                     "154066460528640": "CyberneX Co., Ltd",
@@ -141154,9 +142455,11 @@
                     "154066460639232": "ResIOT UBLSOFTWARE SRL",
                     "154066460643328": "Mitsubishi Electric India Pvt. Ltd.",
                     "154066460655616": "Elektronik Art",
+                    "154066460659712": "Brightxcom",
                     "154066460672000": "DSGio Global Pte Ltd",
                     "154066460676096": "Infinitive Group Limited",
                     "154066460680192": "Agrology, PBC",
+                    "154066460684288": "eSmart Tech Inc",
                     "154066460688384": "Future wave ultra tech Company",
                     "154066460692480": "Sentek Pty Ltd",
                     "154066460700672": "Integer.pl S.A.",
@@ -141169,6 +142472,7 @@
                     "154066460733440": "Dadhwal Ai Private Limited",
                     "154066460737536": "Flextronics International Kft",
                     "154066460741632": "Tech Fass s.r.o.",
+                    "154066460745728": "Potter Electric Signal Company",
                     "154066460749824": "Peter Huber Kaeltemaschinenbau SE",
                     "154066460753920": "HEINEN ELEKTRONIK GmbH",
                     "154066460762112": "Data Conversion Systems Ltd",
@@ -141240,11 +142544,14 @@
                     "154066461143040": "Shenzhen Pisoftware Technology Co.,Ltd.",
                     "154066461159424": "AeroVironment",
                     "154066461163520": "Cronus Electronics",
+                    "154066461175808": "Zumbach Electronic AG",
                     "154066461179904": "Barkodes Bilgisayar Sistemleri Bilgi Iletisim ve Y",
                     "154066461184000": "ProbeFox GmbH",
                     "154066461188096": "Watthour Engineering Co., Inc.",
                     "154066461192192": "HKC Security Ltd.",
                     "154066461196288": "MTU Aero Engines AG",
+                    "154066461200384": "Rfteq Pty Ltd",
+                    "154066461204480": "Hongtai Intelligent Technology",
                     "154066461208576": "Abode Systems Inc",
                     "154066461212672": "Murata Manufacturing CO., Ltd.",
                     "154066461216768": "Pneumax Spa",
@@ -141286,6 +142593,8 @@
                     "154066461417472": "Phygitall Soluções Em Internet Das Coisas",
                     "154066461421568": "Lineage Power Pvt Ltd.,",
                     "154066461442048": "Picocom Technology Ltd",
+                    "154066461446144": "Otodo",
+                    "154066461450240": "Aditec GmbH",
                     "154066461454336": "Vaunix Technology Corporation",
                     "154066461458432": "Kinemetrics, Inc.",
                     "154066461462528": "Vojensky Technicky Ustav, s.p.",
@@ -141310,10 +142619,12 @@
                     "154066461577216": "Andy-L Ltd",
                     "154066461581312": "Loop Technologies",
                     "154066461585408": "Prosecure Fzco",
+                    "154066461589504": "Tesla Subsea Inc.",
                     "154066461593600": "Sichuan Youke Communication Technology Co., Ltd",
                     "154066461601792": "Comm-ence, Inc.",
                     "154066461614080": "Bavaria Digital Technik GmbH",
                     "154066461618176": "Carestream Dental LLC",
+                    "154066461622272": "Power Electronics Espana, S.L.",
                     "154066461626368": "AddSecure Smart Grids",
                     "154066461630464": "MG s.r.l.",
                     "154066461634560": "Gateview Technologies",
@@ -141327,6 +142638,7 @@
                     "154066461671424": "SPX Flow Technology",
                     "154066461675520": "Candela Technologies Inc",
                     "154066461679616": "Elektronik & Modellprodukter Gävle AB",
+                    "154066461683712": "Elbit- Rokar",
                     "154066461687808": "INTRONIK GmbH",
                     "154066461691904": "Aineas",
                     "154066461700096": "DogWatch Inc",
@@ -141397,6 +142709,7 @@
                     "154066462003200": "Pro-Custom Group",
                     "154066462007296": "NOVA Products GmbH",
                     "154066462011392": "Union Electronic.",
+                    "154066462015488": "CCTEC - Codigo Ctecnologia Soc Unip Lda",
                     "154066462019584": "Watts",
                     "154066462023680": "Skip Innovations, Inc",
                     "154066462027776": "Cardinal Scales Manufacturing Co",
@@ -141438,6 +142751,7 @@
                     "154066462232576": "Abbott Diagnostics Technologies AS",
                     "154066462236672": "Goodtech AS dep Fredrikstad",
                     "154066462240768": "Konax Bv",
+                    "154066462248960": "Private",
                     "154066462253056": "PHYSEC GmbH",
                     "154066462257152": "Glucoloop AG",
                     "154066462269440": "Alisonic Srl",
@@ -141459,6 +142773,7 @@
                     "154066462363648": "iENSO Inc.",
                     "154066462367744": "Ics Solutions Inc.",
                     "154066462371840": "Power Electronics Espana, S.L.",
+                    "154066462375936": "Marco R. Napoleone",
                     "154066462380032": "Ambarella Inc.",
                     "154066462392320": "Chengdu Xinyuandi Technology Co., Ltd.",
                     "154066462396416": "Peter Huber Kaeltemaschinenbau SE",
@@ -141475,9 +142790,11 @@
                     "154066462457856": "Sypris Electronics",
                     "154066462461952": "Flextroincs International (Taiwain Ltd",
                     "154066462466048": "Inex Technologies",
+                    "154066462470144": "Season Electronics Ltd",
                     "154066462474240": "AK Automation",
                     "154066462482432": "SGi Technology Group Ltd.",
                     "154066462490624": "Lumiplan Duhamel",
+                    "154066462494720": "Alpes recherche et développement",
                     "154066462498816": "iCE-Intelligent Controlled Environments",
                     "154066462507008": "Spacee",
                     "154066462511104": "EPC Energy Inc",
@@ -141491,6 +142808,7 @@
                     "154066462552064": "Tcl Operations Polska Sp. Z O.O.",
                     "154066462560256": "Alfa Proxima d.o.o.",
                     "154066462564352": "YUYAMA MFG Co.,Ltd",
+                    "154066462568448": "Unitron Systems b.v.",
                     "154066462572544": "Intelligent Security Systems (ISS)",
                     "154066462576640": "Beijing Ceresdate Technology Co.,LTD",
                     "154066462580736": "GMI Ltd",
@@ -141572,6 +142890,7 @@
                     "154066463035392": "Flextronics International Kft",
                     "154066463043584": "Pionierkraft GmbH",
                     "154066463047680": "Shengli Technologies",
+                    "154066463051776": "Dynamic Intelligences Co., Ltd.",
                     "154066463055872": "USM Pty Ltd",
                     "154066463059968": "Embedded Designs Services India Pvt Ltd",
                     "154066463064064": "Gogo Business Aviation",
@@ -141646,6 +142965,7 @@
                     "154066463436800": "SPACE CREATORS ALLIANCE Inc.",
                     "154066463440896": "Kronotech Srl",
                     "154066463444992": "Xi'an Biangu Information Technology Co., Ltd.",
+                    "154066463449088": "RF Code Inc",
                     "154066463457280": "Cuu Long Technology And Trading Company Limited",
                     "154066463465472": "Applied Materials",
                     "154066463469568": "Gogo BA",
@@ -141686,6 +143006,7 @@
                     "154066463690752": "Computech International",
                     "154066463698944": "BRS Sistemas Eletrônicos",
                     "154066463703040": "Tex Computer Srl",
+                    "154066463707136": "Falling Edge Technology Ltd",
                     "154066463715328": "Private",
                     "154066463719424": "Hunan Oushi Electronic Technology Co.,Ltd",
                     "154066463731712": "Global Design Solutions Korea",
@@ -141719,13 +143040,16 @@
                     "154066463875072": "Wagner Group GmbH",
                     "154066463883264": "Sensata Technologies Inc.",
                     "154066463887360": "Hangteng (HK) Technology Co., Limited",
+                    "154066463891456": "Ascon Tecnologic S.r.l.",
                     "154066463899648": "Foenix Coding Ltd",
                     "154066463903744": "Daom",
                     "154066463907840": "Power Electronics Espana, S.L.",
+                    "154066463920128": "AllLinkX inc",
                     "154066463924224": "Davetech Limited",
                     "154066463940608": "Mainco automotion s.l.",
                     "154066463944704": "Zhuhai Lonl electric Co.,Ltd",
                     "154066463952896": "Shanghai Yamato Scale Co., Ltd",
+                    "154066463956992": "Lynx Systems",
                     "154066463965184": "MB connect line GmbH",
                     "154066463969280": "victtron",
                     "154066463977472": "Lambda Systems Inc.",
@@ -141818,6 +143142,7 @@
                     "154066464493568": "Horcery LLC",
                     "154066464497664": "Metabuild",
                     "154066464501760": "RADA Electronics Industries Ltd.",
+                    "154066464509952": "Power Electronics Espana, S.L.",
                     "154066464514048": "AITEC Corporation",
                     "154066464518144": "Neways Technologies B.V.",
                     "154066464522240": "Finotex Electronic Solutions PVT LTD",
@@ -141866,6 +143191,7 @@
                     "154066464780288": "Dongguan Pengchen Earth Instrument CO. LT",
                     "154066464784384": "Ashinne Technology Co., Ltd",
                     "154066464788480": "Audio Visual Digital Systems",
+                    "154066464796672": "Automata GmbH & Co. KG",
                     "154066464800768": "Power Electronics Espana, S.L.",
                     "154066464804864": "Sunair Electronics",
                     "154066464808960": "SMITEC S.p.A.",
@@ -141890,6 +143216,7 @@
                     "154066464927744": "Lumiplan Duhamel",
                     "154066464931840": "Oxy Technology Usa Llc",
                     "154066464940032": "Vision Systems Safety Tech",
+                    "154066464944128": "Newtouch Electronics (Shanghai) Co., LTD.",
                     "154066464956416": "Dial Plan Limited",
                     "154066464964608": "Zumbach Electronic AG",
                     "154066464972800": "\"KB \"Modul\", LLC",
@@ -141996,6 +143323,7 @@
                     "154066465570816": "Microlynx Systems Ltd",
                     "154066465574912": "Byte Lab Grupa d.o.o.",
                     "154066465583104": "Industrial Laser Machines, LLC",
+                    "154066465587200": "Dorlet Sau",
                     "154066465591296": "Automatizacion Y Conectividad Sa De Cv",
                     "154066465599488": "wtec GmbH",
                     "154066465607680": "Jbf",
@@ -142013,6 +143341,7 @@
                     "154066465669120": "Rowan Tools Office",
                     "154066465677312": "KC5 International Sdn Bhd",
                     "154066465681408": "EA Elektro-Automatik GmbH",
+                    "154066465685504": "Mega Endustri Kontrol Sis.Tic.San.A.S",
                     "154066465689600": "Inovonics Inc.",
                     "154066465693696": "Telco Antennas Pty Ltd",
                     "154066465697792": "SemaConnect, Inc",
@@ -142038,6 +143367,7 @@
                     "154066465828864": "Xps Eletronica Ltda",
                     "154066465832960": "General Dynamics IT",
                     "154066465837056": "Rpg Informatica, S.A.",
+                    "154066465841152": "Suzhou Deyi Automotive Electronics Co., Ltd.",
                     "154066465845248": "Vision Systems Safety Tech",
                     "154066465849344": "Vinfast Trading and Production JSC",
                     "154066465857536": "Seorim Technology",
@@ -142073,6 +143403,8 @@
                     "154066466021376": "Massar Networks",
                     "154066466025472": "LIAN Corporation",
                     "154066466029568": "Showa Electric Laboratory co.,ltd.",
+                    "154066466033664": "Lookman Distribution Pvt.Ltd",
+                    "154066466041856": "Goodtech Worldwide LTD ,,mobitel''",
                     "154066466045952": "MARIAN GmbH",
                     "154066466050048": "Abb",
                     "154066466058240": "Camius",
@@ -142080,6 +143412,7 @@
                     "154066466066432": "Bavaria Digital Technik GmbH",
                     "154066466070528": "Racelogic Ltd",
                     "154066466074624": "Grace Design/Lunatec LLC",
+                    "154066466078720": "Abbott Diagnostics Technologies AS",
                     "154066466082816": "IWS Global Pty Ltd",
                     "154066466086912": "Onto Innovation",
                     "154066466091008": "Telica",
@@ -142121,6 +143454,7 @@
                     "154066466295808": "Televic Rail GmbH",
                     "154066466299904": "Leap Info Systems Pvt. Ltd.",
                     "154066466304000": "Kible",
+                    "154066466312192": "Kodenshi Corp.",
                     "154066466316288": "Mitsubishi Electric India Pvt. Ltd.",
                     "154066466320384": "Fuzhou Tucsen Photonics Co.,Ltd",
                     "154066466324480": "SMS group GmbH",
