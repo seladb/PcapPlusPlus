@@ -874,7 +874,7 @@ namespace pcpp
 			size_t m_ArrLength;
 		};
 
-		class IndirectPacketArrayBatch;
+		class IndirectPacketBatch;
 
 		/// @brief Sends a batch of raw packets directly to the network without performing any checks.
 		/// 

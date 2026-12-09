@@ -1426,10 +1426,10 @@ namespace pcpp
 		                       [this, checkMtu](RawPacket const& packet) { return sendPacket(packet, checkMtu); });
 	}
 
-	class PcapLiveDevice::IndirectPacketArrayBatch final : public PcapLiveDevice::IRawPacketSendBatch
+	class PcapLiveDevice::IndirectPacketBatch final : public PcapLiveDevice::IRawPacketSendBatch
 	{
 	public:
-		IndirectPacketArrayBatch(Packet** packetsArr, size_t arrLength)
+		IndirectPacketBatch(Packet** packetsArr, size_t arrLength)
 		    : m_PacketsArr(packetsArr), m_ArrLength(arrLength)
 		{}
 
@@ -1467,7 +1467,7 @@ namespace pcpp
 
 		if(!checkMtu)
 		{
-			IndirectPacketArrayBatch batch(packetsArr, arrLength);
+			IndirectPacketBatch batch(packetsArr, arrLength);
 			return sendPacketBatchUnchecked(batch);
 		}
 
