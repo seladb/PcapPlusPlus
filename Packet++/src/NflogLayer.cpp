@@ -6,6 +6,8 @@
 #include "PayloadLayer.h"
 #include "GeneralUtils.h"
 #include "EndianPortable.h"
+#include <algorithm>
+#include <cstring>
 
 namespace pcpp
 {
@@ -43,14 +45,23 @@ namespace pcpp
 		{
 			return;
 		}
-		auto payloadInfo = getTlvByType(NflogTlvType::NFULA_PAYLOAD);
-		if (payloadInfo.isNull())
+		// the payload starts right after the length and type of the payload TLV
+		const size_t headerLen = getHeaderLen();
+		if (headerLen < sizeof(nflog_header) + sizeof(uint16_t) * 2 || headerLen > m_DataLen)
 		{
 			return;
 		}
 
+		NflogTlv payloadInfo(m_Data + headerLen - sizeof(uint16_t) * 2);
+		if (payloadInfo.getType() != static_cast<uint16_t>(NflogTlvType::NFULA_PAYLOAD) ||
+		    payloadInfo.getTotalSize() == 0)
+		{
+			return;
+		}
+
+		// the payload TLV may be the last record in the packet without its alignment padding
 		uint8_t* payload = payloadInfo.getValue();
-		size_t payloadLen = payloadInfo.getTotalSize() - sizeof(uint16_t) * 2;
+		size_t payloadLen = std::min(payloadInfo.getTotalSize() - sizeof(uint16_t) * 2, m_DataLen - headerLen);
 
 		uint8_t family = getFamily();
 
@@ -76,21 +87,73 @@ namespace pcpp
 
 	size_t NflogLayer::getHeaderLen() const
 	{
-		size_t headerLen = sizeof(nflog_header);
-		NflogTlv currentTLV = m_TlvReader.getFirstTLVRecord(getTlvsBasePtr(), m_DataLen - sizeof(nflog_header));
-
-		while (!currentTLV.isNull() && currentTLV.getType() != static_cast<uint16_t>(NflogTlvType::NFULA_PAYLOAD))
-		{
-			headerLen += currentTLV.getTotalSize();
-			currentTLV = m_TlvReader.getNextTLVRecord(currentTLV, getTlvsBasePtr(), m_DataLen - sizeof(nflog_header));
-		}
-		if (!currentTLV.isNull() && currentTLV.getType() == static_cast<uint16_t>(NflogTlvType::NFULA_PAYLOAD))
-		{
-			// for the length and type of the payload TLV
-			headerLen += 2 * sizeof(uint16_t);
-		}
 		// nflog_header has not a form of TLV and contains 3 fields (family, resource_id, version)
+		size_t headerLen = sizeof(nflog_header);
+		if (m_DataLen <= sizeof(nflog_header))
+		{
+			return headerLen;
+		}
+
+		const uint8_t* tlvsBasePtr = getTlvsBasePtr();
+		const size_t tlvsLen = m_DataLen - sizeof(nflog_header);
+		size_t offset = 0;
+
+		while (tlvsLen - offset >= sizeof(uint16_t) * 2)
+		{
+			NflogTlv currentTLV(const_cast<uint8_t*>(tlvsBasePtr + offset));
+			if (currentTLV.getType() == static_cast<uint16_t>(NflogTlvType::NFULA_PAYLOAD))
+			{
+				// Only the length and type of the payload TLV belong to this layer. Its length isn't checked here
+				// because it can be stale while the encapsulated layers are being extended or shortened, and the
+				// header length must not depend on it
+				headerLen += sizeof(uint16_t) * 2;
+				break;
+			}
+
+			const size_t tlvSize = currentTLV.getTotalSize();
+			if (tlvSize == 0 || tlvSize > tlvsLen - offset)
+			{
+				break;
+			}
+
+			headerLen += tlvSize;
+			offset += tlvSize;
+		}
+
 		return headerLen;
+	}
+
+	void NflogLayer::computeCalculateFields()
+	{
+		if (m_NextLayer == nullptr)
+		{
+			return;
+		}
+
+		// the next layer is created right after the length and type of the payload TLV
+		const size_t headerLen = getHeaderLen();
+		if (headerLen < sizeof(nflog_header) + sizeof(uint16_t) * 2 || m_NextLayer->getData() != m_Data + headerLen)
+		{
+			return;
+		}
+
+		NflogTlv payloadTlv(m_Data + headerLen - sizeof(uint16_t) * 2);
+		if (payloadTlv.getType() != static_cast<uint16_t>(NflogTlvType::NFULA_PAYLOAD))
+		{
+			return;
+		}
+
+		const size_t payloadTlvSize = sizeof(uint16_t) * 2 + m_NextLayer->getDataLen();
+
+		// The payload TLV length may not include the alignment padding that is part of the next layer. Only update it
+		// if it doesn't match the size of the encapsulated data anymore
+		if (payloadTlv.getTotalSize() == payloadTlvSize || payloadTlvSize > UINT16_MAX)
+		{
+			return;
+		}
+
+		const uint16_t recordLen = static_cast<uint16_t>(payloadTlvSize);
+		memcpy(payloadTlv.getRecordBasePtr(), &recordLen, sizeof(recordLen));
 	}
 
 	std::string NflogLayer::toString() const

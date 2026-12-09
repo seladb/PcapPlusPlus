@@ -189,8 +189,8 @@ namespace pcpp
 		/// @return Size of nflog_header
 		size_t getHeaderLen() const override;
 
-		/// Does nothing for this layer
-		void computeCalculateFields() override {};
+		/// Update the length of the NFULA_PAYLOAD TLV according to the size of the encapsulated data
+		void computeCalculateFields() override;
 
 		std::string toString() const override;
 

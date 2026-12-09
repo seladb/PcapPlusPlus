@@ -287,6 +287,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(Sll2PacketCreationTest, "sll2");
 
 	PTF_RUN_TEST(NflogPacketParsingTest, "nflog");
+	PTF_RUN_TEST(NflogPacketEditTest, "nflog");
 
 	PTF_RUN_TEST(BluetoothHciEventInquiryCompleteTest, "bluetooth_hci");
 	PTF_RUN_TEST(BluetoothHciEventGenericTest, "bluetooth_hci");
