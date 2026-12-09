@@ -8,6 +8,8 @@
 
 #include <memory>
 #include <vector>
+#include <limits>
+#include <cstdint>
 
 namespace pcpp
 {
@@ -67,7 +69,12 @@ namespace pcpp
 		{
 		public:
 			explicit PcapSendQueue(std::uint32_t maxBuffer) : m_Queue(pcap_sendqueue_alloc(maxBuffer))
-			{}
+			{
+				if (m_Queue == nullptr)
+				{
+					throw std::runtime_error("Failed to allocate pcap send queue");
+				}
+			}
 
 			int pushPacket(RawPacket const& packet)
 			{
@@ -120,13 +127,25 @@ namespace pcpp
 		// The send queue API is limited to uint32_t max data buffer size.
 		// Collect micro-batch of packets up to uint32_t max size data buffer.
 		size_t packetIndex = 0;
-		constexpr size_t maxMicroBatchDataSize = static_cast<size_t>((std::numeric_limits<std::uint32_t>::max)());
+
+		// Buffer size is always calculated in uint64_t to avoid overflow when summing up packet lengths.
+		// A micro batch is limited to maximum uint32_t, but in 32-bit mode, size_t and uint32_t are the same size and
+		// risk overflow.
+		constexpr uint64_t maxMicroBatchBufferSize = (std::numeric_limits<uint32_t>::max)();
+		static_assert(maxMicroBatchBufferSize <= (std::numeric_limits<uint32_t>::max)(),
+		              "WinPcap/NPcap send queue API only support uint32_t buffer size");
 
 		do
 		{
 			const size_t microBatchStartIndex = packetIndex;
 			size_t microBatchSize = 0;
-			size_t microBatchDataSize = 0;
+			uint64_t microBatchDataSize = 0;
+
+			auto canAppendToMicroBatch = [&microBatchDataSize, &microBatchSize, &maxMicroBatchBufferSize](uint64_t packetLength) -> bool {
+				const uint64_t headerDataSize = static_cast<uint64_t>((microBatchSize + 1) * sizeof(pcap_pkthdr));
+				return microBatchDataSize + packetLength + headerDataSize <= maxMicroBatchBufferSize;
+			};
+
 			for (; packetIndex < arrLength; packetIndex++, microBatchSize++)
 			{
 				int packetLength = rawPacketBatch.getRawPacketAt(packetIndex).getRawDataLen();
@@ -134,23 +153,24 @@ namespace pcpp
 				size_t packetLengthSZ = static_cast<size_t>(packetLength);
 
 				// Check if adding this packet would exceed the maximum data buffer size for the send queue.
-				const size_t headerDataSize = (packetIndex - microBatchStartIndex + 1) * sizeof(pcap_pkthdr);
-				if (microBatchDataSize + packetLengthSZ + headerDataSize > maxMicroBatchDataSize)
+				if (!canAppendToMicroBatch(packetLengthSZ))
 				{
 					break;  // Stop adding packets to the micro-batch if it would exceed the maximum size.
 				}
 
 				microBatchDataSize += packetLengthSZ;
 			}
-			// After the loop, packetIndex points to the next packet that would exceed the max size, or to arrLength
-			// if all packets fit.
+			// After the loop, packetIndex points to the next packet that would exceed the max size,
+			// or to arrLength if all packets fit.
 
 			// Push the micro-batch to the send queue.
 			// TODO: Cache the send queue across micro-batches.
-			PCPP_ASSERT(microBatchDataSize + microBatchSize * sizeof(pcap_pkthdr) <= maxMicroBatchDataSize,
-			            "Micro-batch size exceeds maximum micro-batch data size");
-			PcapSendQueue sendQueue(
-			    static_cast<std::uint32_t>(microBatchDataSize + microBatchSize * sizeof(pcap_pkthdr)));
+			const uint64_t microBatchBufferSize =
+			    microBatchDataSize + static_cast<uint64_t>(microBatchSize) * sizeof(pcap_pkthdr);
+			PCPP_ASSERT(microBatchBufferSize <= maxMicroBatchBufferSize,
+			            "Micro-batch size exceeds maximum micro-batch buffer size");
+
+			PcapSendQueue sendQueue(static_cast<uint32_t>(microBatchBufferSize));
 			PCPP_LOG_DEBUG("Allocated send queue of size " << sendQueue.maxSizeBytes());
 
 			for (size_t i = microBatchStartIndex; i < packetIndex; i++)
