@@ -196,12 +196,12 @@ namespace pcpp
 
 				// Calculate how many packets were sent before the error occurred.
 				size_t microBatchPacketsSent = 0;
-				size_t microBatchDataSize = 0;
+				size_t microBatchDataSize2 = 0;
 				for (size_t i = microBatchStartIndex; i < packetIndex; i++, microBatchPacketsSent++)
 				{
 					size_t packetSize = static_cast<size_t>(rawPacketBatch.getRawPacketAt(i).getRawDataLen());
-					microBatchDataSize += packetSize + sizeof(pcap_pkthdr);
-					if (microBatchDataSize > bytesTransmitted)
+					microBatchDataSize2 += packetSize + sizeof(pcap_pkthdr);
+					if (microBatchDataSize2 > bytesTransmitted)
 					{
 						break;  // Stop counting packets if the total size exceeds the number of bytes transmitted.
 					}
