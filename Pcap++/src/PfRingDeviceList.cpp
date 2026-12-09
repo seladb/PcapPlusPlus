@@ -51,8 +51,6 @@ namespace pcpp
 
 	PfRingDeviceList::PfRingDeviceList()
 	{
-		m_PfRingVersion = "";
-
 		bool moduleLoaded = false;
 		try
 		{
