@@ -1,6 +1,7 @@
 #ifndef PACKETPP_SMTP_LAYER
 #define PACKETPP_SMTP_LAYER
 
+#include <iterator>
 #include "PayloadLayer.h"
 #include "SingleCommandTextProtocol.h"
 

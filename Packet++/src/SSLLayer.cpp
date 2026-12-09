@@ -6,6 +6,200 @@
 
 namespace pcpp
 {
+	// -----------------
+	// Serialized fields
+	// -----------------
+
+	const FieldDescriptor SSLLayer::SerializedFields::RecordType{ Layer::SerializedFields::MaxID + 1, "recordType" };
+	const FieldDescriptor SSLLayer::SerializedFields::RecordVersion{ Layer::SerializedFields::MaxID + 2,
+		                                                             "recordVersion" };
+
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::Messages{ SSLLayer::SerializedFields::MaxID + 1,
+		                                                                 "messages" };
+
+	// Preserve the XML element name across all message variants
+	const SSLHandshakeLayer::SerializedFields::MessageObject SSLHandshakeLayer::SerializedFields::Message{ 0,
+		                                                                                                   "message" };
+	const SSLHandshakeLayer::SerializedFields::ClientHelloMessageObject
+	    SSLHandshakeLayer::SerializedFields::ClientHelloMessage{ 1, "message" };
+	const SSLHandshakeLayer::SerializedFields::ServerHelloMessageObject
+	    SSLHandshakeLayer::SerializedFields::ServerHelloMessage{ 2, "message" };
+	const SSLHandshakeLayer::SerializedFields::CertificateMessageObject
+	    SSLHandshakeLayer::SerializedFields::CertificateMessage{ 3, "message" };
+	const SSLHandshakeLayer::SerializedFields::CertificateRequestMessageObject
+	    SSLHandshakeLayer::SerializedFields::CertificateRequestMessage{ 4, "message" };
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::CipherSuite{ 0, "cipherSuite" };
+	// Preserve the XML element name across all extension variants
+	const SSLHandshakeLayer::SerializedFields::ExtensionObject SSLHandshakeLayer::SerializedFields::Extension{
+		0, "extension"
+	};
+	const SSLHandshakeLayer::SerializedFields::ServerNameIndicationExtensionObject
+	    SSLHandshakeLayer::SerializedFields::ServerNameIndicationExtension{ 1, "extension" };
+	const SSLHandshakeLayer::SerializedFields::SupportedVersionsExtensionObject
+	    SSLHandshakeLayer::SerializedFields::SupportedVersionsExtension{ 2, "extension" };
+	const SSLHandshakeLayer::SerializedFields::SupportedGroupsExtensionObject
+	    SSLHandshakeLayer::SerializedFields::SupportedGroupsExtension{ 3, "extension" };
+	const SSLHandshakeLayer::SerializedFields::ECPointFormatExtensionObject
+	    SSLHandshakeLayer::SerializedFields::ECPointFormatExtension{ 4, "extension" };
+
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::MessageFields::Type{ 0, "type" };
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::MessageFields::MessageLength{ 1, "messageLength" };
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::MessageFields::IsComplete{ 2, "isComplete" };
+
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ExtensionFields::Type{ 0, "type" };
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ExtensionFields::Length{ 1, "length" };
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ServerNameIndicationExtensionObject::HostName{
+		2, "hostName"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::SupportedVersionsExtensionObject::SupportedVersions{
+		2, "supportedVersions"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::SupportedVersionsExtensionObject::SupportedVersion{
+		0, "supportedVersion"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::SupportedGroupsExtensionObject::SupportedGroups{
+		2, "supportedGroups"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::SupportedGroupsExtensionObject::SupportedGroup{
+		0, "supportedGroup"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ECPointFormatExtensionObject::ECPointFormats{
+		2, "ecPointFormats"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ECPointFormatExtensionObject::ECPointFormat{
+		0, "ecPointFormat"
+	};
+
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ClientHelloMessageObject::HandshakeVersion{
+		3, "handshakeVersion"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ClientHelloMessageObject::SessionId{ 4, "sessionId" };
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ClientHelloMessageObject::CipherSuites{ 5,
+		                                                                                               "cipherSuites" };
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ClientHelloMessageObject::CompressionMethod{
+		6, "compressionMethod"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ClientHelloMessageObject::Extensions{ 7, "extensions" };
+
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ServerHelloMessageObject::HandshakeVersion{
+		3, "handshakeVersion"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ServerHelloMessageObject::SessionId{ 4, "sessionId" };
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ServerHelloMessageObject::CipherSuite{ 5,
+		                                                                                              "cipherSuite" };
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ServerHelloMessageObject::CompressionMethod{
+		6, "compressionMethod"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::ServerHelloMessageObject::Extensions{ 7, "extensions" };
+
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::CertificateMessageObject::NumOfCertificates{
+		3, "numOfCertificates"
+	};
+
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::CertificateRequestMessageObject::CertificateTypes{
+		3, "certificateTypes"
+	};
+	const FieldDescriptor SSLHandshakeLayer::SerializedFields::CertificateRequestMessageObject::CertificateType{
+		0, "certificateType"
+	};
+	const FieldDescriptor SSLAlertLayer::SerializedFields::AlertLevel{ SSLLayer::SerializedFields::MaxID + 1,
+		                                                               "alertLevel" };
+	const FieldDescriptor SSLAlertLayer::SerializedFields::AlertDescription{ SSLLayer::SerializedFields::MaxID + 2,
+		                                                                     "alertDescription" };
+
+	namespace
+	{
+		constexpr const char* recordTypeToString(SSLRecordType recordType)
+		{
+			switch (recordType)
+			{
+			case SSL_CHANGE_CIPHER_SPEC:
+				return "ChangeCipherSpec";
+			case SSL_ALERT:
+				return "Alert";
+			case SSL_HANDSHAKE:
+				return "Handshake";
+			case SSL_APPLICATION_DATA:
+				return "ApplicationData";
+			default:
+				return "Unknown";
+			}
+		}
+
+		constexpr const char* alertLevelToString(SSLAlertLevel alertLevel)
+		{
+			switch (alertLevel)
+			{
+			case SSL_ALERT_LEVEL_WARNING:
+				return "Warning";
+			case SSL_ALERT_LEVEL_FATAL:
+				return "Fatal";
+			default:
+				return "Encrypted";
+			}
+		}
+
+		// Alert description names, in PascalCase, as registered by IANA:
+		// https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-6
+		constexpr const char* alertDescriptionToString(SSLAlertDescription alertDescription)
+		{
+			switch (alertDescription)
+			{
+			case SSL_ALERT_CLOSE_NOTIFY:
+				return "CloseNotify";
+			case SSL_ALERT_UNEXPECTED_MESSAGE:
+				return "UnexpectedMessage";
+			case SSL_ALERT_BAD_RECORD_MAC:
+				return "BadRecordMac";
+			case SSL_ALERT_DECRYPTION_FAILED:
+				return "DecryptionFailed";
+			case SSL_ALERT_RECORD_OVERFLOW:
+				return "RecordOverflow";
+			case SSL_ALERT_DECOMPRESSION_FAILURE:
+				return "DecompressionFailure";
+			case SSL_ALERT_HANDSHAKE_FAILURE:
+				return "HandshakeFailure";
+			case SSL_ALERT_NO_CERTIFICATE:
+				return "NoCertificate";
+			case SSL_ALERT_BAD_CERTIFICATE:
+				return "BadCertificate";
+			case SSL_ALERT_UNSUPPORTED_CERTIFICATE:
+				return "UnsupportedCertificate";
+			case SSL_ALERT_CERTIFICATE_REVOKED:
+				return "CertificateRevoked";
+			case SSL_ALERT_CERTIFICATE_EXPIRED:
+				return "CertificateExpired";
+			case SSL_ALERT_CERTIFICATE_UNKNOWN:
+				return "CertificateUnknown";
+			case SSL_ALERT_ILLEGAL_PARAMETER:
+				return "IllegalParameter";
+			case SSL_ALERT_UNKNOWN_CA:
+				return "UnknownCa";
+			case SSL_ALERT_ACCESS_DENIED:
+				return "AccessDenied";
+			case SSL_ALERT_DECODE_ERROR:
+				return "DecodeError";
+			case SSL_ALERT_DECRYPT_ERROR:
+				return "DecryptError";
+			case SSL_ALERT_EXPORT_RESTRICTION:
+				return "ExportRestriction";
+			case SSL_ALERT_PROTOCOL_VERSION:
+				return "ProtocolVersion";
+			case SSL_ALERT_INSUFFICIENT_SECURITY:
+				return "InsufficientSecurity";
+			case SSL_ALERT_INTERNAL_ERROR:
+				return "InternalError";
+			case SSL_ALERT_USER_CANCELLED:
+				return "UserCanceled";
+			case SSL_ALERT_NO_RENEGOTIATION:
+				return "NoRenegotiation";
+			case SSL_ALERT_UNSUPPORTED_EXTENSION:
+				return "UnsupportedExtension";
+			default:
+				return "Encrypted";
+			}
+		}
+	}  // namespace
 
 	// ----------------
 	// SSLLayer methods
@@ -105,6 +299,12 @@ namespace pcpp
 		}
 	}
 
+	void SSLLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		serializer.writeField(SerializedFields::RecordType, recordTypeToString(getRecordType()));
+		serializer.writeField(SerializedFields::RecordVersion, getRecordVersion().toString());
+	}
+
 	// -------------------------
 	// SSLHandshakeLayer methods
 	// -------------------------
@@ -157,6 +357,22 @@ namespace pcpp
 		return const_cast<SSLHandshakeMessage*>(m_MessageList.at(index));
 	}
 
+	void SSLHandshakeLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		SSLLayer::serializeLayer(serializer);
+
+		auto messages = serializer.writeArray(SerializedFields::Messages);
+		for (size_t i = 0; i < m_MessageList.size(); i++)
+		{
+			const SSLHandshakeMessage* message = m_MessageList.at(i);
+			if (message == nullptr)
+				continue;
+
+			auto object = messages.writeObject(message->getSerializedObjectDescriptor());
+			message->serializeMessage(object);
+		}
+	}
+
 	// --------------------------------
 	// SSLChangeCipherSpecLayer methods
 	// --------------------------------
@@ -186,7 +402,7 @@ namespace pcpp
 			return SSL_ALERT_LEVEL_ENCRYPTED;
 	}
 
-	SSLAlertDescription SSLAlertLayer::getAlertDescription()
+	SSLAlertDescription SSLAlertLayer::getAlertDescription() const
 	{
 		if (getAlertLevel() == SSL_ALERT_LEVEL_ENCRYPTED)
 			return SSL_ALERT_ENCRYPTED;
@@ -241,6 +457,13 @@ namespace pcpp
 			// TODO: add alert level and description here
 			result << "Alert";
 		return result.str();
+	}
+
+	void SSLAlertLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		SSLLayer::serializeLayer(serializer);
+		serializer.writeField(SerializedFields::AlertLevel, alertLevelToString(getAlertLevel()));
+		serializer.writeField(SerializedFields::AlertDescription, alertDescriptionToString(getAlertDescription()));
 	}
 
 	// -------------------------------
