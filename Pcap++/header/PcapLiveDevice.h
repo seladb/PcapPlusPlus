@@ -818,14 +818,21 @@ namespace pcpp
 			return sendPacketUnchecked(rawPacket.getRawData(), rawPacket.getRawDataLen());
 		}
 
+		/// @brief Interface that provides access to a batch of raw packets to be sent to the network.
 		class IRawPacketSendBatch
 		{
 		public:
 			virtual ~IRawPacketSendBatch() = default;
+			/// @brief Gets the number of raw packets in the batch.
 			virtual size_t getLength() const = 0;
+			/// @brief Gets the raw packet at the specified index in the batch.
+			/// @param[in] index The index of the raw packet to retrieve. Must be less than getLength().
+			/// @return A reference to the raw packet at the specified index.
+			/// @throws std::out_of_range if the index is greater than or equal to getLength().
 			virtual RawPacket const& getRawPacketAt(size_t index) const = 0;
 		};
 
+		/// @brief A batch of raw packets that are stored in a contiguous array.
 		class DirectRawPacketBatch final : public IRawPacketSendBatch
 		{
 		public:
@@ -850,6 +857,7 @@ namespace pcpp
 			size_t m_ArrLength;
 		};
 
+		/// @brief A batch of raw packets that is stored in a contiguous array of RawPacket pointers.
 		class IndirectRawPacketBatch final : public IRawPacketSendBatch
 		{
 		public:
@@ -874,6 +882,7 @@ namespace pcpp
 			size_t m_ArrLength;
 		};
 
+		/// @brief A batch of raw packets that is stored in a contiguous array of Packet pointers.
 		class IndirectPacketBatch;
 
 		/// @brief Sends a batch of raw packets directly to the network without performing any checks.
