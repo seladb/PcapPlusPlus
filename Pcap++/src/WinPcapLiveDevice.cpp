@@ -99,90 +99,71 @@ namespace pcpp
 		private:
 			std::unique_ptr<pcap_send_queue, PcapSendQueueDeleter> m_Queue;
 		};
+	}  // namespace
 
-		RawPacket const& deref(RawPacket const& p)
+	int WinPcapLiveDevice::sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch)
+	{
+		if (!m_DeviceOpened || m_PcapDescriptor == nullptr)
 		{
-			return p;
-		}
-		RawPacket const& deref(RawPacket const* p)
-		{
-			return *p;
+			PCPP_LOG_ERROR("Device '" << m_InterfaceDetails.name << "' not opened");
+			return 0;
 		}
 
-		template <typename PacketElem>
-		int sendPacketBatchByQueue(PacketElem const* packetsArr, int arrLength, internal::PcapHandle& sendHandle)
+		size_t arrLengthLarge = rawPacketBatch.getLength();
+		if (arrLengthLarge == 0)
 		{
-			if (arrLength <= 0)
+			PCPP_LOG_DEBUG("Empty array. No packets to send");
+			return 0;
+		}
+
+		if (arrLengthLarge > static_cast<size_t>((std::numeric_limits<int>::max)()))
+		{
+			throw std::runtime_error("Batch length exceeds maximum int value: " + std::to_string(arrLengthLarge));
+		}
+
+		int arrLength = static_cast<int>(arrLengthLarge);
+		
+		int dataSize = 0;
+		int packetsSent = 0;
+		for (int i = 0; i < arrLength; i++)
+		{
+			dataSize += rawPacketBatch.getRawPacketAt(i).getRawDataLen();
+		}
+
+		auto sendQueue = PcapSendQueue(dataSize + arrLength * sizeof(pcap_pkthdr));
+		PCPP_LOG_DEBUG("Allocated send queue of size " << sendQueue.maxSizeBytes());
+
+		for (int i = 0; i < arrLength; i++)
+		{
+			if (sendQueue.pushPacket(rawPacketBatch.getRawPacketAt(i)) == -1)
 			{
-				PCPP_LOG_DEBUG("Empty array. No packets to send");
-				return 0;
+				PCPP_LOG_ERROR("pcap_send_queue is too small for all packets. Sending only " << i << " packets");
+				break;
 			}
+			packetsSent++;
+		}
 
-			int dataSize = 0;
-			int packetsSent = 0;
+		PCPP_LOG_DEBUG(packetsSent << " packets were queued successfully");
+
+		size_t res = sendQueue.transmit(m_PcapDescriptor.get());
+		if (res < sendQueue.sizeBytes())
+		{
+			PCPP_LOG_ERROR("An error occurred sending the packets: " << m_PcapDescriptor.getLastError() << ". Only " << res
+			                                                         << " bytes were sent");
+			packetsSent = 0;
+			dataSize = 0;
 			for (int i = 0; i < arrLength; i++)
 			{
-				dataSize += deref(packetsArr[i]).getRawDataLen();
-			}
-
-			auto sendQueue = PcapSendQueue(dataSize + arrLength * sizeof(pcap_pkthdr));
-			PCPP_LOG_DEBUG("Allocated send queue of size " << sendQueue.maxSizeBytes());
-
-			for (int i = 0; i < arrLength; i++)
-			{
-				if (sendQueue.pushPacket(deref(packetsArr[i])) == -1)
+				dataSize += rawPacketBatch.getRawPacketAt(i).getRawDataLen();
+				if (static_cast<size_t>(dataSize) > res)
 				{
-					PCPP_LOG_ERROR("pcap_send_queue is too small for all packets. Sending only " << i << " packets");
-					break;
+					return packetsSent;
 				}
 				packetsSent++;
 			}
-
-			PCPP_LOG_DEBUG(packetsSent << " packets were queued successfully");
-
-			size_t res = sendQueue.transmit(sendHandle.get());
-			if (res < sendQueue.sizeBytes())
-			{
-				PCPP_LOG_ERROR("An error occurred sending the packets: " << sendHandle.getLastError() << ". Only "
-				                                                         << res << " bytes were sent");
-				packetsSent = 0;
-				dataSize = 0;
-				for (int i = 0; i < arrLength; i++)
-				{
-					dataSize += deref(packetsArr[i]).getRawDataLen();
-					if (static_cast<size_t>(dataSize) > res)
-					{
-						return packetsSent;
-					}
-					packetsSent++;
-				}
-				return packetsSent;
-			}
-			PCPP_LOG_DEBUG("Packets were sent successfully");
 			return packetsSent;
 		}
-	}  // namespace
-
-	int WinPcapLiveDevice::sendPacketBatchUnchecked(RawPacket const* rawPacketsArr, int arrLength)
-	{
-		if (!m_DeviceOpened || m_PcapDescriptor == nullptr)
-		{
-			PCPP_LOG_ERROR("Device '" << m_InterfaceDetails.name << "' not opened");
-			return 0;
-		}
-
-		return sendPacketBatchByQueue(rawPacketsArr, arrLength, m_PcapDescriptor);
+		PCPP_LOG_DEBUG("Packets were sent successfully");
+		return packetsSent;
 	}
-
-	int WinPcapLiveDevice::sendPacketBatchUncheckedIndirect(RawPacket const* const* rawPacketsArr, int arrLength)
-	{
-		if (!m_DeviceOpened || m_PcapDescriptor == nullptr)
-		{
-			PCPP_LOG_ERROR("Device '" << m_InterfaceDetails.name << "' not opened");
-			return 0;
-		}
-
-		return sendPacketBatchByQueue(rawPacketsArr, arrLength, m_PcapDescriptor);
-	}
-
 }  // namespace pcpp

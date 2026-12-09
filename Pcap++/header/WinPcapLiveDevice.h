@@ -57,8 +57,6 @@ namespace pcpp
 	protected:
 		void prepareCapture(bool asyncCapture, bool captureStats) override;
 
-		int sendPacketBatchUnchecked(RawPacket const* rawPacketsArr, int arrLength) override;
-
-		int sendPacketBatchUncheckedIndirect(RawPacket const* const* rawPacketsArr, int arrLength) override;
+		int sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch) override;
 	};
 }  // namespace pcpp

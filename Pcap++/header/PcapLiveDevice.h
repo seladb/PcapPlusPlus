@@ -4,6 +4,7 @@
 #include <vector>
 #include <thread>
 #include <functional>
+#include <stdexcept>
 
 #include "IpAddress.h"
 #include "Device.h"
@@ -817,24 +818,77 @@ namespace pcpp
 			return sendPacketUnchecked(rawPacket.getRawData(), rawPacket.getRawDataLen());
 		}
 
-		/// @brief Sends a batch of raw packets directly to the network without performing any checks.
-		/// @param[in] rawPacketsArr A pointer to an array of RawPacket objects to send.
-		/// @param[in] arrLength The number of RawPacket objects in the array.
-		/// @return The number of packets sent successfully. Sending a packet can fail if:
-		/// - Device is not opened. In this case no packets will be sent, return value will be 0
-		/// - Packet length is 0
-		/// - Packet could not be sent due to some error in libpcap/WinPcap/Npcap
-		virtual int sendPacketBatchUnchecked(RawPacket const* rawPacketsArr, int arrLength);
+		class IRawPacketSendBatch
+		{
+		public:
+			virtual ~IRawPacketSendBatch() = default;
+			virtual size_t getLength() const = 0;
+			virtual RawPacket const& getRawPacketAt(size_t index) const = 0;
+		};
+
+		class DirectRawPacketBatch final : public IRawPacketSendBatch
+		{
+		public:
+			DirectRawPacketBatch(RawPacket const* rawPacketsArr, size_t arrLength)
+			    : m_RawPacketsArr(rawPacketsArr), m_ArrLength(arrLength)
+			{}
+
+			size_t getLength() const override
+			{
+				return m_ArrLength;
+			}
+
+			RawPacket const& getRawPacketAt(size_t index) const override
+			{
+				if (index >= m_ArrLength)
+					throw std::out_of_range("Index out of range in DirectRawPacketBatch::getRawPacketAt");
+				return m_RawPacketsArr[index];
+			}
+
+		private:
+			RawPacket const* m_RawPacketsArr;
+			size_t m_ArrLength;
+		};
+
+		class IndirectRawPacketBatch final : public IRawPacketSendBatch
+		{
+		public:
+			IndirectRawPacketBatch(RawPacket const* const* pRawPacketsArr, size_t arrLength)
+			    : m_RawPacketsArr(pRawPacketsArr), m_ArrLength(arrLength)
+			{}
+
+			size_t getLength() const override
+			{
+				return m_ArrLength;
+			}
+
+			RawPacket const& getRawPacketAt(size_t index) const override
+			{
+				if (index >= static_cast<size_t>(m_ArrLength))
+					throw std::out_of_range("Index out of range in IndirectRawPacketBatch::getRawPacketAt");
+				return *m_RawPacketsArr[index];
+			}
+
+		private:
+			RawPacket const* const* m_RawPacketsArr;
+			size_t m_ArrLength;
+		};
+
+		class IndirectPacketArrayBatch;
 
 		/// @brief Sends a batch of raw packets directly to the network without performing any checks.
-		///
-		/// @param pRawPacketsArr A pointer to an array of pointers to RawPacket objects to send.
-		/// @param arrLength The number of RawPacket pointers in the array.
+		/// 
+		/// The batch is limited to a maximum length of std::numeric_limits<int>::max() packets. 
+		/// If the batch length exceeds this limit, no packets will be sent and the return value will be 0.
+		/// 
+		/// @param[in] rawPacketBatch An object implementing the IRawPacketSendBatch interface, which provides access to the
+		/// raw packets to send.
 		/// @return The number of packets sent successfully. Sending a packet can fail if:
 		/// - Device is not opened. In this case no packets will be sent, return value will be 0
 		/// - Packet length is 0
 		/// - Packet could not be sent due to some error in libpcap/WinPcap/Npcap
-		virtual int sendPacketBatchUncheckedIndirect(RawPacket const* const* pRawPacketsArr, int arrLength);
+		/// @throws std::runtime_error if the batch length exceeds std::numeric_limits<int>::max().
+		virtual int sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch);
 
 	private:
 		bool isNflogDevice() const;

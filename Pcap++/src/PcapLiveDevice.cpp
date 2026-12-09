@@ -1381,40 +1381,112 @@ namespace pcpp
 		}
 	}  // namespace
 
-	int PcapLiveDevice::sendPacketBatchUnchecked(RawPacket const* rawPacketsArr, int arrLength)
+	int PcapLiveDevice::sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch)
 	{
-		return sendPacketsLoop(rawPacketsArr, rawPacketsArr + arrLength,
-		                       [this](RawPacket const& packet) { return sendPacketUnchecked(packet); });
-	}
+		size_t batchSize = rawPacketBatch.getLength();
+		if (batchSize > static_cast<size_t>(std::numeric_limits<int>::max()))
+		{
+			// TODO: Packets can be handled in batches of max int size, but the reported number of sent packets will be
+			// wrong. For now, we just return 0 to indicate failure.
+			throw std::runtime_error("Batch size exceeds maximum int value: " + std::to_string(batchSize));
+		}
 
-	int PcapLiveDevice::sendPacketBatchUncheckedIndirect(RawPacket const* const* pRawPacketsArr, int arrLength)
-	{
-		return sendPacketsLoop(pRawPacketsArr, pRawPacketsArr + arrLength,
-		                       [this](RawPacket const* packet) { return sendPacketUnchecked(*packet); });
+		int packetsSent = 0;
+		for (size_t i = 0; i < batchSize; i++)
+		{
+			if(sendPacketUnchecked(rawPacketBatch.getRawPacketAt(i)))
+				packetsSent++;
+		}
+
+		PCPP_LOG_DEBUG(packetsSent << " packets sent successfully. " << batchSize - packetsSent
+		                           << " packets not sent");
+		return packetsSent;
 	}
 
 	int PcapLiveDevice::sendPackets(RawPacket* rawPacketsArr, int arrLength, bool checkMtu)
 	{
+		if (arrLength < 0)
+		{
+			PCPP_LOG_ERROR("Array length is negative: " << arrLength);
+			return 0;
+		}
+		if (arrLength == 0)
+		{
+			PCPP_LOG_DEBUG("Array length is 0, no packets to send");
+			return 0;
+		}
+
 		if (!checkMtu)
 		{
-			return sendPacketBatchUnchecked(rawPacketsArr, arrLength);
+			DirectRawPacketBatch rawPacketBatch(rawPacketsArr, arrLength);
+			return sendPacketBatchUnchecked(rawPacketBatch);
 		}
 
 		return sendPacketsLoop(rawPacketsArr, rawPacketsArr + arrLength,
 		                       [this, checkMtu](RawPacket const& packet) { return sendPacket(packet, checkMtu); });
 	}
 
+	class PcapLiveDevice::IndirectPacketArrayBatch final : public PcapLiveDevice::IRawPacketSendBatch
+	{
+	public:
+		IndirectPacketArrayBatch(Packet** packetsArr, size_t arrLength)
+		    : m_PacketsArr(packetsArr), m_ArrLength(arrLength)
+		{}
+
+		size_t getLength() const override
+		{
+			return m_ArrLength;
+		}
+
+		RawPacket const& getRawPacketAt(size_t index) const override
+		{
+			if (index >= m_ArrLength)
+			{
+				throw std::out_of_range("Index " + std::to_string(index) + " is out of range for array of length " +
+				                        std::to_string(m_ArrLength));
+			}
+			return *m_PacketsArr[index]->getRawPacketReadOnly();
+		}
+	private:
+		Packet const* const* m_PacketsArr;
+		size_t m_ArrLength;
+	};
+
 	int PcapLiveDevice::sendPackets(Packet** packetsArr, int arrLength, bool checkMtu)
 	{
+		if (arrLength < 0)
+		{
+			PCPP_LOG_ERROR("Array length is negative: " << arrLength);
+			return 0;
+		}
+		if (arrLength == 0)
+		{
+			PCPP_LOG_DEBUG("Array length is 0, no packets to send");
+			return 0;
+		}
+
+		if(!checkMtu)
+		{
+			IndirectPacketArrayBatch batch(packetsArr, arrLength);
+			return sendPacketBatchUnchecked(batch);
+		}
+
 		return sendPacketsLoop(packetsArr, packetsArr + arrLength,
 		                       [this, checkMtu](Packet* packet) { return sendPacket(*packet, checkMtu); });
 	}
 
 	int PcapLiveDevice::sendPackets(const RawPacketVector& rawPackets, bool checkMtu)
 	{
+		if(rawPackets.size() == 0)
+		{
+			PCPP_LOG_DEBUG("RawPacketVector is empty, no packets to send");
+			return 0;
+		}
+
 		if (!checkMtu && rawPackets.size() < static_cast<size_t>(std::numeric_limits<int>::max()))
 		{
-			return sendPacketBatchUncheckedIndirect(rawPackets.data(), static_cast<int>(rawPackets.size()));
+			IndirectRawPacketBatch batch(rawPackets.data(), rawPackets.size());
+			return sendPacketBatchUnchecked(batch);
 		}
 
 		return sendPacketsLoop(rawPackets.begin(), rawPackets.end(),
