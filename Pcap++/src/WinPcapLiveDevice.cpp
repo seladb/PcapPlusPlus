@@ -132,6 +132,7 @@ namespace pcpp
 		// A micro batch is limited to maximum uint32_t, but in 32-bit mode, size_t and uint32_t are the same size and
 		// risk overflow.
 		constexpr uint64_t maxMicroBatchBufferSize = (std::numeric_limits<uint32_t>::max)();
+		// cppcheck-suppress knownConditionTrueFalse
 		static_assert(maxMicroBatchBufferSize <= (std::numeric_limits<uint32_t>::max)(),
 		              "WinPcap/NPcap send queue API only support uint32_t buffer size");
 
