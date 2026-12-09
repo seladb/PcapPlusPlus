@@ -141,7 +141,8 @@ namespace pcpp
 			size_t microBatchSize = 0;
 			uint64_t microBatchDataSize = 0;
 
-			auto canAppendToMicroBatch = [&microBatchDataSize, &microBatchSize, &maxMicroBatchBufferSize](uint64_t packetLength) -> bool {
+			auto canAppendToMicroBatch = [&microBatchDataSize, &microBatchSize,
+			                              &maxMicroBatchBufferSize](uint64_t packetLength) -> bool {
 				const uint64_t headerDataSize = static_cast<uint64_t>((microBatchSize + 1) * sizeof(pcap_pkthdr));
 				return microBatchDataSize + packetLength + headerDataSize <= maxMicroBatchBufferSize;
 			};

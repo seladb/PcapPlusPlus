@@ -877,12 +877,12 @@ namespace pcpp
 		class IndirectPacketBatch;
 
 		/// @brief Sends a batch of raw packets directly to the network without performing any checks.
-		/// 
-		/// The batch is limited to a maximum length of std::numeric_limits<int>::max() packets. 
+		///
+		/// The batch is limited to a maximum length of std::numeric_limits<int>::max() packets.
 		/// If the batch length exceeds this limit, no packets will be sent and the return value will be 0.
-		/// 
-		/// @param[in] rawPacketBatch An object implementing the IRawPacketSendBatch interface, which provides access to the
-		/// raw packets to send.
+		///
+		/// @param[in] rawPacketBatch An object implementing the IRawPacketSendBatch interface, which provides access to
+		/// the raw packets to send.
 		/// @return The number of packets sent successfully. Sending a packet can fail if:
 		/// - Device is not opened. In this case no packets will be sent, return value will be 0
 		/// - Packet length is 0

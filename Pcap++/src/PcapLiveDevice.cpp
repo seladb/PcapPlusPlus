@@ -1388,12 +1388,11 @@ namespace pcpp
 		size_t packetsSent = 0;
 		for (size_t i = 0; i < batchSize; i++)
 		{
-			if(sendPacketUnchecked(rawPacketBatch.getRawPacketAt(i)))
+			if (sendPacketUnchecked(rawPacketBatch.getRawPacketAt(i)))
 				packetsSent++;
 		}
 
-		PCPP_LOG_DEBUG(packetsSent << " packets sent successfully. " << batchSize - packetsSent
-		                           << " packets not sent");
+		PCPP_LOG_DEBUG(packetsSent << " packets sent successfully. " << batchSize - packetsSent << " packets not sent");
 		return packetsSent;
 	}
 
@@ -1423,8 +1422,7 @@ namespace pcpp
 	class PcapLiveDevice::IndirectPacketBatch final : public PcapLiveDevice::IRawPacketSendBatch
 	{
 	public:
-		IndirectPacketBatch(Packet** packetsArr, size_t arrLength)
-		    : m_PacketsArr(packetsArr), m_ArrLength(arrLength)
+		IndirectPacketBatch(Packet** packetsArr, size_t arrLength) : m_PacketsArr(packetsArr), m_ArrLength(arrLength)
 		{}
 
 		size_t getLength() const override
@@ -1441,6 +1439,7 @@ namespace pcpp
 			}
 			return *m_PacketsArr[index]->getRawPacketReadOnly();
 		}
+
 	private:
 		Packet const* const* m_PacketsArr;
 		size_t m_ArrLength;
@@ -1459,7 +1458,7 @@ namespace pcpp
 			return 0;
 		}
 
-		if(!checkMtu)
+		if (!checkMtu)
 		{
 			IndirectPacketBatch batch(packetsArr, arrLength);
 			return sendPacketBatchUnchecked(batch);
@@ -1471,7 +1470,7 @@ namespace pcpp
 
 	int PcapLiveDevice::sendPackets(const RawPacketVector& rawPackets, bool checkMtu)
 	{
-		if(rawPackets.size() == 0)
+		if (rawPackets.size() == 0)
 		{
 			PCPP_LOG_DEBUG("RawPacketVector is empty, no packets to send");
 			return 0;
