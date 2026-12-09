@@ -687,7 +687,12 @@ namespace pcpp
 		bool passedExtendedLayer = false;
 		for (Layer* curLayer = m_FirstLayer; curLayer != nullptr; curLayer = curLayer->getNextLayer())
 		{
-			if (dataPtr > m_RawPacket->getRawData() + m_RawPacket->getRawDataLen())
+			// PCPP patch: the walk must be memory-safe even when layer lengths are inconsistent.
+			// Attacker-controlled length fields make header lengths untrusted, so verify the
+			// pointer stays inside the allocation on both ends — a large enough advance can
+			// wrap around and land before the start, which the one-sided check never caught.
+			const uint8_t* rawDataEnd = m_RawPacket->getRawData() + m_RawPacket->getRawDataLen();
+			if (dataPtr < m_RawPacket->getRawData() || dataPtr > rawDataEnd)
 			{
 				PCPP_LOG_ERROR("Layer data pointer exceeds packet's boundary");
 				return false;
@@ -707,6 +712,15 @@ namespace pcpp
 
 			// assuming header length of the layer that requested to be extended hasn't been enlarged yet
 			size_t headerLen = curLayer->getHeaderLen() + (curLayer == layer ? numOfBytesToExtend : 0);
+			// PCPP patch: validate the advance before performing it whenever another layer
+			// follows. rawDataEnd - dataPtr cannot underflow because dataPtr <= rawDataEnd was
+			// verified above; a header length larger than the remaining bytes means the layer
+			// lengths are inconsistent, so refuse instead of advancing out of bounds.
+			if (curLayer->getNextLayer() != nullptr && headerLen > (size_t)(rawDataEnd - dataPtr))
+			{
+				PCPP_LOG_ERROR("Layer header length exceeds packet's boundary");
+				return false;
+			}
 			dataPtr += headerLen;
 		}
 
@@ -743,7 +757,12 @@ namespace pcpp
 		bool passedExtendedLayer = false;
 		for (Layer* curLayer = m_FirstLayer; curLayer != nullptr; curLayer = curLayer->getNextLayer())
 		{
-			if (dataPtr > m_RawPacket->getRawData() + m_RawPacket->getRawDataLen())
+			// PCPP patch: the walk must be memory-safe even when layer lengths are inconsistent.
+			// Attacker-controlled length fields make header lengths untrusted, so verify the
+			// pointer stays inside the allocation on both ends — a large enough advance can
+			// wrap around and land before the start, which the one-sided check never caught.
+			const uint8_t* rawDataEnd = m_RawPacket->getRawData() + m_RawPacket->getRawDataLen();
+			if (dataPtr < m_RawPacket->getRawData() || dataPtr > rawDataEnd)
 			{
 				PCPP_LOG_ERROR("Layer data pointer exceeds packet's boundary");
 				return false;
@@ -761,10 +780,34 @@ namespace pcpp
 			// change the data length only for layers who come before the shortened layer. For layers who come after,
 			// data length isn't changed
 			if (!passedExtendedLayer)
+			{
+				// PCPP patch: refuse the arithmetic instead of underflowing the length.
+				if (curLayer->m_DataLen < numOfBytesToShorten)
+				{
+					PCPP_LOG_ERROR("Layer data length underflows during shorten operation");
+					return false;
+				}
 				curLayer->m_DataLen -= numOfBytesToShorten;
+			}
 
 			// assuming header length of the layer that requested to be extended hasn't been enlarged yet
+			// PCPP patch: validate before subtracting — an inconsistent state must not wrap
+			// the header length to a huge value and carry the walk out of bounds.
+			if (curLayer == layer && headerLen < numOfBytesToShorten)
+			{
+				PCPP_LOG_ERROR("Layer header length underflows during shorten operation");
+				return false;
+			}
 			headerLen -= (curLayer == layer ? numOfBytesToShorten : 0);
+			// PCPP patch: validate the advance before performing it whenever another layer
+			// follows. rawDataEnd - dataPtr cannot underflow because dataPtr <= rawDataEnd was
+			// verified above; a header length larger than the remaining bytes means the layer
+			// lengths are inconsistent, so refuse instead of advancing out of bounds.
+			if (curLayer->getNextLayer() != nullptr && headerLen > (size_t)(rawDataEnd - dataPtr))
+			{
+				PCPP_LOG_ERROR("Layer header length exceeds packet's boundary");
+				return false;
+			}
 			dataPtr += headerLen;
 		}
 
