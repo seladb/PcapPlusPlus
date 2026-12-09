@@ -749,7 +749,7 @@ PTF_TEST_CASE(SSLAlertLayerTruncatedTest)
 	auto createAlertLayer = [](const std::vector<uint8_t>& bytes, size_t dataLen) {
 		auto* data = new uint8_t[bytes.size()];
 		std::copy(bytes.begin(), bytes.end(), data);
-		return std::unique_ptr<pcpp::SSLAlertLayer>(new pcpp::SSLAlertLayer(data, dataLen, nullptr, nullptr));
+		return std::make_unique<pcpp::SSLAlertLayer>(data, dataLen, nullptr, nullptr);
 	};
 
 	// A fatal protocol_version alert record followed by a byte that belongs to the next record

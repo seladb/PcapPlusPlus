@@ -119,17 +119,17 @@ std::unique_ptr<pcpp::ISerializer> createSerializer(std::string format, std::ost
 
 	if (format == "json")
 	{
-		return std::unique_ptr<pcpp::ISerializer>(new pcpp::JsonSerializer(out));
+		return std::make_unique<pcpp::JsonSerializer>(out);
 	}
 
 	if (format == "yaml" || format == "yml")
 	{
-		return std::unique_ptr<pcpp::ISerializer>(new pcpp::YamlSerializer(out));
+		return std::make_unique<pcpp::YamlSerializer>(out);
 	}
 
 	if (format == "xml")
 	{
-		return std::unique_ptr<pcpp::ISerializer>(new pcpp::XmlSerializer(out));
+		return std::make_unique<pcpp::XmlSerializer>(out);
 	}
 
 	return nullptr;
