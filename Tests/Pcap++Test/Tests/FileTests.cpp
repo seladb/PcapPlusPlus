@@ -1167,10 +1167,8 @@ PTF_TEST_CASE(TestPcapNgShortBlockLength)
 	{
 		pcpp::PcapNgFileReaderDevice readerDev(path);
 		pcpp::RawPacket rawPacket;
-		if (readerDev.open())
-		{
-			PTF_ASSERT_FALSE(readerDev.getNextPacket(rawPacket));
-		}
+		PTF_ASSERT_TRUE(readerDev.open());
+		PTF_ASSERT_FALSE(readerDev.getNextPacket(rawPacket));
 		readerDev.close();
 	}
 }  // TestPcapNgShortBlockLength
