@@ -1515,7 +1515,7 @@ namespace pcpp
 
 		IndirectRawPacketBatch batch(rawPackets.data(), rawPackets.size());
 		size_t result = sendPacketBatch(batch, options);
-		if (result > std::numeric_limits<int>::max())
+		if (result > static_cast<size_t>(std::numeric_limits<int>::max()))
 		{
 			PCPP_LOG_WARN("Number of packets sent [" << result << "] exceeds maximum value for int. Value will be clamped to " << std::numeric_limits<int>::max());
 			return std::numeric_limits<int>::max();
