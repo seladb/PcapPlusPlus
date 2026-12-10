@@ -782,9 +782,10 @@ namespace pcpp
 
 	DnsQuery* DnsLayer::addQuery(const std::string& name, DnsType dnsType, DnsClass dnsClass)
 	{
-		// create new query on temporary buffer
-		uint8_t newQueryRawData[256];
-		DnsQuery* newQuery = new DnsQuery(newQueryRawData);
+		// The temporary buffer holds the encoded name and the fixed query header. The encoded name is at most the
+		// decoded name plus 2 bytes and the fixed query header is 4 bytes long
+		std::vector<uint8_t> newQueryRawData(name.size() + 2 + 2 * sizeof(uint16_t), 0);
+		DnsQuery* newQuery = new DnsQuery(newQueryRawData.data());
 
 		newQuery->setDnsClass(dnsClass);
 		newQuery->setDnsType(dnsType);
