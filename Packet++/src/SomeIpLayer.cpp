@@ -83,11 +83,8 @@ namespace pcpp
 			return new SomeIpSdLayer(data, dataLen, prevLayer, packet);
 		}
 		else if ((hdr->msgType & (uint8_t)SomeIpLayer::MsgType::TP_REQUEST) != 0 &&
-		         length >= sizeof(SomeIpTpLayer::someiptphdr) - 2 * sizeof(uint32_t))
+		         SomeIpTpLayer::isDataValid(data, dataLen))
 		{
-			// The TP flag is only honored when the length field covers the 4-byte TP offset/flags
-			// header. Without this a short segment is wrapped in a SomeIpTpLayer whose getOffset() and
-			// getMoreSegmentsFlag() read that field past the end of the buffer.
 			return new SomeIpTpLayer(data, dataLen, prevLayer, packet);
 		}
 		else
@@ -370,6 +367,18 @@ namespace pcpp
 		setReturnCode(returnCode);
 		setOffset(offset);
 		setMoreSegmentsFlag(moreSegmentsFlag);
+	}
+
+	bool SomeIpTpLayer::isDataValid(const uint8_t* data, size_t dataLen)
+	{
+		if (!data || dataLen < sizeof(someiptphdr))
+			return false;
+
+		// the length field counts from the request ID onwards, so it has to cover the TP offset/flags field too
+		uint32_t lengthBE = 0;
+		memcpy(&lengthBE, data + sizeof(uint32_t), sizeof(uint32_t));
+
+		return be32toh(lengthBE) >= sizeof(someiptphdr) - 2 * sizeof(uint32_t);
 	}
 
 	uint32_t SomeIpTpLayer::getOffset() const

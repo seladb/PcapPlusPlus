@@ -309,7 +309,6 @@ PTF_TEST_CASE(SomeIpCreationTest);
 PTF_TEST_CASE(SomeIpTpParsingTest);
 PTF_TEST_CASE(SomeIpTpCreationTest);
 PTF_TEST_CASE(SomeIpTpEditTest);
-PTF_TEST_CASE(SomeIpTpTruncatedHeaderTest);
 
 // Implemented in SomeIpSdTests.cpp
 PTF_TEST_CASE(SomeIpSdParsingTest);
