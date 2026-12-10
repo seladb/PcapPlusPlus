@@ -805,6 +805,8 @@ namespace pcpp
 
 	bool PfRingDevice::sendData(const uint8_t* packetData, int packetDataLength, bool flushTxQueues)
 	{
+		using namespace std::chrono_literals;
+
 		if (!m_DeviceOpened)
 		{
 			PCPP_LOG_ERROR("Device is not opened. Cannot send packets");
@@ -835,7 +837,7 @@ namespace pcpp
 				    "Try #"
 				    << tries
 				    << ": Got ENOBUFS (write buffer full) error while sending packet. Sleeping 20 usec and trying again");
-				std::this_thread::sleep_for(std::chrono::microseconds(2000));
+				std::this_thread::sleep_for(2000us);
 			}
 			else
 				break;

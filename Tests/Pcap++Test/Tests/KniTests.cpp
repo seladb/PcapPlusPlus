@@ -2,6 +2,7 @@
 #include "../Common/GlobalTestArgs.h"
 #include "../Common/PcapFileNamesDef.h"
 #include "../Common/TestUtils.h"
+#include <chrono>
 
 #ifdef USE_DPDK_KNI
 #	include "KniDeviceList.h"
@@ -9,6 +10,8 @@
 #	include "RawSocketDevice.h"
 #	include "SystemUtils.h"
 #	include <thread>
+
+using namespace std::chrono_literals;
 
 extern PcapTestArgs PcapTestGlobalArgs;
 
@@ -195,7 +198,7 @@ PTF_TEST_CASE(TestKniDevice)
 
 	PTF_ASSERT_TRUE(device->open());
 	PTF_ASSERT_TRUE(device->startRequestHandlerThread(0, 150000000));
-	std::this_thread::sleep_for(std::chrono::seconds(2));  // Wait for thread to start
+	std::this_thread::sleep_for(2s);  // Wait for thread to start
 	if (pcpp::KniDeviceList::isCallbackSupported(pcpp::KniDeviceList::CALLBACK_PROMISC))
 	{
 		bool modeSet = device->setPromiscuous(pcpp::KniDevice::PROMISC_ENABLE);
@@ -339,7 +342,7 @@ PTF_TEST_CASE(TestKniDeviceSendReceive)
 	PTF_ASSERT_TRUE(device->startRequestHandlerThread(0, 250000000));
 	KniDeviceTeardown devTeardown(device);
 
-	std::this_thread::sleep_for(std::chrono::seconds(1));  // Wait for thread to start
+	std::this_thread::sleep_for(1s);  // Wait for thread to start
 
 	// KNI device management
 	PTF_ASSERT_TRUE(setKniDeviceIp(kniIp, KNI_DEVICE1));
@@ -364,7 +367,7 @@ PTF_TEST_CASE(TestKniDeviceSendReceive)
 			SuppressLogs suppressLogs;
 			PTF_ASSERT_FALSE(device->startCapture(KniRequestsCallbacksMock::onPacketsMock, nullptr));
 		}
-		std::this_thread::sleep_for(std::chrono::seconds(1));  // Give some time to start capture thread
+		std::this_thread::sleep_for(1s);  // Give some time to start capture thread
 		for (int i = 0; i < 10; ++i)
 		{
 			fileReaderDev.getNextPacket(rawPacket);
@@ -376,12 +379,12 @@ PTF_TEST_CASE(TestKniDeviceSendReceive)
 			rsdevice.sendPackets(rawPacketVec);
 		}
 		rawPacketVec.clear();
-		std::this_thread::sleep_for(std::chrono::seconds(1));  // Give some time to receive packets
+		std::this_thread::sleep_for(1s);  // Give some time to receive packets
 		device->stopCapture();
 		PTF_PRINT_VERBOSE("KNI have captured " << counter << " packets in single burst on device " << KNI_DEVICE1);
 		counter = 0;
 		PTF_ASSERT_TRUE(device->startCapture(KniRequestsCallbacksMock::onPacketsCallback, &counter));
-		std::this_thread::sleep_for(std::chrono::seconds(1));  // Give some time to start capture thread
+		std::this_thread::sleep_for(1s);  // Give some time to start capture thread
 		{
 			SuppressLogs suppressLogs;
 			size_t mBufRawPacketArrLen = 32;
@@ -401,7 +404,7 @@ PTF_TEST_CASE(TestKniDeviceSendReceive)
 			rsdevice.sendPackets(rawPacketVec);
 		}
 		rawPacketVec.clear();
-		std::this_thread::sleep_for(std::chrono::seconds(1));  // Give some time to receive packets
+		std::this_thread::sleep_for(1s);  // Give some time to receive packets
 		device->stopCapture();
 		PTF_PRINT_VERBOSE("KNI have captured " << counter << " packets on device " << KNI_DEVICE1);
 		counter = 0;

@@ -11,6 +11,7 @@
 #include "../Common/GlobalTestArgs.h"
 #include "../Common/TestUtils.h"
 #include "../Common/PcapFileNamesDef.h"
+#include <chrono>
 #include <array>
 #include <vector>
 #include <iterator>
@@ -22,6 +23,8 @@
 #	include "WinPcapLiveDevice.h"
 #	include <windows.h>
 #endif
+
+using namespace std::chrono_literals;
 
 extern PcapTestArgs PcapTestGlobalArgs;
 
@@ -327,7 +330,7 @@ PTF_TEST_CASE(TestPcapLiveDevice)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 20)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		if (packetCount > 0)
 			break;
@@ -393,7 +396,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceClone)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 20)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		if (packetCount > 0)
 			break;
@@ -471,7 +474,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceStatsMode)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 6)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		pcpp::PcapStats statistics;
 		liveDev->getStatistics(statistics);
@@ -547,7 +550,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceBlockingMode)
 		int totalSleepTime = 0;
 		while (totalSleepTime <= 5)
 		{
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			totalSleepTime += 1;
 			if (packetCount > 0)
 				break;
@@ -587,7 +590,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceBlockingMode)
 		totalSleepTime = 0;
 		while (totalSleepTime <= 5)
 		{
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			totalSleepTime += 1;
 			if (packetCount > 0)
 				break;
@@ -635,7 +638,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceWithLambda)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 20)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		if (packetCount > 0)
 			break;
@@ -1022,7 +1025,7 @@ PTF_TEST_CASE(TestRemoteCapture)
 			break;
 		}
 
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		std::this_thread::sleep_for(1s);
 		totalSleepTime += 1;
 	}
 

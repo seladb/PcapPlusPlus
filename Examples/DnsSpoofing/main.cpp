@@ -6,6 +6,7 @@
  * address as the resolved IP. Then it's sent back on the network on the same interface
  */
 
+#include <chrono>
 #include <stdexcept>
 #include <vector>
 #include <iostream>
@@ -311,6 +312,8 @@ void onApplicationInterrupted(void* cookie)
 void doDnsSpoofing(pcpp::PcapLiveDevice* dev, const pcpp::IPAddress& dnsServer, const pcpp::IPAddress& clientIP,
                    const std::vector<std::string>& dnsHostsToSpoof)
 {
+	using namespace std::chrono_literals;
+
 	// open device
 	if (!dev->open())
 		EXIT_WITH_ERROR("Cannot open capture device");
@@ -348,7 +351,7 @@ void doDnsSpoofing(pcpp::PcapLiveDevice* dev, const pcpp::IPAddress& dnsServer, 
 	while (!args.shouldStop)
 	{
 		std::cout << "Spoofed " << args.stats.numOfSpoofedDnsRequests << " DNS requests so far" << std::endl;
-		std::this_thread::sleep_for(std::chrono::seconds(5));
+		std::this_thread::sleep_for(5s);
 	}
 }
 
