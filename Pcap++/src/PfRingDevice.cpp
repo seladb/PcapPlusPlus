@@ -471,7 +471,11 @@ namespace pcpp
 
 		// use only the number of cores that equals the number of RX channels
 		CoreMask mask = getCoreMaskForAllMachineCores();
-		mask &= (1 << m_PfRingDescriptors.size()) - 1;
+		const size_t numOfChannels = m_PfRingDescriptors.size();
+		if (numOfChannels < MAX_NUM_OF_CORES)
+		{
+			mask &= (CoreMask{ 1 } << numOfChannels) - 1;
+		}
 
 		return startCaptureMultiThread(onPacketsArrive, onPacketsArriveUserCookie, mask);
 	}
