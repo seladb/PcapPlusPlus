@@ -255,6 +255,7 @@ namespace pcpp
 			// - FailFast: terminate and return the number of packets sent successfully so far.
 			// - BestEffort: roll back the packetIndex to the first packet that did not get sent, 
 			// and continue to the next micro-batch. Is this the best approach?
+			// TODO: Consider skipping a packet that is partially transmitted?
 
 			// Transmit the micro-batch of packets.
 			size_t bytesTransmitted = sendQueue.transmit(m_PcapDescriptor.get());
