@@ -1381,15 +1381,40 @@ namespace pcpp
 		}
 	}  // namespace
 
-	size_t PcapLiveDevice::sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch)
+	size_t PcapLiveDevice::sendPacketBatch(IRawPacketSendBatch const& batch, PacketBatchOptions const& options)
 	{
-		size_t batchSize = rawPacketBatch.getLength();
+		const size_t batchSize = batch.getLength();
+		const bool supportsPacketAt = batch.supportsPacketAt();
 
 		size_t packetsSent = 0;
-		for (size_t i = 0; i < batchSize; i++)
+		for(size_t i = 0; i < batchSize; i++)
 		{
-			if (sendPacketUnchecked(rawPacketBatch.getRawPacketAt(i)))
-				packetsSent++;
+			Packet const* packet = supportsPacketAt ? &batch.getPacketAt(i) : nullptr;
+			RawPacket const& rawPacket = packet ? *packet->getRawPacketReadOnly() : batch.getRawPacketAt(i);
+
+			// MTU checks are cheaper if performed on the Packet object, instead of the RawPacket object.
+			// Unknown MTU length is allowed due to legacy behavior of send packet functions.
+			if (options.checkMtu && (packet ? !isPayloadWithinMtu(*packet, true) : !isPayloadWithinMtu(rawPacket, true)))
+			{
+				if (options.sendMode == PacketBatchSendMode::BestEffort)
+					continue;
+				else if (options.sendMode == PacketBatchSendMode::FailFast)
+					return packetsSent;
+				else
+					throw std::logic_error("Invalid PacketBatchSendMode value");
+			}
+
+			if (!sendPacketUnchecked(rawPacket))
+			{
+				if (options.sendMode == PacketBatchSendMode::FailFast)
+					return packetsSent;
+				else if (options.sendMode == PacketBatchSendMode::BestEffort)
+					continue;
+				else
+					throw std::logic_error("Invalid PacketBatchSendMode value");
+			}
+
+			packetsSent++;
 		}
 
 		PCPP_LOG_DEBUG(packetsSent << " packets sent successfully. " << batchSize - packetsSent << " packets not sent");
@@ -1409,14 +1434,11 @@ namespace pcpp
 			return 0;
 		}
 
-		if (!checkMtu)
-		{
-			DirectRawPacketBatch rawPacketBatch(rawPacketsArr, arrLength);
-			return sendPacketBatchUnchecked(rawPacketBatch);
-		}
+		PacketBatchOptions options;
+		options.checkMtu = checkMtu;
 
-		return sendPacketsLoop(rawPacketsArr, rawPacketsArr + arrLength,
-		                       [this, checkMtu](RawPacket const& packet) { return sendPacket(packet, checkMtu); });
+		DirectRawPacketBatch rawPacketBatch(rawPacketsArr, arrLength);
+		return sendPacketBatch(rawPacketBatch, options);
 	}
 
 	class PcapLiveDevice::IndirectPacketBatch final : public PcapLiveDevice::IRawPacketSendBatch
@@ -1440,6 +1462,21 @@ namespace pcpp
 			return *m_PacketsArr[index]->getRawPacketReadOnly();
 		}
 
+		bool supportsPacketAt() const override
+		{
+			return true;
+		}
+
+		Packet const& getPacketAt(size_t index) const override
+		{
+			if (index >= m_ArrLength)
+			{
+				throw std::out_of_range("Index " + std::to_string(index) + " is out of range for array of length " +
+				                        std::to_string(m_ArrLength));
+			}
+			return *m_PacketsArr[index];
+		}
+
 	private:
 		Packet const* const* m_PacketsArr;
 		size_t m_ArrLength;
@@ -1458,14 +1495,11 @@ namespace pcpp
 			return 0;
 		}
 
-		if (!checkMtu)
-		{
-			IndirectPacketBatch batch(packetsArr, arrLength);
-			return sendPacketBatchUnchecked(batch);
-		}
+		PacketBatchOptions options;
+		options.checkMtu = checkMtu;
 
-		return sendPacketsLoop(packetsArr, packetsArr + arrLength,
-		                       [this, checkMtu](Packet* packet) { return sendPacket(*packet, checkMtu); });
+		IndirectPacketBatch batch(packetsArr, arrLength);
+		return sendPacketBatch(batch, options);
 	}
 
 	int PcapLiveDevice::sendPackets(const RawPacketVector& rawPackets, bool checkMtu)
@@ -1475,15 +1509,18 @@ namespace pcpp
 			PCPP_LOG_DEBUG("RawPacketVector is empty, no packets to send");
 			return 0;
 		}
+		
+		PacketBatchOptions options;
+		options.checkMtu = checkMtu;
 
-		if (!checkMtu && rawPackets.size() < static_cast<size_t>(std::numeric_limits<int>::max()))
+		IndirectRawPacketBatch batch(rawPackets.data(), rawPackets.size());
+		size_t result = sendPacketBatch(batch, options);
+		if (result > std::numeric_limits<int>::max())
 		{
-			IndirectRawPacketBatch batch(rawPackets.data(), rawPackets.size());
-			return sendPacketBatchUnchecked(batch);
+			PCPP_LOG_WARN("Number of packets sent [" << result << "] exceeds maximum value for int. Value will be clamped to " << std::numeric_limits<int>::max());
+			return std::numeric_limits<int>::max();
 		}
-
-		return sendPacketsLoop(rawPackets.begin(), rawPackets.end(),
-		                       [this, checkMtu](RawPacket const* packet) { return sendPacket(*packet, checkMtu); });
+		return static_cast<int>(result);
 	}
 
 	void PcapLiveDevice::setDeviceMtu()

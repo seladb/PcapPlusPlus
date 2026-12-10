@@ -818,18 +818,59 @@ namespace pcpp
 			return sendPacketUnchecked(rawPacket.getRawData(), rawPacket.getRawDataLen());
 		}
 
+		enum class PacketBatchSendMode
+		{
+			/// @brief Stop sending packets if any packet fails preconditions or fails to send.
+			FailFast,
+			/// @brief Packets that fail to send will be skipped.
+			BestEffort,
+		};
+
+		struct PacketBatchOptions
+		{
+			/// @brief The mode to use when sending packets in the batch.
+			PacketBatchSendMode sendMode = PacketBatchSendMode::FailFast;
+
+			/// @brief Whether to check the size of the packet payload against MTU size. Incurs a parsing overhead.
+			bool checkMtu = false;
+		};
+
 		/// @brief Interface that provides access to a batch of raw packets to be sent to the network.
 		class IRawPacketSendBatch
 		{
 		public:
 			virtual ~IRawPacketSendBatch() = default;
+
 			/// @brief Gets the number of raw packets in the batch.
 			virtual size_t getLength() const = 0;
+
 			/// @brief Gets the raw packet at the specified index in the batch.
 			/// @param[in] index The index of the raw packet to retrieve. Must be less than getLength().
 			/// @return A reference to the raw packet at the specified index.
 			/// @throws std::out_of_range if the index is greater than or equal to getLength().
 			virtual RawPacket const& getRawPacketAt(size_t index) const = 0;
+
+			/// @brief Indicates whether the batch supports retrieving Packet objects.
+			virtual bool supportsPacketAt() const
+			{
+				return false;
+			}
+
+			/// @brief Gets the packet at the specified index in the batch.
+			///
+			/// If the batch is sourced from Packet objects, this method can return the Packet object at the specified
+			/// index. It can be used to avoid parsing the raw packet data into a Packet object again, which can be
+			/// expensive.
+			///
+			/// @param[in] index The index of the packet to retrieve. Must be less than getLength().
+			/// @return A reference to the packet at the specified index.
+			/// @throws std::runtime_error if the batch does not support retrieving Packet objects.
+			/// @remarks This method is not supported by all batch types.
+			/// Check supportsPacketAt() before calling this method.
+			virtual Packet const& getPacketAt(size_t index) const
+			{
+				throw std::runtime_error("Send batch does not support getting Packet objects");
+			}
 		};
 
 		/// @brief A batch of raw packets that are stored in a contiguous array.
@@ -885,18 +926,13 @@ namespace pcpp
 		/// @brief A batch of raw packets that is stored in a contiguous array of Packet pointers.
 		class IndirectPacketBatch;
 
-		/// @brief Sends a batch of raw packets directly to the network without performing any checks.
-		///
-		/// The batch is limited to a maximum length of std::numeric_limits<int>::max() packets.
-		/// If the batch length exceeds this limit, no packets will be sent and the return value will be 0.
-		///
-		/// @param[in] rawPacketBatch An object implementing the IRawPacketSendBatch interface, which provides access to
+		/// @brief Sends a batch of raw packets to the network with the specified options.
+		/// 
+		/// @param[in] batch An object implementing the IRawPacketSendBatch interface, which provides access to
 		/// the raw packets to send.
-		/// @return The number of packets sent successfully. Sending a packet can fail if:
-		/// - Device is not opened. In this case no packets will be sent, return value will be 0
-		/// - Packet length is 0
-		/// - Packet could not be sent due to some error in libpcap/WinPcap/Npcap
-		virtual size_t sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch);
+		/// @param[in] options The options to use when sending the packet batch.
+		/// @return The number of packets sent successfully.
+		virtual size_t sendPacketBatch(IRawPacketSendBatch const& batch, PacketBatchOptions const& options);
 
 	private:
 		bool isNflogDevice() const;

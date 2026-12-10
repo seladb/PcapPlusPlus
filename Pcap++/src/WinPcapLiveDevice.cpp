@@ -5,6 +5,7 @@
 #include "TimespecTimeval.h"
 #include "AssertionUtils.h"
 #include "pcap.h"
+#include "Packet.h"
 
 #include <memory>
 #include <vector>
@@ -109,16 +110,21 @@ namespace pcpp
 		};
 	}  // namespace
 
-	size_t WinPcapLiveDevice::sendPacketBatchUnchecked(IRawPacketSendBatch const& rawPacketBatch)
+	size_t WinPcapLiveDevice::sendPacketBatch(IRawPacketSendBatch const& batch, PacketBatchOptions const& options)
 	{
+		// TODO: Validate device opened in base class.
 		if (!m_DeviceOpened || m_PcapDescriptor == nullptr)
 		{
 			PCPP_LOG_ERROR("Device '" << m_InterfaceDetails.name << "' not opened");
 			return 0;
 		}
 
-		size_t arrLength = rawPacketBatch.getLength();
-		if (arrLength == 0)
+		// If send queue is not used, delegate to base class implementation.
+		if (!m_UseSendQueue)
+			return PcapLiveDevice::sendPacketBatch(batch, options);
+
+		size_t batchSize = batch.getLength();
+		if (batchSize == 0)
 		{
 			PCPP_LOG_DEBUG("Empty array. No packets to send");
 			return 0;
@@ -136,48 +142,107 @@ namespace pcpp
 		static_assert(maxMicroBatchBufferSize <= (std::numeric_limits<uint32_t>::max)(),
 		              "WinPcap/NPcap send queue API only support uint32_t buffer size");
 
+		const bool supportsPacketAt = batch.supportsPacketAt();
+
+		/// @brief A micro-batch of packets to be sent together in a single send queue.
+		struct MicroBatch
+		{
+			explicit MicroBatch(size_t startIndex) : startIndex(startIndex)
+			{}
+
+			size_t startIndex = 0;
+			size_t size = 0;
+			uint64_t dataSize = 0;
+
+			bool canAppendPacket(size_t packetLength) const
+			{
+				const uint64_t headerDataSize = static_cast<uint64_t>((size + 1) * sizeof(pcap_pkthdr));
+				return dataSize + packetLength + headerDataSize <= maxMicroBatchBufferSize;
+			}
+
+			void appendPacket(size_t packetLength)
+			{
+				dataSize += packetLength;
+				size++;
+			}
+
+			uint64_t getTotalSizeBytes() const
+			{
+				return dataSize + static_cast<uint64_t>(size) * sizeof(pcap_pkthdr);
+			}
+		};
+
+		// Collect micro-batches of packets.
+		bool failFastTrigger = false;
+		size_t packetsSent = 0;
 		do
 		{
-			const size_t microBatchStartIndex = packetIndex;
-			size_t microBatchSize = 0;
-			uint64_t microBatchDataSize = 0;
+			MicroBatch microBatch(packetIndex);
 
-			auto canAppendToMicroBatch = [&microBatchDataSize, &microBatchSize,
-			                              &maxMicroBatchBufferSize](uint64_t packetLength) -> bool {
-				const uint64_t headerDataSize = static_cast<uint64_t>((microBatchSize + 1) * sizeof(pcap_pkthdr));
-				return microBatchDataSize + packetLength + headerDataSize <= maxMicroBatchBufferSize;
-			};
-
-			for (; packetIndex < arrLength; packetIndex++, microBatchSize++)
+			for (; packetIndex < batchSize; packetIndex++)
 			{
-				int packetLength = rawPacketBatch.getRawPacketAt(packetIndex).getRawDataLen();
+				Packet const* packet = supportsPacketAt ? &batch.getPacketAt(packetIndex) : nullptr;
+				RawPacket const& rawPacket =
+				    packet ? *packet->getRawPacketReadOnly() : batch.getRawPacketAt(packetIndex);
+
+				// If MTU checks are enabled, check if the packet payload length exceeds the device MTU.
+				// If so, handle according to the send mode.
+				// - FailFast: stop collecting packets for micro-batch, send the micro-batch, and terminate.
+				// - BestEffort: stop collecting packets for micro-batch, send the micro-batch, and continue to the next
+				// micro-batch.
+				if (options.checkMtu &&
+				    (packet ? !isPayloadWithinMtu(*packet, true) : !isPayloadWithinMtu(rawPacket, true)))
+				{
+					if (options.sendMode == PacketBatchSendMode::BestEffort)
+					{
+						// Complete this micro batch, and skip the packet that exceeds the MTU. 
+						// The next micro batch will start from the next packet.
+						packetIndex++;
+						break;
+					}
+					else if (options.sendMode == PacketBatchSendMode::FailFast)
+					{
+						// Complete this micro batch, and terminate after sending it.
+						// Skip the packet that exceeds the MTU to maintain compatibility with BestEffort.
+						packetIndex++;
+						failFastTrigger = true;
+						break;
+					}
+					else
+						throw std::logic_error("Invalid PacketBatchSendMode value");
+				}
+
+				// Check if adding this packet would exceed the maximum data buffer size for the send queue.
+				int packetLength = rawPacket.getRawDataLen();
 				PCPP_ASSERT(packetLength >= 0, "Packet length is negative");
 				size_t packetLengthSZ = static_cast<size_t>(packetLength);
 
 				// Check if adding this packet would exceed the maximum data buffer size for the send queue.
-				if (!canAppendToMicroBatch(packetLengthSZ))
+				if (!microBatch.canAppendPacket(packetLengthSZ))
 				{
 					break;  // Stop adding packets to the micro-batch if it would exceed the maximum size.
 				}
 
-				microBatchDataSize += packetLengthSZ;
+				microBatch.appendPacket(packetLengthSZ);
 			}
-			// After the loop, packetIndex points to the next packet that would exceed the max size,
-			// or to arrLength if all packets fit.
+
+			// After the loop, packetIndex points to the next packet that either:
+			// - Will exceed the maximum data buffer size for the send queue.
+			// - Or, if MTU checks are enabled, the packet after a packet that exceeds the device MTU.
+			// - Or, packetIndex == batchSize, meaning all packets have been processed and added to the micro batch.
 
 			// Push the micro-batch to the send queue.
 			// TODO: Cache the send queue across micro-batches.
-			const uint64_t microBatchBufferSize =
-			    microBatchDataSize + static_cast<uint64_t>(microBatchSize) * sizeof(pcap_pkthdr);
+			const uint64_t microBatchBufferSize = microBatch.getTotalSizeBytes();
 			PCPP_ASSERT(microBatchBufferSize <= maxMicroBatchBufferSize,
 			            "Micro-batch size exceeds maximum micro-batch buffer size");
 
 			PcapSendQueue sendQueue(static_cast<uint32_t>(microBatchBufferSize));
 			PCPP_LOG_DEBUG("Allocated send queue of size " << sendQueue.maxSizeBytes());
 
-			for (size_t i = microBatchStartIndex; i < packetIndex; i++)
+			for (size_t i = microBatch.startIndex; i < packetIndex; i++)
 			{
-				if (sendQueue.pushPacket(rawPacketBatch.getRawPacketAt(i)) == -1)
+				if (sendQueue.pushPacket(batch.getRawPacketAt(i)) == -1)
 				{
 					// PCPP_LOG_ERROR("pcap_send_queue is too small for all packets. Sending only " << i << " packets");
 					PCPP_ASSERT(
@@ -185,7 +250,12 @@ namespace pcpp
 					    "Failed to push packet to send queue. This should not happen as we already checked the size.");
 				}
 			}
-			PCPP_LOG_DEBUG(packetIndex - microBatchStartIndex << " packets were queued successfully");
+			PCPP_LOG_DEBUG(packetIndex - microBatch.startIndex << " packets were queued successfully");
+
+			// If micro-batch transmission fails:
+			// - FailFast: terminate and return the number of packets sent successfully so far.
+			// - BestEffort: continue to the next micro-batch or roll back to the packet that failed to send, and
+			// retransmit?.
 
 			// Transmit the micro-batch of packets.
 			size_t bytesTransmitted = sendQueue.transmit(m_PcapDescriptor.get());
@@ -197,22 +267,38 @@ namespace pcpp
 
 				// Calculate how many packets were sent before the error occurred.
 				size_t microBatchPacketsSent = 0;
-				size_t microBatchDataSize2 = 0;
-				for (size_t i = microBatchStartIndex; i < packetIndex; i++, microBatchPacketsSent++)
+				size_t microBatchDataSize = 0;
+				for (size_t i = microBatch.startIndex; i < packetIndex; i++, microBatchPacketsSent++)
 				{
-					size_t packetSize = static_cast<size_t>(rawPacketBatch.getRawPacketAt(i).getRawDataLen());
-					microBatchDataSize2 += packetSize + sizeof(pcap_pkthdr);
-					if (microBatchDataSize2 > bytesTransmitted)
+					size_t packetSize = static_cast<size_t>(batch.getRawPacketAt(i).getRawDataLen());
+					microBatchDataSize += packetSize + sizeof(pcap_pkthdr);
+					if (microBatchDataSize > bytesTransmitted)
 					{
 						break;  // Stop counting packets if the total size exceeds the number of bytes transmitted.
 					}
 				}
-				// Return the total number of packets sent successfully across all micro-batches.
-				return microBatchStartIndex + microBatchPacketsSent;
-			}
-		} while (packetIndex < arrLength);
 
-		PCPP_LOG_DEBUG("Packets were sent successfully");
-		return packetIndex;
+				if (options.sendMode == PacketBatchSendMode::FailFast)
+				{
+					// Return the total number of packets sent successfully across all micro-batches.
+					const size_t totalSent = packetsSent + microBatchPacketsSent;
+					PCPP_LOG_DEBUG("Fail Fast: " << totalSent << " packets sent successfully");
+					return totalSent;
+				}
+				else if (options.sendMode == PacketBatchSendMode::BestEffort)
+				{
+					// Continue to the next micro-batch, skipping the packets that failed to send.
+					// The next micro-batch will start from the next packet after the last successfully sent packet.
+					packetIndex = microBatch.startIndex + microBatchPacketsSent;
+					continue;
+				}
+				else
+					throw std::logic_error("Invalid PacketBatchSendMode value");
+			}
+			packetsSent += microBatch.size;
+		} while (packetIndex < batchSize && !failFastTrigger);
+
+		PCPP_LOG_DEBUG(packetsSent << " packets of " << batchSize << " were sent successfully.");
+		return packetsSent;
 	}
 }  // namespace pcpp
