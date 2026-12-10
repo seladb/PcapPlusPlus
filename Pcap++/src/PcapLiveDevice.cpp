@@ -1398,8 +1398,8 @@ namespace pcpp
 			{
 				if (options.sendMode == PacketBatchSendMode::BestEffort)
 					continue;
-				else if (options.sendMode == PacketBatchSendMode::FailFast)
-					return packetsSent;
+				else if(options.sendMode == PacketBatchSendMode::FailFast)
+					break;
 				else
 					throw std::logic_error("Invalid PacketBatchSendMode value");
 			}
@@ -1407,7 +1407,7 @@ namespace pcpp
 			if (!sendPacketUnchecked(rawPacket))
 			{
 				if (options.sendMode == PacketBatchSendMode::FailFast)
-					return packetsSent;
+					break;
 				else if (options.sendMode == PacketBatchSendMode::BestEffort)
 					continue;
 				else
