@@ -818,6 +818,7 @@ namespace pcpp
 			return sendPacketUnchecked(rawPacket.getRawData(), rawPacket.getRawDataLen());
 		}
 
+		/// @brief Defines the mode to use when sending a batch of packets.
 		enum class PacketBatchSendMode
 		{
 			/// @brief Stop sending packets if any packet fails preconditions or fails to send.
@@ -826,6 +827,7 @@ namespace pcpp
 			BestEffort,
 		};
 
+		/// @brief Options for sending a batch of packets.
 		struct PacketBatchOptions
 		{
 			/// @brief The mode to use when sending packets in the batch.
@@ -864,6 +866,7 @@ namespace pcpp
 			///
 			/// @param[in] index The index of the packet to retrieve. Must be less than getLength().
 			/// @return A reference to the packet at the specified index.
+			/// @throws std::out_of_range if the index is greater than or equal to getLength().
 			/// @throws std::runtime_error if the batch does not support retrieving Packet objects.
 			/// @remarks This method is not supported by all batch types.
 			/// Check supportsPacketAt() before calling this method.
