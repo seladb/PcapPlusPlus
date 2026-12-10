@@ -2,6 +2,7 @@
 #include "../Common/GlobalTestArgs.h"
 #include "../Common/TestUtils.h"
 #include "../Common/PcapFileNamesDef.h"
+#include <chrono>
 #include <sstream>
 
 #ifdef USE_DPDK
@@ -20,6 +21,9 @@
 extern PcapTestArgs PcapTestGlobalArgs;
 
 #ifdef USE_DPDK
+
+using namespace std::chrono_literals;
+
 struct DpdkPacketData
 {
 	uint8_t ThreadId;
@@ -58,7 +62,7 @@ int incSleep(int maxSleepTime, int minPacketCount, const DpdkPacketData& packetD
 	int totalSleepTime = 0;
 	while (totalSleepTime < maxSleepTime)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		std::this_thread::sleep_for(1s);
 		totalSleepTime += 1;
 		if (packetData.PacketCount > minPacketCount)
 			break;
@@ -73,7 +77,7 @@ int incSleepMultiThread(int maxSleepTime, DpdkPacketData packetData[], int total
 	int totalSleepTime = 0;
 	while (totalSleepTime < maxSleepTime)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		std::this_thread::sleep_for(1s);
 		totalSleepTime += 1;
 
 		int coresWithPacketCountNotZero = 0;
@@ -682,7 +686,7 @@ PTF_TEST_CASE(TestDpdkDeviceWorkerThreads)
 		while (rxQueueId < numOfRxQueues)
 		{
 			dev->receivePackets(rawPacketVec, rxQueueId);
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			if (rawPacketVec.size() > 0)
 			{
 				isPacketRecvd = true;
@@ -710,7 +714,7 @@ PTF_TEST_CASE(TestDpdkDeviceWorkerThreads)
 		while (rxQueueId < numOfRxQueues)
 		{
 			mBufRawPacketArrLen = dev->receivePackets(mBufRawPacketArr, 32, rxQueueId);
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			if (mBufRawPacketArrLen > 0)
 			{
 				isPacketRecvd = true;
@@ -743,7 +747,7 @@ PTF_TEST_CASE(TestDpdkDeviceWorkerThreads)
 		while (rxQueueId < numOfRxQueues)
 		{
 			packetArrLen = dev->receivePackets(packetArr, 32, rxQueueId);
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			if (packetArrLen > 0)
 			{
 				isPacketRecvd = true;
@@ -815,7 +819,7 @@ PTF_TEST_CASE(TestDpdkDeviceWorkerThreads)
 			PTF_PRINT_VERBOSE("Bytes captured on RX queue #" << i << " according to stats: " << stats.rxStats[i].bytes);
 		}
 
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		std::this_thread::sleep_for(1s);
 
 		if (stats.aggregatedRxStats.packets > curPackets)
 			break;
@@ -918,7 +922,7 @@ PTF_TEST_CASE(TestDpdkMbufRawPacket)
 		for (int i = 0; i < dev->getNumOfOpenedRxQueues(); i++)
 		{
 			dev->receivePackets(rawPacketVec, i);
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			for (pcpp::MBufRawPacketVector::VectorIterator iter = rawPacketVec.begin(); iter != rawPacketVec.end();
 			     iter++)
 			{

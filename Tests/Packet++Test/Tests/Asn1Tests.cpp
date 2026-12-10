@@ -4,6 +4,7 @@
 #include "GeneralUtils.h"
 #include "SystemUtils.h"
 
+#include <chrono>
 #include <functional>
 #include <cstring>
 #include <sstream>
@@ -715,6 +716,8 @@ PTF_TEST_CASE(Asn1DecodingTest)
 
 PTF_TEST_CASE(Asn1EncodingTest)
 {
+	using namespace std::chrono_literals;
+
 	// Generic record with byte array value
 	{
 		uint8_t value[] = { 0x6f, 0x62, 0x6a, 0x65, 0x63, 0x74, 0x63, 0x6c, 0x61, 0x73, 0x73 };
@@ -1173,7 +1176,7 @@ PTF_TEST_CASE(Asn1EncodingTest)
 	// Generalized time - with milliseconds
 	{
 		std::tm tm{ 0, 30, 14, 31, 5 - 1, 2025 - 1900, 0 };
-		auto timePoint = std::chrono::system_clock::from_time_t(pcpp::mkUtcTime(tm)) + std::chrono::milliseconds(123);
+		auto timePoint = std::chrono::system_clock::from_time_t(pcpp::mkUtcTime(tm)) + 123ms;
 
 		pcpp::Asn1GeneralizedTimeRecord record(timePoint, "Z");
 
@@ -1194,7 +1197,7 @@ PTF_TEST_CASE(Asn1EncodingTest)
 	// Generalized time - non-UTC + milliseconds
 	{
 		std::tm tm{ 45, 30, 2, 31, 5 - 1, 2025 - 1900, 0 };
-		auto timePoint = std::chrono::system_clock::from_time_t(pcpp::mkUtcTime(tm)) + std::chrono::milliseconds(123);
+		auto timePoint = std::chrono::system_clock::from_time_t(pcpp::mkUtcTime(tm)) + 123ms;
 
 		pcpp::Asn1GeneralizedTimeRecord record(timePoint, "+1000");
 

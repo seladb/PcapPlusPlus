@@ -10,6 +10,8 @@
 #include <fstream>
 #include <chrono>
 
+using namespace std::chrono_literals;
+
 class FileReaderTeardown
 {
 private:
@@ -409,7 +411,7 @@ std::vector<uint8_t> createPcapPacketHeader(
 	auto now = std::chrono::system_clock::now();
 	auto duration = now.time_since_epoch();
 
-	auto subSec = duration % std::chrono::seconds(1);
+	auto subSec = duration % 1s;
 	auto sec = std::chrono::duration_cast<std::chrono::seconds>(duration).count();
 	auto nsec = precision == pcpp::FileTimestampPrecision::Nanoseconds
 	                ? std::chrono::duration_cast<std::chrono::nanoseconds>(subSec).count()
@@ -2179,7 +2181,7 @@ std::vector<uint8_t> createSnoopPacketHeader(const std::unordered_map<SnoopPacke
 
 	auto now = std::chrono::system_clock::now();
 	auto duration = now.time_since_epoch();
-	auto subSec = duration % std::chrono::seconds(1);
+	auto subSec = duration % 1s;
 	uint32_t sec = static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::seconds>(duration).count());
 	uint32_t usec = static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::microseconds>(subSec).count());
 
