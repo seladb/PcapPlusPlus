@@ -1362,25 +1362,6 @@ namespace pcpp
 		return true;
 	}
 
-	namespace
-	{
-		template <typename It, typename Func> int sendPacketsLoop(It begin, It end, Func sendFunc)
-		{
-			int packetsSent = 0;
-			size_t totalPackets = std::distance(begin, end);
-
-			for (It iter = begin; iter != end; ++iter)
-			{
-				if (sendFunc(*iter))
-					packetsSent++;
-			}
-
-			PCPP_LOG_DEBUG(packetsSent << " packets sent successfully. " << totalPackets - packetsSent
-			                           << " packets not sent");
-			return packetsSent;
-		}
-	}  // namespace
-
 	size_t PcapLiveDevice::sendPacketBatch(IRawPacketSendBatch const& batch, PacketBatchOptions const& options)
 	{
 		const size_t batchSize = batch.getLength();
