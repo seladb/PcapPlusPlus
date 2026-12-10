@@ -195,7 +195,7 @@ namespace pcpp
 				{
 					if (options.sendMode == PacketBatchSendMode::BestEffort)
 					{
-						// Complete this micro batch, and skip the packet that exceeds the MTU. 
+						// Complete this micro batch, and skip the packet that exceeds the MTU.
 						// The next micro batch will start from the next packet.
 						packetIndex++;
 						break;
@@ -244,18 +244,17 @@ namespace pcpp
 			{
 				if (sendQueue.pushPacket(batch.getRawPacketAt(i)) == -1)
 				{
-					// PCPP_LOG_ERROR("pcap_send_queue is too small for all packets. Sending only " << i << " packets");
-					PCPP_ASSERT(
-					    false,
-					    "Failed to push packet to send queue. This should not happen as we already checked the size.");
+					// This should not happen!
+					// We already checked the size of the micro-batch against the maximum size of the send queue.
+					throw std::logic_error("Failed to push packet to send queue.");
 				}
 			}
 			PCPP_LOG_DEBUG(packetIndex - microBatch.startIndex << " packets were queued successfully");
 
 			// If micro-batch transmission fails:
 			// - FailFast: terminate and return the number of packets sent successfully so far.
-			// - BestEffort: continue to the next micro-batch or roll back to the packet that failed to send, and
-			// retransmit?.
+			// - BestEffort: roll back the packetIndex to the first packet that did not get sent, 
+			// and continue to the next micro-batch. Is this the best approach?
 
 			// Transmit the micro-batch of packets.
 			size_t bytesTransmitted = sendQueue.transmit(m_PcapDescriptor.get());
