@@ -37,9 +37,6 @@ namespace pcpp
 			return WinPcapDevice;
 		}
 
-		using PcapLiveDevice::sendPackets;
-		virtual int sendPackets(RawPacket* rawPacketsArr, int arrLength);
-
 		/// WinPcap/Npcap have a feature (that doesn't exist in libpcap) to change the minimum amount of data in the
 		/// kernel buffer that causes a read from the application to return (unless the timeout expires). Please see
 		/// documentation for pcap_setmintocopy for more info. This method enables the user to change this size. Note
@@ -59,5 +56,10 @@ namespace pcpp
 
 	protected:
 		void prepareCapture(bool asyncCapture, bool captureStats) override;
+
+		size_t sendPacketBatch(IRawPacketSendBatch const& rawPacketBatch, PacketBatchOptions const& options) override;
+
+	private:
+		bool m_UseSendQueue = true;
 	};
 }  // namespace pcpp
