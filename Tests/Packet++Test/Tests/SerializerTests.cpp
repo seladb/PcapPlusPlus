@@ -40,6 +40,22 @@ namespace
 			throw std::runtime_error("layer getter failed");
 		}
 	};
+
+	// A layer whose serializeLayer() uses tryWriteField(), so strict mode records the field diagnostic before
+	// rethrowing.
+	class ThrowingFieldLayer : public ThrowingLayer
+	{
+	public:
+		std::string toString() const override
+		{
+			return "ThrowingFieldLayer";
+		}
+		void serializeLayer(pcpp::ObjectScope& serializer) const override
+		{
+			serializer.tryWriteField(pcpp::FieldDescriptor{ 10, "field" },
+			                         []() -> std::string { throw std::runtime_error("field getter failed"); });
+		}
+	};
 }  // namespace
 
 PTF_TEST_CASE(JsonSerializerTest)
@@ -533,6 +549,19 @@ PTF_TEST_CASE(JsonSerializerTest)
 		ThrowingLayer layer;
 		PTF_ASSERT_RAISES(layer.serialize(serializer), std::runtime_error, "layer getter failed");
 		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+	}
+
+	// A tryWriteField() exception is recorded once even when strict mode propagates it through a layer
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setSafeSerialization(true);
+		serializer.setStrictSerialization(true);
+		ThrowingFieldLayer layer;
+		PTF_ASSERT_RAISES(layer.serialize(serializer), std::runtime_error, "field getter failed");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).field.name, "field");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "field getter failed");
 	}
 }  // JsonSerializerTest
 

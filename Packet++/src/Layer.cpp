@@ -80,13 +80,18 @@ namespace pcpp
 			return;
 		}
 
+		const auto issueCountBefore = serializer.getSerializationIssueCount();
+
 		try
 		{
 			serializeLayer(layerObject);
 		}
 		catch (const std::exception& e)
 		{
-			serializer.recordSerializationIssue(LayerObject, e.what());
+			if (serializer.getSerializationIssueCount() == issueCountBefore)
+			{
+				serializer.recordSerializationIssue(LayerObject, e.what());
+			}
 			if (serializer.isStrictSerialization())
 			{
 				throw;
@@ -94,7 +99,10 @@ namespace pcpp
 		}
 		catch (...)
 		{
-			serializer.recordSerializationIssue(LayerObject, "unknown exception during layer serialization");
+			if (serializer.getSerializationIssueCount() == issueCountBefore)
+			{
+				serializer.recordSerializationIssue(LayerObject, "unknown exception during layer serialization");
+			}
 			if (serializer.isStrictSerialization())
 			{
 				throw;
