@@ -179,6 +179,7 @@ namespace pcpp
 		/// @param[in] onPacketsArriveUserCookie A cookie that will be delivered to onPacketsArrive callback on every
 		/// packet.
 		/// @return True if the action succeeds, false otherwise.
+		/// @remarks If the machine does not have enough cores for all RX channels, the method will fail.
 		bool startCaptureMultiThread(OnPfRingPacketsArriveCallback onPacketsArrive, void* onPacketsArriveUserCookie);
 
 		/// @brief Start multi-threaded (multi-core) capturing with callback. Works with openMultiRxChannels().
@@ -197,7 +198,6 @@ namespace pcpp
 		/// packet
 		/// @param[in] coreMask The cores to be used as mask. For example:
 		/// @return True if this action succeeds, false otherwise
-		/// @remarks If the machine does not have enough cores for all RX channels, the method will fail.
 		bool startCaptureMultiThread(OnPfRingPacketsArriveCallback onPacketsArrive, void* onPacketsArriveUserCookie,
 		                             CoreMask coreMask);
 
