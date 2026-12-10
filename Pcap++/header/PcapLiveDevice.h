@@ -927,7 +927,7 @@ namespace pcpp
 		class IndirectPacketBatch;
 
 		/// @brief Sends a batch of raw packets to the network with the specified options.
-		/// 
+		///
 		/// @param[in] batch An object implementing the IRawPacketSendBatch interface, which provides access to
 		/// the raw packets to send.
 		/// @param[in] options The options to use when sending the packet batch.

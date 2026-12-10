@@ -1387,18 +1387,19 @@ namespace pcpp
 		const bool supportsPacketAt = batch.supportsPacketAt();
 
 		size_t packetsSent = 0;
-		for(size_t i = 0; i < batchSize; i++)
+		for (size_t i = 0; i < batchSize; i++)
 		{
 			Packet const* packet = supportsPacketAt ? &batch.getPacketAt(i) : nullptr;
 			RawPacket const& rawPacket = packet ? *packet->getRawPacketReadOnly() : batch.getRawPacketAt(i);
 
 			// MTU checks are cheaper if performed on the Packet object, instead of the RawPacket object.
 			// Unknown MTU length is allowed due to legacy behavior of send packet functions.
-			if (options.checkMtu && (packet ? !isPayloadWithinMtu(*packet, true) : !isPayloadWithinMtu(rawPacket, true)))
+			if (options.checkMtu &&
+			    (packet ? !isPayloadWithinMtu(*packet, true) : !isPayloadWithinMtu(rawPacket, true)))
 			{
 				if (options.sendMode == PacketBatchSendMode::BestEffort)
 					continue;
-				else if(options.sendMode == PacketBatchSendMode::FailFast)
+				else if (options.sendMode == PacketBatchSendMode::FailFast)
 					break;
 				else
 					throw std::logic_error("Invalid PacketBatchSendMode value");
@@ -1509,7 +1510,7 @@ namespace pcpp
 			PCPP_LOG_DEBUG("RawPacketVector is empty, no packets to send");
 			return 0;
 		}
-		
+
 		PacketBatchOptions options;
 		options.checkMtu = checkMtu;
 
@@ -1517,7 +1518,9 @@ namespace pcpp
 		size_t result = sendPacketBatch(batch, options);
 		if (result > static_cast<size_t>(std::numeric_limits<int>::max()))
 		{
-			PCPP_LOG_WARN("Number of packets sent [" << result << "] exceeds maximum value for int. Value will be clamped to " << std::numeric_limits<int>::max());
+			PCPP_LOG_WARN("Number of packets sent [" << result
+			                                         << "] exceeds maximum value for int. Value will be clamped to "
+			                                         << std::numeric_limits<int>::max());
 			return std::numeric_limits<int>::max();
 		}
 		return static_cast<int>(result);
