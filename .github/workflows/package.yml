@@ -88,11 +88,13 @@ jobs:
         if: contains(matrix.image, 'ubuntu')
         run: |
           set -e
-          deb_count=$(find "$BUILD_DIR" -maxdepth 1 -name '*.deb' | wc -l)
-          echo "Generated DEB packages: $deb_count"
-          test "$deb_count" -eq 3
           for pkg in "$BUILD_DIR"/*.deb; do test -s "$pkg"; done
-          dpkg -i --force-depends "$BUILD_DIR"/*.deb
+          deb_packages=$(for pkg in "$BUILD_DIR"/*.deb; do dpkg-deb -f "$pkg" Package; done)
+          echo "$deb_packages"
+          for package in pcapplusplus-runtime pcapplusplus-devel pcapplusplus-examples; do
+            echo "$deb_packages" | grep -Fxq "$package"
+          done
+          apt-get update && apt-get install -y "$BUILD_DIR"/*.deb
           dpkg -L pcapplusplus-runtime | grep -Fq 'libPcap++.so'
           dpkg -L pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
           cmake -S Tests/PackageSmokeTest -B package-smoke-build
@@ -103,11 +105,13 @@ jobs:
         if: startsWith(matrix.image, 'rhel') || startsWith(matrix.image, 'fedora')
         run: |
           set -e
-          rpm_count=$(find "$BUILD_DIR" -maxdepth 1 -name '*.rpm' | wc -l)
-          echo "Generated RPM packages: $rpm_count"
-          test "$rpm_count" -eq 3
           for pkg in "$BUILD_DIR"/*.rpm; do test -s "$pkg"; done
-          rpm -Uvh --nodeps "$BUILD_DIR"/*.rpm
+          rpm_packages=$(for pkg in "$BUILD_DIR"/*.rpm; do rpm -qp --qf '%{NAME}\n' "$pkg"; done)
+          echo "$rpm_packages"
+          for package in pcapplusplus-runtime pcapplusplus-devel pcapplusplus-examples; do
+            echo "$rpm_packages" | grep -Fxq "$package"
+          done
+          dnf install -y "$BUILD_DIR"/*.rpm
           rpm -ql pcapplusplus-runtime | grep -Fq 'libPcap++.so'
           rpm -ql pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
           cmake -S Tests/PackageSmokeTest -B package-smoke-build
