@@ -72,7 +72,7 @@ namespace pcpp
 		/// @param[in] first Iterator to the start of the data stream to check.
 		/// @param[in] last Iterator one past the end of the data stream to check.
 		/// @return The next encountered IAC symbol after the first.
-		uint8_t* findNextIAC(uint8_t* first, uint8_t* last)
+		const uint8_t* findNextIAC(const uint8_t* first, const uint8_t* last)
 		{
 			// FF FF pattern is FF literal
 			// FF non-FF pattern is IAC op code
@@ -113,7 +113,7 @@ namespace pcpp
 		}
 	}  // namespace
 
-	size_t TelnetLayer::distanceToNextIAC(uint8_t* startPos, size_t maxLength) const
+	size_t TelnetLayer::distanceToNextIAC(const uint8_t* startPos, size_t maxLength) const
 	{
 		auto beginIt = startPos;
 		auto endIt = startPos + maxLength;
@@ -121,7 +121,7 @@ namespace pcpp
 		return std::distance(beginIt, nextIacIt);
 	}
 
-	size_t TelnetLayer::getFieldLen(uint8_t* startPos, size_t maxLength) const
+	size_t TelnetLayer::getFieldLen(const uint8_t* startPos, size_t maxLength) const
 	{
 		// Check first byte is IAC
 		if (startPos && (startPos[0] == static_cast<int>(TelnetCommand::InterpretAsCommand)) && (maxLength >= 2))
@@ -138,7 +138,7 @@ namespace pcpp
 		return distanceToNextIAC(startPos, maxLength);
 	}
 
-	uint8_t* TelnetLayer::getNextDataField(uint8_t* pos, size_t len) const
+	const uint8_t* TelnetLayer::getNextDataField(const uint8_t* pos, size_t len) const
 	{
 		// This assumes `pos` points to the start of a valid field.
 		auto const endIt = pos + len;
@@ -170,7 +170,7 @@ namespace pcpp
 		return nullptr;
 	}
 
-	uint8_t* TelnetLayer::getNextCommandField(uint8_t* pos, size_t len) const
+	const uint8_t* TelnetLayer::getNextCommandField(const uint8_t* pos, size_t len) const
 	{
 		// This assumes `pos` points to the start of a valid field.
 		auto const endIt = pos + len;
@@ -209,7 +209,7 @@ namespace pcpp
 		return pos[2];
 	}
 
-	uint8_t* TelnetLayer::getCommandData(uint8_t* pos, size_t& len) const
+	const uint8_t* TelnetLayer::getCommandData(const uint8_t* pos, size_t& len) const
 	{
 		if (pos[1] == static_cast<int>(TelnetCommand::Subnegotiation) && len > 3)
 		{
@@ -218,6 +218,11 @@ namespace pcpp
 		}
 		len = 0;
 		return nullptr;
+	}
+
+	uint8_t* TelnetLayer::getCommandData(uint8_t* pos, size_t& slen)
+	{
+		return const_cast<uint8_t*>(static_cast<const TelnetLayer&>(*this).getCommandData(pos, slen));
 	}
 
 	std::string TelnetLayer::getDataAsString(bool removeEscapeCharacters) const
@@ -231,7 +236,7 @@ namespace pcpp
 		// Convert to string
 		if (removeEscapeCharacters)
 		{
-			uint8_t* dataPos = nullptr;
+			const uint8_t* dataPos = nullptr;
 			switch (getTelnetSequenceType(m_Data, m_DataLen))
 			{
 			case TelnetSequenceType::Unknown:
@@ -260,7 +265,7 @@ namespace pcpp
 
 			// End of range is corrected by the advance offset.
 			auto const* beginIt = dataPos;
-			auto const* endIt = dataPos + m_DataLen - std::distance(m_Data, dataPos);
+			auto const* endIt = dataPos + m_DataLen - std::distance<const uint8_t*>(m_Data, dataPos);
 
 			std::string result;
 			std::copy_if(beginIt, endIt, std::back_inserter(result), [](char ch) -> bool {
@@ -271,13 +276,13 @@ namespace pcpp
 		return std::string(reinterpret_cast<char*>(m_Data), m_DataLen);
 	}
 
-	size_t TelnetLayer::getTotalNumberOfCommands()
+	size_t TelnetLayer::getTotalNumberOfCommands() const
 	{
 		size_t ctr = 0;
 		if (isTelnetCommand(m_Data, m_DataLen))
 			++ctr;
 
-		uint8_t* pos = m_Data;
+		const uint8_t* pos = m_Data;
 		while (pos != nullptr)
 		{
 			size_t offset = pos - m_Data;
@@ -289,7 +294,12 @@ namespace pcpp
 		return ctr;
 	}
 
-	size_t TelnetLayer::getNumberOfCommands(TelnetCommand command)
+	size_t TelnetLayer::getTotalNumberOfCommands()
+	{
+		return (static_cast<const TelnetLayer&>(*this).getTotalNumberOfCommands());
+	}
+
+	size_t TelnetLayer::getNumberOfCommands(TelnetCommand command) const
 	{
 		if (static_cast<int>(command) < 0)
 			return 0;
@@ -298,7 +308,7 @@ namespace pcpp
 		if (isTelnetCommand(m_Data, m_DataLen) && m_Data[1] == static_cast<int>(command))
 			++ctr;
 
-		uint8_t* pos = m_Data;
+		const uint8_t* pos = m_Data;
 		while (pos != nullptr)
 		{
 			size_t offset = pos - m_Data;
@@ -310,17 +320,27 @@ namespace pcpp
 		return ctr;
 	}
 
-	TelnetLayer::TelnetCommand TelnetLayer::getFirstCommand()
+	size_t TelnetLayer::getNumberOfCommands(TelnetCommand command)
+	{
+		return (static_cast<const TelnetLayer&>(*this).getNumberOfCommands(command));
+	}
+
+	TelnetLayer::TelnetCommand TelnetLayer::getFirstCommand() const
 	{
 		// If starts with command
 		if (isTelnetCommand(m_Data, m_DataLen))
 			return static_cast<TelnetCommand>(m_Data[1]);
 
 		// Check is there any command
-		uint8_t* pos = getNextCommandField(m_Data, m_DataLen);
+		const uint8_t* pos = getNextCommandField(m_Data, m_DataLen);
 		if (pos)
 			return static_cast<TelnetCommand>(pos[1]);
 		return TelnetCommand::TelnetCommandEndOfPacket;
+	}
+
+	TelnetLayer::TelnetCommand TelnetLayer::getFirstCommand()
+	{
+		return (static_cast<const TelnetLayer&>(*this).getFirstCommand());
 	}
 
 	TelnetLayer::TelnetCommand TelnetLayer::getNextCommand()
@@ -332,7 +352,7 @@ namespace pcpp
 				return static_cast<TelnetLayer::TelnetCommand>(m_Data[1]);
 		}
 
-		uint8_t* pos = getNextCommandField(&m_Data[lastPositionOffset], m_DataLen - lastPositionOffset);
+		const uint8_t* pos = getNextCommandField(&m_Data[lastPositionOffset], m_DataLen - lastPositionOffset);
 		if (pos)
 		{
 			lastPositionOffset = pos - m_Data;
@@ -342,7 +362,7 @@ namespace pcpp
 		return TelnetCommand::TelnetCommandEndOfPacket;
 	}
 
-	TelnetLayer::TelnetOption TelnetLayer::getOption()
+	TelnetLayer::TelnetOption TelnetLayer::getOption() const
 	{
 		if (lastPositionOffset < m_DataLen)
 			return static_cast<TelnetOption>(getSubCommand(
@@ -350,7 +370,12 @@ namespace pcpp
 		return TelnetOption::TelnetOptionNoOption;
 	}
 
-	TelnetLayer::TelnetOption TelnetLayer::getOption(TelnetCommand command)
+	TelnetLayer::TelnetOption TelnetLayer::getOption()
+	{
+		return static_cast<const TelnetLayer&>(*this).getOption();
+	}
+
+	TelnetLayer::TelnetOption TelnetLayer::getOption(TelnetCommand command) const
 	{
 		// Check input
 		if (static_cast<int>(command) < 0)
@@ -362,7 +387,7 @@ namespace pcpp
 		if (isTelnetCommand(m_Data, m_DataLen) && m_Data[1] == static_cast<int>(command))
 			return static_cast<TelnetOption>(getSubCommand(m_Data, getFieldLen(m_Data, m_DataLen)));
 
-		uint8_t* pos = m_Data;
+		const uint8_t* pos = m_Data;
 		while (pos != nullptr)
 		{
 			size_t offset = pos - m_Data;
@@ -379,12 +404,17 @@ namespace pcpp
 		return TelnetOption::TelnetOptionNoOption;
 	}
 
-	uint8_t* TelnetLayer::getOptionData(size_t& length)
+	TelnetLayer::TelnetOption TelnetLayer::getOption(TelnetCommand command)
+	{
+		return static_cast<const TelnetLayer&>(*this).getOption(command);
+	}
+
+	const uint8_t* TelnetLayer::getOptionData(size_t& length) const
 	{
 		if (lastPositionOffset < m_DataLen)
 		{
 			size_t lenBuffer = getFieldLen(&m_Data[lastPositionOffset], m_DataLen - lastPositionOffset);
-			uint8_t* posBuffer = getCommandData(&m_Data[lastPositionOffset], lenBuffer);
+			const uint8_t* posBuffer = getCommandData(&m_Data[lastPositionOffset], lenBuffer);
 
 			length = lenBuffer;
 			return posBuffer;
@@ -392,7 +422,12 @@ namespace pcpp
 		return nullptr;
 	}
 
-	uint8_t* TelnetLayer::getOptionData(TelnetCommand command, size_t& length)
+	uint8_t* TelnetLayer::getOptionData(size_t& length)
+	{
+		return const_cast<uint8_t*>(static_cast<const TelnetLayer&>(*this).getOptionData(length));
+	}
+
+	const uint8_t* TelnetLayer::getOptionData(TelnetCommand command, size_t& length) const
 	{
 		// Check input
 		if (static_cast<int>(command) < 0)
@@ -405,13 +440,13 @@ namespace pcpp
 		if (isTelnetCommand(m_Data, m_DataLen) && m_Data[1] == static_cast<int>(command))
 		{
 			size_t lenBuffer = getFieldLen(m_Data, m_DataLen);
-			uint8_t* posBuffer = getCommandData(m_Data, lenBuffer);
+			const uint8_t* posBuffer = getCommandData(m_Data, lenBuffer);
 
 			length = lenBuffer;
 			return posBuffer;
 		}
 
-		uint8_t* pos = m_Data;
+		const uint8_t* pos = m_Data;
 		while (pos != nullptr)
 		{
 			size_t offset = pos - m_Data;
@@ -421,7 +456,7 @@ namespace pcpp
 			{
 				offset = pos - m_Data;
 				size_t lenBuffer = getFieldLen(pos, m_DataLen - offset);
-				uint8_t* posBuffer = getCommandData(pos, lenBuffer);
+				const uint8_t* posBuffer = getCommandData(pos, lenBuffer);
 
 				length = lenBuffer;
 				return posBuffer;
@@ -431,6 +466,11 @@ namespace pcpp
 		PCPP_LOG_DEBUG("Can't find requested command");
 		length = 0;
 		return nullptr;
+	}
+
+	uint8_t* TelnetLayer::getOptionData(TelnetCommand command, size_t& length)
+	{
+		return const_cast<uint8_t*>(static_cast<const TelnetLayer&>(*this).getOptionData(command, length));
 	}
 
 	std::string TelnetLayer::getTelnetCommandAsString(TelnetCommand val)
@@ -634,7 +674,7 @@ namespace pcpp
 
 		auto commands = serializer.writeArray(SerializedFields::Commands);
 
-		uint8_t* pos = isTelnetCommand(m_Data, m_DataLen) ? m_Data : getNextCommandField(m_Data, m_DataLen);
+		const uint8_t* pos = isTelnetCommand(m_Data, m_DataLen) ? m_Data : getNextCommandField(m_Data, m_DataLen);
 
 		while (pos != nullptr)
 		{
