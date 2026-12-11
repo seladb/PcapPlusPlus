@@ -1,10 +1,13 @@
 #include "../TestDefinition.h"
 #include "../Utils/TestUtils.h"
+#include <vector>
 #include "EndianPortable.h"
 #include "MacAddress.h"
 #include "Packet.h"
 #include "NflogLayer.h"
 #include "IPv4Layer.h"
+#include "UdpLayer.h"
+#include "DnsLayer.h"
 #include "SystemUtils.h"
 #include "GeneralUtils.h"
 
@@ -63,4 +66,60 @@ PTF_TEST_CASE(NflogPacketParsingTest)
 		    oss.str(),
 		    R"({"protocolName":"NFLOG","protocolId":47,"length":48,"family":2,"version":0,"resourceID":42,"attributes":["NFULA_PACKET_HDR","NFULA_PREFIX","NFULA_IFINDEX_OUTDEV","NFULA_UID","NFULA_GID","NFULA_PAYLOAD"]})");
 	}
+}
+
+PTF_TEST_CASE(NflogPacketEditTest)
+{
+	// NFLOG + IPv4 + UDP + DNS packet without TLVs before NFULA_PAYLOAD and without alignment padding
+	auto rawPacket1 = pcpp_tests::utils::createPacketFromHexResource(
+	    "PacketExamples/nflogDnsPacket.dat", pcpp_tests::utils::PacketFactory(pcpp::LINKTYPE_NFLOG));
+
+	pcpp::Packet nflogPacket(rawPacket1.get());
+
+	auto nflogLayer = nflogPacket.getLayerOfType<pcpp::NflogLayer>();
+	PTF_ASSERT_NOT_NULL(nflogLayer);
+	PTF_ASSERT_EQUAL(nflogLayer->getHeaderLen(), 8);
+	auto dnsLayer = nflogPacket.getLayerOfType<pcpp::DnsLayer>();
+	PTF_ASSERT_NOT_NULL(dnsLayer);
+
+	// Shorten the packet and then extend it by fewer bytes than were removed. The NFULA_PAYLOAD TLV length is stale
+	// at this point, which must not change the header length of the NFLOG layer
+	PTF_ASSERT_TRUE(dnsLayer->removeQuery("abcdefg.domain.example.com", true));
+	PTF_ASSERT_NOT_NULL(dnsLayer->addQuery("abcdef.ghijkl.mnopqr.com", pcpp::DNS_TYPE_A, pcpp::DNS_CLASS_IN));
+
+	PTF_ASSERT_EQUAL(nflogLayer->getHeaderLen(), 8);
+	auto ipLayer = nflogPacket.getLayerOfType<pcpp::IPv4Layer>();
+	PTF_ASSERT_NOT_NULL(ipLayer);
+	PTF_ASSERT_TRUE(ipLayer->getData() == nflogLayer->getData() + 8);
+	PTF_ASSERT_EQUAL(ipLayer->getHeaderLen(), 20);
+	PTF_ASSERT_EQUAL(ipLayer->getDataLen(), 70);
+	PTF_ASSERT_EQUAL(dnsLayer->getQueryCount(), 1);
+	PTF_ASSERT_EQUAL(dnsLayer->getFirstQuery()->getName(), "abcdef.ghijkl.mnopqr.com");
+
+	nflogPacket.computeCalculateFields();
+
+	// the payload TLV length is updated according to the encapsulated data
+	PTF_ASSERT_EQUAL(pcpp::byteArrayToHexString(nflogLayer->getData() + 4, 4), "4a000900");
+	PTF_ASSERT_EQUAL(nflogLayer->getHeaderLen(), 8);
+
+	// re-parse the edited packet
+	pcpp::RawPacket editedRawPacket(nflogPacket.getRawPacket()->getRawData(),
+	                                nflogPacket.getRawPacket()->getRawDataLen(), timeval{}, false,
+	                                pcpp::LINKTYPE_NFLOG);
+	pcpp::Packet editedPacket(&editedRawPacket);
+	PTF_ASSERT_TRUE(editedPacket.isPacketOfType(pcpp::NFLOG));
+	PTF_ASSERT_TRUE(editedPacket.isPacketOfType(pcpp::IPv4));
+	PTF_ASSERT_TRUE(editedPacket.isPacketOfType(pcpp::UDP));
+	auto editedDnsLayer = editedPacket.getLayerOfType<pcpp::DnsLayer>();
+	PTF_ASSERT_NOT_NULL(editedDnsLayer);
+	PTF_ASSERT_EQUAL(editedDnsLayer->getQueryCount(), 1);
+	PTF_ASSERT_EQUAL(editedDnsLayer->getFirstQuery()->getName(), "abcdef.ghijkl.mnopqr.com");
+
+	// an unmodified packet keeps the original payload TLV length, which doesn't include the alignment padding
+	auto rawPacket2 = pcpp_tests::utils::createPacketFromHexResource(
+	    "PacketExamples/nflogPacket.dat", pcpp_tests::utils::PacketFactory(pcpp::LINKTYPE_NFLOG));
+	std::vector<uint8_t> originalData(rawPacket2->getRawData(), rawPacket2->getRawData() + rawPacket2->getRawDataLen());
+	pcpp::Packet unmodifiedPacket(rawPacket2.get());
+	unmodifiedPacket.computeCalculateFields();
+	PTF_ASSERT_BUF_COMPARE(unmodifiedPacket.getRawPacket()->getRawData(), originalData.data(), originalData.size());
 }
