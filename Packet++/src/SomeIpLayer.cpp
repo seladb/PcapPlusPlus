@@ -82,7 +82,8 @@ namespace pcpp
 		{
 			return new SomeIpSdLayer(data, dataLen, prevLayer, packet);
 		}
-		else if ((hdr->msgType & (uint8_t)SomeIpLayer::MsgType::TP_REQUEST) != 0)
+		else if ((hdr->msgType & (uint8_t)SomeIpLayer::MsgType::TP_REQUEST) != 0 &&
+		         SomeIpTpLayer::isDataValid(data, dataLen))
 		{
 			return new SomeIpTpLayer(data, dataLen, prevLayer, packet);
 		}
@@ -366,6 +367,18 @@ namespace pcpp
 		setReturnCode(returnCode);
 		setOffset(offset);
 		setMoreSegmentsFlag(moreSegmentsFlag);
+	}
+
+	bool SomeIpTpLayer::isDataValid(const uint8_t* data, size_t dataLen)
+	{
+		if (!data || dataLen < sizeof(someiptphdr))
+			return false;
+
+		// the length field counts from the request ID onwards, so it has to cover the TP offset/flags field too
+		uint32_t lengthBE = 0;
+		memcpy(&lengthBE, data + sizeof(uint32_t), sizeof(uint32_t));
+
+		return be32toh(lengthBE) >= sizeof(someiptphdr) - 2 * sizeof(uint32_t);
 	}
 
 	uint32_t SomeIpTpLayer::getOffset() const
