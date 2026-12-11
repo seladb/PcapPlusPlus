@@ -1,8 +1,64 @@
 #include "../TestDefinition.h"
+#include "Layer.h"
+#include "Packet.h"
 #include "Serializers.h"
 #include <limits>
 #include <sstream>
+#include <stdexcept>
 #include <string>
+
+namespace
+{
+	// A minimal layer whose serializeLayer() throws, used to verify layer-level safe serialization.
+	class ThrowingLayer : public pcpp::Layer
+	{
+	public:
+		ThrowingLayer() : Layer(nullptr, 0, nullptr, nullptr, pcpp::HTTPRequest)
+		{}
+
+		uint8_t* getDataPtr(size_t = 0) const override
+		{
+			return nullptr;
+		}
+		void parseNextLayer() override
+		{}
+		size_t getHeaderLen() const override
+		{
+			return 0;
+		}
+		void computeCalculateFields() override
+		{}
+		std::string toString() const override
+		{
+			return "ThrowingLayer";
+		}
+		pcpp::OsiModelLayer getOsiModelLayer() const override
+		{
+			return pcpp::OsiModelApplicationLayer;
+		}
+		void serializeLayer(pcpp::ObjectScope& serializer) const override
+		{
+			serializer.writeField(pcpp::FieldDescriptor{ 10, "value" }, std::string("never written"));
+			throw std::runtime_error("layer getter failed");
+		}
+	};
+
+	// A layer whose serializeLayer() uses tryWriteField(), so strict mode records the field diagnostic before
+	// rethrowing.
+	class ThrowingFieldLayer : public ThrowingLayer
+	{
+	public:
+		std::string toString() const override
+		{
+			return "ThrowingFieldLayer";
+		}
+		void serializeLayer(pcpp::ObjectScope& serializer) const override
+		{
+			serializer.tryWriteField(pcpp::FieldDescriptor{ 10, "field" },
+			                         []() -> std::string { throw std::runtime_error("field getter failed"); });
+		}
+	};
+}  // namespace
 
 PTF_TEST_CASE(JsonSerializerTest)
 {
@@ -284,6 +340,77 @@ PTF_TEST_CASE(JsonSerializerTest)
 		PTF_ASSERT_EQUAL(oss.str(), R"({"zero":"0x0","byte":"0xff","big":"0xdeadbeef"})");
 	}
 
+	// Safe field writes skip throwing getters, record diagnostics, and continue with later fields.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "broken" },
+			                  []() -> std::string { throw std::runtime_error("bad getter"); });
+			obj.tryWriteField(pcpp::FieldDescriptor{ 3, "kept" }, [] { return std::string("value"); });
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"kept":"value"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "broken");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "bad getter");
+	}
+
+	// Strict safe writes rethrow getter exceptions after recording them.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(true);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			auto writeBrokenField = [&] {
+				obj.tryWriteField(pcpp::FieldDescriptor{ 2, "broken" },
+				                  []() -> std::string { throw std::runtime_error("strict failure"); });
+			};
+			PTF_ASSERT_RAISES(writeBrokenField(), std::runtime_error, "strict failure");
+		}
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "broken");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "strict failure");
+	}
+
+	// Safe writes also accept a pointer-to-member getter
+	{
+		struct Holder
+		{
+			std::string getValue() const
+			{
+				return "member value";
+			}
+		};
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			Holder holder;
+			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "value" }, &holder, &Holder::getValue);
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"member value"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 0);
+	}
+
+	// Safe hex writes skip throwing getters and record diagnostics
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.tryWriteHexField(pcpp::FieldDescriptor{ 2, "brokenHex" },
+			                     []() -> uint32_t { throw std::runtime_error("bad hex getter"); });
+			obj.tryWriteHexField(pcpp::FieldDescriptor{ 3, "keptHex" },
+			                     [] { return static_cast<uint32_t>(0xdeadbeef); });
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"keptHex":"0xdeadbeef"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "brokenHex");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "bad hex getter");
+	}
+
 	// Multiple root elements are not allowed
 	{
 		std::ostringstream oss;
@@ -410,6 +537,70 @@ PTF_TEST_CASE(JsonSerializerTest)
 			}
 		}
 		PTF_ASSERT_EQUAL(oss.str(), "[\n {},\n [],\n {\n  \"values\": 42\n },\n [\n  1,\n  2,\n  3\n ]\n]");
+	}
+
+	// Layer-level exceptions are recorded with the layer context and skipped by default
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		ThrowingLayer layer;
+		layer.serialize(serializer);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "HTTPRequest layer");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "layer getter failed");
+	}
+
+	// Strict mode rethrows layer-level exceptions after recording them
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(true);
+		ThrowingLayer layer;
+		PTF_ASSERT_RAISES(layer.serialize(serializer), std::runtime_error, "layer getter failed");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "HTTPRequest layer");
+	}
+
+	// A tryWriteField() exception is recorded once even when strict mode propagates it through a layer
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(true);
+		ThrowingFieldLayer layer;
+		PTF_ASSERT_RAISES(layer.serialize(serializer), std::runtime_error, "field getter failed");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "field");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "field getter failed");
+	}
+
+	// Packet-level exceptions are recorded with the packet context and skipped by default
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto root = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+		}
+		pcpp::Packet packet;
+		packet.serialize(serializer);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "packet");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message,
+		                 "Only one root value may be written per instance");
+	}
+
+	// Strict mode rethrows packet-level exceptions after recording them
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(true);
+		{
+			auto root = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+		}
+		pcpp::Packet packet;
+		PTF_ASSERT_RAISES(packet.serialize(serializer), std::logic_error,
+		                  "Only one root value may be written per instance");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "packet");
 	}
 }  // JsonSerializerTest
 

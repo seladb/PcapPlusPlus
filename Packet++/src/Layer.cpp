@@ -4,6 +4,7 @@
 #include "Logger.h"
 #include "Packet.h"
 #include <cstring>
+#include <exception>
 #include <stdexcept>
 
 namespace pcpp
@@ -72,7 +73,36 @@ namespace pcpp
 		layerObject.writeField(SerializedFields::ProtocolName, protocolTypeToString(m_Protocol));
 		layerObject.writeField(SerializedFields::ProtocolId, m_Protocol);
 		layerObject.writeField(SerializedFields::Length, getHeaderLen());
-		serializeLayer(layerObject);
+
+		const auto issueCountBefore = serializer.getSerializationIssueCount();
+
+		try
+		{
+			serializeLayer(layerObject);
+		}
+		catch (const std::exception& e)
+		{
+			if (serializer.getSerializationIssueCount() == issueCountBefore)
+			{
+				serializer.recordSerializationIssue(std::string(protocolTypeToString(m_Protocol)) + " layer", e.what());
+			}
+			if (serializer.isStrictSerialization())
+			{
+				throw;
+			}
+		}
+		catch (...)
+		{
+			if (serializer.getSerializationIssueCount() == issueCountBefore)
+			{
+				serializer.recordSerializationIssue(std::string(protocolTypeToString(m_Protocol)) + " layer",
+				                                    "unknown exception during layer serialization");
+			}
+			if (serializer.isStrictSerialization())
+			{
+				throw;
+			}
+		}
 	}
 
 	void Layer::allocData(size_t dataLen, bool zeroInit)

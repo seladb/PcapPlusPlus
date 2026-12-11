@@ -1,6 +1,7 @@
 #include "../TestDefinition.h"
 #include "../Utils/TestUtils.h"
 #include "Packet.h"
+#include "Serializers.h"
 #include "SystemUtils.h"
 #include "LdapLayer.h"
 #include "Serializers.h"
@@ -111,6 +112,19 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_TRUE(malformedLdapLayer->tryGet(&pcpp::LdapLayer::getControls, controls));
 		std::vector<pcpp::LdapControl> expectedControls = { { "1.3.6.1.4.1.42.2.27.8.5.1" } };
 		PTF_ASSERT_VECTORS_EQUAL(controls, expectedControls);
+
+		// The generic safe write helper skips the throwing LDAP getter and records it.
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "ldap" });
+			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "messageID" },
+			                  [&] { return malformedLdapLayer->getMessageID(); });
+			obj.tryWriteField(pcpp::FieldDescriptor{ 3, "kept" }, [] { return std::string("yes"); });
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"kept":"yes"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "messageID");
 	}
 
 	// Multiple LDAP messages in the same packet

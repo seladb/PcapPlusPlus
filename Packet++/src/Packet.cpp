@@ -14,6 +14,7 @@
 #include "PayloadLayer.h"
 #include "PacketTrailerLayer.h"
 #include "Logger.h"
+#include <exception>
 #include <numeric>
 #include <sstream>
 #include <memory>
@@ -968,24 +969,51 @@ namespace pcpp
 
 	void Packet::serialize(ISerializer& serializer) const
 	{
-		auto rawPacket = getRawPacket();
-		timespec ts = rawPacket->getPacketTimeStamp();
+		const auto issueCountBefore = serializer.getSerializationIssueCount();
 
-		auto packetObject = serializer.writeObject(PacketObject);
+		try
 		{
-			auto timestamp = packetObject.writeObject(SerializedFields::Timestamp);
-			timestamp.writeField(SerializedFields::TimestampObject::Sec, static_cast<uint64_t>(ts.tv_sec));
-			timestamp.writeField(SerializedFields::TimestampObject::NSec, static_cast<uint64_t>(ts.tv_nsec));
+			auto rawPacket = getRawPacket();
+			timespec ts = rawPacket->getPacketTimeStamp();
+
+			auto packetObject = serializer.writeObject(PacketObject);
+			{
+				auto timestamp = packetObject.writeObject(SerializedFields::Timestamp);
+				timestamp.writeField(SerializedFields::TimestampObject::Sec, static_cast<uint64_t>(ts.tv_sec));
+				timestamp.writeField(SerializedFields::TimestampObject::NSec, static_cast<uint64_t>(ts.tv_nsec));
+			}
+			packetObject.writeField(SerializedFields::FrameLength, rawPacket->getFrameLength());
+			auto linkLayer = rawPacket->getLinkLayerType();
+			packetObject.writeField(SerializedFields::LinkLayer, static_cast<uint16_t>(linkLayer));
+			packetObject.writeField(SerializedFields::LinkLayerName, linkLayerToString(linkLayer));
+
+			auto layersArray = packetObject.writeArray(SerializedFields::Layers);
+			for (Layer* curLayer = getFirstLayer(); curLayer != nullptr; curLayer = curLayer->getNextLayer())
+			{
+				curLayer->serialize(layersArray);
+			}
 		}
-		packetObject.writeField(SerializedFields::FrameLength, rawPacket->getFrameLength());
-		auto linkLayer = rawPacket->getLinkLayerType();
-		packetObject.writeField(SerializedFields::LinkLayer, static_cast<uint16_t>(linkLayer));
-		packetObject.writeField(SerializedFields::LinkLayerName, linkLayerToString(linkLayer));
-
-		auto layersArray = packetObject.writeArray(SerializedFields::Layers);
-		for (Layer* curLayer = getFirstLayer(); curLayer != nullptr; curLayer = curLayer->getNextLayer())
+		catch (const std::exception& e)
 		{
-			curLayer->serialize(layersArray);
+			if (serializer.getSerializationIssueCount() == issueCountBefore)
+			{
+				serializer.recordSerializationIssue("packet", e.what());
+			}
+			if (serializer.isStrictSerialization())
+			{
+				throw;
+			}
+		}
+		catch (...)
+		{
+			if (serializer.getSerializationIssueCount() == issueCountBefore)
+			{
+				serializer.recordSerializationIssue("packet", "unknown exception during packet serialization");
+			}
+			if (serializer.isStrictSerialization())
+			{
+				throw;
+			}
 		}
 	}
 

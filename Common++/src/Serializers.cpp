@@ -85,6 +85,26 @@ namespace pcpp
 		m_RootWritten = true;
 	}
 
+	const std::vector<SerializationIssue>& ISerializer::getSerializationIssues() const
+	{
+		return m_SerializationIssues;
+	}
+
+	size_t ISerializer::getSerializationIssueCount() const
+	{
+		return m_SerializationIssues.size();
+	}
+
+	void ISerializer::clearSerializationIssues()
+	{
+		m_SerializationIssues.clear();
+	}
+
+	void ISerializer::recordSerializationIssue(const std::string& context, const std::string& message)
+	{
+		m_SerializationIssues.push_back(SerializationIssue{ context, message });
+	}
+
 	ArrayScope ISerializer::writeArray(const FieldDescriptor& field)
 	{
 		enforceOneRoot();
