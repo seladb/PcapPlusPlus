@@ -74,12 +74,6 @@ namespace pcpp
 		layerObject.writeField(SerializedFields::ProtocolId, m_Protocol);
 		layerObject.writeField(SerializedFields::Length, getHeaderLen());
 
-		if (!serializer.isSafeSerialization())
-		{
-			serializeLayer(layerObject);
-			return;
-		}
-
 		const auto issueCountBefore = serializer.getSerializationIssueCount();
 
 		try
@@ -90,7 +84,7 @@ namespace pcpp
 		{
 			if (serializer.getSerializationIssueCount() == issueCountBefore)
 			{
-				serializer.recordSerializationIssue(LayerObject, e.what());
+				serializer.recordSerializationIssue(std::string(protocolTypeToString(m_Protocol)) + " layer", e.what());
 			}
 			if (serializer.isStrictSerialization())
 			{
@@ -101,7 +95,8 @@ namespace pcpp
 		{
 			if (serializer.getSerializationIssueCount() == issueCountBefore)
 			{
-				serializer.recordSerializationIssue(LayerObject, "unknown exception during layer serialization");
+				serializer.recordSerializationIssue(std::string(protocolTypeToString(m_Protocol)) + " layer",
+				                                    "unknown exception during layer serialization");
 			}
 			if (serializer.isStrictSerialization())
 			{

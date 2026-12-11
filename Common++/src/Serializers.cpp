@@ -100,9 +100,9 @@ namespace pcpp
 		m_SerializationIssues.clear();
 	}
 
-	void ISerializer::recordSerializationIssue(const FieldDescriptor& field, const std::string& message)
+	void ISerializer::recordSerializationIssue(const std::string& context, const std::string& message)
 	{
-		m_SerializationIssues.push_back(SerializationIssue{ field, message });
+		m_SerializationIssues.push_back(SerializationIssue{ context, message });
 	}
 
 	ArrayScope ISerializer::writeArray(const FieldDescriptor& field)

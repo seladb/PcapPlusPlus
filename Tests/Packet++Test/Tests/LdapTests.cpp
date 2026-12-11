@@ -105,7 +105,7 @@ PTF_TEST_CASE(LdapParsingTest)
 		}
 		PTF_ASSERT_EQUAL(oss.str(), R"({"kept":"yes"})");
 		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
-		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).field.name, "messageID");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "messageID");
 	}
 
 	// Multiple LDAP messages in the same packet
