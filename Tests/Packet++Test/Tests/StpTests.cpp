@@ -494,6 +494,16 @@ PTF_TEST_CASE(MultipleStpParsingTests)
 		layerWithoutConfig->serialize(serializer);
 		PTF_ASSERT_CONTAINS(output.str(), "\"configName\":\"" + std::string(32, 'A') + "\"");
 	}
+
+	// This layer is exactly sizeof(mstp_conf_bpdu) long, so it holds no MSTI configuration messages
+	// regardless of what version3Len says
+	PTF_ASSERT_EQUAL(layerWithoutConfig->getDataLen(), sizeof(pcpp::mstp_conf_bpdu));
+	layerWithoutConfig->setVersion3Len(0);
+	PTF_ASSERT_EQUAL(layerWithoutConfig->getNumberOfMSTIConfMessages(), 0);
+	PTF_ASSERT_NULL(layerWithoutConfig->getMstiConfMessages());
+	layerWithoutConfig->setVersion3Len(64 + 64 * 16);  // 64 MSTI messages that aren't in the packet
+	PTF_ASSERT_EQUAL(layerWithoutConfig->getNumberOfMSTIConfMessages(), 0);
+	PTF_ASSERT_NULL(layerWithoutConfig->getMstiConfMessages());
 }  // MultipleStpParsingTests
 
 PTF_TEST_CASE(MultipleStpCreationTests)
