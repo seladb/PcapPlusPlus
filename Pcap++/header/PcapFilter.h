@@ -712,6 +712,7 @@ namespace pcpp
 		/// least one filter must be provided.
 		/// @param[in] filters The filters to add. Each one is copied (lvalues) or moved (rvalues) into an instance
 		/// owned by this composite, so the originals do not need to outlive it.
+		/// @note Construction from a single composite filter is disallowed.
 		template <typename... TFilters, typename = internal::EnableIfConstructibleFilterList<TFilters...>>
 		CompositeFilter(TFilters&&... filters)
 		{
