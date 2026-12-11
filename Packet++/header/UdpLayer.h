@@ -78,6 +78,10 @@ namespace pcpp
 		/// SipRequestLayer, SipResponseLayer, RadiusLayer. Otherwise sets PayloadLayer
 		void parseNextLayer() override;
 
+		/// @brief Parses the next layer as parseNextLayer() does, but does not construct a layer that is beyond the
+		/// limit of the context.
+		void parseNextLayer(LayerParseContext& context) override;
+
 		/// @return Size of @ref udphdr
 		size_t getHeaderLen() const override
 		{
