@@ -393,7 +393,6 @@ void analyzeSSLFromLiveTraffic(pcpp::PcapLiveDevice* dev, bool printRatesPeriodi
 		EXIT_WITH_ERROR("Could not open the device");
 
 	// set SSL/TLS ports filter on the live device to capture only SSL/TLS packets
-	// TODO fix this deprecated approach
 	pcpp::OrFilter orFilter;
 
 	// Detect all ports considered as SSL/TLS traffic and add them to the filter.
