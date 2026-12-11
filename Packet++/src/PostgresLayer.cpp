@@ -66,6 +66,180 @@ namespace pcpp
 	const std::unordered_set<uint8_t> validErrorFieldTypes = { 'S', 'V', 'C', 'M', 'D', 'H', 'P', 'p', 'q',
 		                                                       'W', 's', 't', 'c', 'd', 'n', 'F', 'L', 'R' };
 
+	static constexpr const char* errorCodeToString(PostgresErrorResponseMessage::ErrorField error)
+	{
+		using ErrorField = PostgresErrorResponseMessage::ErrorField;
+		switch (error)
+		{
+		case ErrorField::Severity:
+			return "Severity";
+		case ErrorField::SeverityNonLocalized:
+			return "SeverityNonLocalized";
+		case ErrorField::SQLState:
+			return "SQLState";
+		case ErrorField::Message:
+			return "Message";
+		case ErrorField::Detail:
+			return "Detail";
+		case ErrorField::Hint:
+			return "Hint";
+		case ErrorField::Position:
+			return "Position";
+		case ErrorField::InternalPosition:
+			return "InternalPosition";
+		case ErrorField::InternalQuery:
+			return "InternalQuery";
+		case ErrorField::Where:
+			return "Where";
+		case ErrorField::Schema:
+			return "Schema";
+		case ErrorField::Table:
+			return "Table";
+		case ErrorField::Column:
+			return "Column";
+		case ErrorField::DataType:
+			return "DataType";
+		case ErrorField::Constraint:
+			return "Constraint";
+		case ErrorField::File:
+			return "File";
+		case ErrorField::Line:
+			return "Line";
+		case ErrorField::Routine:
+			return "Routine";
+		case ErrorField::Terminator:
+			return "Terminator";
+		default:
+			return "Unknown";
+		}
+	}
+
+	static bool isPrintableUtf8(const std::string& value)
+	{
+		size_t i = 0;
+		while (i < value.size())
+		{
+			const auto first = static_cast<uint8_t>(value[i]);
+			if (first < 0x20 || first == 0x7f)
+			{
+				return false;
+			}
+			if (first <= 0x7f)
+			{
+				++i;
+				continue;
+			}
+
+			size_t continuationCount = 0;
+			uint32_t codePoint = 0;
+			if ((first & 0xe0) == 0xc0)
+			{
+				continuationCount = 1;
+				codePoint = first & 0x1f;
+			}
+			else if ((first & 0xf0) == 0xe0)
+			{
+				continuationCount = 2;
+				codePoint = first & 0x0f;
+			}
+			else if ((first & 0xf8) == 0xf0)
+			{
+				continuationCount = 3;
+				codePoint = first & 0x07;
+			}
+			else
+			{
+				return false;
+			}
+
+			if (i + continuationCount >= value.size())
+			{
+				return false;
+			}
+
+			for (size_t j = 1; j <= continuationCount; ++j)
+			{
+				const auto next = static_cast<uint8_t>(value[i + j]);
+				if ((next & 0xc0) != 0x80)
+				{
+					return false;
+				}
+				codePoint = (codePoint << 6) | (next & 0x3f);
+			}
+
+			if ((continuationCount == 1 && codePoint < 0x80) || (continuationCount == 2 && codePoint < 0x800) ||
+			    (continuationCount == 3 && codePoint < 0x10000) || codePoint < 0xa0 || codePoint > 0x10ffff ||
+			    (codePoint >= 0xd800 && codePoint <= 0xdfff))
+			{
+				return false;
+			}
+
+			i += continuationCount + 1;
+		}
+		return true;
+	}
+
+	const FieldDescriptor PostgresLayer::SerializedFields::MessageFields::Type{ 0, "type" };
+	const FieldDescriptor PostgresLayer::SerializedFields::MessageFields::Length{ 1, "length" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::ParameterObject::Name{ 0, "name" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ParameterObject::Value{ 1, "value" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnInfoObject::Name{ 0, "name" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnInfoObject::TableOID{ 1, "tableOID" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnInfoObject::ColumnIndex{ 2, "columnIndex" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnInfoObject::TypeOID{ 3, "typeOID" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnInfoObject::TypeSize{ 4, "typeSize" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnInfoObject::TypeModifier{ 5, "typeModifier" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnInfoObject::Format{ 6, "format" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnDataObject::IsNull{ 0, "isNull" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnDataObject::Value{ 1, "value" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::StartupMessageObject::ProtocolMajorVersion{ 2,
+		                                                                                               "majorVersion" };
+	const FieldDescriptor PostgresLayer::SerializedFields::StartupMessageObject::ProtocolMinorVersion{ 3,
+		                                                                                               "minorVersion" };
+	const FieldDescriptor PostgresLayer::SerializedFields::StartupMessageObject::Parameters{ 4, "parameters" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::ParameterStatusObject::ParameterName{ 2, "parameterName" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ParameterStatusObject::ParameterValue{ 3, "parameterValue" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::QueryMessageObject::Query{ 2, "query" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::RowDescriptionObject::Columns{ 2, "columns" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::DataRowObject::Columns{ 2, "columns" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::ErrorResponseObject::Fields{ 2, "fields" };
+
+	const FieldDescriptor PostgresLayer::SerializedFields::MessageOrigin{ Layer::SerializedFields::MaxID + 1,
+		                                                                  "messageOrigin" };
+	const FieldDescriptor PostgresLayer::SerializedFields::Messages{ Layer::SerializedFields::MaxID + 2, "messages" };
+
+	// Keep the XML element name identical across all message variants.
+	const PostgresLayer::SerializedFields::MessageObject PostgresLayer::SerializedFields::Message{ 0, "message" };
+	const PostgresLayer::SerializedFields::StartupMessageObject PostgresLayer::SerializedFields::StartupMessage{
+		1, "message"
+	};
+	const PostgresLayer::SerializedFields::ParameterStatusObject PostgresLayer::SerializedFields::ParameterStatus{
+		2, "message"
+	};
+	const PostgresLayer::SerializedFields::QueryMessageObject PostgresLayer::SerializedFields::QueryMessage{
+		3, "message"
+	};
+	const PostgresLayer::SerializedFields::RowDescriptionObject PostgresLayer::SerializedFields::RowDescription{
+		4, "message"
+	};
+	const PostgresLayer::SerializedFields::DataRowObject PostgresLayer::SerializedFields::DataRow{ 5, "message" };
+	const PostgresLayer::SerializedFields::ErrorResponseObject PostgresLayer::SerializedFields::ErrorResponse{
+		6, "message"
+	};
+
+	const PostgresLayer::SerializedFields::ParameterObject PostgresLayer::SerializedFields::Parameter{ 0, "parameter" };
+	const PostgresLayer::SerializedFields::ColumnInfoObject PostgresLayer::SerializedFields::ColumnInfo{ 0, "column" };
+	const PostgresLayer::SerializedFields::ColumnDataObject PostgresLayer::SerializedFields::ColumnData{ 0, "column" };
+
 	constexpr uint32_t PostgresFrontendTag_SSLRequest = 80877103;
 	constexpr uint32_t PostgresFrontendTag_GSSENCRequest = 80877104;
 	constexpr uint32_t PostgresFrontendTag_CancelRequest = 80877102;
@@ -831,7 +1005,7 @@ namespace pcpp
 			{
 				if (offset < m_DataLen)
 				{
-					rowData.emplace_back(nullptr, 0);
+					rowData.emplace_back(nullptr, 0, true);
 				}
 				break;
 			}
@@ -839,9 +1013,15 @@ namespace pcpp
 			const auto colLength = be32toh(*reinterpret_cast<const uint32_t*>(m_Data + offset));
 			offset += 4;
 
-			if (colLength == 0 || colLength == 0xffffffff)
+			if (colLength == 0xffffffff)  // NULL value
 			{
-				rowData.emplace_back(nullptr, 0);
+				rowData.emplace_back(nullptr, 0, true);
+				continue;
+			}
+
+			if (colLength == 0)  // zero-length value
+			{
+				rowData.emplace_back(nullptr, 0, false);
 				continue;
 			}
 
@@ -850,7 +1030,7 @@ namespace pcpp
 				break;
 			}
 
-			rowData.emplace_back(m_Data + offset, colLength);
+			rowData.emplace_back(m_Data + offset, colLength, false);
 			offset += colLength;
 		}
 
@@ -1075,5 +1255,139 @@ namespace pcpp
 		return std::string("PostgreSQL ") +
 		       (m_MessageOrigin == PostgresMessageOrigin::Frontend ? "Frontend" : "Backend") + " Layer, " +
 		       std::to_string(messages.size()) + " message(s)";
+	}
+
+	void PostgresLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		using MessageFields = SerializedFields::MessageFields;
+		using ParamFields = SerializedFields::ParameterObject;
+		using ColumnInfoFields = SerializedFields::ColumnInfoObject;
+		using ColumnDataFields = SerializedFields::ColumnDataObject;
+		using StartupFields = SerializedFields::StartupMessageObject;
+		using ParamStatusFields = SerializedFields::ParameterStatusObject;
+		using QueryFields = SerializedFields::QueryMessageObject;
+		using RowDescFields = SerializedFields::RowDescriptionObject;
+		using DataRowFields = SerializedFields::DataRowObject;
+		using ErrorFields = SerializedFields::ErrorResponseObject;
+
+		serializer.writeField(SerializedFields::MessageOrigin,
+		                      m_MessageOrigin == PostgresMessageOrigin::Frontend ? "Frontend" : "Backend");
+
+		const auto writeCommonFields = [](ObjectScope& object, const PostgresMessage& message) {
+			object.writeField(MessageFields::Type, message.getMessageType().toString());
+			object.writeField(MessageFields::Length, message.getMessageLength());
+		};
+		const auto writeParameters = [](ArrayScope& array, const PostgresStartupMessage::ParameterMap& params) {
+			std::vector<std::pair<std::string, std::string>> sorted(params.begin(), params.end());
+			std::sort(sorted.begin(), sorted.end());
+			for (const auto& param : sorted)
+			{
+				auto paramObject = array.writeObject(SerializedFields::Parameter);
+				paramObject.writeField(ParamFields::Name, param.first);
+				paramObject.writeField(ParamFields::Value, param.second);
+			}
+		};
+
+		auto messagesArray = serializer.writeArray(SerializedFields::Messages);
+		for (const auto& message : getPostgresMessages())
+		{
+			if (message == nullptr)
+			{
+				continue;
+			}
+
+			if (const auto* startup = dynamic_cast<const PostgresStartupMessage*>(message))
+			{
+				auto object = messagesArray.writeObject(SerializedFields::StartupMessage);
+				writeCommonFields(object, *startup);
+				object.writeField(StartupFields::ProtocolMajorVersion, startup->getProtocolMajorVersion());
+				object.writeField(StartupFields::ProtocolMinorVersion, startup->getProtocolMinorVersion());
+				auto paramsArray = object.writeArray(StartupFields::Parameters);
+				writeParameters(paramsArray, startup->getParameters());
+			}
+			else if (const auto* paramStatus = dynamic_cast<const PostgresParameterStatus*>(message))
+			{
+				auto object = messagesArray.writeObject(SerializedFields::ParameterStatus);
+				writeCommonFields(object, *paramStatus);
+				object.writeField(ParamStatusFields::ParameterName, paramStatus->getParameterName());
+				object.writeField(ParamStatusFields::ParameterValue, paramStatus->getParameterValue());
+			}
+			else if (const auto* query = dynamic_cast<const PostgresQueryMessage*>(message))
+			{
+				auto object = messagesArray.writeObject(SerializedFields::QueryMessage);
+				writeCommonFields(object, *query);
+				object.writeField(QueryFields::Query, query->getQuery());
+			}
+			else if (const auto* rowDesc = dynamic_cast<const PostgresRowDescriptionMessage*>(message))
+			{
+				auto object = messagesArray.writeObject(SerializedFields::RowDescription);
+				writeCommonFields(object, *rowDesc);
+				auto columnsArray = object.writeArray(RowDescFields::Columns);
+				for (const auto& column : rowDesc->getColumnInfos())
+				{
+					auto columnObject = columnsArray.writeObject(SerializedFields::ColumnInfo);
+					columnObject.writeField(ColumnInfoFields::Name, column.name);
+					columnObject.writeField(ColumnInfoFields::TableOID, column.tableOID);
+					columnObject.writeField(ColumnInfoFields::ColumnIndex, column.columnIndex);
+					columnObject.writeField(ColumnInfoFields::TypeOID, column.typeOID);
+					columnObject.writeField(ColumnInfoFields::TypeSize, column.typeSize);
+					columnObject.writeField(ColumnInfoFields::TypeModifier, column.typeModifier);
+					const char* format = "Unknown";
+					switch (column.format)
+					{
+					case PostgresRowDescriptionMessage::PostgresColumnFormat::Text:
+						format = "Text";
+						break;
+					case PostgresRowDescriptionMessage::PostgresColumnFormat::Binary:
+						format = "Binary";
+						break;
+					default:
+						break;
+					}
+					columnObject.writeField(ColumnInfoFields::Format, format);
+				}
+			}
+			else if (const auto* dataRow = dynamic_cast<const PostgresDataRowMessage*>(message))
+			{
+				auto object = messagesArray.writeObject(SerializedFields::DataRow);
+				writeCommonFields(object, *dataRow);
+				auto columnsArray = object.writeArray(DataRowFields::Columns);
+				for (const auto& column : dataRow->getDataRow())
+				{
+					auto columnObject = columnsArray.writeObject(SerializedFields::ColumnData);
+					columnObject.writeField(ColumnDataFields::IsNull, column.isNull());
+					const auto text = column.toString();
+					const auto value = isPrintableUtf8(text) ? text : column.toHexString();
+					columnObject.writeField(ColumnDataFields::Value, value);
+				}
+			}
+			else if (const auto* error = dynamic_cast<const PostgresErrorResponseMessage*>(message))
+			{
+				auto object = messagesArray.writeObject(SerializedFields::ErrorResponse);
+				writeCommonFields(object, *error);
+				auto fieldsArray = object.writeArray(ErrorFields::Fields);
+				const auto& fields = error->getFields();
+				std::vector<std::pair<uint8_t, std::string>> sorted;
+				sorted.reserve(fields.size());
+				for (const auto& field : fields)
+				{
+					sorted.emplace_back(static_cast<uint8_t>(field.first), field.second);
+				}
+				std::sort(sorted.begin(), sorted.end());
+				for (const auto& field : sorted)
+				{
+					auto fieldObject = fieldsArray.writeObject(SerializedFields::Parameter);
+					fieldObject.writeField(
+					    ParamFields::Name,
+					    errorCodeToString(static_cast<PostgresErrorResponseMessage::ErrorField>(field.first)));
+					fieldObject.writeField(ParamFields::Value, field.second);
+				}
+			}
+			else
+			{
+				auto object = messagesArray.writeObject(SerializedFields::Message);
+				writeCommonFields(object, *message);
+			}
+		}
 	}
 }  // namespace pcpp
