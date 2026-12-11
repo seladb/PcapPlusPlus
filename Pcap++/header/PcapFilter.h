@@ -8,6 +8,8 @@
 #include "ArpLayer.h"
 #include "RawPacket.h"
 #include "DeprecationUtils.h"
+#include <utility>
+#include <type_traits>
 
 // Forward Declaration - used in GeneralFilter
 struct bpf_program;
@@ -625,6 +627,63 @@ namespace pcpp
 		}
 	};
 
+	class NotFilter;
+	class CompositeFilter;
+
+	namespace internal
+	{
+		/// True if T, after removing references and cv-qualifiers, is derived from GeneralFilter
+		template <typename T> using IsFilter = std::is_base_of<GeneralFilter, std::decay_t<T>>;
+
+		/// Helper for AllTrue
+		template <bool...> struct BoolPack
+		{
+		};
+
+		/// True if all the given booleans are true (C++14 replacement for a C++17 fold expression)
+		template <bool... Bs> using AllTrue = std::is_same<BoolPack<true, Bs...>, BoolPack<Bs..., true>>;
+
+		/// True only for exactly one argument whose type is a CompositeFilter. Such a call must resolve to the
+		/// copy/move constructor rather than to the variadic constructor.
+		template <typename... Ts> struct IsSingleComposite : std::false_type
+		{
+		};
+		template <typename T> struct IsSingleComposite<T> : std::is_base_of<CompositeFilter, std::decay_t<T>>
+		{
+		};
+
+		/// True if T is a filter type that is not a NotFilter. Used to stop NotFilter's by-value constructor from
+		/// hijacking its copy/move constructor.
+		template <typename T>
+		using IsNonNotFilter =
+		    std::integral_constant<bool, IsFilter<T>::value && !std::is_base_of<NotFilter, std::decay_t<T>>::value>;
+
+		/// Enables a function template only if TFilter is a filter type other than NotFilter
+		template <typename TFilter> using EnableIfNonNotFilter = std::enable_if_t<IsNonNotFilter<TFilter>::value>;
+
+		/// True if TFilters is a non-empty list of filter types
+		template <typename... TFilters>
+		using IsFilterList =
+		    std::integral_constant<bool, (sizeof...(TFilters) > 0) && AllTrue<IsFilter<TFilters>::value...>::value>;
+
+		/// True if TFilters is a non-empty list of filter types, excluding a single CompositeFilter (the copy/move
+		/// case). Excluding a single CompositeFilter is necessary to avoid copy constructor hijacking.
+		template <typename... TFilters>
+		using IsConstructibleFilterList =
+		    std::integral_constant<bool, IsFilterList<TFilters...>::value && !IsSingleComposite<TFilters...>::value>;
+
+		/// Enables a function template only if TFilter is a filter type
+		template <typename TFilter> using EnableIfFilter = std::enable_if_t<IsFilter<TFilter>::value>;
+
+		/// Enables a function template only if TFilters is a list of filter types (see IsFilterList)
+		template <typename... TFilters> using EnableIfFilterList = std::enable_if_t<IsFilterList<TFilters...>::value>;
+
+		/// Enables a function template only if TFilters is a list of filter types that CompositeFilter can be
+		/// constructed from (see IsConstructibleFilterList)
+		template <typename... TFilters>
+		using EnableIfConstructibleFilterList = std::enable_if_t<IsConstructibleFilterList<TFilters...>::value>;
+	}  // namespace internal
+
 	/// @class CompositeFilter
 	/// The base class for all filter classes composed of several other filters. This class is virtual and abstract,
 	/// hence cannot be instantiated.
@@ -633,31 +692,123 @@ namespace pcpp
 	class CompositeFilter : public GeneralFilter
 	{
 	protected:
-		std::vector<GeneralFilter*> m_FilterList;
+		std::vector<std::shared_ptr<const GeneralFilter>> m_FilterList;
 
 	public:
 		/// An empty constructor for this class. Use addFilter() to add filters to the composite filter.
 		CompositeFilter() = default;
 
-		/// A constructor that gets a list of pointers to filters and creates one filter from all filters
-		/// @param[in] filters The list of pointers to filters
+		/// Constructs a composite filter from a list of pointers to filters without taking ownership of them
+		/// @param[in] filters The filters to set. The composite keeps a reference to each entry in @p filters itself
+		/// rather than a copy, so the caller must keep those objects alive for as long as the composite may use them.
+		/// @deprecated Use the CompositeFilter(TFilters&&... filters) overload. This one does not take
+		/// ownership.
+		PCPP_DEPRECATED("Use the CompositeFilter(TFilters&&... filters) overload. This one does not take ownership.")
 		explicit CompositeFilter(const std::vector<GeneralFilter*>& filters);
 
-		/// Add filter to the composite filter
+		/// Constructs a composite filter from one or more filter objects.
+		/// @tparam TFilters The types of the filters to add. Each type, after removing references and cv-qualifiers,
+		/// must be derived from GeneralFilter. The concrete type must be copy/move constructible and non-abstract. At
+		/// least one filter must be provided.
+		/// @param[in] filters The filters to add. Each one is copied (lvalues) or moved (rvalues) into an instance
+		/// owned by this composite, so the originals do not need to outlive it.
+		/// @note Construction from a single composite filter is disallowed.
+		template <typename... TFilters, typename = internal::EnableIfConstructibleFilterList<TFilters...>>
+		CompositeFilter(TFilters&&... filters)
+		{
+			m_FilterList.reserve(sizeof...(TFilters));
+			using expander = int[];
+			(void)expander{ 0, (m_FilterList.push_back(std::make_shared<typename std::decay<TFilters>::type>(
+				                    std::forward<TFilters>(filters))),
+				                0)... };
+		}
+
+		/// Add filter to the composite filter without taking ownership
+		/// The composite keeps a reference to @p filter itself rather than a copy, so the caller must keep the object
+		/// alive for as long as the composite may use it. To remove it later, pass the same pointer to removeFilter().
 		/// @param[in] filter The filter to add
+		/// @deprecated Use the addFilter(TFilter&& filter) overload. This one does not take ownership.
+		PCPP_DEPRECATED("Use the addFilter(TFilter&& filter) overload. This one does not take ownership.")
 		void addFilter(GeneralFilter* filter)
 		{
-			m_FilterList.push_back(filter);
+			// Non-owning: shared_ptr aliasing constructor preserves the old semantics
+			m_FilterList.push_back(std::shared_ptr<GeneralFilter>(std::shared_ptr<void>(), filter));
 			invalidateCache();
 		}
 
+		/// Add filter to the composite filter
+		/// @tparam TFilter The type of the filter to add. This type, after removing references and cv-qualifiers, must
+		/// be derived from GeneralFilter. The concrete type must be copy/move constructible and non-abstract.
+		/// @param[in] filter The filter to add. It is copied (lvalue) or moved (rvalue) into an instance owned by
+		/// the composite, so the original do not need to outlive it.
+		/// @return A pointer to the filter instance stored inside this composite. It remains valid until that filter is
+		/// removed (via removeFilter(), setFilters(), or similar) or the composite is destroyed. Do not delete it.
+		/// @note The returned pointer identifies the stored copy, not the object you passed in. To remove this filter
+		/// later, pass the returned pointer to removeFilter(). Passing the address of the original object (for example
+		/// `removeFilter(&myFilter)`) will not match anything, because the composite holds a different object.
+		template <typename TFilter, typename = internal::EnableIfFilter<TFilter>>
+		const GeneralFilter* addFilter(TFilter&& filter)
+		{
+			m_FilterList.push_back(std::make_shared<std::decay_t<TFilter>>(std::forward<TFilter>(filter)));
+			invalidateCache();
+			return m_FilterList.back().get();
+		}
+
 		/// Removes the first matching filter from the composite filter
+		/// Filters are matched by identity (address), not by value. The pointer must be one of:
+		///  - a pointer returned by addFilter(TFilter&&), which identifies a filter stored by this composite, or
+		///  - the same raw pointer that was previously passed to addFilter(GeneralFilter*), which is stored non-owning.
+		///
+		/// Passing the address of an object that was added by value will not match, because the composite stores a copy
+		/// at a different address. Only direct children are searched; nested composites are not searched recursively.
+		///
+		/// @warning Removing a filter that the composite owns destroys it, so any pointer to it obtained earlier from
+		/// addFilter() becomes dangling.
 		/// @param[in] filter The filter to remove
+		/// @deprecated Use the removeFilter(const GeneralFilter*) overload
+		PCPP_DEPRECATED("Use the removeFilter(const GeneralFilter*) overload")
 		void removeFilter(GeneralFilter* filter);
 
-		/// Remove the current filters and set new ones
-		/// @param[in] filters The new filters to set. The previous ones will be removed
+		/// Removes the first matching filter from the composite filter
+		/// Filters are matched by identity (address), not by value. The pointer must be one of:
+		///  - a pointer returned by addFilter(TFilter&&), which identifies a filter stored by this composite, or
+		///  - the same raw pointer that was previously passed to addFilter(GeneralFilter*), which is stored non-owning.
+		///
+		/// Passing the address of an object that was added by value will not match, because the composite stores a copy
+		/// at a different address. Only direct children are searched; nested composites are not searched recursively.
+		///
+		/// @warning Removing a filter that the composite owns destroys it, so any pointer to it obtained earlier from
+		/// addFilter() becomes dangling.
+		/// @param[in] filter The filter to remove
+		/// @return True if a filter was found and removed, false otherwise.
+		bool removeFilter(const GeneralFilter* filter);
+
+		/// Remove the current filters and set new ones without taking ownership
+		/// @param[in] filters The new filters to set. The previous ones will be removed. The composite keeps a
+		/// reference to each entry in @p filters itself rather than a copy, so the caller must keep those objects alive
+		/// for as long as the composite may use them.
+		/// @deprecated Use the setFilters(TFilters&&... filters) overload. This one does not take
+		/// ownership.
+		PCPP_DEPRECATED("Use the setFilters(TFilters&&... filters) overload. This one does not take ownership.")
 		void setFilters(const std::vector<GeneralFilter*>& filters);
+
+		/// Remove the current filters and set new ones
+		/// @tparam TFilters The types of the filters to add. Each type, after removing references and cv-qualifiers,
+		/// must be derived from GeneralFilter. The concrete type must be copy/move constructible and non-abstract. At
+		/// least one filter must be provided.
+		/// @param[in] filters The new filters to set. The previous ones will be removed. Each one is copied (lvalues)
+		/// or moved (rvalues) into an instance owned by this composite, so the originals do not need to outlive it.
+		template <typename... TFilters, typename = internal::EnableIfFilterList<TFilters...>>
+		void setFilters(TFilters&&... filters)
+		{
+			m_FilterList.clear();
+			m_FilterList.reserve(sizeof...(TFilters));
+			using expander = int[];
+			(void)expander{ 0, (m_FilterList.push_back(std::make_shared<typename std::decay<TFilters>::type>(
+				                    std::forward<TFilters>(filters))),
+				                0)... };
+			invalidateCache();
+		}
 
 		/// Remove all filters from the composite filter.
 		void clearAllFilters()
@@ -701,6 +852,7 @@ namespace pcpp
 	template <CompositeLogicFilterOp op> class CompositeLogicFilter : public CompositeFilter
 	{
 	public:
+		/// Inherits all CompositeFilter constructors.
 		using CompositeFilter::CompositeFilter;
 
 		void parseToString(std::string& result) const override
@@ -744,23 +896,58 @@ namespace pcpp
 	class NotFilter : public GeneralFilter
 	{
 	private:
-		GeneralFilter* m_FilterToInverse;
+		std::shared_ptr<const GeneralFilter> m_FilterToInverse;
 
 	public:
-		/// A constructor that gets a pointer to a filter and create the inverse version of it
-		/// @param[in] filterToInverse A pointer to filter which the created filter be the inverse of
+		/// A constructor that gets a pointer to a filter and create the inverse version of it without taking ownership
+		/// of it.
+		/// @param[in] filterToInverse A pointer to filter which the created filter be the inverse of. The NotFilter
+		/// keeps a reference to @p filterToInverse itself rather than a copy, so the caller must keep the object alive
+		/// for as long as the NotFilter may use it.
+		/// @deprecated Use the NotFilter(TFilter&& filterToInverse) overload. This one does not take ownership.
+		PCPP_DEPRECATED("Use the NotFilter(TFilter&& filterToInverse) overload. This one does not take ownership.")
 		explicit NotFilter(GeneralFilter* filterToInverse)
-		{
-			m_FilterToInverse = filterToInverse;
-		}
+		    // Non-owning: shared_ptr aliasing constructor preserves the old semantics
+		    : m_FilterToInverse(std::shared_ptr<void>(), filterToInverse)
+		{}
+
+		/// Constructs an inverting filter from a filter object.
+		/// @tparam TFilter The type of the filter to invert. This type, after removing references and cv-qualifiers,
+		/// must be derived from GeneralFilter and not a NotFilter. The concrete type must be copy/move constructible
+		/// and non-abstract.
+		/// @param[in] filterToInverse The filter to invert. It is copied (lvalue) or moved (rvalue) into an instance
+		/// owned by the constructed NotFilter, so the original do not need to outlive it.
+		/// @note Passing a NotFilter to this constructor does not create a double negation. A NotFilter argument
+		/// selects the copy/move constructor instead, so the result is a copy of the argument. To invert a NotFilter,
+		/// wrap it in another filter (for example a single-element AndFilter) or use the pointer overload.
+		template <typename TFilter, typename = internal::EnableIfNonNotFilter<TFilter>>
+		explicit NotFilter(TFilter&& filterToInverse)
+		    : m_FilterToInverse(std::make_shared<std::decay_t<TFilter>>(std::forward<TFilter>(filterToInverse)))
+		{}
 
 		void parseToString(std::string& result) const override;
 
-		/// Set a filter to create an inverse filter from
-		/// @param[in] filterToInverse A pointer to filter which the created filter be the inverse of
+		/// Set a filter to create an inverse filter from without taking ownership of it
+		/// @param[in] filterToInverse A pointer to filter which the created filter be the inverse of. The NotFilter
+		/// keeps a reference to @p filterToInverse itself rather than a copy, so the caller must keep the object alive
+		/// for as long as the NotFilter may use it.
+		/// @deprecated Use the setFilter(TFilter&& filterToInverse) overload. This one does not take ownership.
+		PCPP_DEPRECATED("Use the setFilter(TFilter&& filterToInverse) overload. This one does not take ownership.")
 		void setFilter(GeneralFilter* filterToInverse)
 		{
-			m_FilterToInverse = filterToInverse;
+			m_FilterToInverse = std::shared_ptr<GeneralFilter>(std::shared_ptr<void>(), filterToInverse);
+			invalidateCache();
+		}
+
+		/// Set a filter to create an inverse filter from
+		/// @tparam TFilter The type of the filter to invert. This type, after removing references and cv-qualifiers,
+		/// must be derived from GeneralFilter. The concrete type must be copy/move constructible and non-abstract.
+		/// @param[in] filterToInverse The filter to invert. It is copied (lvalue) or moved (rvalue) into an instance
+		/// owned by the NotFilter, so the original do not need to outlive it.
+		template <typename TFilter, typename = internal::EnableIfFilter<TFilter>>
+		void setFilter(TFilter&& filterToInverse)
+		{
+			m_FilterToInverse = std::make_shared<std::decay_t<TFilter>>(std::forward<TFilter>(filterToInverse));
 			invalidateCache();
 		}
 	};

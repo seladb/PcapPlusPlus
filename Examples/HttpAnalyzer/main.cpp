@@ -448,7 +448,7 @@ void analyzeHttpFromLiveTraffic(pcpp::PcapLiveDevice* dev, bool printRatesPeriod
 	std::unique_ptr<pcpp::PcapFileWriterDevice> pcapWriter;
 	if (savePacketsToFileName != "")
 	{
-		pcapWriter.reset(new pcpp::PcapFileWriterDevice(savePacketsToFileName));
+		pcapWriter = std::make_unique<pcpp::PcapFileWriterDevice>(savePacketsToFileName);
 		if (!pcapWriter->open())
 		{
 			EXIT_WITH_ERROR("Could not open pcap file for writing");
