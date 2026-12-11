@@ -247,6 +247,7 @@ PTF_TEST_CASE(BgpLayerCreationTest);
 PTF_TEST_CASE(BgpLayerEditTest);
 PTF_TEST_CASE(BgpOpenMalformedOptionalParamsTest);
 PTF_TEST_CASE(BgpMessageTooShortTest);
+PTF_TEST_CASE(BgpUpdateTruncatedRecordsTest);
 
 // Implemented in SSHTests.cpp
 PTF_TEST_CASE(SSHParsingTest);
