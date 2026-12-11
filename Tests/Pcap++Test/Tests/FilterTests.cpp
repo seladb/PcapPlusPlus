@@ -136,7 +136,7 @@ PTF_TEST_CASE(TestPcapFilters_CompositeFilter)
 		{
 			pcpp::AndFilter original(pcpp::PortFilter(53, pcpp::DST), pcpp::IPFilter("10.0.0.1", pcpp::SRC));
 			expected = str(original);
-			copy.reset(new pcpp::AndFilter(original));  // shares the owned children
+			copy = std::make_unique<pcpp::AndFilter>(original);  // shares the owned children
 		}  // original destroyed; the copy keeps the children alive
 
 		PTF_ASSERT_EQUAL(str(*copy), expected);
@@ -276,7 +276,7 @@ PTF_TEST_CASE(TestPcapFilters_NotFilter)
 		pcpp::NotFilter doubleNegation(wrapper);
 		std::string doubleString = str(doubleNegation);
 		PTF_ASSERT_NOT_EQUAL(doubleString, notString);
-		PTF_ASSERT_TRUE(doubleString.find(notString) != std::string::npos);
+		PTF_ASSERT_CONTAINS(doubleString, notString);
 	}
 
 	// Construction from composites
@@ -286,7 +286,7 @@ PTF_TEST_CASE(TestPcapFilters_NotFilter)
 		pcpp::AndFilter andFilter(portFilter, ipFilter);  // non-const composite lvalue
 
 		pcpp::NotFilter notAnd(andFilter);
-		PTF_ASSERT_TRUE(str(notAnd).find(str(andFilter)) != std::string::npos);
+		PTF_ASSERT_CONTAINS(str(notAnd), str(andFilter));
 
 		pcpp::NotFilter notAndCopy(notAnd);
 		PTF_ASSERT_EQUAL(str(notAndCopy), str(notAnd));
@@ -314,7 +314,7 @@ PTF_TEST_CASE(TestPcapFilters_NotFilter)
 		{
 			pcpp::NotFilter original(pcpp::IPFilter("10.0.0.1", pcpp::SRC));
 			expected = str(original);
-			copy.reset(new pcpp::NotFilter(original));  // shares the owned inner filter
+			copy = std::make_unique<pcpp::NotFilter>(original);  // shares the owned inner filter
 		}
 
 		PTF_ASSERT_EQUAL(str(*copy), expected);
@@ -533,112 +533,6 @@ PTF_TEST_CASE(TestPcapFiltersLive)
 		}
 		capturedPackets.clear();
 	}
-
-	DISABLE_WARNING_PUSH
-	DISABLE_WARNING_DEPRECATED
-	{  // Deprecated overloads of AndFilter and OrFilter
-		//----------------
-		// IP & Port filter
-		//----------------
-		PTF_PRINT_VERBOSE("Testing IP and Port Filter");
-		std::vector<pcpp::GeneralFilter*> andFilterFilters;
-		ipFilter.setDirection(pcpp::DST);
-		andFilterFilters.push_back(&ipFilter);
-		andFilterFilters.push_back(&portFilter);
-		pcpp::AndFilter andFilter(andFilterFilters);
-		andFilter.parseToString(filterAsString);
-		PTF_ASSERT_TRUE(liveDev->setFilter(andFilter));
-		PTF_ASSERT_TRUE(liveDev->startCapture(capturedPackets));
-		PTF_ASSERT_TRUE(sendURLRequest("www.google.com"));
-		// let the capture work for couple of seconds
-		totalSleepTime = incSleep(capturedPackets, 2, 20);
-		PTF_PRINT_VERBOSE("Total sleep time: " << totalSleepTime);
-		liveDev->stopCapture();
-		PTF_ASSERT_GREATER_OR_EQUAL_THAN(capturedPackets.size(), 2);
-		for (pcpp::RawPacketVector::VectorIterator iter = capturedPackets.begin(); iter != capturedPackets.end();
-		     iter++)
-		{
-			pcpp::Packet packet(*iter);
-			PTF_ASSERT_TRUE(packet.isPacketOfType(pcpp::TCP));
-			PTF_ASSERT_TRUE(packet.isPacketOfType(pcpp::IPv4));
-			pcpp::TcpLayer* tcpLayer = packet.getLayerOfType<pcpp::TcpLayer>();
-			pcpp::IPv4Layer* ip4Layer = packet.getLayerOfType<pcpp::IPv4Layer>();
-			PTF_ASSERT_EQUAL(tcpLayer->getSrcPort(), 80);
-			PTF_ASSERT_EQUAL(ip4Layer->getDstIPAddress(), ipToSearch);
-		}
-		capturedPackets.clear();
-
-		//-----------------
-		// IP || Port filter
-		//-----------------
-		PTF_PRINT_VERBOSE("Testing IP or Port Filter");
-		std::vector<pcpp::GeneralFilter*> orFilterFilters;
-		ipFilter.setDirection(pcpp::SRC);
-		orFilterFilters.push_back(&ipFilter);
-		orFilterFilters.push_back(&portFilter);
-		pcpp::OrFilter orFilter(orFilterFilters);
-		orFilter.parseToString(filterAsString);
-		PTF_ASSERT_TRUE(liveDev->setFilter(orFilter));
-		PTF_ASSERT_TRUE(liveDev->startCapture(capturedPackets));
-		PTF_ASSERT_TRUE(sendURLRequest("www.youtube.com"));
-		// let the capture work for couple of seconds
-		totalSleepTime = incSleep(capturedPackets, 2, 7);
-		PTF_PRINT_VERBOSE("Total sleep time: " << totalSleepTime);
-		liveDev->stopCapture();
-		PTF_ASSERT_GREATER_OR_EQUAL_THAN(capturedPackets.size(), 2);
-		for (pcpp::RawPacketVector::VectorIterator iter = capturedPackets.begin(); iter != capturedPackets.end();
-		     iter++)
-		{
-			pcpp::Packet packet(*iter);
-			if (packet.isPacketOfType(pcpp::TCP))
-			{
-				pcpp::TcpLayer* tcpLayer = packet.getLayerOfType<pcpp::TcpLayer>();
-				bool srcPortMatch = tcpLayer->getSrcPort() == 80;
-				bool srcIpMatch = false;
-				pcpp::IPv4Layer* ip4Layer = packet.getLayerOfType<pcpp::IPv4Layer>();
-				if (ip4Layer != nullptr)
-				{
-					srcIpMatch = ip4Layer->getSrcIPAddress() == ipToSearch;
-				}
-				PTF_ASSERT_TRUE(srcIpMatch || srcPortMatch);
-			}
-			else if (packet.isPacketOfType(pcpp::IPv4))
-			{
-				pcpp::IPv4Layer* ip4Layer = packet.getLayerOfType<pcpp::IPv4Layer>();
-				PTF_ASSERT_EQUAL(ip4Layer->getSrcIPAddress(), ipToSearch);
-			}
-			// else packet isn't of type IP or TCP
-		}
-		capturedPackets.clear();
-
-		//----------
-		// Not filter
-		//----------
-		PTF_PRINT_VERBOSE("Testing Not IP Filter");
-		ipFilter.setDirection(pcpp::SRC);
-		pcpp::NotFilter notFilter(&ipFilter);
-		notFilter.parseToString(filterAsString);
-		PTF_ASSERT_TRUE(liveDev->setFilter(notFilter));
-		PTF_ASSERT_TRUE(liveDev->startCapture(capturedPackets));
-		PTF_ASSERT_TRUE(sendURLRequest("www.ebay.com"));
-		// let the capture work for couple of seconds
-		totalSleepTime = incSleep(capturedPackets, 2, 7);
-		PTF_PRINT_VERBOSE("Total sleep time: " << totalSleepTime);
-		liveDev->stopCapture();
-		PTF_ASSERT_GREATER_OR_EQUAL_THAN(capturedPackets.size(), 2);
-		for (pcpp::RawPacketVector::VectorIterator iter = capturedPackets.begin(); iter != capturedPackets.end();
-		     iter++)
-		{
-			pcpp::Packet packet(*iter);
-			if (packet.isPacketOfType(pcpp::IPv4))
-			{
-				pcpp::IPv4Layer* ipv4Layer = packet.getLayerOfType<pcpp::IPv4Layer>();
-				PTF_ASSERT_NOT_EQUAL(ipv4Layer->getSrcIPAddress(), ipToSearch);
-			}
-		}
-		capturedPackets.clear();
-	}
-	DISABLE_WARNING_POP
 
 	liveDev->close();
 #else
