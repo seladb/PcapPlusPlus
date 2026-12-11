@@ -390,7 +390,10 @@ namespace pcpp
 		}
 
 	private:
-		using ISerializer::setStrictSerialization;
+		void setStrictSerialization(bool enabled) override
+		{
+			m_Serializer->setStrictSerialization(enabled);
+		}
 
 	protected:
 		void startObject(const FieldDescriptor& field) override;
