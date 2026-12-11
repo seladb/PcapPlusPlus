@@ -32,7 +32,7 @@ repos:
         additional_dependencies: [clang-format==19.1.6]
       - id: cppcheck
         # TODO: Add -I for each directory that contains header files that are included by the source files, for more thorough checking.
-        args: ["--std=c++14", "--language=c++", "--suppressions-list=cppcheckSuppressions.txt", "--inline-suppr", "--force", "-ICommon++/header"]
+        args: ["--std=c++14", "--language=c++", "--suppressions-list=cppcheckSuppressions.txt", "--inline-suppr", "--force", "-ICommon++/header", "-IPacket++/header", "-IPcap++/header"]
         exclude: ^3rdParty/json
   - repo: https://github.com/BlankSpruce/gersemi
     rev: 0.26.1
