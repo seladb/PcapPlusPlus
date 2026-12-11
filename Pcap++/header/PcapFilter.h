@@ -661,8 +661,7 @@ namespace pcpp
 		/// Enables a function template only if TFilter is a filter type other than NotFilter
 		template <typename TFilter> using EnableIfNonNotFilter = std::enable_if_t<IsNonNotFilter<TFilter>::value>;
 
-		/// True if TFilters is a non-empty list of filter types, excluding a single CompositeFilter (the copy/move
-		/// case)
+		/// True if TFilters is a non-empty list of filter types
 		template <typename... TFilters>
 		using IsFilterList =
 		    std::integral_constant<bool, (sizeof...(TFilters) > 0) && AllTrue<IsFilter<TFilters>::value...>::value>;
@@ -746,7 +745,6 @@ namespace pcpp
 		/// @note The returned pointer identifies the stored copy, not the object you passed in. To remove this filter
 		/// later, pass the returned pointer to removeFilter(). Passing the address of the original object (for example
 		/// `removeFilter(&myFilter)`) will not match anything, because the composite holds a different object.
-		/// @return A pointer to the added filter, for use by removeFilter().
 		template <typename TFilter, typename = internal::EnableIfFilter<TFilter>>
 		const GeneralFilter* addFilter(TFilter&& filter)
 		{
