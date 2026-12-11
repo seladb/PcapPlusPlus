@@ -448,6 +448,30 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		                  "Failed to parse ASN.1 generalized time");
 	}
 
+	// UTC and generalized time - truncated values are rejected before timestamp conversion
+	{
+		uint8_t data[3];
+		auto dataLen = pcpp::hexStringToByteArray("170139", data, sizeof(data));
+		auto record = pcpp::Asn1Record::decode(data, dataLen);
+		PTF_ASSERT_RAISES(record->castAs<pcpp::Asn1UtcTimeRecord>()->getValue(), std::runtime_error,
+		                  "Failed to parse ASN.1 UTC time");
+
+		dataLen = pcpp::hexStringToByteArray("180139", data, sizeof(data));
+		record = pcpp::Asn1Record::decode(data, dataLen);
+		PTF_ASSERT_RAISES(record->castAs<pcpp::Asn1GeneralizedTimeRecord>()->getValue(), std::runtime_error,
+		                  "Failed to parse ASN.1 generalized time");
+	}
+
+	// Generalized time - reject valid dates outside nanosecond system_clock range
+	if (std::chrono::system_clock::period::den >= 1000000000)
+	{
+		uint8_t data[20];
+		auto dataLen = pcpp::hexStringToByteArray("180f39393939313233313233353935395a", data, 20);
+		auto record = pcpp::Asn1Record::decode(data, dataLen);
+		PTF_ASSERT_RAISES(record->castAs<pcpp::Asn1GeneralizedTimeRecord>()->getValue(), std::runtime_error,
+		                  "ASN.1 time value is out of representable system_clock range");
+	}
+
 	// Generalized time - invalid data
 	{
 		uint8_t data[20];
