@@ -92,6 +92,21 @@ static struct _light_option *__parse_options(uint32_t **memory, const int32_t ma
    }
 }
 
+// PCPP patch (GH #2390): smallest block_total_length that still holds the fixed fields
+// parse_by_block_type() reads for this block type (12 bytes of framing + fixed body).
+static uint32_t __min_block_length(uint32_t block_type)
+{
+   switch (block_type)
+   {
+      case LIGHT_SECTION_HEADER_BLOCK: return 12 + 16;
+      case LIGHT_INTERFACE_BLOCK: return 12 + 8;
+      case LIGHT_ENHANCED_PACKET_BLOCK: return 12 + 20;
+      case LIGHT_SIMPLE_PACKET_BLOCK: return 12 + 4;
+      case LIGHT_CUSTOM_DATA_BLOCK: return 12 + 12;
+      default: return 12;
+   }
+}
+
 /// <summary>
 /// Provided with a block pointer with populated type and length, this will actually parse out the body and options
 /// </summary>
@@ -293,7 +308,7 @@ static size_t __parse_mem_copy(struct _light_pcapng **iter, const uint32_t *memo
       // here any block that is smaller than the mandatory framing or claims more bytes
       // than are left in the buffer. This runs before the block is allocated and linked,
       // so a rejected block leaves no half-initialised entry in the list.
-      if (block_total_length < 12 || block_total_length > remaining)
+      if (block_total_length < __min_block_length(block_type) || block_total_length > remaining)
       {
          break;
       }
@@ -379,7 +394,8 @@ void light_read_record(light_file fd, light_pcapng *record)
 
    //Get block size
    bytesRead = light_read(fd, &current->block_total_length, sizeof(blockSize));
-   if (bytesRead != sizeof(blockSize) || (bytesRead == EOF && feof(fd->file)))
+   if (bytesRead != sizeof(blockSize) || (bytesRead == EOF && feof(fd->file)) ||
+       current->block_total_length < __min_block_length(blockType))
    {
       free(current);
       current = NULL;

@@ -53,7 +53,7 @@ namespace pcpp
 
 		m_FirstLayer = nullptr;
 		m_LastLayer = nullptr;
-		m_MaxPacketLen = rawPacket->getRawDataLen();
+		m_MaxPacketLen = rawPacket ? rawPacket->getRawDataLen() : 0;
 		m_FreeRawPacket = freeRawPacket;
 		m_RawPacket = rawPacket;
 		m_CanReallocateData = true;
@@ -849,7 +849,11 @@ namespace pcpp
 		}
 		case LinkLayerType::LINKTYPE_LINUX_SLL:
 		{
-			return new SllLayer(const_cast<uint8_t*>(rawData), rawDataLen, this);
+			if (SllLayer::isDataValid(rawData, rawDataLen))
+			{
+				return new SllLayer(const_cast<uint8_t*>(rawData), rawDataLen, this);
+			}
+			break;
 		}
 		case LinkLayerType::LINKTYPE_LINUX_SLL2:
 		{

@@ -1159,6 +1159,20 @@ PTF_TEST_CASE(TestPcapNgSimplePacketBlockOverlongLength)
 	readerDev.close();
 }  // TestPcapNgSimplePacketBlockOverlongLength
 
+PTF_TEST_CASE(TestPcapNgShortBlockLength)
+{
+	// block_total_length is too small for the fixed fields of the block, nothing may be read past it
+	for (const auto* path :
+	     { "PcapExamples/PcapNgShortSectionHeader.pcapng", "PcapExamples/PcapNgShortEnhancedPacket.pcapng" })
+	{
+		pcpp::PcapNgFileReaderDevice readerDev(path);
+		pcpp::RawPacket rawPacket;
+		PTF_ASSERT_TRUE(readerDev.open());
+		PTF_ASSERT_FALSE(readerDev.getNextPacket(rawPacket));
+		readerDev.close();
+	}
+}  // TestPcapNgShortBlockLength
+
 PTF_TEST_CASE(TestPcapSllFileReadWrite)
 {
 	pcpp::PcapFileReaderDevice readerDev(SLL_PCAP_PATH);
@@ -1676,10 +1690,9 @@ PTF_TEST_CASE(TestPcapNgFileReadWriteAdv)
 	writerCompressDev.close();
 	// --------------
 
-	PTF_ASSERT_TRUE(writerDev.open(readerDev.getOS().c_str(), "My Hardware", readerDev.getCaptureApplication().c_str(),
+	PTF_ASSERT_TRUE(writerDev.open(readerDev.getOS(), "My Hardware", readerDev.getCaptureApplication(),
 	                               "This is a comment in a pcap-ng file"));
-	PTF_ASSERT_TRUE(writerCompressDev.open(readerDev.getOS().c_str(), "My Hardware",
-	                                       readerDev.getCaptureApplication().c_str(),
+	PTF_ASSERT_TRUE(writerCompressDev.open(readerDev.getOS(), "My Hardware", readerDev.getCaptureApplication(),
 	                                       "This is a comment in a pcap-ng file"));
 
 	pcpp::RawPacket rawPacket;
@@ -1724,8 +1737,8 @@ PTF_TEST_CASE(TestPcapNgFileReadWriteAdv)
 			commentCount++;
 		}
 
-		PTF_ASSERT_TRUE(writerDev.writePacket(rawPacket, pktComment.c_str()));
-		PTF_ASSERT_TRUE(writerCompressDev.writePacket(rawPacket, pktComment.c_str()));
+		PTF_ASSERT_TRUE(writerDev.writePacket(rawPacket, pktComment));
+		PTF_ASSERT_TRUE(writerCompressDev.writePacket(rawPacket, pktComment));
 	}
 
 	PTF_ASSERT_EQUAL(packetCount, 159);
