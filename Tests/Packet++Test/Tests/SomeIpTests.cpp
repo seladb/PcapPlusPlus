@@ -10,6 +10,7 @@
 #include "VlanLayer.h"
 #include <array>
 #include <cstring>
+#include <memory>
 #include <sstream>
 
 using pcpp_tests::utils::createPacketFromHexResource;
@@ -275,6 +276,27 @@ PTF_TEST_CASE(SomeIpTpParsingTest)
 		    R"("messageType":33,"messageTypeName":"TpRequestNoReturn","returnCode":0,"offset":91872,)"
 		    R"("moreSegments":false})");
 	}
+
+	// A SOME/IP message with the TP flag set but a length field that only covers the 16-byte base header leaves no
+	// room for the 4-byte TP offset/flags field, so it must not be parsed as SOME/IP-TP - otherwise
+	// SomeIpTpLayer::getOffset() and getMoreSegmentsFlag() read that field past the end of the buffer
+	const uint8_t truncatedTp[] = {
+		0x00, 0x01,              // service ID
+		0x00, 0x01,              // method ID
+		0x00, 0x00, 0x00, 0x08,  // length = 8 (base header only, no TP header)
+		0x00, 0x00, 0x00, 0x00,  // request ID
+		0x01,                    // protocol version
+		0x01,                    // interface version
+		0x20,                    // message type: REQUEST with the TP flag set
+		0x00                     // return code
+	};
+	auto truncatedTpBuffer = std::make_unique<uint8_t[]>(sizeof(truncatedTp));
+	std::memcpy(truncatedTpBuffer.get(), truncatedTp, sizeof(truncatedTp));
+	std::unique_ptr<pcpp::Layer> truncatedTpLayer(
+	    pcpp::SomeIpLayer::parseSomeIpLayer(truncatedTpBuffer.release(), sizeof(truncatedTp), nullptr, nullptr));
+	PTF_ASSERT_NOT_NULL(truncatedTpLayer.get());
+	PTF_ASSERT_NOT_NULL(dynamic_cast<pcpp::SomeIpLayer*>(truncatedTpLayer.get()));
+	PTF_ASSERT_NULL(dynamic_cast<pcpp::SomeIpTpLayer*>(truncatedTpLayer.get()));
 }
 
 PTF_TEST_CASE(SomeIpTpCreationTest)
