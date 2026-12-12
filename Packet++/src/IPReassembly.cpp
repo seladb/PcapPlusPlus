@@ -57,7 +57,6 @@ namespace pcpp
 
 		virtual uint8_t* getIPLayerPayload() = 0;
 		virtual size_t getIPLayerPayloadSize() = 0;
-		/// @return True if the IP header claims more bytes than the layer actually holds
 		virtual bool isHeaderTruncated() = 0;
 
 		virtual ~IPFragmentWrapper()
