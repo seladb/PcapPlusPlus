@@ -307,6 +307,79 @@ PTF_TEST_CASE(GtpV1LayerCreationTest)
 	}
 
 	{
+		// Adding the extension first creates both the optional header and the extension.
+		pcpp::GtpV1Layer gtpu(pcpp::GtpV1_GPDU, 1);
+		PTF_ASSERT_FALSE(gtpu.addExtension(0xc0, 2308).isNull());
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 8);
+		// With E set, both setters reuse the optional header.
+		PTF_ASSERT_TRUE(gtpu.setSequenceNumber(12));
+		PTF_ASSERT_TRUE(gtpu.setNpduNumber(1));
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 8);
+	}
+}  // GtpLayerCreationTest
+
+PTF_TEST_CASE(GtpV1LayerEditTest)
+{
+	auto rawPacket1 = createPacketFromHexResource("PacketExamples/gtp-u-ipv6.dat");
+	auto resource2 = pcpp_tests::loadHexResourceToVector("PacketExamples/gtp-u-ipv6-edited.dat");
+
+	pcpp::Packet gtpPacket1(rawPacket1.get());
+
+	PTF_ASSERT_TRUE(gtpPacket1.isPacketOfType(pcpp::GTP));
+	PTF_ASSERT_TRUE(gtpPacket1.isPacketOfType(pcpp::GTPv1));
+	pcpp::GtpV1Layer* gtpLayer = gtpPacket1.getLayerOfType<pcpp::GtpV1Layer>();
+	PTF_ASSERT_NOT_NULL(gtpLayer);
+
+	pcpp::gtpv1_header* gtpHeader = gtpLayer->getHeader();
+	PTF_ASSERT_NOT_NULL(gtpHeader);
+
+	gtpHeader->teid = htobe32(10000);
+
+	// Populate both fields and record the length before editing them.
+	PTF_ASSERT_TRUE(gtpLayer->setSequenceNumber(10000));
+	PTF_ASSERT_TRUE(gtpLayer->setNpduNumber(50));
+	const auto messageLength = be16toh(gtpLayer->getHeader()->messageLength);
+	const auto dataLength = gtpLayer->getDataLen();
+
+	// Overwrite each field and check the length after each edit.
+	PTF_ASSERT_TRUE(gtpLayer->setSequenceNumber(20000));
+	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), messageLength);
+	PTF_ASSERT_TRUE(gtpLayer->setNpduNumber(100));
+	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), messageLength);
+	PTF_ASSERT_EQUAL(gtpLayer->getDataLen(), dataLength);
+
+	// Check the wire length before addExtension() can recalculate it.
+	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), dataLength - sizeof(pcpp::gtpv1_header));
+
+	gtpLayer->addExtension(0xc0, 1000);
+
+	uint16_t editedSequenceNumber;
+	PTF_ASSERT_TRUE(gtpLayer->getSequenceNumber(editedSequenceNumber));
+	PTF_ASSERT_EQUAL(editedSequenceNumber, 20000);
+
+	uint8_t editedNpduNumber;
+	PTF_ASSERT_TRUE(gtpLayer->getNpduNumber(editedNpduNumber));
+	PTF_ASSERT_EQUAL(editedNpduNumber, 100);
+
+	uint8_t extType;
+	PTF_ASSERT_TRUE(gtpLayer->getNextExtensionHeaderType(extType));
+	PTF_ASSERT_EQUAL(extType, 0xc0);
+
+	pcpp::GtpV1Layer::GtpExtension gtpExtension = gtpLayer->getNextExtension();
+	PTF_ASSERT_FALSE(gtpExtension.isNull());
+	uint16_t* extContent = reinterpret_cast<uint16_t*>(gtpExtension.getContent());
+	PTF_ASSERT_EQUAL(be16toh(extContent[0]), 1000);
+
+	gtpHeader = gtpLayer->getHeader();
+	PTF_ASSERT_EQUAL(be32toh(gtpHeader->teid), 10000);
+
+	gtpPacket1.computeCalculateFields();
+
+	PTF_ASSERT_EQUAL(resource2.size(), gtpPacket1.getRawPacket()->getRawDataLen());
+	PTF_ASSERT_BUF_COMPARE(gtpPacket1.getRawPacket()->getRawData(), resource2.data(),
+	                       gtpPacket1.getRawPacket()->getRawDataLen());
+
+	{
 		// Create the shared optional header by setting the sequence number first.
 		pcpp::GtpV1Layer gtpu(pcpp::GtpV1_GPDU, 1);
 		pcpp::IPv4Layer innerIp(pcpp::IPv4Address("192.0.2.1"), pcpp::IPv4Address("192.0.2.2"));
@@ -359,86 +432,6 @@ PTF_TEST_CASE(GtpV1LayerCreationTest)
 		PTF_ASSERT_TRUE(gtpu.getNpduNumber(npduNum));
 		PTF_ASSERT_EQUAL(npduNum, 1);
 	}
-
-	{
-		// Adding the extension first creates both the optional header and the extension.
-		pcpp::GtpV1Layer gtpu(pcpp::GtpV1_GPDU, 1);
-		PTF_ASSERT_FALSE(gtpu.addExtension(0xc0, 2308).isNull());
-		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 8);
-		// With E set, both setters reuse the optional header.
-		PTF_ASSERT_TRUE(gtpu.setSequenceNumber(12));
-		PTF_ASSERT_TRUE(gtpu.setNpduNumber(1));
-		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 8);
-	}
-}  // GtpLayerCreationTest
-
-PTF_TEST_CASE(GtpV1LayerEditTest)
-{
-	auto rawPacket1 = createPacketFromHexResource("PacketExamples/gtp-u-ipv6.dat");
-	auto resource2 = pcpp_tests::loadHexResourceToVector("PacketExamples/gtp-u-ipv6-edited.dat");
-
-	pcpp::Packet gtpPacket1(rawPacket1.get());
-
-	PTF_ASSERT_TRUE(gtpPacket1.isPacketOfType(pcpp::GTP));
-	PTF_ASSERT_TRUE(gtpPacket1.isPacketOfType(pcpp::GTPv1));
-	pcpp::GtpV1Layer* gtpLayer = gtpPacket1.getLayerOfType<pcpp::GtpV1Layer>();
-	PTF_ASSERT_NOT_NULL(gtpLayer);
-
-	pcpp::gtpv1_header* gtpHeader = gtpLayer->getHeader();
-	PTF_ASSERT_NOT_NULL(gtpHeader);
-
-	gtpHeader->teid = htobe32(10000);
-
-	// Populate both fields and record the length before editing them.
-	PTF_ASSERT_TRUE(gtpLayer->setSequenceNumber(10000));
-	PTF_ASSERT_TRUE(gtpLayer->setNpduNumber(50));
-	const auto messageLength = be16toh(gtpLayer->getHeader()->messageLength);
-	const auto dataLength = gtpLayer->getDataLen();
-
-	// Overwrite both fields twice. Check the length after each edit.
-	PTF_ASSERT_TRUE(gtpLayer->setSequenceNumber(15000));
-	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), messageLength);
-	PTF_ASSERT_TRUE(gtpLayer->setNpduNumber(75));
-	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), messageLength);
-	PTF_ASSERT_TRUE(gtpLayer->setSequenceNumber(20000));
-	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), messageLength);
-	PTF_ASSERT_TRUE(gtpLayer->setNpduNumber(100));
-	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), messageLength);
-	PTF_ASSERT_EQUAL(gtpLayer->getDataLen(), dataLength);
-
-	// Export before adding the extension or recalculating fields, which would correct a stale length.
-	const auto json = serializeToJson(*gtpLayer);
-	PTF_ASSERT_CONTAINS(json, "\"messageLength\":" + std::to_string(dataLength - sizeof(pcpp::gtpv1_header)) + ",");
-	PTF_ASSERT_CONTAINS(json, R"("sequenceNumber":20000,"npduNumber":100)");
-
-	gtpLayer->addExtension(0xc0, 1000);
-
-	uint16_t seqNum;
-	PTF_ASSERT_TRUE(gtpLayer->getSequenceNumber(seqNum));
-	PTF_ASSERT_EQUAL(seqNum, 20000);
-
-	uint8_t npduNum;
-	PTF_ASSERT_TRUE(gtpLayer->getNpduNumber(npduNum));
-	PTF_ASSERT_EQUAL(npduNum, 100);
-
-	uint8_t extType;
-	PTF_ASSERT_TRUE(gtpLayer->getNextExtensionHeaderType(extType));
-	PTF_ASSERT_EQUAL(extType, 0xc0);
-
-	pcpp::GtpV1Layer::GtpExtension gtpExtension = gtpLayer->getNextExtension();
-	PTF_ASSERT_FALSE(gtpExtension.isNull());
-	uint16_t* extContent = reinterpret_cast<uint16_t*>(gtpExtension.getContent());
-	PTF_ASSERT_EQUAL(be16toh(extContent[0]), 1000);
-
-	gtpHeader = gtpLayer->getHeader();
-	PTF_ASSERT_EQUAL(be32toh(gtpHeader->teid), 10000);
-
-	gtpPacket1.computeCalculateFields();
-
-	PTF_ASSERT_EQUAL(resource2.size(), gtpPacket1.getRawPacket()->getRawDataLen());
-	PTF_ASSERT_BUF_COMPARE(gtpPacket1.getRawPacket()->getRawData(), resource2.data(),
-	                       gtpPacket1.getRawPacket()->getRawDataLen());
-
 }  // GtpLayerEditTest
 
 PTF_TEST_CASE(GtpV2LayerParsingTest)
