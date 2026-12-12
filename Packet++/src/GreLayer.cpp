@@ -12,7 +12,7 @@
 #include "PacketUtils.h"
 #include "Logger.h"
 #include "EndianPortable.h"
-#include "UnalignedAccess.h"
+#include "SystemUtils.h"
 
 // ==============
 // GreLayer class
@@ -140,7 +140,7 @@ namespace pcpp
 		if (val == nullptr)
 			return false;
 
-		seqNumber = readUint<uint32_t, ByteOrder::BigEndian>(val);
+		seqNumber = netToHost<uint32_t>(val);
 		return true;
 	}
 
@@ -165,7 +165,7 @@ namespace pcpp
 
 		header = (gre_basic_header*)m_Data;
 		header->sequenceNumBit = 1;
-		writeUint<uint32_t, ByteOrder::BigEndian>(m_Data + offset, seqNumber);
+		hostToNet<uint32_t>(seqNumber, m_Data + offset);
 
 		return true;
 	}
@@ -304,11 +304,11 @@ namespace pcpp
 		if (getGreHeader()->checksumBit == 0)
 			return false;
 
-		uint16_t* val = (uint16_t*)getFieldValue(GreChecksumOrRouting, false);
+		const uint8_t* val = getFieldValue(GreChecksumOrRouting, false);
 		if (val == nullptr)
 			return false;
 
-		checksum = be16toh(*val);
+		checksum = netToHost<uint16_t>(val);
 		return true;
 	}
 
@@ -330,12 +330,12 @@ namespace pcpp
 			return false;
 		}
 
-		writeUint<uint16_t, ByteOrder::BigEndian>(m_Data + offset, checksum);
+		hostToNet<uint16_t>(checksum, m_Data + offset);
 
 		// if layer was extended in 4 bytes, make sure the offset field stays 0
 		if (needToExtendLayer)
 		{
-			writeUint<uint16_t, ByteOrder::BigEndian>(m_Data + offset + sizeof(uint16_t), 0);
+			hostToNet<uint16_t>(0, m_Data + offset + sizeof(uint16_t));
 		}
 
 		header = getGreHeader();
@@ -367,7 +367,7 @@ namespace pcpp
 
 		if (!needToShortenLayer)  // meaning routing bit is set - only zero the checksum field
 		{
-			writeUint<uint16_t, ByteOrder::BigEndian>(m_Data + offset, 0);
+			hostToNet<uint16_t>(0, m_Data + offset);
 		}
 
 		header = getGreHeader();
@@ -381,11 +381,11 @@ namespace pcpp
 		if (getGreHeader()->routingBit == 0)
 			return false;
 
-		uint8_t* val = (uint8_t*)getFieldValue(GreChecksumOrRouting, false);
+		const uint8_t* val = getFieldValue(GreChecksumOrRouting, false);
 		if (val == nullptr)
 			return false;
 
-		offset = be16toh(*(val + 2));
+		offset = netToHost<uint16_t>(val + sizeof(uint16_t));
 		return true;
 	}
 
@@ -398,7 +398,7 @@ namespace pcpp
 		if (val == nullptr)
 			return false;
 
-		key = readUint<uint32_t, ByteOrder::BigEndian>(val);
+		key = netToHost<uint32_t>(val);
 		return true;
 	}
 
@@ -423,7 +423,7 @@ namespace pcpp
 
 		header = getGreHeader();
 		header->keyBit = 1;
-		writeUint<uint32_t, ByteOrder::BigEndian>(m_Data + offset, key);
+		hostToNet<uint32_t>(key, m_Data + offset);
 
 		return true;
 	}
@@ -526,7 +526,7 @@ namespace pcpp
 		if (val == nullptr)
 			return false;
 
-		ackNum = readUint<uint32_t, ByteOrder::BigEndian>(val);
+		ackNum = netToHost<uint32_t>(val);
 		return true;
 	}
 
@@ -549,7 +549,7 @@ namespace pcpp
 
 		header = getGreHeader();
 		header->ackSequenceNumBit = 1;
-		writeUint<uint32_t, ByteOrder::BigEndian>(m_Data + offset, ackNum);
+		hostToNet<uint32_t>(ackNum, m_Data + offset);
 		return true;
 	}
 

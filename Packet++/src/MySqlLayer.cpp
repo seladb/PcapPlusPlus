@@ -1,7 +1,7 @@
 #include "MySqlLayer.h"
 #include "EndianPortable.h"
 #include <algorithm>
-#include "UnalignedAccess.h"
+#include <cstring>
 
 namespace pcpp
 {
@@ -425,7 +425,8 @@ namespace pcpp
 			return 0;
 		}
 
-		uint16_t errorCode = readUint<uint16_t, ByteOrder::Native>(m_Data + errorCodeIndex);
+		uint16_t errorCode;
+		std::memcpy(&errorCode, m_Data + errorCodeIndex, sizeof(errorCode));
 		return errorCode;
 	}
 

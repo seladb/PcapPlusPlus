@@ -4,7 +4,6 @@
 #include "PacketUtils.h"
 #include "Logger.h"
 #include "EndianPortable.h"
-#include "UnalignedAccess.h"
 #include "Serializers.h"
 #include <algorithm>
 
@@ -225,8 +224,7 @@ namespace pcpp
 			return IPv4Address();
 
 		uint8_t* ptr = m_Data + ptrOffset;
-		uint32_t address = readUint<uint32_t, ByteOrder::Native>(ptr);
-		return IPv4Address(address);
+		return IPv4Address(ptr);
 	}
 
 	size_t IgmpV3QueryLayer::getHeaderLen() const
@@ -516,8 +514,7 @@ namespace pcpp
 
 		int offset = index * sizeof(uint32_t);
 		const uint8_t* ptr = sourceAddresses + offset;
-		uint32_t address = readUint<uint32_t, ByteOrder::Native>(ptr);
-		return IPv4Address(address);
+		return IPv4Address(ptr);
 	}
 
 	size_t igmpv3_group_record::getRecordLen() const

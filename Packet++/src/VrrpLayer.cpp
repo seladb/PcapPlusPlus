@@ -6,7 +6,6 @@
 #include "EndianPortable.h"
 #include "IPv4Layer.h"
 #include "PayloadLayer.h"
-#include "UnalignedAccess.h"
 #include "VrrpLayer.h"
 #include <algorithm>
 
@@ -350,8 +349,7 @@ namespace pcpp
 	{
 		if (getAddressType() == IPAddress::IPv4AddressType)
 		{
-			uint32_t address = readUint<uint32_t, ByteOrder::Native>(data);
-			return IPv4Address(address);
+			return IPv4Address(data);
 		}
 
 		return IPv6Address(data);

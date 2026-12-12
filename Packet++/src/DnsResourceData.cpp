@@ -3,7 +3,7 @@
 #include "DnsResourceData.h"
 #include "Logger.h"
 #include "GeneralUtils.h"
-#include "UnalignedAccess.h"
+#include "SystemUtils.h"
 #include <sstream>
 #include <utility>
 #include "EndianPortable.h"
@@ -79,8 +79,7 @@ namespace pcpp
 			return;
 		}
 
-		uint32_t addrAsInt = readUint<uint32_t, ByteOrder::Native>(dataPtr);
-		m_Data = IPv4Address(addrAsInt);
+		m_Data = IPv4Address(dataPtr);
 	}
 
 	std::vector<uint8_t> IPv4DnsResourceData::toBytes(IDnsResource*) const
@@ -113,7 +112,7 @@ namespace pcpp
 	{
 		if (dataPtr && dataLen >= sizeof(uint16_t))
 		{
-			uint16_t preference = readUint<uint16_t, ByteOrder::BigEndian>(dataPtr);
+			uint16_t preference = netToHost<uint16_t>(dataPtr);
 			char tempMX[4096];
 			decodeName((const char*)(dataPtr + sizeof(preference)), tempMX, dnsResource);
 			m_Data.preference = preference;

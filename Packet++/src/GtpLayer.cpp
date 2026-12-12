@@ -8,7 +8,7 @@
 #include "IPv6Layer.h"
 #include "PayloadLayer.h"
 #include "EndianPortable.h"
-#include "UnalignedAccess.h"
+#include "SystemUtils.h"
 
 namespace pcpp
 {
@@ -1123,7 +1123,7 @@ namespace pcpp
 			return { false, 0 };
 		}
 
-		uint32_t value = readUint<uint32_t, ByteOrder::BigEndian>(m_Data + sizeof(gtpv2_basic_header));
+		uint32_t value = netToHost<uint32_t>(m_Data + sizeof(gtpv2_basic_header));
 		return { true, value };
 	}
 
@@ -1143,7 +1143,7 @@ namespace pcpp
 			header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(uint32_t));
 		}
 
-		writeUint<uint32_t, ByteOrder::BigEndian>(m_Data + teidOffset, teid);
+		hostToNet<uint32_t>(teid, m_Data + teidOffset);
 
 		header->teidPresent = 1;
 	}
@@ -1177,7 +1177,7 @@ namespace pcpp
 			sequencePos += sizeof(uint32_t);
 		}
 
-		uint32_t value = readUint<uint32_t, ByteOrder::BigEndian>(sequencePos);
+		uint32_t value = netToHost<uint32_t>(sequencePos);
 		return value >> 8;
 	}
 

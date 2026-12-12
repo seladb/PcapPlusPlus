@@ -5,7 +5,7 @@
 #include "IPv6Layer.h"
 #include "PayloadLayer.h"
 #include "Logger.h"
-#include "UnalignedAccess.h"
+#include "SystemUtils.h"
 #include <unordered_map>
 #include <sstream>
 #include "EndianPortable.h"
@@ -96,7 +96,7 @@ namespace pcpp
 			return 0;
 		}
 
-		uint16_t pppNextProto = readUint<uint16_t, ByteOrder::BigEndian>(m_Data + sizeof(pppoe_header));
+		uint16_t pppNextProto = netToHost<uint16_t>(m_Data + sizeof(pppoe_header));
 		return pppNextProto;
 	}
 
@@ -108,7 +108,7 @@ namespace pcpp
 			return;
 		}
 
-		writeUint<uint16_t, ByteOrder::BigEndian>(m_Data + sizeof(pppoe_header), nextProtocol);
+		hostToNet<uint16_t>(nextProtocol, m_Data + sizeof(pppoe_header));
 	}
 
 	std::unordered_map<uint16_t, std::string> createPPPNextProtoToStringMap()

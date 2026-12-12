@@ -2,7 +2,7 @@
 
 #include "DnsLayer.h"
 #include "Logger.h"
-#include "UnalignedAccess.h"
+#include "SystemUtils.h"
 #include <sstream>
 #include <vector>
 #include "EndianPortable.h"
@@ -1089,12 +1089,12 @@ namespace pcpp
 
 	uint16_t DnsOverTcpLayer::getTcpMessageLength()
 	{
-		return readUint<uint16_t, ByteOrder::BigEndian>(m_Data);
+		return netToHost<uint16_t>(m_Data);
 	}
 
 	void DnsOverTcpLayer::setTcpMessageLength(uint16_t value)
 	{
-		writeUint<uint16_t, ByteOrder::BigEndian>(m_Data, value);
+		hostToNet<uint16_t>(value, m_Data);
 	}
 
 	void DnsOverTcpLayer::computeCalculateFields()

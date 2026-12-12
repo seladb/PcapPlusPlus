@@ -4,7 +4,7 @@
 #include "GeneralUtils.h"
 #include "Logger.h"
 #include "EndianPortable.h"
-#include "UnalignedAccess.h"
+#include "SystemUtils.h"
 #include <cstring>
 
 namespace pcpp
@@ -272,7 +272,7 @@ namespace pcpp
 			if (offset + sizeof(uint32_t) >= m_DataLen)
 				return;
 
-			size_t fieldLength = readUint<uint32_t, ByteOrder::BigEndian>(m_Data + offset);
+			size_t fieldLength = netToHost<uint32_t>(m_Data + offset);
 			if (offset + sizeof(uint32_t) + fieldLength > m_DataLen)
 				return;
 
@@ -296,7 +296,7 @@ namespace pcpp
 			return "";
 
 		size_t fieldOffset = m_FieldOffsets[fieldOffsetIndex];
-		uint32_t fieldLength = readUint<uint32_t, ByteOrder::BigEndian>(m_Data + fieldOffset);
+		uint32_t fieldLength = netToHost<uint32_t>(m_Data + fieldOffset);
 		return std::string(reinterpret_cast<const char*>(m_Data + fieldOffset + sizeof(uint32_t)), (size_t)fieldLength);
 	}
 

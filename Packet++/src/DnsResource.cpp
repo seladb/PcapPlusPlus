@@ -2,7 +2,7 @@
 
 #include "DnsResource.h"
 #include "Logger.h"
-#include "UnalignedAccess.h"
+#include "SystemUtils.h"
 #include <cstring>
 #include <limits>
 #include <sstream>
@@ -200,7 +200,7 @@ namespace pcpp
 
 	DnsType IDnsResource::getDnsType() const
 	{
-		uint16_t dnsType = readUint<uint16_t, ByteOrder::BigEndian>(getRawData() + m_NameLength);
+		uint16_t dnsType = netToHost<uint16_t>(getRawData() + m_NameLength);
 		return static_cast<DnsType>(dnsType);
 	}
 
@@ -212,7 +212,7 @@ namespace pcpp
 
 	DnsClass IDnsResource::getDnsClass() const
 	{
-		uint16_t dnsClass = readUint<uint16_t, ByteOrder::BigEndian>(getRawData() + m_NameLength + sizeof(uint16_t));
+		uint16_t dnsClass = netToHost<uint16_t>(getRawData() + m_NameLength + sizeof(uint16_t));
 		return static_cast<DnsClass>(dnsClass);
 	}
 
@@ -274,7 +274,7 @@ namespace pcpp
 
 	uint32_t DnsResource::getTTL() const
 	{
-		uint32_t ttl = readUint<uint32_t, ByteOrder::BigEndian>(getRawData() + m_NameLength + 2 * sizeof(uint16_t));
+		uint32_t ttl = netToHost<uint32_t>(getRawData() + m_NameLength + 2 * sizeof(uint16_t));
 		return ttl;
 	}
 
@@ -296,7 +296,7 @@ namespace pcpp
 			return 0;
 		}
 
-		uint16_t dataLength = readUint<uint16_t, ByteOrder::BigEndian>(getRawData() + sizeToRead);
+		uint16_t dataLength = netToHost<uint16_t>(getRawData() + sizeToRead);
 		return dataLength;
 	}
 
@@ -457,7 +457,7 @@ namespace pcpp
 
 	uint16_t DnsResource::getCustomDnsClass() const
 	{
-		uint16_t value = readUint<uint16_t, ByteOrder::BigEndian>(getRawData() + m_NameLength + sizeof(uint16_t));
+		uint16_t value = netToHost<uint16_t>(getRawData() + m_NameLength + sizeof(uint16_t));
 		return value;
 	}
 
