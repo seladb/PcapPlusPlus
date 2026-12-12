@@ -191,6 +191,7 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	auto rawPacket5 = createPacketFromHexResource("PacketExamples/IPv4Option5.dat");
 	auto rawPacket6 = createPacketFromHexResource("PacketExamples/IPv4Option6.dat");
 	auto rawPacket7 = createPacketFromHexResource("PacketExamples/IPv4Option7.dat");
+	auto rawPacket8 = createPacketFromHexResource("PacketExamples/IPv4Option8.dat");
 
 	pcpp::Packet ipOpt1(rawPacket1.get());
 	pcpp::Packet ipOpt2(rawPacket2.get());
@@ -199,6 +200,7 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	pcpp::Packet ipOpt5(rawPacket5.get());
 	pcpp::Packet ipOpt6(rawPacket6.get());
 	pcpp::Packet ipOpt7(rawPacket7.get());
+	pcpp::Packet ipOpt8(rawPacket8.get());
 
 	pcpp::IPv4Layer* ipLayer = ipOpt1.getLayerOfType<pcpp::IPv4Layer>();
 	PTF_ASSERT_NOT_NULL(ipLayer);
@@ -336,6 +338,18 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	pcpp::JsonSerializer serializer(oss);
 	ipLayer->serialize(serializer);
 	PTF_ASSERT_CONTAINS(oss.str(), R"("options":["NOP","LooseSourceRoute"])");
+
+	// the IHL claims 40 bytes of options but the packet ends 8 bytes into them, so only the NOP is readable
+	ipLayer = ipOpt8.getLayerOfType<pcpp::IPv4Layer>();
+	PTF_ASSERT_NOT_NULL(ipLayer);
+	PTF_ASSERT_EQUAL(ipLayer->getDataLen(), 28);
+	PTF_ASSERT_EQUAL(ipLayer->getHeaderLen(), 28);
+	PTF_ASSERT_EQUAL(ipLayer->getOptionCount(), 1);
+	opt = ipLayer->getFirstOption();
+	PTF_ASSERT_FALSE(opt.isNull());
+	PTF_ASSERT_EQUAL(opt.getIPv4OptionType(), pcpp::IPV4OPT_NOP, enum);
+	PTF_ASSERT_TRUE(ipLayer->getNextOption(opt).isNull());
+	PTF_ASSERT_TRUE(ipLayer->getOption(pcpp::IPV4OPT_RecordRoute).isNull());
 }  // Ipv4OptionsParsingTest
 
 PTF_TEST_CASE(IPv4OptionsEditTest)
@@ -562,7 +576,8 @@ PTF_TEST_CASE(IPv4ComputeFieldsInvalidIhl)
 
 	auto ipv4Layer = packet.getLayerOfType<pcpp::IPv4Layer>();
 	PTF_ASSERT_NOT_NULL(ipv4Layer);
-	PTF_ASSERT_EQUAL(ipv4Layer->getHeaderLen(), 52);
+	// the IHL claims 52 bytes but the header length is capped by the layer data
+	PTF_ASSERT_EQUAL(ipv4Layer->getHeaderLen(), 46);
 	PTF_ASSERT_EQUAL(ipv4Layer->getDataLen(), 46);
 	PTF_ASSERT_NULL(ipv4Layer->getNextLayer());
 
