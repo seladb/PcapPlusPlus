@@ -1,3 +1,5 @@
+#define NOMINMAX
+
 #include "../TestDefinition.h"
 #include "Layer.h"
 #include "Packet.h"
