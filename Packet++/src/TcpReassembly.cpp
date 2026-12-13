@@ -65,18 +65,14 @@ namespace pcpp
 	TcpReassembly::TcpReassembly(OnTcpMessageReady onMessageReadyCallback, void* userCookie,
 	                             OnTcpConnectionStart onConnectionStartCallback,
 	                             OnTcpConnectionEnd onConnectionEndCallback, const TcpReassemblyConfiguration& config)
-	{
-		m_OnMessageReadyCallback = onMessageReadyCallback;
-		m_UserCookie = userCookie;
-		m_OnConnStart = onConnectionStartCallback;
-		m_OnConnEnd = onConnectionEndCallback;
-		m_ClosedConnectionDelay = (config.closedConnectionDelay > 0) ? config.closedConnectionDelay : 5;
-		m_RemoveConnInfo = config.removeConnInfo;
-		m_MaxNumToClean = (config.removeConnInfo == true && config.maxNumToClean == 0) ? 30 : config.maxNumToClean;
-		m_MaxOutOfOrderFragments = config.maxOutOfOrderFragments;
-		m_PurgeTimepoint = time(nullptr) + PurgeFrequencySeconds;
-		m_EnableBaseBufferClearCondition = config.enableBaseBufferClearCondition;
-	}
+	    : m_OnMessageReadyCallback(onMessageReadyCallback), m_OnConnStart(onConnectionStartCallback),
+	      m_OnConnEnd(onConnectionEndCallback), m_UserCookie(userCookie), m_RemoveConnInfo(config.removeConnInfo),
+	      m_ClosedConnectionDelay((config.closedConnectionDelay > 0) ? config.closedConnectionDelay : 5),
+	      m_MaxNumToClean((config.removeConnInfo && config.maxNumToClean == 0) ? 30 : config.maxNumToClean),
+	      m_MaxOutOfOrderFragments(config.maxOutOfOrderFragments),
+	      m_PurgeTimepoint(time(nullptr) + PurgeFrequencySeconds),
+	      m_EnableBaseBufferClearCondition(config.enableBaseBufferClearCondition)
+	{}
 
 	TcpReassembly::ReassemblyStatus TcpReassembly::reassemblePacket(Packet& tcpData)
 	{
@@ -138,7 +134,7 @@ namespace pcpp
 		TcpReassemblyData* tcpReassemblyData = nullptr;
 
 		// calculate flow key for this packet
-		uint32_t flowKey = hash5Tuple(&tcpData);
+		uint32_t flowKey = hash5Tuple(tcpData);
 
 		// time stamp for this packet
 		auto currTime = timespecToTimePoint(tcpData.getRawPacket()->getPacketTimeStamp());

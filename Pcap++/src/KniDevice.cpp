@@ -773,7 +773,8 @@ namespace pcpp
 		return sent;
 	}
 
-	bool KniDevice::sendPacket(const Packet& packet)
+	// cppcheck-suppress constParameter
+	bool KniDevice::sendPacket(Packet& packet)
 	{
 		return sendPacket(*packet.getRawPacket());
 	}

@@ -89,6 +89,12 @@ namespace pcpp
 		return "Unknown";
 	}
 
+	Asn1Record::Asn1Record(Asn1TagClass tagClass, bool isConstructed, uint8_t tagType, size_t valueLength,
+	                       size_t totalLength)
+	    : m_TagClass(tagClass), m_IsConstructed(isConstructed), m_TagType(tagType), m_ValueLength(valueLength),
+	      m_TotalLength(totalLength)
+	{}
+
 	std::unique_ptr<Asn1Record> Asn1Record::decode(const uint8_t* data, size_t dataLen, bool lazy)
 	{
 		uint8_t tagLen;
@@ -235,6 +241,7 @@ namespace pcpp
 
 		// Check bit 6
 		auto tagTypeBits = data[0] & 0x20;
+		// cppcheck-suppress shadowFunction
 		bool isConstructed = (tagTypeBits != 0);
 
 		// Check last 5 bits
@@ -333,7 +340,7 @@ namespace pcpp
 				}
 				case Asn1UniversalTagType::Null:
 				{
-					newRecord.reset(new Asn1NullRecord());
+					newRecord = std::make_unique<Asn1NullRecord>();
 					break;
 				}
 				case Asn1UniversalTagType::ObjectIdentifier:
@@ -580,22 +587,18 @@ namespace pcpp
 	    : Asn1ConstructedRecord(Asn1TagClass::Universal, static_cast<uint8_t>(Asn1UniversalTagType::Set), subRecords)
 	{}
 
-	Asn1PrimitiveRecord::Asn1PrimitiveRecord(Asn1UniversalTagType tagType) : Asn1Record()
-	{
-		m_TagType = static_cast<uint8_t>(tagType);
-		m_TagClass = Asn1TagClass::Universal;
-		m_IsConstructed = false;
-	}
+	Asn1PrimitiveRecord::Asn1PrimitiveRecord(Asn1UniversalTagType tagType) : Asn1PrimitiveRecord(tagType, 0, 0)
+	{}
 
-	Asn1IntegerRecord::BigInt::BigInt(const std::string& value)
-	{
-		m_Value = initFromString(value);
-	}
+	Asn1PrimitiveRecord::Asn1PrimitiveRecord(Asn1UniversalTagType tagType, size_t valueLength, size_t totalLength)
+	    : Asn1Record(Asn1TagClass::Universal, false, static_cast<uint8_t>(tagType), valueLength, totalLength)
+	{}
 
-	Asn1IntegerRecord::BigInt::BigInt(const BigInt& other)
-	{
-		m_Value = other.m_Value;
-	}
+	Asn1IntegerRecord::BigInt::BigInt(const std::string& value) : m_Value(initFromString(value))
+	{}
+
+	Asn1IntegerRecord::BigInt::BigInt(const BigInt& other) : m_Value(other.m_Value)
+	{}
 
 	std::string Asn1IntegerRecord::BigInt::initFromString(const std::string& value)
 	{
@@ -666,10 +669,9 @@ namespace pcpp
 		return result;
 	}
 
-	Asn1IntegerRecord::Asn1IntegerRecord(uint64_t value) : Asn1PrimitiveRecord(Asn1UniversalTagType::Integer)
+	Asn1IntegerRecord::Asn1IntegerRecord(uint64_t value)
+	    : Asn1PrimitiveRecord(Asn1UniversalTagType::Integer), m_Value(value)
 	{
-		m_Value = value;
-
 		std::size_t length = 0;
 		while (value != 0)
 		{
@@ -681,9 +683,9 @@ namespace pcpp
 		m_TotalLength = m_ValueLength + 2;
 	}
 
-	Asn1IntegerRecord::Asn1IntegerRecord(const std::string& value) : Asn1PrimitiveRecord(Asn1UniversalTagType::Integer)
+	Asn1IntegerRecord::Asn1IntegerRecord(const std::string& value)
+	    : Asn1PrimitiveRecord(Asn1UniversalTagType::Integer), m_Value(value)
 	{
-		m_Value = value;
 		m_ValueLength = m_Value.size();
 		m_TotalLength = m_ValueLength + 2;
 	}
@@ -750,15 +752,18 @@ namespace pcpp
 		return rawValue;
 	}
 
-	Asn1BooleanRecord::Asn1BooleanRecord(bool value) : Asn1PrimitiveRecord(Asn1UniversalTagType::Boolean)
+	Asn1BooleanRecord::Asn1BooleanRecord(bool value) : Asn1PrimitiveRecord(Asn1UniversalTagType::Boolean, 1, 3)
 	{
 		m_Value = value;
-		m_ValueLength = 1;
-		m_TotalLength = 3;
 	}
 
 	void Asn1BooleanRecord::decodeValue(uint8_t const* data) const
 	{
+		if (m_ValueLength != 1)
+		{
+			throw std::invalid_argument("Cannot decode ASN.1 Boolean record, value length must be 1");
+		}
+
 		m_Value = data[0] != 0;
 	}
 
@@ -773,11 +778,8 @@ namespace pcpp
 		return { Asn1Record::toStringList().front() + ", Value: " + (getValue() ? "true" : "false") };
 	}
 
-	Asn1NullRecord::Asn1NullRecord() : Asn1PrimitiveRecord(Asn1UniversalTagType::Null)
-	{
-		m_ValueLength = 0;
-		m_TotalLength = 2;
-	}
+	Asn1NullRecord::Asn1NullRecord() : Asn1PrimitiveRecord(Asn1UniversalTagType::Null, 0, 2)
+	{}
 
 	Asn1ObjectIdentifier::Asn1ObjectIdentifier(const uint8_t* data, size_t dataLen)
 	{
@@ -939,9 +941,8 @@ namespace pcpp
 	}
 
 	Asn1ObjectIdentifierRecord::Asn1ObjectIdentifierRecord(const Asn1ObjectIdentifier& value)
-	    : Asn1PrimitiveRecord(Asn1UniversalTagType::ObjectIdentifier)
+	    : Asn1PrimitiveRecord(Asn1UniversalTagType::ObjectIdentifier), m_Value(value)
 	{
-		m_Value = value;
 		m_ValueLength = value.toBytes().size();
 		m_TotalLength = m_ValueLength + 2;
 	}
@@ -1060,6 +1061,11 @@ namespace pcpp
 	{
 		std::string timeString(reinterpret_cast<const char*>(data), m_ValueLength);
 
+		if (timeString.empty())
+		{
+			throw std::runtime_error("Failed to parse ASN.1 UTC time");
+		}
+
 		if (timeString.back() == 'Z')
 		{
 			timeString.pop_back();
@@ -1128,6 +1134,11 @@ namespace pcpp
 	{
 		std::string timeString(reinterpret_cast<const char*>(data), m_ValueLength);
 
+		if (timeString.empty())
+		{
+			throw std::runtime_error("Failed to parse ASN.1 generalized time");
+		}
+
 		std::string timezone = "Z";
 		auto timezonePos = timeString.find_first_of("+-");
 		if (timeString.back() == 'Z')
@@ -1153,13 +1164,10 @@ namespace pcpp
 		int milliseconds = 0;
 		if (dotPos != std::string::npos)
 		{
+			// The digits after the dot are a decimal fraction of a second, so ".5" is 500 milliseconds.
+			// Pad or truncate them to 3 digits to read them as milliseconds
 			std::string millisecondsStr = timeString.substr(dotPos + 1);
-			// Limit the milliseconds to 3 digits
-			if (millisecondsStr.length() > 3)
-			{
-				timeString.erase(timezonePos);
-				millisecondsStr.resize(3);
-			}
+			millisecondsStr.resize(3, '0');
 			milliseconds = std::stoi(millisecondsStr);
 		}
 
@@ -1273,9 +1281,8 @@ namespace pcpp
 	}
 
 	Asn1BitStringRecord::Asn1BitStringRecord(const std::string& value)
-	    : Asn1PrimitiveRecord(Asn1UniversalTagType::BitString)
+	    : Asn1PrimitiveRecord(Asn1UniversalTagType::BitString), m_Value(value)
 	{
-		m_Value = value;
 		m_ValueLength = m_Value.sizeInBytes() + 1;
 		m_TotalLength = m_ValueLength + 2;
 	}

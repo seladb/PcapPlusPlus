@@ -3,11 +3,20 @@
 #include "Packet.h"
 #include "SystemUtils.h"
 #include "LdapLayer.h"
+#include "Serializers.h"
 #include <sstream>
 #include <cstring>
 
 using pcpp_tests::utils::createPacketAndBufferFromHexResource;
 using pcpp_tests::utils::createPacketFromHexResource;
+
+static std::string serializeLayerToString(const pcpp::Layer& layer)
+{
+	std::ostringstream oss;
+	pcpp::JsonSerializer serializer(oss);
+	layer.serialize(serializer);
+	return oss.str();
+}
 
 PTF_TEST_CASE(LdapParsingTest)
 {
@@ -38,6 +47,10 @@ PTF_TEST_CASE(LdapParsingTest)
 
 		PTF_ASSERT_EQUAL(ldapLayer->getRootAsn1Record()->toString(), expectedRootRecord.toString());
 		PTF_ASSERT_EQUAL(ldapLayer->getLdapOperationAsn1Record()->toString(), expectedOperationRecord.toString());
+
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*ldapLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":14,"operationType":"AddResponse","messageID":27,"controls":[],"resultCode":"Success","matchedDN":"","diagnosticMessage":"","referral":[]})json");
 	}
 
 	// LDAP with multiple controls
@@ -57,6 +70,9 @@ PTF_TEST_CASE(LdapParsingTest)
 		};
 		// clang-format on
 		PTF_ASSERT_VECTORS_EQUAL(controls, expectedControls);
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*ldapLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":200,"operationType":"SearchRequest","messageID":6,"controls":[{"type":"1.2.840.113556.1.4.801"},{"type":"1.2.840.113556.1.4.319"}],"baseObject":"DC=matrix,DC=local","scope":"WholeSubtree","derefAlias":"DerefAlways","sizeLimit":0,"timeLimit":0,"typesOnly":false,"attributes":["*","ntsecuritydescriptor"]})json");
 	}
 
 	// LDAP with partial controls
@@ -70,6 +86,9 @@ PTF_TEST_CASE(LdapParsingTest)
 		auto controls = ldapLayer->getControls();
 		std::vector<pcpp::LdapControl> expectedControls = { { "1.3.6.1.4.1.42.2.27.8.5.1" } };
 		PTF_ASSERT_VECTORS_EQUAL(controls, expectedControls);
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*ldapLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":118,"operationType":"BindRequest","messageID":2,"controls":[{"type":"1.3.6.1.4.1.42.2.27.8.5.1"}],"version":3,"name":"cn=Administrator,cn=Users,dc=cloudshark-a,dc=example,dc=com","authentication":{"authenticationType":"Simple","value":"cloudshark123!"}})json");
 	}
 
 	// LdapLayer tryGet
@@ -112,6 +131,10 @@ PTF_TEST_CASE(LdapParsingTest)
 
 		PTF_ASSERT_EQUAL(ldapLayer->getLdapOperationType(), pcpp::LdapOperationType::SearchResultDone, enum);
 		PTF_ASSERT_NULL(ldapLayer->getNextLayer());
+
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*ldapLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":71,"operationType":"SearchResultDone","messageID":6,"controls":[{"type":"1.2.840.113556.1.4.319"}],"resultCode":"Success","matchedDN":"","diagnosticMessage":"","referral":[]})json");
 	}
 
 	// BindRequest with simple authentication
@@ -134,6 +157,10 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_FALSE(
 		    bindRequestLayer->tryGet(&pcpp::LdapBindRequestLayer::getSaslAuthentication, saslAuthentication));
 		PTF_ASSERT_EQUAL(bindRequestLayer->toString(), "LDAP Layer, BindRequest, simple");
+
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*bindRequestLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":118,"operationType":"BindRequest","messageID":2,"controls":[{"type":"1.3.6.1.4.1.42.2.27.8.5.1"}],"version":3,"name":"cn=Administrator,cn=Users,dc=cloudshark-a,dc=example,dc=com","authentication":{"authenticationType":"Simple","value":"cloudshark123!"}})json");
 	}
 
 	// BindRequest with sasl authentication
@@ -237,6 +264,10 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_FALSE(
 		    bindRequestLayer->tryGet(&pcpp::LdapBindRequestLayer::getSimpleAuthentication, simpleAuthentication));
 		PTF_ASSERT_EQUAL(bindRequestLayer->toString(), "LDAP Layer, BindRequest, sasl");
+
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*bindRequestLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":1352,"operationType":"BindRequest","messageID":7,"controls":[],"version":3,"name":"","authentication":{"authenticationType":"SASL","mechanism":"GSS-SPNEGO","credentials":"6082051a06062b0601050502a082050e3082050aa024302206092a864882f71201020206092a864886f712010202060a2b06010401823702020aa28204e0048204dc608204d806092a864886f71201020201006e8204c7308204c3a003020105a10302010ea20703050020000000a38203e0618203dc308203d8a003020105a1151b1357324b332e564d4e4554312e564d2e42415345a22f302da003020102a12630241b046c6461701b1c77326b332d3130312e77326b332e766d6e6574312e766d2e62617365a382038730820383a003020117a103020107a2820375048203716a61c886ba58d162113db4268f7743a17eb476183bc0c519addea76556a3701de34903e6bd3f3fdca0b01bbccb9a8693b23fa8d1985e14922e4ca19b05a90769845a5858515bba4af2d7e59bfa8634285a2e954fb518378b8d3f2744b9bbf8842b4807879ff28e55bfba4967e8c1d3b6c4e358a561c54abbc1cb7c97b6503fe59b7fee6423dffe66fe6dcb8af00e69c53d6b576f5506990438310fb7dd1468a32fd8e0deab40b15ecfd438568370140a1edafee701a4a4b4e7b3aaefdc4b1aff5868aefe5a36294d5dd687d5a6493143d3ade8031c98d28f6c7f3dcea41435132f675f26940d1f69e573e5ece6ed5a66111ff9f4b02a8ddd19086e5b9dc0adc86a0bc1230f1b715ffc4004dfc4a7d5f78a4dc31abf830ae6e3bfd21c87fa5196549e130f6a081bafcf4170ae201c78a3829a01dba578a2ef968f2ab6668d8114dfcc65d7038f5558be7cdd9246d52247915260a40e59c48b08a1ed61427fd303917c6b34b701a4ba9a3815d4828a228cd209da137626e2029aabf6c200bf7fd63cf6d43bb618b31ac48e09613589d74a69542e909ce0dc9c57c77f7d89b966de200053a58ea58f2374513961638a30ca49ef0eec679d927e385b5da7d4d3c1a59169b4630b874a1d969e45d1fe3782089f4385024955093b308e1964d307915271aa886c3d9b64d846c88ca1341fd2f72b76679d4f258f647bc04820e42776c9ec0d01464652763a49d822c9d25b603903ebd6338952259b83a740a420d69d23aebbdf06a92d88a46ffcd8d81a47b6ec99b6cea0489cc83ef15757c4053d538446f2e6b9eba12ce4969b8d6df9b3ef574b7d401341c2f555a00f029164e5d387282c0c8791ba8c69816248e2e544a9c12b7aeba629fdeea2e111655e44b9c215924c5455eaa4ab32aea1d9cef1d86e8acf6b0ff4dcabaf4f0e2d9ae65c8bb1065e0418ff12d4626930315938bfe00a8d03e8e70e9dea9dc9ff74854cbb4dbdf700a62e77b26e50b13e2d3960c913360c84c87e801ed3df3db0e27604508cb730c5a052c068abe5826b01be9f62e33b9af8edb6667c57cb1aa879743b77a7432f75fe3ae211f96af41adef1e1c507256fe5fa2bccabe52cf8216d3410e6378506d427343458332d153a77a162c4c5f18d9f31b0c142880cad2229981720615ab26b7c13442e43178aadee436510c91bc9d5d735eb9453cf39cef5120e28603775f0483f01c3c48b5b060ca7f3a54d7c7c99a481c93081c6a003020117a281be0481bb03ab656760a3512fecc7032da8b2014659f0fb34eb76b461e4044da24d16d458e3e1c58919c74c4c0720aafb87a948152372a2483a4d1ae9b95b858a52abaa94e7aa641a8b997d7e6c6e570b5908cc549155f5e6f110c98d648978727abae3921da52a4c1fd76beb121bf3396be8f98e4acf1ebfc3b6fb7a1354c121873e59185db90030084d97864798d79eb9df30756ca1faa7a80880f74f7d93642d9ceb5e0128ced6ab096a4f015e5a032b4270231e7ff1bcd087e8b527027d"}})json");
 	}
 
 	// BindResponse with server sals credentials
@@ -265,6 +296,9 @@ PTF_TEST_CASE(LdapParsingTest)
 			0x22, 0xff, 0x52, 0x34, 0x9e, 0x6d, 0x2e, 0x4d, 0x83, 0x5b, 0x98
 		};
 		PTF_ASSERT_VECTORS_EQUAL(bindResponseLayer->getServerSaslCredentials(), expectedServerSaslCredentials);
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*bindResponseLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":191,"operationType":"BindResponse","messageID":215,"controls":[],"resultCode":"Success","matchedDN":"","diagnosticMessage":"","referral":[]})json");
 	}
 
 	// BindResponse without server sals credentials
@@ -281,6 +315,36 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_EQUAL(bindResponseLayer->getDiagnosticMessage(), "");
 		PTF_ASSERT_VECTORS_EQUAL(bindResponseLayer->getReferral(), std::vector<std::string>());
 		PTF_ASSERT_VECTORS_EQUAL(bindResponseLayer->getServerSaslCredentials(), std::vector<uint8_t>());
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*bindResponseLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":22,"operationType":"BindResponse","messageID":2,"controls":[],"resultCode":"Success","matchedDN":"","diagnosticMessage":"","referral":[]})json");
+	}
+
+	// BindResponse whose operation record has no sub-records
+	{
+		// Ethernet / IPv4 / TCP port 389 carrying:
+		//   30 05           SEQUENCE
+		//     02 01 01        messageId = 1
+		//     61 00           [APPLICATION 1] BindResponse, no sub-records
+		// clang-format off
+		const std::vector<uint8_t> packetBuffer = {
+			0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55,
+			0x08, 0x00, 0x45, 0x00, 0x00, 0x2f, 0x00, 0x00, 0x00, 0x00, 0x40, 0x06,
+			0x66, 0xc7, 0x0a, 0x00, 0x00, 0x01, 0x0a, 0x00, 0x00, 0x02, 0x01, 0x85,
+			0x9c, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x00,
+			0x00, 0x00, 0xca, 0xae, 0x00, 0x00, 0x30, 0x05, 0x02, 0x01, 0x01, 0x61,
+			0x00
+		};
+		// clang-format on
+
+		auto rawPacket1 = pcpp_tests::utils::PacketFactory().createFromBufferNonOwning(packetBuffer);
+		pcpp::Packet bindResponsePacket(rawPacket1.get());
+
+		auto bindResponseLayer = bindResponsePacket.getLayerOfType<pcpp::LdapBindResponseLayer>();
+		PTF_ASSERT_NOT_NULL(bindResponseLayer);
+		PTF_ASSERT_EQUAL(bindResponseLayer->getMessageID(), 1);
+		PTF_ASSERT_EQUAL(bindResponseLayer->getLdapOperationType(), pcpp::LdapOperationType::BindResponse, enum);
+		PTF_ASSERT_TRUE(bindResponseLayer->getServerSaslCredentials().empty());
 	}
 
 	// UnbindRequest
@@ -293,6 +357,10 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_EQUAL(unbindRequestLayer->getMessageID(), 3);
 		PTF_ASSERT_EQUAL(unbindRequestLayer->getLdapOperationType(), pcpp::LdapOperationType::UnbindRequest, enum);
 		PTF_ASSERT_EQUAL(unbindRequestLayer->toString(), "LDAP Layer, UnbindRequest");
+
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*unbindRequestLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":7,"operationType":"UnbindRequest","messageID":3,"controls":[]})json");
 	}
 
 	// SearchRequest
@@ -309,6 +377,8 @@ PTF_TEST_CASE(LdapParsingTest)
 		                 enum);
 		PTF_ASSERT_EQUAL(searchRequestLayer->getDerefAlias(), pcpp::LdapSearchRequestLayer::DerefAliases::DerefAlways,
 		                 enum);
+		PTF_ASSERT_EQUAL(pcpp::LdapSearchRequestLayer::SearchRequestScope::fromUintValue(3),
+		                 pcpp::LdapSearchRequestLayer::SearchRequestScope::subordinateSubtree, enum);
 		PTF_ASSERT_EQUAL(searchRequestLayer->getSizeLimit(), 0);
 		PTF_ASSERT_EQUAL(searchRequestLayer->getTimeLimit(), 0);
 		PTF_ASSERT_FALSE(searchRequestLayer->getTypesOnly());
@@ -332,6 +402,10 @@ PTF_TEST_CASE(LdapParsingTest)
 			                                            "*",
 			                                            "+" };
 		PTF_ASSERT_VECTORS_EQUAL(attributes, expectedAttributes);
+
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*searchRequestLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":228,"operationType":"SearchRequest","messageID":9,"controls":[],"baseObject":"cn=schema","scope":"BaseObject","derefAlias":"DerefAlways","sizeLimit":0,"timeLimit":0,"typesOnly":false,"attributes":["objectClasses","attributeTypes","ldapSyntaxes","matchingRules","matchingRuleUse","dITContentRules","dITStructureRules","nameForms","createTimestamp","modifyTimestamp","*","+"]})json");
 	}
 
 	// SearchResultEntry
@@ -355,6 +429,10 @@ PTF_TEST_CASE(LdapParsingTest)
 		};
 		// clang-format on
 		PTF_ASSERT_VECTORS_EQUAL(searchResultEntryLayer->getAttributes(), expectedAttributes);
+
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*searchResultEntryLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":191,"operationType":"SearchResultEntry","messageID":16,"controls":[],"objectName":"cn=b.smith,ou=ldap3-tutorial,dc=demo1,dc=freeipa,dc=org","attributes":[{"type":"objectclass","values":["inetOrgPerson","organizationalPerson","person","top"]},{"type":"sn","values":["Young"]},{"type":"cn","values":["b.smith"]},{"type":"givenname","values":["Beatrix"]}]})json");
 	}
 
 	// LdapSearchResultDoneLayer
@@ -372,6 +450,9 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_EQUAL(searchResultDoneLayer->getDiagnosticMessage(), "");
 		PTF_ASSERT_VECTORS_EQUAL(searchResultDoneLayer->getReferral(), std::vector<std::string>());
 		PTF_ASSERT_EQUAL(searchResultDoneLayer->toString(), "LDAP Layer, SearchResultDone, Success");
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*searchResultDoneLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":14,"operationType":"SearchResultDone","messageID":8,"controls":[],"resultCode":"Success","matchedDN":"","diagnosticMessage":"","referral":[]})json");
 	}
 
 	// LdapModifyResponseLayer
@@ -388,6 +469,9 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_EQUAL(modifyResponseLayer->getDiagnosticMessage(), "");
 		PTF_ASSERT_VECTORS_EQUAL(modifyResponseLayer->getReferral(), std::vector<std::string>());
 		PTF_ASSERT_EQUAL(modifyResponseLayer->toString(), "LDAP Layer, ModifyResponse, NoSuchObject");
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*modifyResponseLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":14,"operationType":"ModifyResponse","messageID":14,"controls":[],"resultCode":"NoSuchObject","matchedDN":"","diagnosticMessage":"","referral":[]})json");
 	}
 
 	// LdapAddResponseLayer
@@ -404,6 +488,9 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_EQUAL(addResponseLayer->getDiagnosticMessage(), "");
 		PTF_ASSERT_VECTORS_EQUAL(addResponseLayer->getReferral(), std::vector<std::string>());
 		PTF_ASSERT_EQUAL(addResponseLayer->toString(), "LDAP Layer, AddResponse, Success");
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*addResponseLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":14,"operationType":"AddResponse","messageID":27,"controls":[],"resultCode":"Success","matchedDN":"","diagnosticMessage":"","referral":[]})json");
 	}
 
 	// LdapDeleteResponseLayer
@@ -423,6 +510,10 @@ PTF_TEST_CASE(LdapParsingTest)
 			                                          "ldap://ldap.example.com/dc=example,dc=com?objectClass?one" };
 		PTF_ASSERT_VECTORS_EQUAL(deleteResponseLayer->getReferral(), expectedReferral);
 		PTF_ASSERT_EQUAL(deleteResponseLayer->toString(), "LDAP Layer, DeleteResponse, NoSuchObject");
+
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*deleteResponseLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":183,"operationType":"DeleteResponse","messageID":27,"controls":[],"resultCode":"NoSuchObject","matchedDN":"ou=People,dc=example,dc=com","diagnosticMessage":"LDAP: error code 32 - No such object","referral":["ldap://ldap.example.com/dc=example,dc=com","ldap://ldap.example.com/dc=example,dc=com?objectClass?one"]})json");
 	}
 
 	// LdapModifyDNResponseLayer
@@ -440,6 +531,9 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_EQUAL(modifyDNResponseLayer->getDiagnosticMessage(), "");
 		PTF_ASSERT_VECTORS_EQUAL(modifyDNResponseLayer->getReferral(), std::vector<std::string>());
 		PTF_ASSERT_EQUAL(modifyDNResponseLayer->toString(), "LDAP Layer, ModifyDNResponse, NoSuchObject");
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*modifyDNResponseLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":58,"operationType":"ModifyDNResponse","messageID":15,"controls":[],"resultCode":"NoSuchObject","matchedDN":"ou=ldap3-tutorial,dc=demo1,dc=freeipa,dc=org","diagnosticMessage":"","referral":[]})json");
 	}
 
 	// LdapCompareResponseLayer
@@ -456,7 +550,11 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_EQUAL(compareResponseLayer->getDiagnosticMessage(), "");
 		PTF_ASSERT_VECTORS_EQUAL(compareResponseLayer->getReferral(), std::vector<std::string>());
 		PTF_ASSERT_EQUAL(compareResponseLayer->toString(), "LDAP Layer, CompareResponse, CompareFalse");
+		PTF_ASSERT_EQUAL(
+		    serializeLayerToString(*compareResponseLayer),
+		    R"json({"protocolName":"LDAP","protocolId":55,"length":14,"operationType":"CompareResponse","messageID":28,"controls":[],"resultCode":"CompareFalse","matchedDN":"","diagnosticMessage":"","referral":[]})json");
 	}
+
 }  // LdapParsingTest
 
 PTF_TEST_CASE(LdapCreationTest)

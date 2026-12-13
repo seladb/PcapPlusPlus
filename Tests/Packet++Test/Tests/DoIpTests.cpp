@@ -14,8 +14,18 @@
 #include <array>
 #include "DoIpLayer.h"
 #include "GeneralUtils.h"
+#include "Serializers.h"
+#include <sstream>
 
 using pcpp_tests::utils::createPacketFromHexResource;
+
+static std::string serializeToJson(const pcpp::Layer& layer)
+{
+	std::ostringstream output;
+	pcpp::JsonSerializer serializer(output);
+	layer.serialize(serializer);
+	return output.str();
+}
 
 // DoIpRoutActReqParsing
 PTF_TEST_CASE(DoIpRoutActReqParsing)
@@ -46,23 +56,20 @@ PTF_TEST_CASE(DoIpRoutActReqParsing)
 	PTF_ASSERT_EQUAL(
 	    doipLayer->getSummary(),
 	    "Source Address: 0xe80\nActivation type: Default (0x0)\nReserved by ISO: 00000000\nReserved by OEM: 00000000\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":19,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":5,"payloadTypeName":"Routing activation request","payloadLength":11,"sourceAddress":3712,"activationType":0,"activationTypeName":"Default","reservedOem":"00000000"})");
 }  // DoIpRoutActReqParsing
 
 // DoIpRoutActReqCreation
 PTF_TEST_CASE(DoIpRoutActReqCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::TcpLayer tcpLayer(13400, 13400);
 
 	tcpLayer.getTcpHeader()->windowSize = 64240;
 	ipLayer.getIPv4Header()->timeToLive = 128;
-
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&tcpLayer));
-	doIpPacket.computeCalculateFields();
 
 	unsigned char routingActivationRequestLayer[] = { 0x2, 0xfd, 0x0, 0x5, 0x0, 0x0,  0x0,  0xb,  0xe, 0x80,
 		                                              0x0, 0x1,  0x2, 0x3, 0x4, 0x05, 0x05, 0x05, 0x05 };
@@ -75,6 +82,12 @@ PTF_TEST_CASE(DoIpRoutActReqCreation)
 
 	doipLayer.setReservedIso(isoReserved);
 	doipLayer.setReservedOem(oemField);
+
+	pcpp::Packet doIpPacket(100);
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&tcpLayer));
+	doIpPacket.computeCalculateFields();
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&doipLayer));
 	doIpPacket.computeCalculateFields();
@@ -105,6 +118,9 @@ PTF_TEST_CASE(DoIpRoutActReqCreation)
 	PTF_ASSERT_EQUAL(
 	    doipLayer.getSummary(),
 	    "Source Address: 0xe80\nActivation type: Default (0x0)\nReserved by ISO: 01020304\nReserved by OEM: 05050505\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":19,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":5,"payloadTypeName":"Routing activation request","payloadLength":11,"sourceAddress":3712,"activationType":0,"activationTypeName":"Default","reservedOem":"05050505"})");
 }  // DoIpRoutActReqCreation
 
 // DoIpRoutActResParsing
@@ -138,23 +154,20 @@ PTF_TEST_CASE(DoIpRoutActResParsing)
 	PTF_ASSERT_EQUAL(
 	    doipLayer->getSummary(),
 	    "Logical Address (Tester): 0xe80\nSource Address: 0x4010\nRouting activation response code: Routing successfully activated (0x10)\nReserved by ISO: 00000000\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":17,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":6,"payloadTypeName":"Routing activation response","payloadLength":9,"logicalAddressExternalTester":3712,"sourceAddress":16400,"responseCode":16})");
 }  // DoIpRoutActResParsing
 
 // DoIpRoutActResCreation
 PTF_TEST_CASE(DoIpRoutActResCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::TcpLayer tcpLayer(13400, 13400);
 
 	tcpLayer.getTcpHeader()->windowSize = 64240;
 	ipLayer.getIPv4Header()->timeToLive = 128;
-
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&tcpLayer));
-	doIpPacket.computeCalculateFields();
 
 	unsigned char routingActivationResponseLayer[] = { 0x2,  0xfd, 0x0, 0x6, 0x0, 0x0, 0x0, 0xd, 0xe, 0x80, 0x40,
 		                                               0x10, 0x10, 0x1, 0x2, 0x3, 0x4, 0x5, 0x5, 0x5, 0x5 };
@@ -175,6 +188,12 @@ PTF_TEST_CASE(DoIpRoutActResCreation)
 	doipLayer.setProtocolVersion(pcpp::DoIpProtocolVersion::ISO13400_2012);
 	PTF_ASSERT_EQUAL(doipLayer.getProtocolVersion(), pcpp::DoIpProtocolVersion::ISO13400_2012, enumclass);
 
+	pcpp::Packet doIpPacket(100);
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&tcpLayer));
+	doIpPacket.computeCalculateFields();
+
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&doipLayer));
 	doIpPacket.computeCalculateFields();
 
@@ -187,11 +206,17 @@ PTF_TEST_CASE(DoIpRoutActResCreation)
 	PTF_ASSERT_EQUAL(
 	    doipLayer.getSummary(),
 	    "Logical Address (Tester): 0xe80\nSource Address: 0x4010\nRouting activation response code: Routing successfully activated (0x10)\nReserved by ISO: 01020304\nReserved by OEM: 05050505\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":21,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":6,"payloadTypeName":"Routing activation response","payloadLength":13,"logicalAddressExternalTester":3712,"sourceAddress":16400,"responseCode":16,"reservedOem":"05050505"})");
 	doipLayer.clearReservedOem();
 	PTF_ASSERT_FALSE(doipLayer.hasReservedOem());
 	PTF_ASSERT_EQUAL(
 	    doipLayer.getSummary(),
 	    "Logical Address (Tester): 0xe80\nSource Address: 0x4010\nRouting activation response code: Routing successfully activated (0x10)\nReserved by ISO: 01020304\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":17,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":6,"payloadTypeName":"Routing activation response","payloadLength":9,"logicalAddressExternalTester":3712,"sourceAddress":16400,"responseCode":16})");
 }  // DoIpRoutActResCreation
 
 // DoIpGenHdrNackParsing
@@ -214,25 +239,28 @@ PTF_TEST_CASE(DoIpGenHdrNackParsing)
 	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Generic DOIP header Nack (0x0000)");
 	PTF_ASSERT_EQUAL(doipLayer->getNackCode(), pcpp::DoIpGenericHeaderNackCodes::UNKNOWN_PAYLOAD_TYPE, enumclass);
 	PTF_ASSERT_EQUAL(doipLayer->getSummary(), "Generic header nack code: Unknown payload type (0x1)\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":9,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":0,"payloadTypeName":"Generic DOIP header Nack","payloadLength":1,"nackCode":1,"nackCodeName":"Unknown payload type"})");
 }  // DoIpGenHdrNackParsing
 
 // DoIpGenHdrNackCreation
 PTF_TEST_CASE(DoIpGenHdrNackCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
+	unsigned char genericHeaderNackLayer[] = { 0x2, 0xfd, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x1 };
+	pcpp::DoIpGenericHeaderNack doipLayer(pcpp::DoIpGenericHeaderNackCodes::UNKNOWN_PAYLOAD_TYPE);
+
+	pcpp::Packet doIpPacket(100);
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
 	doIpPacket.computeCalculateFields();
-
-	unsigned char genericHeaderNackLayer[] = { 0x2, 0xfd, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x1 };
-	pcpp::DoIpGenericHeaderNack doipLayer(pcpp::DoIpGenericHeaderNackCodes::UNKNOWN_PAYLOAD_TYPE);
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&doipLayer));
 	doIpPacket.computeCalculateFields();
@@ -273,32 +301,34 @@ PTF_TEST_CASE(DoIpVehIdenReqWithEIDParsing)
 	                 enumclass);
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadTypeAsStr(), "Vehicle identification request with EID");
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadLength(), 0x6);
-	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Vehicle identification request with EID (0x0002)")
+	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Vehicle identification request with EID (0x0002)");
 	std::array<uint8_t, 6> eid{ 0x42, 0x41, 0x55, 0x4e, 0x45, 0x45 };
 	PTF_ASSERT_VECTORS_EQUAL(doipLayer->getEID(), eid);
-
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":14,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":2,"payloadTypeName":"Vehicle identification request with EID","payloadLength":6,"eid":"4241554e4545"})");
 }  // DoIpVehIdenReqWithEIDParsing
 
 // DoIpVehIdenReqWithEIDCreation
 PTF_TEST_CASE(DoIpVehIdenReqWithEIDCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(65300, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
-	doIpPacket.computeCalculateFields();
-
 	unsigned char vehicleIdentificationRequestWEIDLayer[] = { 0x2, 0xfd, 0x0,  0x2,  0x0,  0x0,  0x0,
 		                                                      0x6, 0x42, 0x41, 0x55, 0x4e, 0x45, 0x45 };
 	std::array<uint8_t, 6> eid{ 0x42, 0x41, 0x55, 0x4e, 0x45, 0x45 };
 
 	pcpp::DoIpVehicleIdentificationRequestWithEID newVehicleIdentificationRequestWEID(eid);
+
+	pcpp::Packet doIpPacket(100);
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
+	doIpPacket.computeCalculateFields();
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newVehicleIdentificationRequestWEID));
 	doIpPacket.computeCalculateFields();
@@ -336,23 +366,19 @@ PTF_TEST_CASE(DoIpVehIdenReqWithVINParsing)
 		                         0x31, 0x37, 0x30, 0x34, 0x32, 0x34, 0x30, 0x33 };
 
 	PTF_ASSERT_VECTORS_EQUAL(doipLayer->getVIN(), vin);
-
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":25,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":3,"payloadTypeName":"Vehicle identification request with VIN","payloadLength":17,"vin":"BAUNEE4MZ17042403"})");
 }  // DoIpVehIdenReqWithVINParsing
 
 // DoIpVehIdenReqWithVINCreation
 PTF_TEST_CASE(DoIpVehIdenReqWithVINCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(65300, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
-
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
-	doIpPacket.computeCalculateFields();
 
 	unsigned char VehicleIdentificationRequestWVINLayer[] = { 0x2,  0xfd, 0x0,  0x3,  0x0,  0x0,  0x0,  0x11, 0x42,
 		                                                      0x41, 0x55, 0x4e, 0x45, 0x45, 0x34, 0x4d, 0x5a, 0x31,
@@ -362,6 +388,12 @@ PTF_TEST_CASE(DoIpVehIdenReqWithVINCreation)
 
 	pcpp::DoIpVehicleIdentificationRequestWithVIN newVehicleIdentificationRequestWVIN(vin);
 	newVehicleIdentificationRequestWVIN.setVIN(vin);
+
+	pcpp::Packet doIpPacket(100);
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
+	doIpPacket.computeCalculateFields();
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newVehicleIdentificationRequestWVIN));
 	doIpPacket.computeCalculateFields();
@@ -412,22 +444,19 @@ PTF_TEST_CASE(DoIpVehAnnMessParsing)
 	                 enumclass);
 	PTF_ASSERT_FALSE(doipLayer->hasSyncStatus());
 	PTF_ASSERT_RAISES(doipLayer->getSyncStatus(), std::runtime_error, "Sync status field not present!");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":40,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":4,"payloadTypeName":"Vehicle announcement message / vehicle identification response message","payloadLength":32,"vin":"BAUNEE4MZ17042403","logicalAddress":16400,"eid":"001a37bfee74","gid":"001a37bfee74","furtherActionRequired":0,"furtherActionRequiredName":"No further action required"})");
 }  // DoIpVehAnnMessParsing
 
 // DoIpVehAnnMessCreation
 PTF_TEST_CASE(DoIpVehAnnMessCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
-
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
-	doIpPacket.computeCalculateFields();
 
 	unsigned char vehicleAnnouncementLayer[] = { 0x2,  0xfd, 0x0,  0x4,  0x0,  0x0,  0x0,  0x21, 0x42, 0x41, 0x55,
 		                                         0x4e, 0x45, 0x45, 0x34, 0x4d, 0x5a, 0x31, 0x37, 0x30, 0x34, 0x32,
@@ -442,6 +471,12 @@ PTF_TEST_CASE(DoIpVehAnnMessCreation)
 	                                                            pcpp::DoIpActionCodes::NO_FURTHER_ACTION_REQUIRED);
 	newVehicleAnnouncement.setSyncStatus(pcpp::DoIpSyncStatus::VIN_AND_OR_GID_ARE_SINCHRONIZED);
 
+	pcpp::Packet doIpPacket(100);
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
+	doIpPacket.computeCalculateFields();
+
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newVehicleAnnouncement));
 	doIpPacket.computeCalculateFields();
 	PTF_ASSERT_EQUAL(doIpPacket.getRawPacket()->getRawDataLen(), 83);
@@ -454,11 +489,17 @@ PTF_TEST_CASE(DoIpVehAnnMessCreation)
 	PTF_ASSERT_EQUAL(
 	    doipLayer->getSummary(),
 	    "VIN: BAUNEE4MZ17042403\nLogical address: 0x4010\nEID: 001a37bfee74\nGID: 001a37bfee74\nFurther action required: No further action required (0x0)\nVIN/GID sync status: VIN and/or GID are synchronized (0x0)\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":41,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":4,"payloadTypeName":"Vehicle announcement message / vehicle identification response message","payloadLength":33,"vin":"BAUNEE4MZ17042403","logicalAddress":16400,"eid":"001a37bfee74","gid":"001a37bfee74","furtherActionRequired":0,"furtherActionRequiredName":"No further action required","syncStatus":0,"syncStatusName":"VIN and/or GID are synchronized"})");
 	doipLayer->clearSyncStatus();
 	PTF_ASSERT_FALSE(doipLayer->hasSyncStatus());
 	PTF_ASSERT_EQUAL(
 	    doipLayer->getSummary(),
 	    "VIN: BAUNEE4MZ17042403\nLogical address: 0x4010\nEID: 001a37bfee74\nGID: 001a37bfee74\nFurther action required: No further action required (0x0)\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":40,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":4,"payloadTypeName":"Vehicle announcement message / vehicle identification response message","payloadLength":32,"vin":"BAUNEE4MZ17042403","logicalAddress":16400,"eid":"001a37bfee74","gid":"001a37bfee74","furtherActionRequired":0,"furtherActionRequiredName":"No further action required"})");
 }  // DoIpVehAnnMessCreation
 
 // DoIpVehIdenReqParsing
@@ -479,13 +520,14 @@ PTF_TEST_CASE(DoIpVehIdenReqParsing)
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadTypeAsStr(), "Vehicle identification request");
 	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Vehicle identification request (0x0001)");
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadLength(), 0x0);
-
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":8,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":1,"payloadTypeName":"Vehicle identification request","payloadLength":0})");
 }  // DoIpVehIdenReqParsing
 
 // DoIpVehIdenReqCreation
 PTF_TEST_CASE(DoIpVehIdenReqCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 
@@ -493,13 +535,14 @@ PTF_TEST_CASE(DoIpVehIdenReqCreation)
 	ipLayer.getIPv4Header()->timeToLive = 128;
 	pcpp::UdpLayer udpLayer(65300, 13400);
 
+	unsigned char vehicleIdentificationRequestLayer[] = { 0x2, 0xfd, 0x0, 0x1, 0x0, 0x0, 0x0, 0x0 };
+
+	pcpp::DoIpVehicleIdentificationRequest newVehicleIdentificationRequest;
+	pcpp::Packet doIpPacket(100);
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
 
-	unsigned char vehicleIdentificationRequestLayer[] = { 0x2, 0xfd, 0x0, 0x1, 0x0, 0x0, 0x0, 0x0 };
-
-	pcpp::DoIpVehicleIdentificationRequest newVehicleIdentificationRequest;
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newVehicleIdentificationRequest));
 	doIpPacket.computeCalculateFields();
 
@@ -527,25 +570,28 @@ PTF_TEST_CASE(DoIpAliveCheckRespParsing)
 	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Alive check response (0x0008)");
 	PTF_ASSERT_EQUAL(doipLayer->getSourceAddress(), 0x00);
 	PTF_ASSERT_EQUAL(doipLayer->getSummary(), "Source Address: 0x0\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":10,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":8,"payloadTypeName":"Alive check response","payloadLength":2,"sourceAddress":0})");
 }  // DoIpAliveCheckRespParsing
 
 // DoIpAliveCheckRespCreation
 PTF_TEST_CASE(DoIpAliveCheckRespCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
+	unsigned char aliveCheckResponseLayer[] = { 0x2, 0xfd, 0x0, 0x8, 0x0, 0x0, 0x0, 0x2, 0x10, 0x20 };
+	pcpp::DoIpAliveCheckResponse newAliveCheckResponse(0x1020);
+
+	pcpp::Packet doIpPacket(100);
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
 	doIpPacket.computeCalculateFields();
-
-	unsigned char aliveCheckResponseLayer[] = { 0x2, 0xfd, 0x0, 0x8, 0x0, 0x0, 0x0, 0x2, 0x10, 0x20 };
-	pcpp::DoIpAliveCheckResponse newAliveCheckResponse(0x1020);
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newAliveCheckResponse));
 	doIpPacket.computeCalculateFields();
@@ -575,25 +621,28 @@ PTF_TEST_CASE(DoIpDiagPowerModeRespParsing)
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadLength(), 1);
 	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Diagnostic power mode response information (0x4004)");
 	PTF_ASSERT_EQUAL(doipLayer->getPowerModeCode(), pcpp::DoIpDiagnosticPowerModeCodes::NOT_READY, enumclass);
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":9,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":16388,"payloadTypeName":"Diagnostic power mode response information","payloadLength":1,"powerModeCode":0,"powerModeCodeName":"Not ready"})");
 }  // DoIpDiagPowerModeRespParsing
 
 // DoIpDiagPowerModeRespCreation
 PTF_TEST_CASE(DoIpDiagPowerModeRespCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
+	unsigned char diagnosticPowerModeResponseLayer[] = { 0x2, 0xfd, 0x40, 0x4, 0x0, 0x0, 0x0, 0x1, 0x1 };
+	pcpp::DoIpDiagnosticPowerModeResponse newDiagnosticPowerModeResponse(pcpp::DoIpDiagnosticPowerModeCodes::READY);
+
+	pcpp::Packet doIpPacket(100);
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
 	doIpPacket.computeCalculateFields();
-
-	unsigned char diagnosticPowerModeResponseLayer[] = { 0x2, 0xfd, 0x40, 0x4, 0x0, 0x0, 0x0, 0x1, 0x1 };
-	pcpp::DoIpDiagnosticPowerModeResponse newDiagnosticPowerModeResponse(pcpp::DoIpDiagnosticPowerModeCodes::READY);
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newDiagnosticPowerModeResponse));
 	doIpPacket.computeCalculateFields();
@@ -630,28 +679,31 @@ PTF_TEST_CASE(DoIpEntityStatusRespParsing)
 	PTF_ASSERT_TRUE(doipLayer->hasMaxDataSize());
 	const uint32_t maxDataSize = 0x000000fff;
 	PTF_ASSERT_EQUAL(doipLayer->getMaxDataSize(), maxDataSize);
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":15,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":16386,"payloadTypeName":"DOIP entity status response","payloadLength":7,"nodeType":0,"nodeTypeName":"DoIP gateway","maxConcurrentSockets":1,"currentlyOpenSockets":0,"maxDataSize":4095})");
 }  // DoIpEntityStatusRespParsing
 
 // DoIpEntityStatusRespCreation
 PTF_TEST_CASE(DoIpEntityStatusRespCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
-	doIpPacket.computeCalculateFields();
-
 	unsigned char entityStatusResponseWithoutMaxDataSizeLayer[] = { 0x2, 0xfd, 0x40, 0x2, 0x0, 0x0,
 		                                                            0x0, 0x3,  0x0,  0x5, 0x2 };
 	unsigned char entityStatusResponse[] = { 0x2, 0xfd, 0x40, 0x2,  0x0,  0x0,  0x0, 0x7,
 		                                     0x0, 0x5,  0x2,  0x11, 0x22, 0x33, 0x44 };
 	pcpp::DoIpEntityStatusResponse newEntityStatusResponse(pcpp::DoIpEntityStatusResponseCode::GATEWAY, 5, 2);
+
+	pcpp::Packet doIpPacket(100);
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
+	doIpPacket.computeCalculateFields();
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newEntityStatusResponse));
 	doIpPacket.computeCalculateFields();
@@ -712,28 +764,30 @@ PTF_TEST_CASE(DoIpDiagMessParsing)
 	const std::vector<uint8_t>& diagData{ 0x10, 0x03 };
 	std::vector<uint8_t> actual = doipLayer->getDiagnosticData();
 	PTF_ASSERT_VECTORS_EQUAL(actual, diagData);
-
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":12,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":32769,"payloadTypeName":"Diagnostic message","payloadLength":6,"sourceAddress":3712,"targetAddress":16400})");
 }  // DoIpDiagMessParsing
 
 // DoIpDiagMessCreation
 PTF_TEST_CASE(DoIpDiagMessCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::TcpLayer tcpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&tcpLayer));
-	doIpPacket.computeCalculateFields();
-
 	unsigned char diagnosticMessageLayer[] = { 0x2, 0xfd, 0x80, 0x1,  0x0,  0x0,  0x0,
 		                                       0x6, 0x20, 0x30, 0x40, 0x40, 0x10, 0x02 };
 	const std::vector<uint8_t>& diagnosticData{ 0x10, 0x02 };
 	pcpp::DoIpDiagnosticMessage newDiagnosticMessage(0x2030, 0x4040, diagnosticData);
+
+	pcpp::Packet doIpPacket(100);
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&tcpLayer));
+	doIpPacket.computeCalculateFields();
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newDiagnosticMessage));
 	doIpPacket.computeCalculateFields();
@@ -774,28 +828,30 @@ PTF_TEST_CASE(DoIpDiagMessAckParsing)
 	PTF_ASSERT_VECTORS_EQUAL(doipLayer->getPreviousMessage(), prev);
 	PTF_ASSERT_EQUAL(doipLayer->getSummary(),
 	                 "Source Address: 0x4010\nTarget Address: 0xe80\nACK code: ACK (0x0)\nPrevious message: 22f101\n");
-
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":16,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":32770,"payloadTypeName":"Diagnostic message Ack","payloadLength":8,"sourceAddress":16400,"targetAddress":3712,"ackCode":0,"ackCodeName":"ACK"})");
 }  // DoIpDiagMessAckParsing
 
 // DoIpDiagMessAckCreation
 PTF_TEST_CASE(DoIpDiagMessAckCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::TcpLayer tcpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
-	PTF_ASSERT_TRUE(doIpPacket.addLayer(&tcpLayer));
-	doIpPacket.computeCalculateFields();
-
 	unsigned char diagnosticAckMessageLayer[] = {
 		0x2, 0xfd, 0x80, 0x2, 0x0, 0x0, 0x0, 0x5, 0x40, 0x10, 0xe, 0x80, 0x0
 	};
 	pcpp::DoIpDiagnosticMessageAck newDiagnosticAckMessage(0x4010, 0xe80, pcpp::DoIpDiagnosticAckCodes::ACK);
+
+	pcpp::Packet doIpPacket(100);
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
+	PTF_ASSERT_TRUE(doIpPacket.addLayer(&tcpLayer));
+	doIpPacket.computeCalculateFields();
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newDiagnosticAckMessage));
 	doIpPacket.computeCalculateFields();
@@ -864,25 +920,28 @@ PTF_TEST_CASE(DoIpDiagMessNackParsing)
 	PTF_ASSERT_EQUAL(
 	    nackLayer->getSummary(),
 	    "Source Address: 0x4010\nTarget Address: 0xe80\nNACK code: Invalid source address (0x2)\nPrevious message: 22f101\n");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*nackLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":16,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":32771,"payloadTypeName":"Diagnostic message Nack","payloadLength":8,"sourceAddress":16400,"targetAddress":3712,"nackCode":2,"nackCodeName":"Invalid source address"})");
 }  // DoIpDiagMessNackParsing
 
 // DoIpDiagMessNackCreation
 PTF_TEST_CASE(DoIpDiagMessNackCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::TcpLayer tcpLayer(13400, 13400);
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
+	// Create NACK message with no previous message
+	pcpp::DoIpDiagnosticMessageNack newDiagnosticnackMessage(
+	    0x4010, 0x0e80, pcpp::DoIpDiagnosticMessageNackCodes::INVALID_SOURCE_ADDRESS);
+	pcpp::Packet doIpPacket(100);
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&tcpLayer));
 	doIpPacket.computeCalculateFields();
 
-	// Create NACK message with no previous message
-	pcpp::DoIpDiagnosticMessageNack newDiagnosticnackMessage(
-	    0x4010, 0x0e80, pcpp::DoIpDiagnosticMessageNackCodes::INVALID_SOURCE_ADDRESS);
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newDiagnosticnackMessage));
 	doIpPacket.computeCalculateFields();
 
@@ -937,26 +996,29 @@ PTF_TEST_CASE(DoIpDiagPowerModeReqParsing)
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadType(), pcpp::DoIpPayloadTypes::DIAGNOSTIC_POWER_MODE_REQUEST, enumclass);
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadTypeAsStr(), "Diagnostic power mode request information");
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadLength(), 0);
-	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Diagnostic power mode request information (0x4003)")
+	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Diagnostic power mode request information (0x4003)");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":8,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":16387,"payloadTypeName":"Diagnostic power mode request information","payloadLength":0})");
 }  // DoIpDiagPowerModeReqParsing
 
 // DoIpDiagPowerModeReqCreation
 PTF_TEST_CASE(DoIpDiagPowerModeReqCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
+	unsigned char diagnosticPowerModeLayer[] = { 0x2, 0xfd, 0x40, 0x3, 0x0, 0x0, 0x0, 0x0 };
+	pcpp::DoIpDiagnosticPowerModeRequest newDiagnosticPowerModeRequest;
+
+	pcpp::Packet doIpPacket(100);
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
 	doIpPacket.computeCalculateFields();
-
-	unsigned char diagnosticPowerModeLayer[] = { 0x2, 0xfd, 0x40, 0x3, 0x0, 0x0, 0x0, 0x0 };
-	pcpp::DoIpDiagnosticPowerModeRequest newDiagnosticPowerModeRequest;
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newDiagnosticPowerModeRequest));
 	doIpPacket.computeCalculateFields();
@@ -982,26 +1044,29 @@ PTF_TEST_CASE(DoIpEntityStatusReqParsing)
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadType(), pcpp::DoIpPayloadTypes::ENTITY_STATUS_REQUEST, enumclass);
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadTypeAsStr(), "DOIP entity status request");
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadLength(), 0);
-	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, DOIP entity status request (0x4001)")
+	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, DOIP entity status request (0x4001)");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":8,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":16385,"payloadTypeName":"DOIP entity status request","payloadLength":0})");
 }  // DoIpEntityStatusReqParsing
 
 // DoIpEntityStatusReqCreation
 PTF_TEST_CASE(DoIpEntityStatusReqCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
+	unsigned char entityStatusRequestLayer[] = { 0x2, 0xfd, 0x40, 0x1, 0x0, 0x0, 0x0, 0x0 };
+	pcpp::DoIpEntityStatusRequest newEntityStatusRequest;
+
+	pcpp::Packet doIpPacket(100);
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
 	doIpPacket.computeCalculateFields();
-
-	unsigned char entityStatusRequestLayer[] = { 0x2, 0xfd, 0x40, 0x1, 0x0, 0x0, 0x0, 0x0 };
-	pcpp::DoIpEntityStatusRequest newEntityStatusRequest;
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&newEntityStatusRequest));
 	doIpPacket.computeCalculateFields();
@@ -1027,26 +1092,29 @@ PTF_TEST_CASE(DoIpAliveCheckReqParsing)
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadType(), pcpp::DoIpPayloadTypes::ALIVE_CHECK_REQUEST, enumclass);
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadTypeAsStr(), "Alive check request");
 	PTF_ASSERT_EQUAL(doipLayer->getPayloadLength(), 0);
-	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Alive check request (0x0007)")
+	PTF_ASSERT_EQUAL(doipLayer->toString(), "DoIP Layer, Alive check request (0x0007)");
+	PTF_ASSERT_EQUAL(
+	    serializeToJson(*doipLayer),
+	    R"({"protocolName":"DOIP","protocolId":59,"length":8,"protocolVersion":2,"protocolVersionName":"DoIP ISO 13400-2:2012","payloadType":7,"payloadTypeName":"Alive check request","payloadLength":0})");
 }  // DoIpAliveCheckReqParsing
 
 // DoIpAliveCheckReqCreation
 PTF_TEST_CASE(DoIpAliveCheckReqCreation)
 {
-	pcpp::Packet doIpPacket(100);
 	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:13:72:25:fa:cd"), pcpp::MacAddress("00:e0:b1:49:39:02"));
 	pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("172.22.178.234"), pcpp::IPv4Address("10.10.8.240"));
 	pcpp::UdpLayer udpLayer(13400, 13400);
 
 	ipLayer.getIPv4Header()->timeToLive = 128;
 
+	unsigned char aliveCheckRequestLayer[] = { 0x2, 0xfd, 0x0, 0x7, 0x0, 0x0, 0x0, 0x0 };
+	pcpp::DoIpAliveCheckRequest req;
+
+	pcpp::Packet doIpPacket(100);
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ethLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&ipLayer));
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&udpLayer));
 	doIpPacket.computeCalculateFields();
-
-	unsigned char aliveCheckRequestLayer[] = { 0x2, 0xfd, 0x0, 0x7, 0x0, 0x0, 0x0, 0x0 };
-	pcpp::DoIpAliveCheckRequest req;
 
 	PTF_ASSERT_TRUE(doIpPacket.addLayer(&req));
 	doIpPacket.computeCalculateFields();
