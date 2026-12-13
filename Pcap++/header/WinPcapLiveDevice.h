@@ -2,6 +2,7 @@
 
 /// @file
 
+#include <iterator>
 #include "PcapLiveDevice.h"
 
 /// @namespace pcpp
@@ -52,14 +53,19 @@ namespace pcpp
 			return m_MinAmountOfDataToCopyFromKernelToApplication;
 		}
 
+		int sendPackets(RawPacket* rawPacketsArr, int arrLength, bool checkMtu = false) override;
+		int sendPackets(Packet** packetsArr, int arrLength, bool checkMtu = true) override;
+		int sendPackets(const RawPacketVector& rawPackets, bool checkMtu = false) override;
+
 		WinPcapLiveDevice* clone() const override;
 
 	protected:
 		void prepareCapture(bool asyncCapture, bool captureStats) override;
 
-		size_t sendPacketBatch(IRawPacketSendBatch const& rawPacketBatch, PacketBatchOptions const& options) override;
-
 	private:
 		bool m_UseSendQueue = true;
+
+		template <typename It, typename T = typename std::iterator_traits<It>::value_type>
+		size_t sendPacketBatchSQ(It first, It last, PacketBatchOptions options);
 	};
 }  // namespace pcpp
