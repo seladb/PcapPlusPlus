@@ -186,7 +186,9 @@ namespace pcpp
 		/// Otherwise sets PayloadLayer
 		void parseNextLayer() override;
 
-		/// @return Size of nflog_header
+		/// @return The size of the nflog_header, the TLVs that come before the NFULA_PAYLOAD TLV and the length and
+		/// type fields of the NFULA_PAYLOAD TLV, i.e. the offset where the encapsulated data begins. If there is no
+		/// NFULA_PAYLOAD TLV, the size of the nflog_header and all of the valid TLVs is returned
 		size_t getHeaderLen() const override;
 
 		/// Update the length of the NFULA_PAYLOAD TLV according to the size of the encapsulated data

@@ -162,6 +162,7 @@ PTF_TEST_CASE(Sll2PacketCreationTest);
 // Implemented in NflogTests.cpp
 PTF_TEST_CASE(NflogPacketParsingTest);
 PTF_TEST_CASE(NflogPacketEditTest);
+PTF_TEST_CASE(NflogPacketPayloadTlvBoundaryTest);
 
 // Implemented in BluetoothHciTests.cpp
 PTF_TEST_CASE(BluetoothHciEventInquiryCompleteTest);

@@ -41,20 +41,17 @@ namespace pcpp
 
 	void NflogLayer::parseNextLayer()
 	{
-		if (m_DataLen <= sizeof(nflog_header))
-		{
-			return;
-		}
-		// the payload starts right after the length and type of the payload TLV
+		// the payload starts right after the length and type of the payload TLV. If there is no NFULA_PAYLOAD TLV or
+		// it is the last record in the layer without any data, there is no next layer
 		const size_t headerLen = getHeaderLen();
-		if (headerLen < sizeof(nflog_header) + sizeof(uint16_t) * 2 || headerLen > m_DataLen)
+		if (headerLen < sizeof(nflog_header) + sizeof(uint16_t) * 2 || headerLen >= m_DataLen)
 		{
 			return;
 		}
 
 		NflogTlv payloadInfo(m_Data + headerLen - sizeof(uint16_t) * 2);
 		if (payloadInfo.getType() != static_cast<uint16_t>(NflogTlvType::NFULA_PAYLOAD) ||
-		    payloadInfo.getTotalSize() == 0)
+		    payloadInfo.getTotalSize() <= sizeof(uint16_t) * 2)
 		{
 			return;
 		}

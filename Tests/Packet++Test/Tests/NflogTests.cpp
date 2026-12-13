@@ -123,3 +123,54 @@ PTF_TEST_CASE(NflogPacketEditTest)
 	unmodifiedPacket.computeCalculateFields();
 	PTF_ASSERT_BUF_COMPARE(unmodifiedPacket.getRawPacket()->getRawData(), originalData.data(), originalData.size());
 }
+
+PTF_TEST_CASE(NflogPacketPayloadTlvBoundaryTest)
+{
+	// NFLOG header of an IPv4 packet: family = 2, version = 0, resource ID = 42
+	const std::string nflogHeaderHex = "0200002a";
+
+	struct BoundaryTestCase
+	{
+		std::string description;
+		std::string tlvsHex;
+		size_t expectedHeaderLen;
+		size_t expectedPayloadLen;
+	};
+
+	const std::vector<BoundaryTestCase> testCases = {
+		{ "NFLOG header only",		                                 "",                         4,  0 },
+		// the value of the NFULA_MARK TLV looks like the length and type of a NFULA_PAYLOAD TLV
+		{ "no payload TLV",		                                    "0800020008000900",         12, 0 },
+		{ "payload TLV of size 4 as the last record",                  "04000900",                 8,  0 },
+		{ "payload TLV of size 4 followed by another TLV",             "040009000800020000000001", 8,  0 },
+		{ "payload TLV of size 0 followed by data",                    "000009004500001400000000", 8,  0 },
+		{ "payload TLV with 1 byte of data without alignment padding", "05000900ab",               8,  1 },
+	};
+
+	for (const auto& testCase : testCases)
+	{
+		PTF_PRINT_VERBOSE("Test case: " << testCase.description);
+
+		std::vector<uint8_t> buffer((nflogHeaderHex.size() + testCase.tlvsHex.size()) / 2);
+		pcpp::hexStringToByteArray(nflogHeaderHex + testCase.tlvsHex, buffer.data(), buffer.size());
+
+		pcpp::RawPacket rawPacket(buffer.data(), static_cast<int>(buffer.size()), timeval{}, false,
+		                          pcpp::LINKTYPE_NFLOG);
+		pcpp::Packet packet(&rawPacket);
+
+		auto nflogLayer = packet.getLayerOfType<pcpp::NflogLayer>();
+		PTF_ASSERT_NOT_NULL(nflogLayer);
+		PTF_ASSERT_EQUAL(nflogLayer->getHeaderLen(), testCase.expectedHeaderLen);
+
+		if (testCase.expectedPayloadLen == 0)
+		{
+			PTF_ASSERT_NULL(nflogLayer->getNextLayer());
+		}
+		else
+		{
+			PTF_ASSERT_NOT_NULL(nflogLayer->getNextLayer());
+			PTF_ASSERT_EQUAL(nflogLayer->getNextLayer()->getProtocol(), pcpp::GenericPayload, enum);
+			PTF_ASSERT_EQUAL(nflogLayer->getNextLayer()->getDataLen(), testCase.expectedPayloadLen);
+		}
+	}
+}
