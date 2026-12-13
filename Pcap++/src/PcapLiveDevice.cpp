@@ -1536,7 +1536,7 @@ namespace pcpp
 		return sendPacketBatch(IndirectPacketBatch(packets, count), options);
 	}
 
-	size_t PcapLiveDevice::sendPackets(const RawPacketVector& rawPackets, PacketBatchOptions const& options)
+	size_t PcapLiveDevice::sendPackets(RawPacketVector const& rawPackets, PacketBatchOptions const& options)
 	{
 		if (rawPackets.size() == 0)
 		{
