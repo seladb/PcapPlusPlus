@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Layer.h"
-#include "DeprecationUtils.h"
 
 #include <algorithm>
 #include <iterator>
@@ -230,31 +229,12 @@ namespace pcpp
 
 		/// Get the total number of detected Telnet commands
 		/// @return size_t The number of Telnet commands
-		/// @deprecated	Use getTotalNumberOfCommands() const instead
-		PCPP_DEPRECATED("Use getTotalNumberOfCommands() const instead")
-		size_t getTotalNumberOfCommands();
-
-		/// Get the total number of detected Telnet commands
-		/// @return size_t The number of Telnet commands
 		size_t getTotalNumberOfCommands() const;
 
 		/// Returns the number of occurrences of provided command
 		/// @param[in] command Telnet command to count
 		/// @return size_t Number of occurrences of command
-		/// @deprecated	Use getNumberOfCommands(TelnetCommand command) const instead
-		PCPP_DEPRECATED("Use getNumberOfCommands(TelnetCommand command) const instead")
-		size_t getNumberOfCommands(TelnetCommand command);
-
-		/// Returns the number of occurrences of provided command
-		/// @param[in] command Telnet command to count
-		/// @return size_t Number of occurrences of command
 		size_t getNumberOfCommands(TelnetCommand command) const;
-
-		/// Returns the first command of packet
-		/// @return TelnetCommand First detected command value, TelnetCommandEndOfPacket if there is no command field
-		/// @deprecated	Use getFirstCommand() const instead
-		PCPP_DEPRECATED("Use getFirstCommand() const instead")
-		TelnetCommand getFirstCommand();
 
 		/// Returns the first command of packet
 		/// @return TelnetCommand First detected command value, TelnetCommandEndOfPacket if there is no command field
@@ -267,20 +247,7 @@ namespace pcpp
 
 		/// Returns the option of current command. Uses an internal iterator. Iterator can be moved with getNextCommand
 		/// @return TelnetOption Option of current command
-		/// @deprecated	Use getOption() const instead
-		PCPP_DEPRECATED("Use getOption() const instead")
-		TelnetOption getOption();
-
-		/// Returns the option of current command. Uses an internal iterator. Iterator can be moved with getNextCommand
-		/// @return TelnetOption Option of current command
 		TelnetOption getOption() const;
-
-		/// Returns the option of provided command. It will return option of first occurrence of the command
-		/// @param[in] command Telnet command to search
-		/// @return TelnetOption Option of the command. Returns TelnetOptionNoOption if the provided command not found.
-		/// @deprecated	Use getOption(TelnetCommand command) const instead
-		PCPP_DEPRECATED("Use getOption(TelnetCommand command) const instead")
-		TelnetOption getOption(TelnetCommand command);
 
 		/// Returns the option of provided command. It will return option of first occurrence of the command
 		/// @param[in] command Telnet command to search

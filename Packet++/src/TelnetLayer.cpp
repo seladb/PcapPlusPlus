@@ -299,11 +299,6 @@ namespace pcpp
 		return ctr;
 	}
 
-	size_t TelnetLayer::getTotalNumberOfCommands()
-	{
-		return (static_cast<const TelnetLayer&>(*this).getTotalNumberOfCommands());
-	}
-
 	size_t TelnetLayer::getNumberOfCommands(TelnetCommand command) const
 	{
 		if (static_cast<int>(command) < 0)
@@ -325,11 +320,6 @@ namespace pcpp
 		return ctr;
 	}
 
-	size_t TelnetLayer::getNumberOfCommands(TelnetCommand command)
-	{
-		return (static_cast<const TelnetLayer&>(*this).getNumberOfCommands(command));
-	}
-
 	TelnetLayer::TelnetCommand TelnetLayer::getFirstCommand() const
 	{
 		// If starts with command
@@ -341,11 +331,6 @@ namespace pcpp
 		if (pos)
 			return static_cast<TelnetCommand>(pos[1]);
 		return TelnetCommand::TelnetCommandEndOfPacket;
-	}
-
-	TelnetLayer::TelnetCommand TelnetLayer::getFirstCommand()
-	{
-		return (static_cast<const TelnetLayer&>(*this).getFirstCommand());
 	}
 
 	TelnetLayer::TelnetCommand TelnetLayer::getNextCommand()
@@ -375,11 +360,6 @@ namespace pcpp
 		return TelnetOption::TelnetOptionNoOption;
 	}
 
-	TelnetLayer::TelnetOption TelnetLayer::getOption()
-	{
-		return static_cast<const TelnetLayer&>(*this).getOption();
-	}
-
 	TelnetLayer::TelnetOption TelnetLayer::getOption(TelnetCommand command) const
 	{
 		// Check input
@@ -407,11 +387,6 @@ namespace pcpp
 
 		PCPP_LOG_DEBUG("Can't find requested command");
 		return TelnetOption::TelnetOptionNoOption;
-	}
-
-	TelnetLayer::TelnetOption TelnetLayer::getOption(TelnetCommand command)
-	{
-		return static_cast<const TelnetLayer&>(*this).getOption(command);
 	}
 
 	const uint8_t* TelnetLayer::getOptionData(size_t& length) const
