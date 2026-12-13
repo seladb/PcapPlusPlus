@@ -532,8 +532,8 @@ namespace pcpp
 
 			if (curByteCount > remaining)
 			{
-				PCPP_LOG_DEBUG("Prefix " << (int)wr.prefix << " needs " << curByteCount << " bytes but only "
-				                         << remaining << " are left");
+				PCPP_LOG_DEBUG("Prefix " << static_cast<int>(wr.prefix) << " needs " << curByteCount
+				                         << " bytes but only " << remaining << " are left");
 				break;
 			}
 
@@ -760,12 +760,12 @@ namespace pcpp
 		}
 
 		uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + getWithdrawnRoutesLength();
+		constexpr size_t pathAttrHdrSize =
+		    sizeof(path_attribute::flags) + sizeof(path_attribute::type) + sizeof(path_attribute::length);
 		size_t byteCount = 0;
 		while (byteCount < pathAttrLen)
 		{
 			size_t remaining = pathAttrLen - byteCount;
-			constexpr size_t pathAttrHdrSize =
-			    sizeof(path_attribute::flags) + sizeof(path_attribute::type) + sizeof(path_attribute::length);
 			if (remaining < pathAttrHdrSize)
 			{
 				PCPP_LOG_ERROR("Truncated path attribute header");
@@ -779,7 +779,7 @@ namespace pcpp
 			size_t curByteCount = pathAttrHdrSize + pa.length;
 			if (curByteCount > remaining)
 			{
-				PCPP_LOG_ERROR("Path attribute length is out of bounds: " << (int)pa.length);
+				PCPP_LOG_ERROR("Path attribute length is out of bounds: " << static_cast<int>(pa.length));
 				break;
 			}
 
