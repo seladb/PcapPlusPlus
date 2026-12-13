@@ -1364,11 +1364,6 @@ namespace pcpp
 
 	namespace
 	{
-		Packet const& derefPacketOrRawPacket(Packet const& p)
-		{
-			return p;
-		}
-
 		Packet const& derefPacketOrRawPacket(Packet const* p)
 		{
 			if (p == nullptr)
@@ -1398,11 +1393,6 @@ namespace pcpp
 			if (p == nullptr)
 				throw std::invalid_argument("RawPacket pointer is null");
 			return *p;
-		}
-
-		RawPacket const& derefRawPacket(Packet const& p)
-		{
-			return *p.getRawPacketReadOnly();
 		}
 
 		RawPacket const& derefRawPacket(Packet const* p)
