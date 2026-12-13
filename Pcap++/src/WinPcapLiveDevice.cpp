@@ -290,6 +290,7 @@ namespace pcpp
 					// Continue to the next micro-batch, skipping the packets that failed to send.
 					// The next micro-batch will start from the next packet after the last successfully sent packet.
 					packetIndex = microBatch.startIndex + microBatchPacketsSent;
+					packetsSent += microBatchPacketsSent;
 					continue;
 				}
 				else
