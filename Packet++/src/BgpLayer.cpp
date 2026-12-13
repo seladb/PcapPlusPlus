@@ -398,7 +398,10 @@ namespace pcpp
 		}
 
 		getOpenMsgHeader()->optionalParameterLength = static_cast<uint8_t>(newOptionalParamsDataLen);
-		getOpenMsgHeader()->length = htobe16(sizeof(bgp_open_message) + newOptionalParamsDataLen);
+		// Adjust the message length by the size difference rather than recomputing it from the optional parameters
+		// length, so that any bytes in the message beyond the optional parameters stay accounted for
+		getOpenMsgHeader()->length =
+		    htobe16(be16toh(getOpenMsgHeader()->length) + newOptionalParamsDataLen - curOptionalParamsDataLen);
 
 		return true;
 	}
