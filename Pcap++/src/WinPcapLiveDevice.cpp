@@ -175,7 +175,7 @@ namespace pcpp
 		// Collect micro-batches of packets.
 		bool failFastTrigger = false;
 		size_t packetsSent = 0;
-		do
+		while (packetIndex < batchSize && !failFastTrigger)
 		{
 			MicroBatch microBatch(packetIndex);
 
@@ -297,7 +297,7 @@ namespace pcpp
 					throw std::logic_error("Invalid PacketBatchSendMode value");
 			}
 			packetsSent += microBatch.size;
-		} while (packetIndex < batchSize && !failFastTrigger);
+		}
 
 		PCPP_LOG_DEBUG(packetsSent << " packets of " << batchSize << " were sent successfully.");
 		return packetsSent;
