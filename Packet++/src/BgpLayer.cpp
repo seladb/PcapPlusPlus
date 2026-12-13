@@ -17,6 +17,29 @@ namespace pcpp
 		// The length of the optional parameters is stored in a single byte of the OPEN message.
 		// Parentheses around std::numeric_limits<>::max avoid a clash with the Windows max macro
 		constexpr size_t maxOptionalParamsDataLen = (std::numeric_limits<uint8_t>::max)();
+
+		// PCPP patch: validates that a write of writeLen bytes at layerData + offset stays inside
+		// the attached packet's allocation. The mutation methods compute write positions from
+		// length fields of the parsed message, which are attacker-controlled; when the parsed
+		// state is inconsistent those positions can land outside the packet even when no resize
+		// happens and the resize-time validation never runs.
+		bool isWriteInPacketBounds(const Packet* packet, const uint8_t* layerData, size_t layerDataLen, size_t offset,
+		                           size_t writeLen)
+		{
+			if (layerData == nullptr)
+				return false;
+			if (packet != nullptr)
+			{
+				const uint8_t* rawData = packet->getRawPacket()->getRawData();
+				const uint8_t* rawEnd = rawData + packet->getRawPacket()->getRawDataLen();
+				if (layerData < rawData || layerData > rawEnd)
+					return false;
+				size_t avail = (size_t)(rawEnd - layerData);
+				return offset <= avail && writeLen <= avail - offset;
+			}
+			// A layer not attached to a packet owns exactly layerDataLen bytes at layerData.
+			return offset <= layerDataLen && writeLen <= layerDataLen - offset;
+		}
 	}  // namespace
 
 	// ~~~~~~~~
@@ -392,8 +415,17 @@ namespace pcpp
 			}
 		}
 
+		// PCPP patch: validate the write against the packet bounds. When the parsed
+		// state is inconsistent and no resize happens, the resize-time validation never
+		// runs, so this position is not otherwise guaranteed to be writable.
 		if (newOptionalParamsDataLen > 0)
 		{
+			if (!isWriteInPacketBounds(getAttachedPacket(), m_Data, m_DataLen, (size_t)offsetInLayer,
+			                           newOptionalParamsDataLen))
+			{
+				PCPP_LOG_ERROR("Optional parameters write position is out of packet bounds");
+				return false;
+			}
 			memcpy(m_Data + offsetInLayer, newOptionalParamsData, newOptionalParamsDataLen);
 		}
 
@@ -517,35 +549,35 @@ namespace pcpp
 			prefix_and_ip wr;
 			wr.prefix = dataPtr[0];
 			size_t curByteCount = 1;
+			size_t octetCount = 0;
 			if (wr.prefix == 32)
-			{
-				uint8_t octets[4] = { dataPtr[1], dataPtr[2], dataPtr[3], dataPtr[4] };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 4;
-			}
+				octetCount = 4;
 			else if (wr.prefix == 24)
-			{
-				uint8_t octets[4] = { dataPtr[1], dataPtr[2], dataPtr[3], 0 };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 3;
-			}
+				octetCount = 3;
 			else if (wr.prefix == 16)
-			{
-				uint8_t octets[4] = { dataPtr[1], dataPtr[2], 0, 0 };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 2;
-			}
+				octetCount = 2;
 			else if (wr.prefix == 8)
-			{
-				uint8_t octets[4] = { dataPtr[1], 0, 0, 0 };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 1;
-			}
+				octetCount = 1;
 			else
 			{
 				PCPP_LOG_DEBUG("Illegal prefix value " << (int)wr.prefix);
 				break;  // illegal value
 			}
+
+			// PCPP patch: the prefix byte is attacker-controlled and decides how many
+			// octets are read. Refuse to read past the end of the region — the final
+			// entry in a malformed message may be truncated.
+			if (byteCount + 1 + octetCount > dataLen)
+			{
+				PCPP_LOG_DEBUG("Prefix data is truncated");
+				break;
+			}
+
+			uint8_t octets[4] = { 0, 0, 0, 0 };
+			for (size_t i = 0; i < octetCount; i++)
+				octets[i] = dataPtr[1 + i];
+			wr.ipAddr = IPv4Address(octets);
+			curByteCount += octetCount;
 
 			result.push_back(wr);
 			dataPtr += curByteCount;
@@ -738,14 +770,34 @@ namespace pcpp
 			}
 		}
 
+		// PCPP patch: validate every write against the packet bounds and compute the
+		// message length update in signed arithmetic that cannot wrap — the positions
+		// and sizes derive from attacker-controlled length fields of the parsed message.
 		if (newWithdrawnRoutesDataLen > 0)
 		{
+			if (!isWriteInPacketBounds(getAttachedPacket(), m_Data, m_DataLen, (size_t)offsetInLayer,
+			                           newWithdrawnRoutesDataLen))
+			{
+				PCPP_LOG_ERROR("Withdrawn routes write position is out of packet bounds");
+				return false;
+			}
 			memcpy(m_Data + offsetInLayer, newWithdrawnRoutesData, newWithdrawnRoutesDataLen);
 		}
 
-		getBasicHeader()->length =
-		    htobe16(be16toh(getBasicHeader()->length) + newWithdrawnRoutesDataLen - curWithdrawnRoutesDataLen);
+		int32_t newMessageLen = (int32_t)be16toh(getBasicHeader()->length) + (int32_t)newWithdrawnRoutesDataLen -
+		                        (int32_t)curWithdrawnRoutesDataLen;
+		if (newMessageLen < 0 || newMessageLen > 0xFFFF)
+		{
+			PCPP_LOG_ERROR("BGP message length update is out of range");
+			return false;
+		}
+		getBasicHeader()->length = htobe16((uint16_t)newMessageLen);
 
+		if (!isWriteInPacketBounds(getAttachedPacket(), m_Data, m_DataLen, sizeof(bgp_common_header), sizeof(uint16_t)))
+		{
+			PCPP_LOG_ERROR("Withdrawn routes length field position is out of packet bounds");
+			return false;
+		}
 		uint16_t newWithdrawnRoutesDataLenBE = htobe16(newWithdrawnRoutesDataLen);
 		memcpy(m_Data + sizeof(bgp_common_header), &newWithdrawnRoutesDataLenBE, sizeof(uint16_t));
 
@@ -769,11 +821,22 @@ namespace pcpp
 		size_t byteCount = 0;
 		while (byteCount < pathAttrLen)
 		{
+			// PCPP patch: attribute headers and bodies are attacker-controlled. Validate
+			// against the attributes region before every read instead of trusting the
+			// chained length bytes to stay inside it.
+			if (pathAttrLen - byteCount < 3)
+				break;
+
 			path_attribute pa;
 			pa.flags = dataPtr[0];
 			pa.type = dataPtr[1];
 			pa.length = dataPtr[2];
 			size_t curByteCount = 3 + pa.length;
+			if (byteCount + curByteCount > pathAttrLen)
+			{
+				PCPP_LOG_DEBUG("Path attribute data is truncated");
+				break;
+			}
 			if (pa.length > 0)
 			{
 				size_t dataLenToCopy = (pa.length <= 32 ? pa.length : 32);
@@ -815,17 +878,38 @@ namespace pcpp
 			}
 		}
 
+		// PCPP patch: the positions and sizes below derive from length fields of the parsed
+		// message, which are attacker-controlled and may be inconsistent. Validate every
+		// write against the packet bounds, and compute the message length update in signed
+		// arithmetic that cannot wrap.
 		if (newPathAttributesDataLen > 0)
 		{
+			if (!isWriteInPacketBounds(getAttachedPacket(), m_Data, m_DataLen, (size_t)offsetInLayer,
+			                           newPathAttributesDataLen))
+			{
+				PCPP_LOG_ERROR("Path attributes write position is out of packet bounds");
+				return false;
+			}
 			memcpy(m_Data + offsetInLayer, newPathAttributesData, newPathAttributesDataLen);
 		}
 
-		getBasicHeader()->length =
-		    htobe16(be16toh(getBasicHeader()->length) + newPathAttributesDataLen - curPathAttributesDataLen);
+		int32_t newMessageLen = (int32_t)be16toh(getBasicHeader()->length) + (int32_t)newPathAttributesDataLen -
+		                        (int32_t)curPathAttributesDataLen;
+		if (newMessageLen < 0 || newMessageLen > 0xFFFF)
+		{
+			PCPP_LOG_ERROR("BGP message length update is out of range");
+			return false;
+		}
+		getBasicHeader()->length = htobe16((uint16_t)newMessageLen);
 
-		uint16_t newWithdrawnRoutesDataLenBE = htobe16(newPathAttributesDataLen);
-		memcpy(m_Data + sizeof(bgp_common_header) + sizeof(uint16_t) + curWithdrawnRoutesDataLen,
-		       &newWithdrawnRoutesDataLenBE, sizeof(uint16_t));
+		size_t lengthFieldOffset = sizeof(bgp_common_header) + sizeof(uint16_t) + curWithdrawnRoutesDataLen;
+		if (!isWriteInPacketBounds(getAttachedPacket(), m_Data, m_DataLen, lengthFieldOffset, sizeof(uint16_t)))
+		{
+			PCPP_LOG_ERROR("Path attributes length field position is out of packet bounds");
+			return false;
+		}
+		uint16_t newPathAttributesDataLenBE = htobe16(newPathAttributesDataLen);
+		memcpy(m_Data + lengthFieldOffset, &newPathAttributesDataLenBE, sizeof(uint16_t));
 
 		return true;
 	}
@@ -915,12 +999,27 @@ namespace pcpp
 			}
 		}
 
+		// PCPP patch: validate the write against the packet bounds and compute the
+		// message length update in signed arithmetic that cannot wrap — the positions
+		// and sizes derive from attacker-controlled length fields of the parsed message.
 		if (newNlriDataLen > 0)
 		{
+			if (!isWriteInPacketBounds(getAttachedPacket(), m_Data, m_DataLen, (size_t)offsetInLayer, newNlriDataLen))
+			{
+				PCPP_LOG_ERROR("NLRI write position is out of packet bounds");
+				return false;
+			}
 			memcpy(m_Data + offsetInLayer, newNlriData, newNlriDataLen);
 		}
 
-		getBasicHeader()->length = htobe16(be16toh(getBasicHeader()->length) + newNlriDataLen - curNlriDataLen);
+		int32_t newMessageLen =
+		    (int32_t)be16toh(getBasicHeader()->length) + (int32_t)newNlriDataLen - (int32_t)curNlriDataLen;
+		if (newMessageLen < 0 || newMessageLen > 0xFFFF)
+		{
+			PCPP_LOG_ERROR("BGP message length update is out of range");
+			return false;
+		}
+		getBasicHeader()->length = htobe16((uint16_t)newMessageLen);
 
 		return true;
 	}
