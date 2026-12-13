@@ -1426,7 +1426,8 @@ namespace pcpp
 	class PcapLiveDevice::IndirectPacketBatch final : public PcapLiveDevice::IRawPacketSendBatch
 	{
 	public:
-		IndirectPacketBatch(Packet** packetsArr, size_t arrLength) : m_PacketsArr(packetsArr), m_ArrLength(arrLength)
+		IndirectPacketBatch(Packet const* const* packetsArr, size_t arrLength)
+		    : m_PacketsArr(packetsArr), m_ArrLength(arrLength)
 		{}
 
 		size_t getLength() const override
@@ -1505,6 +1506,45 @@ namespace pcpp
 			return std::numeric_limits<int>::max();
 		}
 		return static_cast<int>(result);
+	}
+
+	size_t PcapLiveDevice::sendPackets(RawPacket const* rawPackets, size_t count, PacketBatchOptions const& options)
+	{
+		if (rawPackets == nullptr)
+			throw std::invalid_argument("RawPacket pointer is null");
+
+		if (count == 0)
+		{
+			PCPP_LOG_DEBUG("Count is 0, no packets to send");
+			return 0;
+		}
+
+		return sendPacketBatch(DirectRawPacketBatch(rawPackets, count), options);
+	}
+
+	size_t PcapLiveDevice::sendPackets(Packet const* const* packets, size_t count, PacketBatchOptions const& options)
+	{
+		if (packets == nullptr)
+			throw std::invalid_argument("Packet pointer is null");
+
+		if (count == 0)
+		{
+			PCPP_LOG_DEBUG("Count is 0, no packets to send");
+			return 0;
+		}
+
+		return sendPacketBatch(IndirectPacketBatch(packets, count), options);
+	}
+
+	size_t PcapLiveDevice::sendPackets(const RawPacketVector& rawPackets, PacketBatchOptions const& options)
+	{
+		if (rawPackets.size() == 0)
+		{
+			PCPP_LOG_DEBUG("RawPacketVector is empty, no packets to send");
+			return 0;
+		}
+
+		return sendPacketBatch(IndirectRawPacketBatch(rawPackets.data(), rawPackets.size()), options);
 	}
 
 	void PcapLiveDevice::setDeviceMtu()

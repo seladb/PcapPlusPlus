@@ -664,6 +664,25 @@ namespace pcpp
 		bool sendPacket(const uint8_t* packetData, int packetDataLength, bool checkMtu = false,
 		                pcpp::LinkLayerType linkType = pcpp::LINKTYPE_ETHERNET);
 
+		/// @brief Defines the mode to use when sending a batch of packets.
+		enum class PacketBatchSendMode
+		{
+			/// @brief Stop sending packets if any packet fails preconditions or fails to send.
+			FailFast,
+			/// @brief Packets that fail to send will be skipped.
+			BestEffort,
+		};
+
+		/// @brief Options for sending a batch of packets.
+		struct PacketBatchOptions
+		{
+			/// @brief The mode to use when sending packets in the batch.
+			PacketBatchSendMode sendMode = PacketBatchSendMode::FailFast;
+
+			/// @brief Whether to check the size of the packet payload against MTU size. Incurs a parsing overhead.
+			bool checkMtu = false;
+		};
+
 		/// Send an array of RawPacket objects to the network
 		/// @param[in] rawPacketsArr The array of RawPacket objects to send. This method treats all packets as
 		/// read-only, it doesn't change anything in them
@@ -704,6 +723,10 @@ namespace pcpp
 		/// - Packet length is larger than device MTU and checkMtu is true
 		/// - Packet could not be sent due to some error in libpcap/WinPcap/Npcap
 		virtual int sendPackets(const RawPacketVector& rawPackets, bool checkMtu = false);
+
+		size_t sendPackets(RawPacket const* rawPackets, size_t count, PacketBatchOptions const& options);
+		size_t sendPackets(Packet const* const* packets, size_t count, PacketBatchOptions const& options);
+		size_t sendPackets(RawPacketVector const& rawPackets, PacketBatchOptions const& options);
 
 		// implement abstract methods
 
@@ -817,25 +840,6 @@ namespace pcpp
 		{
 			return sendPacketUnchecked(rawPacket.getRawData(), rawPacket.getRawDataLen());
 		}
-
-		/// @brief Defines the mode to use when sending a batch of packets.
-		enum class PacketBatchSendMode
-		{
-			/// @brief Stop sending packets if any packet fails preconditions or fails to send.
-			FailFast,
-			/// @brief Packets that fail to send will be skipped.
-			BestEffort,
-		};
-
-		/// @brief Options for sending a batch of packets.
-		struct PacketBatchOptions
-		{
-			/// @brief The mode to use when sending packets in the batch.
-			PacketBatchSendMode sendMode = PacketBatchSendMode::FailFast;
-
-			/// @brief Whether to check the size of the packet payload against MTU size. Incurs a parsing overhead.
-			bool checkMtu = false;
-		};
 
 		/// @brief Interface that provides access to a batch of raw packets to be sent to the network.
 		class IRawPacketSendBatch
