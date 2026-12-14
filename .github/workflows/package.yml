@@ -94,7 +94,7 @@ jobs:
           for package in pcapplusplus-runtime pcapplusplus-devel pcapplusplus-examples; do
             echo "$deb_packages" | grep -Fxq "$package"
           done
-          apt-get update && apt-get install -y "$BUILD_DIR"/*.deb
+          apt-get update && apt-get install -y ./"$BUILD_DIR"/*.deb
           dpkg -L pcapplusplus-runtime | grep -Fq 'libPcap++.so'
           dpkg -L pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
           cmake -S Tests/PackageSmokeTest -B package-smoke-build
@@ -111,7 +111,7 @@ jobs:
           for package in pcapplusplus-runtime pcapplusplus-devel pcapplusplus-examples; do
             echo "$rpm_packages" | grep -Fxq "$package"
           done
-          dnf install -y "$BUILD_DIR"/*.rpm
+          dnf install -y ./"$BUILD_DIR"/*.rpm
           rpm -ql pcapplusplus-runtime | grep -Fq 'libPcap++.so'
           rpm -ql pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
           cmake -S Tests/PackageSmokeTest -B package-smoke-build
