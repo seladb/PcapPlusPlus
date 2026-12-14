@@ -602,12 +602,12 @@ namespace pcpp
 				/// @return All field descriptors for a column value.
 				static std::vector<FieldDescriptor> all()
 				{
-					return { IsNull, Value };
+					return { IsText, Value };
 				}
 
-				/// @brief Whether the column value is NULL
-				static const FieldDescriptor IsNull;
-				/// @brief The column value as printable UTF-8 text, or as a hex string otherwise
+				/// @brief Whether the column value is printable text rather than binary data
+				static const FieldDescriptor IsText;
+				/// @brief The column value as text, or as a hex string if it is binary; null values are emitted as null
 				static const FieldDescriptor Value;
 			};
 

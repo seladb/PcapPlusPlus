@@ -114,69 +114,12 @@ namespace pcpp
 		}
 	}
 
-	static bool isPrintableUtf8(const std::string& value)
+	static bool isPrintableText(const std::string& value)
 	{
-		size_t i = 0;
-		while (i < value.size())
-		{
-			const auto first = static_cast<uint8_t>(value[i]);
-			if (first < 0x20 || first == 0x7f)
-			{
-				return false;
-			}
-			if (first <= 0x7f)
-			{
-				++i;
-				continue;
-			}
-
-			size_t continuationCount = 0;
-			uint32_t codePoint = 0;
-			if ((first & 0xe0) == 0xc0)
-			{
-				continuationCount = 1;
-				codePoint = first & 0x1f;
-			}
-			else if ((first & 0xf0) == 0xe0)
-			{
-				continuationCount = 2;
-				codePoint = first & 0x0f;
-			}
-			else if ((first & 0xf8) == 0xf0)
-			{
-				continuationCount = 3;
-				codePoint = first & 0x07;
-			}
-			else
-			{
-				return false;
-			}
-
-			if (i + continuationCount >= value.size())
-			{
-				return false;
-			}
-
-			for (size_t j = 1; j <= continuationCount; ++j)
-			{
-				const auto next = static_cast<uint8_t>(value[i + j]);
-				if ((next & 0xc0) != 0x80)
-				{
-					return false;
-				}
-				codePoint = (codePoint << 6) | (next & 0x3f);
-			}
-
-			if ((continuationCount == 1 && codePoint < 0x80) || (continuationCount == 2 && codePoint < 0x800) ||
-			    (continuationCount == 3 && codePoint < 0x10000) || codePoint < 0xa0 || codePoint > 0x10ffff ||
-			    (codePoint >= 0xd800 && codePoint <= 0xdfff))
-			{
-				return false;
-			}
-
-			i += continuationCount + 1;
-		}
-		return true;
+		return std::all_of(value.begin(), value.end(), [](char c) {
+			const auto byte = static_cast<uint8_t>(c);
+			return (byte >= 0x20 && byte < 0x7f) || byte == '\t' || byte == '\n' || byte == '\r';
+		});
 	}
 
 	const FieldDescriptor PostgresLayer::SerializedFields::MessageFields::Type{ 0, "type" };
@@ -193,7 +136,7 @@ namespace pcpp
 	const FieldDescriptor PostgresLayer::SerializedFields::ColumnInfoObject::TypeModifier{ 5, "typeModifier" };
 	const FieldDescriptor PostgresLayer::SerializedFields::ColumnInfoObject::Format{ 6, "format" };
 
-	const FieldDescriptor PostgresLayer::SerializedFields::ColumnDataObject::IsNull{ 0, "isNull" };
+	const FieldDescriptor PostgresLayer::SerializedFields::ColumnDataObject::IsText{ 0, "isText" };
 	const FieldDescriptor PostgresLayer::SerializedFields::ColumnDataObject::Value{ 1, "value" };
 
 	const FieldDescriptor PostgresLayer::SerializedFields::StartupMessageObject::ProtocolMajorVersion{ 2,
@@ -1355,9 +1298,16 @@ namespace pcpp
 				for (const auto& column : dataRow->getDataRow())
 				{
 					auto columnObject = columnsArray.writeObject(SerializedFields::ColumnData);
-					columnObject.writeField(ColumnDataFields::IsNull, column.isNull());
+					if (column.isNull())
+					{
+						columnObject.writeNullField(ColumnDataFields::Value);
+						continue;
+					}
+
 					const auto text = column.toString();
-					const auto value = isPrintableUtf8(text) ? text : column.toHexString();
+					const bool isText = isPrintableText(text);
+					columnObject.writeField(ColumnDataFields::IsText, isText);
+					const auto value = isText ? text : column.toHexString();
 					columnObject.writeField(ColumnDataFields::Value, value);
 				}
 			}

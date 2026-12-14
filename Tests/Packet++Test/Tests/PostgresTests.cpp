@@ -443,8 +443,8 @@ PTF_TEST_CASE(PostgresMessageParsingTest)
 		PTF_ASSERT_EQUAL(
 		    output.str(),
 		    R"json({"protocolName":"Postgres","protocolId":62,"length":24,"messageOrigin":"Backend","messages":[)json"
-		    R"json({"type":"Backend_DataRow","length":23,"columns":[{"isNull":true,"value":""},)json"
-		    R"json({"isNull":false,"value":"Hello"},{"isNull":true,"value":""}]}]})json");
+		    R"json({"type":"Backend_DataRow","length":23,"columns":[{"value":null},)json"
+		    R"json({"isText":true,"value":"Hello"},{"value":null}]}]})json");
 	}
 
 	// Backend - DataRow with empty, UTF-8, binary and NULL values
@@ -484,9 +484,9 @@ PTF_TEST_CASE(PostgresMessageParsingTest)
 		PTF_ASSERT_EQUAL(
 		    output.str(),
 		    R"json({"protocolName":"Postgres","protocolId":62,"length":29,"messageOrigin":"Backend","messages":[)json"
-		    R"json({"type":"Backend_DataRow","length":28,"columns":[{"isNull":false,"value":""},)json"
-		    R"json({"isNull":false,"value":"é"},{"isNull":false,"value":"deadbeef"},)json"
-		    R"json({"isNull":true,"value":""}]}]})json");
+		    R"json({"type":"Backend_DataRow","length":28,"columns":[{"isText":true,"value":""},)json"
+		    R"json({"isText":false,"value":"c3a9"},{"isText":false,"value":"deadbeef"},)json"
+		    R"json({"value":null}]}]})json");
 	}
 
 	// Backend - EmptyQueryResponse message
