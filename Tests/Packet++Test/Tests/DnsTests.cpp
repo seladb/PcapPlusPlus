@@ -1,5 +1,6 @@
 #include "../TestDefinition.h"
 #include "../Utils/TestUtils.h"
+#include <algorithm>
 #include <limits>
 #include <sstream>
 #include <vector>
@@ -1062,3 +1063,30 @@ PTF_TEST_CASE(DnsNXDomainTest)
 		    R"("additionalRecords":[]})");
 	}
 }  // DnsNXDomainTest
+
+PTF_TEST_CASE(DnsMalformedMxRecordTest)
+{
+	// Parses a DNS message that has a single MX answer for the root domain and returns the decoded answer data
+	auto parseMxAnswer = [](const std::vector<uint8_t>& rdata) {
+		std::vector<uint8_t> message = {
+			0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00,  // header, 1 answer
+			0x00, 0x00, 0x0f, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00               // root name, MX, IN, TTL 0
+		};
+		message.push_back(static_cast<uint8_t>(rdata.size()));
+		message.insert(message.end(), rdata.begin(), rdata.end());
+
+		// the layer isn't part of a packet so it takes ownership of the buffer
+		auto* buffer = new uint8_t[message.size()];
+		std::copy(message.begin(), message.end(), buffer);
+		pcpp::DnsLayer dnsLayer(buffer, message.size(), nullptr, nullptr);
+
+		SuppressLogs suppressLogs;
+		auto* answer = dnsLayer.getFirstAnswer();
+		return answer == nullptr ? std::string("no answer") : answer->getData()->toString();
+	};
+
+	// the data must hold the 2-byte preference and at least a 1-byte name
+	PTF_ASSERT_EQUAL(parseMxAnswer({ 0x41 }), "pref: 0; mx: ");
+	PTF_ASSERT_EQUAL(parseMxAnswer({ 0x41, 0x42 }), "pref: 0; mx: ");
+	PTF_ASSERT_EQUAL(parseMxAnswer({ 0x00, 0x0a, 0x00 }), "pref: 10; mx: ");
+}  // DnsMalformedMxRecordTest
