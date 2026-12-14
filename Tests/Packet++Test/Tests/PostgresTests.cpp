@@ -447,7 +447,7 @@ PTF_TEST_CASE(PostgresMessageParsingTest)
 		    R"json({"isText":true,"value":"Hello"},{"value":null}]}]})json");
 	}
 
-	// Backend - DataRow with empty, UTF-8, binary and NULL values
+	// Backend - DataRow with empty, non-ASCII, binary and NULL values
 	{
 		std::vector<uint8_t> data = {
 			0x44,                    // message type 'D'
