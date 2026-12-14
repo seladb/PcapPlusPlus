@@ -385,50 +385,50 @@ namespace pcpp
 		/// A destructor for this class
 		~PcapLiveDevice() override;
 
-		/// @return The type of the device (libPcap, WinPcap/Npcap or a remote device)
+		/// @brief The type of the device (libPcap, WinPcap/Npcap or a remote device)
 		virtual LiveDeviceType getDeviceType() const
 		{
 			return LibPcapDevice;
 		}
 
-		/// @return The name of the device (e.g eth0), taken from pcap_if_t->name
+		/// @brief The name of the device (e.g eth0), taken from pcap_if_t->name
 		std::string getName() const
 		{
 			return m_InterfaceDetails.name;
 		}
 
-		/// @return A human-readable description of the device, taken from pcap_if_t->description. May be empty string
+		/// @brief A human-readable description of the device, taken from pcap_if_t->description. May be empty string
 		/// in some interfaces
 		std::string getDesc() const
 		{
 			return m_InterfaceDetails.description;
 		}
 
-		/// @return True if this interface is a loopback interface, false otherwise
+		/// @brief True if this interface is a loopback interface, false otherwise
 		bool getLoopback() const
 		{
 			return m_InterfaceDetails.isLoopback;
 		}
 
-		/// @return The device's maximum transmission unit (MTU) in bytes
+		/// @brief The device's maximum transmission unit (MTU) in bytes
 		virtual uint32_t getMtu() const
 		{
 			return m_DeviceMtu;
 		}
 
-		/// @return The device's link layer type
+		/// @brief The device's link layer type
 		virtual LinkLayerType getLinkType() const
 		{
 			return m_LinkType;
 		}
 
-		/// @return A vector containing all IP addresses defined for this interface.
+		/// @brief A vector containing all IP addresses defined for this interface.
 		std::vector<IPAddress> getIPAddresses() const
 		{
 			return m_InterfaceDetails.addresses;
 		}
 
-		/// @return The MAC address for this interface
+		/// @brief The MAC address for this interface
 		virtual MacAddress getMacAddress() const
 		{
 			return m_MacAddress;
