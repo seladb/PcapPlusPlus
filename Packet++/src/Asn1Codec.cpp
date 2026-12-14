@@ -962,6 +962,39 @@ namespace pcpp
 		return { Asn1Record::toStringList().front() + ", Value: " + getValue().toString() };
 	}
 
+	namespace
+	{
+		bool containsOnlyDigits(const std::string& value)
+		{
+			return !value.empty() &&
+			       std::all_of(value.begin(), value.end(), [](char c) { return std::isdigit(static_cast<unsigned char>(c)); });
+		}
+
+		void validateTimeValue(std::time_t timeValue, const std::tm& tm)
+		{
+			const auto minTimeT = std::chrono::duration_cast<std::chrono::seconds>(
+			                           std::chrono::system_clock::time_point::min().time_since_epoch())
+			                           .count();
+			const auto maxTimeT = std::chrono::duration_cast<std::chrono::seconds>(
+			                           std::chrono::system_clock::time_point::max().time_since_epoch())
+			                           .count();
+			constexpr auto timezoneAndFractionHeadroom = 86400;
+
+			if (timeValue < minTimeT + timezoneAndFractionHeadroom ||
+			    timeValue > maxTimeT - timezoneAndFractionHeadroom)
+			{
+				throw std::runtime_error("ASN.1 time value is out of representable system_clock range");
+			}
+
+			const bool representsMinusOneSecond = tm.tm_year == 69 && tm.tm_mon == 11 && tm.tm_mday == 31 &&
+			                                      tm.tm_hour == 23 && tm.tm_min == 59 && tm.tm_sec == 59;
+			if (timeValue == static_cast<std::time_t>(-1) && !representsMinusOneSecond)
+			{
+				throw std::runtime_error("ASN.1 time value could not be converted to a timestamp");
+			}
+		}
+	}
+
 	Asn1TimeRecord::Asn1TimeRecord(Asn1UniversalTagType tagType, const std::chrono::system_clock::time_point& value,
 	                               const std::string& timezone)
 	    : Asn1PrimitiveRecord(tagType)
@@ -1071,6 +1104,11 @@ namespace pcpp
 			timeString.pop_back();
 		}
 
+		if ((timeString.size() != 10 && timeString.size() != 12) || !containsOnlyDigits(timeString))
+		{
+			throw std::runtime_error("Failed to parse ASN.1 UTC time");
+		}
+
 		m_WithSeconds = true;
 		if (timeString.size() == 10)
 		{
@@ -1098,6 +1136,7 @@ namespace pcpp
 		}
 
 		std::time_t timeValue = mkUtcTime(tm);
+		validateTimeValue(timeValue, tm);
 		m_Value = std::chrono::system_clock::from_time_t(timeValue);
 	}
 
@@ -1151,16 +1190,24 @@ namespace pcpp
 			timeString.erase(timezonePos);
 		}
 
-		std::tm tm = {};
-		std::istringstream sstream(timeString);
-		sstream >> std::get_time(&tm, "%Y%m%d%H%M%S");
+		validateTimezone(timezone);
 
+		const size_t dotPos = timeString.find('.');
+		const size_t secondsLength = dotPos == std::string::npos ? timeString.size() : dotPos;
+		if (secondsLength != 14 || !containsOnlyDigits(timeString.substr(0, secondsLength)) ||
+		    (dotPos != std::string::npos && !containsOnlyDigits(timeString.substr(dotPos + 1))))
+		{
+			throw std::runtime_error("Failed to parse ASN.1 generalized time");
+		}
+
+		std::tm tm = {};
+		std::istringstream sstream(timeString.substr(0, dotPos));
+		sstream >> std::get_time(&tm, "%Y%m%d%H%M%S");
 		if (sstream.fail())
 		{
 			throw std::runtime_error("Failed to parse ASN.1 generalized time");
 		}
 
-		size_t dotPos = timeString.find('.');
 		int milliseconds = 0;
 		if (dotPos != std::string::npos)
 		{
@@ -1172,6 +1219,7 @@ namespace pcpp
 		}
 
 		auto timeValue = mkUtcTime(tm);
+		validateTimeValue(timeValue, tm);
 
 		m_Timezone = timezone;
 		m_Value = adjustTimezones(
