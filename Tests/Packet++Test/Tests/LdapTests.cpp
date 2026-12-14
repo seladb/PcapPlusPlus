@@ -97,6 +97,7 @@ PTF_TEST_CASE(LdapParsingTest)
 		// The generic safe write helper skips the throwing LDAP getter and records it.
 		std::ostringstream oss;
 		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(false);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "ldap" });
 			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "messageID" },
@@ -104,7 +105,7 @@ PTF_TEST_CASE(LdapParsingTest)
 			obj.tryWriteField(pcpp::FieldDescriptor{ 3, "kept" }, [] { return std::string("yes"); });
 		}
 		PTF_ASSERT_EQUAL(oss.str(), R"({"kept":"yes"})");
-		PTF_ASSERT_EQUAL(serializer.getSerializationIssueCount(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 1);
 		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "messageID");
 	}
 

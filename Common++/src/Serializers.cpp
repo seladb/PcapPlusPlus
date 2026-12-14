@@ -90,11 +90,6 @@ namespace pcpp
 		return m_SerializationIssues;
 	}
 
-	size_t ISerializer::getSerializationIssueCount() const
-	{
-		return m_SerializationIssues.size();
-	}
-
 	void ISerializer::clearSerializationIssues()
 	{
 		m_SerializationIssues.clear();

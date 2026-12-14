@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <exception>
 #include <iosfwd>
-#include <stdexcept>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -110,9 +109,6 @@ namespace pcpp
 		/// @return Diagnostics collected by safe serialization
 		virtual const std::vector<SerializationIssue>& getSerializationIssues() const;
 
-		/// @return Number of serialization diagnostics
-		virtual size_t getSerializationIssueCount() const;
-
 		/// Remove all serialization diagnostics.
 		virtual void clearSerializationIssues();
 
@@ -122,14 +118,14 @@ namespace pcpp
 		virtual void recordSerializationIssue(const std::string& context, const std::string& message);
 
 		/// Enable or disable strict serialization.
-		/// When enabled, exceptions are recorded and rethrown. When disabled, they are recorded and skipped.
-		/// @param[in] enabled If true, serialization exceptions are rethrown after being recorded
+		/// When enabled, exceptions are rethrown. When disabled, they are recorded and skipped.
+		/// @param[in] enabled If true, serialization exceptions are rethrown
 		virtual void setStrictSerialization(bool enabled)
 		{
 			m_StrictSerialization = enabled;
 		}
 
-		/// @return True if serialization exceptions are rethrown after being recorded
+		/// @return True if serialization exceptions are rethrown
 		virtual bool isStrictSerialization() const
 		{
 			return m_StrictSerialization;
@@ -169,100 +165,68 @@ namespace pcpp
 			writeHexField(field, static_cast<uint64_t>(value));
 		}
 
-		/// Write a field from a value provider, recording the field if the provider throws.
+		/// Write a field from a value provider, recording the field if the provider throws in safe mode.
 		/// @param[in] field The descriptor of the field
 		/// @param[in] getter A callable returning the value to write
 		template <typename Getter> void tryWriteField(const FieldDescriptor& field, Getter&& getter)
 		{
-			bool evaluated = false;
+			using ValueType = std::decay_t<decltype(std::forward<Getter>(getter)())>;
+			ValueType value{};
 			try
 			{
-				auto value = std::forward<Getter>(getter)();
-				evaluated = true;
-				writeField(field, value);
+				value = std::forward<Getter>(getter)();
 			}
 			catch (const std::exception& e)
 			{
-				if (evaluated)
+				if (isStrictSerialization())
 				{
 					throw;
 				}
 				recordSerializationIssue(field.name, e.what());
-				if (isStrictSerialization())
-				{
-					throw;
-				}
+				return;
 			}
 			catch (...)
 			{
-				if (evaluated)
+				if (isStrictSerialization())
 				{
 					throw;
 				}
 				recordSerializationIssue(field.name, "unknown exception");
-				if (isStrictSerialization())
-				{
-					throw;
-				}
+				return;
 			}
+			writeField(field, value);
 		}
 
-		/// Write a field from a const member getter, recording the field if the getter throws.
-		/// @param[in] field The descriptor of the field
-		/// @param[in] obj The object to call the getter on
-		/// @param[in] getter A pointer to a const member function returning the value to write
-		template <typename C, typename R>
-		void tryWriteField(const FieldDescriptor& field, const C* obj, R (C::*getter)() const)
-		{
-			tryWriteField(field, [obj, getter]() -> R { return (obj->*getter)(); });
-		}
-
-		/// Write a hexadecimal field from a value provider, recording the field if the provider throws.
+		/// Write a hexadecimal field from a value provider, recording the field if the provider throws in safe mode.
 		/// @param[in] field The descriptor of the field
 		/// @param[in] getter A callable returning the value to write
 		template <typename Getter> void tryWriteHexField(const FieldDescriptor& field, Getter&& getter)
 		{
-			bool evaluated = false;
+			using ValueType = std::decay_t<decltype(std::forward<Getter>(getter)())>;
+			ValueType value{};
 			try
 			{
-				auto value = std::forward<Getter>(getter)();
-				evaluated = true;
-				writeHexField(field, value);
+				value = std::forward<Getter>(getter)();
 			}
 			catch (const std::exception& e)
 			{
-				if (evaluated)
+				if (isStrictSerialization())
 				{
 					throw;
 				}
 				recordSerializationIssue(field.name, e.what());
-				if (isStrictSerialization())
-				{
-					throw;
-				}
+				return;
 			}
 			catch (...)
 			{
-				if (evaluated)
+				if (isStrictSerialization())
 				{
 					throw;
 				}
 				recordSerializationIssue(field.name, "unknown exception");
-				if (isStrictSerialization())
-				{
-					throw;
-				}
+				return;
 			}
-		}
-
-		/// Write a hexadecimal field from a const member getter, recording the field if the getter throws.
-		/// @param[in] field The descriptor of the field
-		/// @param[in] obj The object to call the getter on
-		/// @param[in] getter A pointer to a const member function returning the value to write
-		template <typename C, typename R>
-		void tryWriteHexField(const FieldDescriptor& field, const C* obj, R (C::*getter)() const)
-		{
-			tryWriteHexField(field, [obj, getter]() -> R { return (obj->*getter)(); });
+			writeHexField(field, value);
 		}
 
 		virtual void startObject(const FieldDescriptor& field) = 0;
@@ -276,7 +240,7 @@ namespace pcpp
 
 	private:
 		bool m_RootWritten = false;
-		bool m_StrictSerialization = false;
+		bool m_StrictSerialization = true;
 		std::vector<SerializationIssue> m_SerializationIssues;
 	};
 
@@ -291,12 +255,6 @@ namespace pcpp
 		const std::vector<SerializationIssue>& getSerializationIssues() const override
 		{
 			return m_Serializer->getSerializationIssues();
-		}
-
-		/// @return Number of serialization diagnostics collected by the owning serializer
-		size_t getSerializationIssueCount() const override
-		{
-			return m_Serializer->getSerializationIssueCount();
 		}
 
 		/// Remove all serialization diagnostics from the owning serializer.
@@ -323,24 +281,10 @@ namespace pcpp
 			m_Serializer->tryWriteField(field, std::forward<Getter>(getter));
 		}
 
-		/// Write a field from a const member getter through the owning serializer.
-		template <typename C, typename R>
-		void tryWriteField(const FieldDescriptor& field, const C* obj, R (C::*getter)() const)
-		{
-			m_Serializer->tryWriteField(field, obj, getter);
-		}
-
 		/// Write a hexadecimal field from a value provider through the owning serializer.
 		template <typename Getter> void tryWriteHexField(const FieldDescriptor& field, Getter&& getter)
 		{
 			m_Serializer->tryWriteHexField(field, std::forward<Getter>(getter));
-		}
-
-		/// Write a hexadecimal field from a const member getter through the owning serializer.
-		template <typename C, typename R>
-		void tryWriteHexField(const FieldDescriptor& field, const C* obj, R (C::*getter)() const)
-		{
-			m_Serializer->tryWriteHexField(field, obj, getter);
 		}
 
 		/// Write a string field.

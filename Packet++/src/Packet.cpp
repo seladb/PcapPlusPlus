@@ -969,10 +969,7 @@ namespace pcpp
 
 	void Packet::serialize(ISerializer& serializer) const
 	{
-		const auto issueCountBefore = serializer.getSerializationIssueCount();
-
-		try
-		{
+		auto serializePacket = [&]() {
 			auto rawPacket = getRawPacket();
 			timespec ts = rawPacket->getPacketTimeStamp();
 
@@ -992,28 +989,25 @@ namespace pcpp
 			{
 				curLayer->serialize(layersArray);
 			}
+		};
+
+		if (serializer.isStrictSerialization())
+		{
+			serializePacket();
+			return;
+		}
+
+		try
+		{
+			serializePacket();
 		}
 		catch (const std::exception& e)
 		{
-			if (serializer.getSerializationIssueCount() == issueCountBefore)
-			{
-				serializer.recordSerializationIssue("packet", e.what());
-			}
-			if (serializer.isStrictSerialization())
-			{
-				throw;
-			}
+			serializer.recordSerializationIssue("packet", e.what());
 		}
 		catch (...)
 		{
-			if (serializer.getSerializationIssueCount() == issueCountBefore)
-			{
-				serializer.recordSerializationIssue("packet", "unknown exception during packet serialization");
-			}
-			if (serializer.isStrictSerialization())
-			{
-				throw;
-			}
+			serializer.recordSerializationIssue("packet", "unknown exception during packet serialization");
 		}
 	}
 
