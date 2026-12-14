@@ -93,6 +93,10 @@ namespace pcpp
 		friend class ObjectScope;
 
 	public:
+		/// Create a serializer that owns its serialization state.
+		ISerializer() : m_RootSerializer(this)
+		{}
+
 		/// Destroy the serializer.
 		virtual ~ISerializer() = default;
 
@@ -122,13 +126,13 @@ namespace pcpp
 		/// @param[in] enabled If true, serialization exceptions are rethrown
 		virtual void setStrictSerialization(bool enabled)
 		{
-			m_StrictSerialization = enabled;
+			m_RootSerializer->m_StrictSerialization = enabled;
 		}
 
 		/// @return True if serialization exceptions are rethrown
 		virtual bool isStrictSerialization() const
 		{
-			return m_StrictSerialization;
+			return m_RootSerializer->m_StrictSerialization;
 		}
 
 	protected:
@@ -239,6 +243,7 @@ namespace pcpp
 		bool m_ShouldEnforceOneRoot = true;
 
 	private:
+		ISerializer* m_RootSerializer;
 		bool m_RootWritten = false;
 		bool m_StrictSerialization = true;
 		std::vector<SerializationIssue> m_SerializationIssues;
@@ -249,43 +254,9 @@ namespace pcpp
 	class ScopeBase : public ISerializer
 	{
 	public:
+		using ISerializer::tryWriteField;
+		using ISerializer::tryWriteHexField;
 		using ISerializer::writeField;
-
-		/// @return Diagnostics collected by the owning serializer
-		const std::vector<SerializationIssue>& getSerializationIssues() const override
-		{
-			return m_Serializer->getSerializationIssues();
-		}
-
-		/// Remove all serialization diagnostics from the owning serializer.
-		void clearSerializationIssues() override
-		{
-			m_Serializer->clearSerializationIssues();
-		}
-
-		/// Record a serialization diagnostic on the owning serializer.
-		void recordSerializationIssue(const std::string& context, const std::string& message) override
-		{
-			m_Serializer->recordSerializationIssue(context, message);
-		}
-
-		/// @return True if the owning serializer rethrows serialization exceptions
-		bool isStrictSerialization() const override
-		{
-			return m_Serializer->isStrictSerialization();
-		}
-
-		/// Write a field from a value provider through the owning serializer.
-		template <typename Getter> void tryWriteField(const FieldDescriptor& field, Getter&& getter)
-		{
-			m_Serializer->tryWriteField(field, std::forward<Getter>(getter));
-		}
-
-		/// Write a hexadecimal field from a value provider through the owning serializer.
-		template <typename Getter> void tryWriteHexField(const FieldDescriptor& field, Getter&& getter)
-		{
-			m_Serializer->tryWriteHexField(field, std::forward<Getter>(getter));
-		}
 
 		/// Write a string field.
 		/// @param[in] field The descriptor of the field
@@ -336,7 +307,7 @@ namespace pcpp
 	private:
 		void setStrictSerialization(bool enabled) override
 		{
-			m_Serializer->setStrictSerialization(enabled);
+			ISerializer::setStrictSerialization(enabled);
 		}
 
 	protected:
@@ -348,6 +319,7 @@ namespace pcpp
 		explicit ScopeBase(ISerializer* serializer) : m_Serializer(serializer)
 		{
 			m_ShouldEnforceOneRoot = false;
+			m_RootSerializer = serializer->m_RootSerializer;
 		}
 
 		ISerializer* m_Serializer;

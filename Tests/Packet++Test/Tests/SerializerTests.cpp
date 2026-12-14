@@ -351,6 +351,8 @@ PTF_TEST_CASE(JsonSerializerTest)
 			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "broken" },
 			                  []() -> std::string { throw std::runtime_error("bad getter"); });
 			obj.tryWriteField(pcpp::FieldDescriptor{ 3, "kept" }, [] { return std::string("value"); });
+			PTF_ASSERT_EQUAL(obj.isStrictSerialization(), false);
+			PTF_ASSERT_EQUAL(obj.getSerializationIssues().size(), 1);
 		}
 		PTF_ASSERT_EQUAL(oss.str(), R"({"kept":"value"})");
 		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 1);

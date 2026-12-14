@@ -87,17 +87,17 @@ namespace pcpp
 
 	const std::vector<SerializationIssue>& ISerializer::getSerializationIssues() const
 	{
-		return m_SerializationIssues;
+		return m_RootSerializer->m_SerializationIssues;
 	}
 
 	void ISerializer::clearSerializationIssues()
 	{
-		m_SerializationIssues.clear();
+		m_RootSerializer->m_SerializationIssues.clear();
 	}
 
 	void ISerializer::recordSerializationIssue(const std::string& context, const std::string& message)
 	{
-		m_SerializationIssues.push_back(SerializationIssue{ context, message });
+		m_RootSerializer->m_SerializationIssues.push_back(SerializationIssue{ context, message });
 	}
 
 	ArrayScope ISerializer::writeArray(const FieldDescriptor& field)
