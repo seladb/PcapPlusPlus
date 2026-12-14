@@ -44,7 +44,7 @@ namespace pcpp
 		bool doUpdateFilter(std::string const* filterAsString) override;
 
 	public:
-		/// @return The name of the file
+		/// @brief The name of the file
 		std::string getFileName() const;
 
 		// override methods
@@ -97,7 +97,7 @@ namespace pcpp
 		/// A destructor for this class
 		~IFileReaderDevice() override = default;
 
-		/// @return The file size in bytes
+		/// @brief The file size in bytes
 		uint64_t getFileSize() const;
 
 		virtual bool getNextPacket(RawPacket& rawPacket) = 0;
@@ -180,19 +180,19 @@ namespace pcpp
 		PcapFileReaderDevice(const PcapFileReaderDevice& other) = delete;
 		PcapFileReaderDevice& operator=(const PcapFileReaderDevice& other) = delete;
 
-		/// @return The link layer type of this file
+		/// @brief The link layer type of this file
 		LinkLayerType getLinkLayerType() const
 		{
 			return m_PcapLinkLayerType;
 		}
 
-		/// @return The precision of the timestamps in the file
+		/// @brief The precision of the timestamps in the file
 		FileTimestampPrecision getTimestampPrecision() const
 		{
 			return m_Precision;
 		}
 
-		/// @return The file's snapshot length (snaplen)
+		/// @brief The file's snapshot length (snaplen)
 		uint32_t getSnapshotLength() const
 		{
 			return m_SnapshotLength;
@@ -209,7 +209,7 @@ namespace pcpp
 
 		// overridden methods
 
-		/// @return True if the file is opened, false otherwise
+		/// @brief True if the file is opened, false otherwise
 		bool isOpened() const override
 		{
 			return m_PcapFile.is_open();
@@ -282,7 +282,7 @@ namespace pcpp
 		/// the file
 		bool writePackets(const RawPacketVector& packets) override;
 
-		/// @return The precision of the timestamps in the file.
+		/// @brief The precision of the timestamps in the file.
 		FileTimestampPrecision getTimestampPrecision() const
 		{
 			return m_Precision;
@@ -318,7 +318,7 @@ namespace pcpp
 		/// for return values
 		bool open(bool appendMode) override;
 
-		/// @return True if the file is opened, false otherwise
+		/// @brief True if the file is opened, false otherwise
 		bool isOpened() const override
 		{
 			return m_PcapFile.is_open();
@@ -413,7 +413,7 @@ namespace pcpp
 		/// for some reason (for example: file path does not exist)
 		bool open() override;
 
-		/// @return True if the file is opened, false otherwise
+		/// @brief True if the file is opened, false otherwise
 		bool isOpened() const override
 		{
 			return m_LightPcapNg != nullptr;
@@ -518,7 +518,7 @@ namespace pcpp
 		bool open(const std::string& os, const std::string& hardware, const std::string& captureApp,
 		          const std::string& fileComment);
 
-		/// @return True if the file is opened, false otherwise
+		/// @brief True if the file is opened, false otherwise
 		bool isOpened() const override
 		{
 			return m_LightPcapNg != nullptr;
@@ -598,7 +598,7 @@ namespace pcpp
 		SnoopFileReaderDevice(const PcapFileReaderDevice& other) = delete;
 		SnoopFileReaderDevice& operator=(const PcapFileReaderDevice& other) = delete;
 
-		/// @return The link layer type of this file
+		/// @brief The link layer type of this file
 		LinkLayerType getLinkLayerType() const
 		{
 			return m_PcapLinkLayerType;
@@ -617,7 +617,7 @@ namespace pcpp
 		/// for some reason (for example: file path does not exist)
 		bool open() override;
 
-		/// @return True if the file is opened, false otherwise
+		/// @brief True if the file is opened, false otherwise
 		bool isOpened() const override
 		{
 			return m_SnoopFile.is_open();
