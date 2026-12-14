@@ -398,7 +398,10 @@ namespace pcpp
 		}
 
 		getOpenMsgHeader()->optionalParameterLength = static_cast<uint8_t>(newOptionalParamsDataLen);
-		getOpenMsgHeader()->length = htobe16(sizeof(bgp_open_message) + newOptionalParamsDataLen);
+		// Adjust the message length by the size difference rather than recomputing it from the optional parameters
+		// length, so that any bytes in the message beyond the optional parameters stay accounted for
+		getOpenMsgHeader()->length =
+		    htobe16(be16toh(getOpenMsgHeader()->length) + newOptionalParamsDataLen - curOptionalParamsDataLen);
 
 		return true;
 	}
@@ -514,38 +517,32 @@ namespace pcpp
 		size_t byteCount = 0;
 		while (byteCount < dataLen)
 		{
+			size_t remaining = dataLen - byteCount;
+
 			prefix_and_ip wr;
 			wr.prefix = dataPtr[0];
-			size_t curByteCount = 1;
-			if (wr.prefix == 32)
+			size_t curByteCount = sizeof(prefix_and_ip::prefix);
+			if (wr.prefix == 32 || wr.prefix == 24 || wr.prefix == 16 || wr.prefix == 8)
 			{
-				uint8_t octets[4] = { dataPtr[1], dataPtr[2], dataPtr[3], dataPtr[4] };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 4;
-			}
-			else if (wr.prefix == 24)
-			{
-				uint8_t octets[4] = { dataPtr[1], dataPtr[2], dataPtr[3], 0 };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 3;
-			}
-			else if (wr.prefix == 16)
-			{
-				uint8_t octets[4] = { dataPtr[1], dataPtr[2], 0, 0 };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 2;
-			}
-			else if (wr.prefix == 8)
-			{
-				uint8_t octets[4] = { dataPtr[1], 0, 0, 0 };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 1;
+				// the prefix octet is followed by prefix / 8 address octets
+				curByteCount += wr.prefix / 8;
 			}
 			else
 			{
 				PCPP_LOG_DEBUG("Illegal prefix value " << (int)wr.prefix);
 				break;  // illegal value
 			}
+
+			if (curByteCount > remaining)
+			{
+				PCPP_LOG_DEBUG("Prefix " << static_cast<int>(wr.prefix) << " needs " << curByteCount
+				                         << " bytes but only " << remaining << " are left");
+				break;
+			}
+
+			uint8_t octets[4] = { 0 };
+			memcpy(octets, dataPtr + sizeof(prefix_and_ip::prefix), curByteCount - sizeof(prefix_and_ip::prefix));
+			wr.ipAddr = IPv4Address(octets);
 
 			result.push_back(wr);
 			dataPtr += curByteCount;
@@ -766,18 +763,33 @@ namespace pcpp
 		}
 
 		uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + getWithdrawnRoutesLength();
+		constexpr size_t pathAttrHdrSize =
+		    sizeof(path_attribute::flags) + sizeof(path_attribute::type) + sizeof(path_attribute::length);
 		size_t byteCount = 0;
 		while (byteCount < pathAttrLen)
 		{
+			size_t remaining = pathAttrLen - byteCount;
+			if (remaining < pathAttrHdrSize)
+			{
+				PCPP_LOG_ERROR("Truncated path attribute header");
+				break;
+			}
+
 			path_attribute pa;
 			pa.flags = dataPtr[0];
 			pa.type = dataPtr[1];
 			pa.length = dataPtr[2];
-			size_t curByteCount = 3 + pa.length;
+			size_t curByteCount = pathAttrHdrSize + pa.length;
+			if (curByteCount > remaining)
+			{
+				PCPP_LOG_ERROR("Path attribute length is out of bounds: " << static_cast<int>(pa.length));
+				break;
+			}
+
 			if (pa.length > 0)
 			{
 				size_t dataLenToCopy = (pa.length <= 32 ? pa.length : 32);
-				memcpy(pa.data, dataPtr + 3, dataLenToCopy);
+				memcpy(pa.data, dataPtr + pathAttrHdrSize, dataLenToCopy);
 			}
 
 			pathAttributes.push_back(pa);

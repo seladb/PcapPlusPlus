@@ -155,6 +155,8 @@ PTF_TEST_CASE(VrrpCreateAndEditTest)
 	pcpp::Packet vrrpv2Packet(1);
 
 	vrrpv2Layer.addIPAddress(ipv4Address1);
+	PTF_ASSERT_EQUAL(vrrpv2Layer.getIPAddresses().size(), 1)
+	PTF_ASSERT_EQUAL(vrrpv2Layer.getIPAddresses()[0], ipv4Address1)
 	vrrpv2Layer.addIPAddress(ipv4Address2);
 	vrrpv2Layer.addIPAddress(ipv4Address3);
 
