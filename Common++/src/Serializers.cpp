@@ -57,8 +57,30 @@ namespace pcpp
 					case '\t':
 						os << "\\t";
 						break;
+					case '\r':
+						os << "\\r";
+						break;
+					case '\b':
+						os << "\\b";
+						break;
+					case '\f':
+						os << "\\f";
+						break;
 					default:
-						os << c;
+						// A raw C0 control character can't appear literally inside a
+						// double-quoted scalar: JSON forbids it (RFC 8259 section 7) and in
+						// YAML a raw CR or LF ends the line. The ones with a short escape are
+						// handled above, the rest take the \u00XX form both formats accept.
+						if (static_cast<unsigned char>(c) < 0x20)
+						{
+							static const char hexDigits[] = "0123456789abcdef";
+							const unsigned char charCode = static_cast<unsigned char>(c);
+							os << "\\u00" << hexDigits[charCode >> 4] << hexDigits[charCode & 0x0F];
+						}
+						else
+						{
+							os << c;
+						}
 					}
 				}
 				return os;

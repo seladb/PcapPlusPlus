@@ -38,8 +38,7 @@ PTF_TEST_CASE(JsonSerializerTest)
 		PTF_ASSERT_EQUAL(oss.str(), R"({"name":"value"})");
 	}
 
-	// String VALUE escaping: '"', '\\', '\n' and '\t' are backslash-escaped;
-	// every other character passes through unchanged.
+	// String VALUE escaping: '"', '\\', '\n' and '\t' are backslash-escaped.
 	{
 		std::ostringstream oss;
 		pcpp::JsonSerializer serializer(oss);
@@ -48,6 +47,20 @@ PTF_TEST_CASE(JsonSerializerTest)
 			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te"));
 		}
 		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"a\"b\\c\nd\te"})");
+	}
+
+	// The remaining C0 control characters have no literal form inside a JSON
+	// string (RFC 8259 section 7): CR, backspace and form feed get their short
+	// escapes and everything else, NUL included, is written as \u00XX.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.writeField(pcpp::FieldDescriptor{ 2, "shortEscapes" }, std::string("a\rb\bc\fd"));
+			obj.writeField(pcpp::FieldDescriptor{ 3, "unicodeEscapes" }, std::string("\0\x01\x1f", 3));
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"shortEscapes":"a\rb\bc\fd","unicodeEscapes":"\u0000\u0001\u001f"})");
 	}
 
 	// Field NAME escaping: writeKey() runs the name through the same
@@ -455,6 +468,18 @@ PTF_TEST_CASE(YamlSerializerTest)
 			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te"));
 		}
 		PTF_ASSERT_EQUAL(oss.str(), "value: \"a\\\"b\\\\c\\nd\\te\"");
+	}
+
+	// A raw CR would end the line in the middle of the double-quoted scalar, so it
+	// is escaped along with the rest of the C0 control characters.
+	{
+		std::ostringstream oss;
+		pcpp::YamlSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\rb\0c\x1f", 6));
+		}
+		PTF_ASSERT_EQUAL(oss.str(), "value: \"a\\rb\\u0000c\\u001f\"");
 	}
 
 	// Strings that could otherwise be interpreted as YAML scalars remain
