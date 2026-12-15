@@ -238,8 +238,11 @@ PTF_TEST_CASE(GtpV1LayerCreationTest)
 
 		pcpp::GtpV1Layer* newGtpLayer = newGtpPacket.getLayerOfType<pcpp::GtpV1Layer>();
 
+		// The sequence number already reserves the optional header. The extension adds four bytes.
+		const auto initialLength = be16toh(newGtpLayer->getHeader()->messageLength);
 		pcpp::GtpV1Layer::GtpExtension newExt1 = newGtpLayer->addExtension(0xc0, 2308);
 		PTF_ASSERT_FALSE(newExt1.isNull());
+		PTF_ASSERT_EQUAL(be16toh(newGtpLayer->getHeader()->messageLength), initialLength + 4);
 		PTF_ASSERT_EQUAL(newExt1.getExtensionType(), 0xc0);
 		PTF_ASSERT_EQUAL(newExt1.getTotalLength(), 4 * sizeof(uint8_t));
 		PTF_ASSERT_EQUAL(newExt1.getContentLength(), 2 * sizeof(uint8_t));
@@ -304,6 +307,17 @@ PTF_TEST_CASE(GtpV1LayerCreationTest)
 		PTF_ASSERT_TRUE(newExt.getNextExtension().isNull());
 		PTF_ASSERT_EQUAL(gtpLayer->getNextExtension().getNextExtensionHeaderType(), 0x85);
 	}
+
+	{
+		// Adding the extension first creates both the optional header and the extension.
+		pcpp::GtpV1Layer gtpu(pcpp::GtpV1_GPDU, 1);
+		PTF_ASSERT_FALSE(gtpu.addExtension(0xc0, 2308).isNull());
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 8);
+		// With E set, both setters reuse the optional header.
+		PTF_ASSERT_TRUE(gtpu.setSequenceNumber(12));
+		PTF_ASSERT_TRUE(gtpu.setNpduNumber(1));
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 8);
+	}
 }  // GtpLayerCreationTest
 
 PTF_TEST_CASE(GtpV1LayerEditTest)
@@ -323,17 +337,31 @@ PTF_TEST_CASE(GtpV1LayerEditTest)
 
 	gtpHeader->teid = htobe32(10000);
 
-	gtpLayer->setSequenceNumber(20000);
-	gtpLayer->setNpduNumber(100);
+	// Populate both fields and record the length before editing them.
+	PTF_ASSERT_TRUE(gtpLayer->setSequenceNumber(10000));
+	PTF_ASSERT_TRUE(gtpLayer->setNpduNumber(50));
+	const auto messageLength = be16toh(gtpLayer->getHeader()->messageLength);
+	const auto dataLength = gtpLayer->getDataLen();
+
+	// Overwrite each field and check the length after each edit.
+	PTF_ASSERT_TRUE(gtpLayer->setSequenceNumber(20000));
+	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), messageLength);
+	PTF_ASSERT_TRUE(gtpLayer->setNpduNumber(100));
+	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), messageLength);
+	PTF_ASSERT_EQUAL(gtpLayer->getDataLen(), dataLength);
+
+	// Check the wire length before addExtension() can recalculate it.
+	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), dataLength - sizeof(pcpp::gtpv1_header));
+
 	gtpLayer->addExtension(0xc0, 1000);
 
-	uint16_t seqNum;
-	PTF_ASSERT_TRUE(gtpLayer->getSequenceNumber(seqNum));
-	PTF_ASSERT_EQUAL(seqNum, 20000);
+	uint16_t editedSequenceNumber;
+	PTF_ASSERT_TRUE(gtpLayer->getSequenceNumber(editedSequenceNumber));
+	PTF_ASSERT_EQUAL(editedSequenceNumber, 20000);
 
-	uint8_t npduNum;
-	PTF_ASSERT_TRUE(gtpLayer->getNpduNumber(npduNum));
-	PTF_ASSERT_EQUAL(npduNum, 100);
+	uint8_t editedNpduNumber;
+	PTF_ASSERT_TRUE(gtpLayer->getNpduNumber(editedNpduNumber));
+	PTF_ASSERT_EQUAL(editedNpduNumber, 100);
 
 	uint8_t extType;
 	PTF_ASSERT_TRUE(gtpLayer->getNextExtensionHeaderType(extType));
@@ -354,6 +382,59 @@ PTF_TEST_CASE(GtpV1LayerEditTest)
 	PTF_ASSERT_BUF_COMPARE(gtpPacket1.getRawPacket()->getRawData(), resource2.data(),
 	                       gtpPacket1.getRawPacket()->getRawDataLen());
 
+	{
+		// Create the shared optional header by setting the sequence number first.
+		pcpp::GtpV1Layer gtpu(pcpp::GtpV1_GPDU, 1);
+		pcpp::IPv4Layer innerIp(pcpp::IPv4Address("192.0.2.1"), pcpp::IPv4Address("192.0.2.2"));
+		pcpp::Packet packet;
+		PTF_ASSERT_TRUE(packet.addLayer(&gtpu));
+		PTF_ASSERT_TRUE(packet.addLayer(&innerIp));
+		packet.computeCalculateFields();
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 20);
+
+		PTF_ASSERT_TRUE(gtpu.setSequenceNumber(12));
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 24);
+		PTF_ASSERT_EQUAL(gtpu.getDataLen(), 32);
+
+		// Set PN in the existing optional header without growing the packet.
+		PTF_ASSERT_TRUE(gtpu.setNpduNumber(2));
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 24);
+		PTF_ASSERT_EQUAL(gtpu.getDataLen(), 32);
+
+		uint16_t seqNum;
+		PTF_ASSERT_TRUE(gtpu.getSequenceNumber(seqNum));
+		PTF_ASSERT_EQUAL(seqNum, 12);
+		uint8_t npduNum;
+		PTF_ASSERT_TRUE(gtpu.getNpduNumber(npduNum));
+		PTF_ASSERT_EQUAL(npduNum, 2);
+	}
+
+	{
+		// Create the shared optional header by setting the N-PDU number first.
+		pcpp::GtpV1Layer gtpu(pcpp::GtpV1_GPDU, 1);
+		pcpp::IPv4Layer innerIp(pcpp::IPv4Address("192.0.2.1"), pcpp::IPv4Address("192.0.2.2"));
+		pcpp::Packet packet;
+		PTF_ASSERT_TRUE(packet.addLayer(&gtpu));
+		PTF_ASSERT_TRUE(packet.addLayer(&innerIp));
+		packet.computeCalculateFields();
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 20);
+
+		PTF_ASSERT_TRUE(gtpu.setNpduNumber(1));
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 24);
+		PTF_ASSERT_EQUAL(gtpu.getDataLen(), 32);
+
+		// Set S in the optional header already created by the N-PDU setter.
+		PTF_ASSERT_TRUE(gtpu.setSequenceNumber(13));
+		PTF_ASSERT_EQUAL(be16toh(gtpu.getHeader()->messageLength), 24);
+		PTF_ASSERT_EQUAL(gtpu.getDataLen(), 32);
+
+		uint16_t seqNum;
+		PTF_ASSERT_TRUE(gtpu.getSequenceNumber(seqNum));
+		PTF_ASSERT_EQUAL(seqNum, 13);
+		uint8_t npduNum;
+		PTF_ASSERT_TRUE(gtpu.getNpduNumber(npduNum));
+		PTF_ASSERT_EQUAL(npduNum, 1);
+	}
 }  // GtpLayerEditTest
 
 PTF_TEST_CASE(GtpV2LayerParsingTest)

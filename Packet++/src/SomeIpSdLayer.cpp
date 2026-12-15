@@ -47,6 +47,7 @@ namespace pcpp
 
 	// -------- Class SomeIpSdIPv4Option -----------------
 
+	// cppcheck-suppress passedByValue
 	SomeIpSdIPv4Option::SomeIpSdIPv4Option(IPv4OptionType type, IPv4Address ipAddress, uint16_t port,
 	                                       SomeIpSdProtocolType l4Protocol)
 	{
@@ -101,6 +102,7 @@ namespace pcpp
 
 	// -------- Class SomeIpSdIPv6Option -----------------
 
+	// cppcheck-suppress passedByValue
 	SomeIpSdIPv6Option::SomeIpSdIPv6Option(IPv6OptionType type, IPv6Address ipAddress, uint16_t port,
 	                                       SomeIpSdProtocolType l4Protocol)
 	{

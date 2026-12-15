@@ -240,7 +240,8 @@ namespace pcpp
 			return false;
 		}
 
-		// if all flags are unset then create the GTP extra header
+		// E, S, and PN are flags in the first byte of the fixed GTPv1 header.
+		// If any is set, all four optional bytes are present. Each flag tells whether its field is meaningful.
 		if (header->npduNumberFlag == 0 && header->sequenceNumberFlag == 0 && header->extensionHeaderFlag == 0)
 		{
 			if (!extendLayer(sizeof(gtpv1_header), sizeof(gtpv1_header_extra)))
@@ -249,6 +250,8 @@ namespace pcpp
 				return false;
 			}
 			header = getHeader();
+			// Count the optional header only when it is added. Reusing it writes into existing bytes.
+			header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(gtpv1_header_extra));
 		}
 
 		// get the extra header
@@ -262,9 +265,6 @@ namespace pcpp
 		// set seq number
 		header->sequenceNumberFlag = 1;
 		headerExtra->sequenceNumber = htobe16(seqNumber);
-
-		// extend GTP length
-		header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(gtpv1_header_extra));
 
 		return true;
 	}
@@ -292,7 +292,8 @@ namespace pcpp
 			return false;
 		}
 
-		// if all flags are unset then create the GTP extra header
+		// E, S, and PN are flags in the first byte of the fixed GTPv1 header.
+		// If any is set, all four optional bytes are present. Each flag tells whether its field is meaningful.
 		if (header->npduNumberFlag == 0 && header->sequenceNumberFlag == 0 && header->extensionHeaderFlag == 0)
 		{
 			if (!extendLayer(sizeof(gtpv1_header), sizeof(gtpv1_header_extra)))
@@ -301,6 +302,8 @@ namespace pcpp
 				return false;
 			}
 			header = getHeader();
+			// Count the optional header only when it is added. Reusing it writes into existing bytes.
+			header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(gtpv1_header_extra));
 		}
 
 		// get the extra header
@@ -314,9 +317,6 @@ namespace pcpp
 		// set N-PDU value
 		header->npduNumberFlag = 1;
 		headerExtra->npduNumber = npduNum;
-
-		// extend GTP length
-		header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(gtpv1_header_extra));
 
 		return true;
 	}
@@ -427,6 +427,9 @@ namespace pcpp
 			header->extensionHeaderFlag = 1;
 			headerExtra->nextExtensionHeader = extensionType;
 		}
+
+		// Refresh the wire length to count the extension and any newly added optional header.
+		computeCalculateFields();
 
 		// create the extension data and return the extension object to the user
 		return GtpV1Layer::GtpExtension::createGtpExtension(
@@ -1037,6 +1040,7 @@ namespace pcpp
 	/// ==========
 
 	GtpV2Layer::GtpV2Layer(GtpV2MessageType messageType, uint32_t sequenceNumber, bool setTeid, uint32_t teid,
+	                       // cppcheck-suppress passedByValue
 	                       bool setMessagePriority, std::bitset<4> messagePriority)
 	{
 		size_t messageLength = sizeof(uint32_t) + (setTeid ? sizeof(uint32_t) : 0);
