@@ -868,7 +868,7 @@ PTF_TEST_CASE(TestSendPackets)
 		pcpp::WinPcapLiveDevice* dev = nullptr;
 		bool restoreEnableSendQueueValue = false;
 		RestoreSendQueue() = default;
-		RestoreSendQueue(pcpp::WinPcapLiveDevice* dev)
+		explicit RestoreSendQueue(pcpp::WinPcapLiveDevice* dev)
 		{
 			this->dev = dev;
 			restoreEnableSendQueueValue = dev->isSendQueueEnabled();
