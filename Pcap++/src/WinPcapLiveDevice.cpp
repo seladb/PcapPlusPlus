@@ -125,7 +125,7 @@ namespace pcpp
 			return 0;
 		}
 
-		if (!m_UseSendQueue)
+		if (!m_UseSendQueue || arrLength == 1)
 			return PcapLiveDevice::sendPackets(rawPacketsArr, arrLength, checkMtu);
 
 		return sendPacketBatchSQ(rawPacketsArr, rawPacketsArr + arrLength, checkMtu);
@@ -145,7 +145,7 @@ namespace pcpp
 			return 0;
 		}
 
-		if (!m_UseSendQueue)
+		if (!m_UseSendQueue || arrLength == 1)
 			return PcapLiveDevice::sendPackets(packetsArr, arrLength, checkMtu);
 
 		return sendPacketBatchSQ(packetsArr, packetsArr + arrLength, checkMtu);
@@ -159,7 +159,7 @@ namespace pcpp
 			return 0;
 		}
 
-		if (!m_UseSendQueue)
+		if (!m_UseSendQueue || rawPackets.size() == 1)
 			return PcapLiveDevice::sendPackets(rawPackets, checkMtu);
 
 		return sendPacketBatchSQ(rawPackets.begin(), rawPackets.end(), checkMtu);
