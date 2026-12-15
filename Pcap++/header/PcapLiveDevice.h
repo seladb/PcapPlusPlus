@@ -818,31 +818,9 @@ namespace pcpp
 			return sendPacketUnchecked(rawPacket.getRawData(), rawPacket.getRawDataLen());
 		}
 
-		/// @brief Defines the mode to use when sending a batch of packets.
-		enum class PacketBatchSendMode
-		{
-			/// @brief Stop sending packets if any packet fails preconditions or fails to send.
-			FailFast,
-			/// @brief Packets that fail to send will be skipped.
-			BestEffort,
-		};
-
-		/// @brief Options for sending a batch of packets.
-		struct PacketBatchOptions
-		{
-			/// @brief The mode to use when sending packets in the batch.
-			PacketBatchSendMode sendMode = PacketBatchSendMode::FailFast;
-
-			/// @brief Whether to check the size of the packet payload against MTU size. Incurs a parsing overhead.
-			bool checkMtu = false;
-		};
-
 	private:
 		bool isNflogDevice() const;
 
 		bool doUpdateFilter(std::string const* filterAsString) override;
-
-		template <typename It, typename T = typename std::iterator_traits<It>::value_type>
-		size_t sendPacketBatch(It first, It end, PacketBatchOptions const& options);
 	};
 }  // namespace pcpp
