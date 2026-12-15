@@ -266,10 +266,7 @@ namespace pcpp
 			for (; it != last; ++it)
 			{
 				// If MTU checks are enabled, check if the packet payload length exceeds the device MTU.
-				// If so, handle according to the send mode.
-				// - FailFast: stop collecting packets for micro-batch, send the micro-batch, and terminate.
-				// - BestEffort: stop collecting packets for micro-batch, send the micro-batch, and continue to the next
-				// micro-batch.
+				// If it does, skip this packet and continue to the next one.
 				if (checkMTU && !isPayloadWithinMtu(derefPacketOrRawPacket(*it), true))
 				{
 					// Complete this micro batch, and skip the packet that exceeds the MTU.
@@ -292,10 +289,10 @@ namespace pcpp
 				microBatch.appendPacket(packetLengthSZ);
 			}
 
-			// After the loop, packetIndex points to the next packet that either:
+			// After the loop, it points to the next packet that either:
 			// - Will exceed the maximum data buffer size for the send queue.
 			// - Or, if MTU checks are enabled, the packet after a packet that exceeds the device MTU.
-			// - Or, packetIndex == batchSize, meaning all packets have been processed and added to the micro batch.
+			// - Or, it == last, meaning all packets have been processed and added to the micro batch.
 
 			// Push the micro-batch to the send queue.
 			// TODO: Cache the send queue across micro-batches.
@@ -318,12 +315,6 @@ namespace pcpp
 				}
 			}
 			PCPP_LOG_DEBUG(microBatch.size << " packets were queued successfully");
-
-			// If micro-batch transmission fails:
-			// - FailFast: terminate and return the number of packets sent successfully so far.
-			// - BestEffort: roll back the packetIndex to the first packet that did not get sent,
-			// and continue to the next micro-batch. Is this the best approach?
-			// TODO: Consider skipping a packet that is partially transmitted?
 
 			// Transmit the micro-batch of packets.
 			size_t bytesTransmitted = sendQueue.transmit(m_PcapDescriptor.get());
@@ -365,7 +356,7 @@ namespace pcpp
 				}
 
 				// Continue to the next micro-batch.
-				// The next micro-batch will start from the next packet after the last successfully sent packet.
+				// The next micro-batch will start from the packet after the one that failed to be send.
 				// This is to mirror behavior of PcapLiveDevice.
 				PCPP_ASSERT(microBatchPacketsSent <= microBatch.size, "More packets sent than were in the micro-batch");
 				it = std::next(microBatch.startIt, microBatchPacketsSent + 1);
