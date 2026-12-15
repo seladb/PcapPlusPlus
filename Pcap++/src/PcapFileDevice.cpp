@@ -490,10 +490,8 @@ namespace pcpp
 	// IFileDevice members
 	// ~~~~~~~~~~~~~~~~~~~
 
-	IFileDevice::IFileDevice(const std::string& fileName)
-	{
-		m_FileName = fileName;
-	}
+	IFileDevice::IFileDevice(const std::string& fileName) : m_FileName(fileName)
+	{}
 
 	std::string IFileDevice::getFileName() const
 	{
@@ -1092,6 +1090,7 @@ namespace pcpp
 		{
 			if (!writePacket(*packet))
 			{
+				// cppcheck-suppress useStlAlgorithm
 				result = false;
 			}
 		}

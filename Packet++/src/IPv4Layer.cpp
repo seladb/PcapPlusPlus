@@ -239,9 +239,8 @@ namespace pcpp
 			// value of totalLen and look at the data captured on the wire
 			if ((totalLen < m_DataLen) && (totalLen != 0))
 			{
-				auto headerLen = (std::min)(getHeaderLen(), m_DataLen);
 				// Make sure totalLen is larger than header len, otherwise it's a malformed packet
-				m_DataLen = (std::max)(totalLen, headerLen);
+				m_DataLen = (std::max)(totalLen, getHeaderLen());
 			}
 		}
 	}
@@ -458,7 +457,7 @@ namespace pcpp
 		}
 
 		auto headerLen = (std::min)(static_cast<size_t>(ipHdr->internetHeaderLength * 4), m_DataLen);
-		ScalarBuffer<uint16_t> scalar = { reinterpret_cast<uint16_t*>(ipHdr), headerLen };
+		ScalarBuffer<const uint16_t> scalar = { reinterpret_cast<const uint16_t*>(ipHdr), headerLen };
 		ipHdr->headerChecksum = htobe16(computeChecksum(&scalar, 1));
 	}
 

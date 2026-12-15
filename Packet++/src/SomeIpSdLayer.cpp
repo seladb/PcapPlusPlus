@@ -46,6 +46,7 @@ namespace pcpp
 
 	// -------- Class SomeIpSdIPv4Option -----------------
 
+	// cppcheck-suppress passedByValue
 	SomeIpSdIPv4Option::SomeIpSdIPv4Option(IPv4OptionType type, IPv4Address ipAddress, uint16_t port,
 	                                       SomeIpSdProtocolType l4Protocol)
 	{
@@ -100,6 +101,7 @@ namespace pcpp
 
 	// -------- Class SomeIpSdIPv6Option -----------------
 
+	// cppcheck-suppress passedByValue
 	SomeIpSdIPv6Option::SomeIpSdIPv6Option(IPv6OptionType type, IPv6Address ipAddress, uint16_t port,
 	                                       SomeIpSdProtocolType l4Protocol)
 	{
@@ -508,7 +510,6 @@ namespace pcpp
 	const SomeIpSdLayer::OptionsVec SomeIpSdLayer::getOptions() const
 	{
 		OptionsVec vecOptions;
-		OptionPtr option;
 
 		size_t remainingLen = getLenOptions();
 		size_t offset = sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries() + sizeof(uint32_t);
@@ -519,7 +520,7 @@ namespace pcpp
 			    reinterpret_cast<SomeIpSdOption::someipsdhdroptionsbase*>(m_Data + offset);
 			SomeIpSdOption::OptionType optionType = static_cast<SomeIpSdOption::OptionType>(hdr->type);
 
-			option = parseOption(optionType, offset, remainingLen);
+			OptionPtr option = parseOption(optionType, offset, remainingLen);
 
 			if (option != nullptr)
 			{

@@ -5,6 +5,7 @@
 #include "Packet.h"
 #include "PacketUtils.h"
 #include "Logger.h"
+#include <algorithm>
 #include <sstream>
 #include "EndianPortable.h"
 
@@ -25,6 +26,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_router_address_structure*>(reinterpret_cast<uint8_t*>(header) + addressOffset);
 	}
 
+	// cppcheck-suppress passedByValue
 	void icmp_router_address_structure::setRouterAddress(IPv4Address addr, uint32_t preference)
 	{
 		routerAddress = addr.toInt();
@@ -290,6 +292,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_redirect*>(m_Data);
 	}
 
+	// cppcheck-suppress passedByValue
 	icmp_redirect* IcmpLayer::setRedirectData(uint8_t code, IPv4Address gatewayAddress, IPv4Layer* ipHeader,
 	                                          Layer* l4Header)
 	{
@@ -466,6 +469,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_address_mask_request*>(m_Data);
 	}
 
+	// cppcheck-suppress passedByValue
 	icmp_address_mask_request* IcmpLayer::setAddressMaskRequestData(uint16_t id, uint16_t sequence, IPv4Address mask)
 	{
 		if (!cleanIcmpLayer())
@@ -493,6 +497,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_address_mask_reply*>(m_Data);
 	}
 
+	// cppcheck-suppress passedByValue
 	icmp_address_mask_reply* IcmpLayer::setAddressMaskReplyData(uint16_t id, uint16_t sequence, IPv4Address mask)
 	{
 		if (!cleanIcmpLayer())
@@ -645,8 +650,11 @@ namespace pcpp
 			curLayer = curLayer->getNextLayer();
 		}
 
-		ScalarBuffer<uint16_t> buffer;
-		buffer.buffer = reinterpret_cast<uint16_t*>(getIcmpHeader());
+		// a quoted IPv4 header may claim (in its IHL) more bytes than the ICMP message holds
+		icmpLen = (std::min)(icmpLen, m_DataLen);
+
+		ScalarBuffer<const uint16_t> buffer;
+		buffer.buffer = reinterpret_cast<const uint16_t*>(getIcmpHeader());
 		buffer.len = icmpLen;
 		size_t checksum = computeChecksum(&buffer, 1);
 
