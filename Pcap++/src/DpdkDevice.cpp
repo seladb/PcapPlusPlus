@@ -1084,7 +1084,7 @@ namespace pcpp
 					{
 						PCPP_LOG_DEBUG(
 						    "Since NIC couldn't send all packet in this iteration, waiting for 0.2 second for H/W descriptors to get free");
-						std::this_thread::sleep_for(200000us);
+						std::this_thread::sleep_for(200ms);
 						lastSleep = packetsSent;
 					}
 				}

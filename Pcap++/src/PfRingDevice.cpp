@@ -836,8 +836,8 @@ namespace pcpp
 				PCPP_LOG_DEBUG(
 				    "Try #"
 				    << tries
-				    << ": Got ENOBUFS (write buffer full) error while sending packet. Sleeping 20 usec and trying again");
-				std::this_thread::sleep_for(2000us);
+				    << ": Got ENOBUFS (write buffer full) error while sending packet. Sleeping 2 msec and trying again");
+				std::this_thread::sleep_for(2ms);
 			}
 			else
 				break;
