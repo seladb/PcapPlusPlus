@@ -1264,7 +1264,7 @@ PTF_TEST_CASE(Asn1EncodingTest)
 		PTF_ASSERT_EQUAL(record.getTotalLength(), 12);
 		PTF_ASSERT_EQUAL(record.getValueLength(), 10);
 
-		auto& subRecords = record.getSubRecords();
+		const auto& subRecords = record.getSubRecords();
 		PTF_ASSERT_EQUAL(subRecords.size(), 2);
 		PTF_ASSERT_EQUAL(subRecords.at(0)->castAs<pcpp::Asn1OctetStringRecord>()->getValue(), "abcd");
 		PTF_ASSERT_EQUAL(subRecords.at(1)->castAs<pcpp::Asn1IntegerRecord>()->getIntValue<uint16_t>(), 1000);
@@ -1304,7 +1304,7 @@ PTF_TEST_CASE(Asn1EncodingTest)
 		PTF_ASSERT_EQUAL(record.getTotalLength(), 12);
 		PTF_ASSERT_EQUAL(record.getValueLength(), 10);
 
-		auto& subRecords = record.getSubRecords();
+		const auto& subRecords = record.getSubRecords();
 		PTF_ASSERT_EQUAL(subRecords.size(), 2);
 		PTF_ASSERT_EQUAL(subRecords.at(0)->castAs<pcpp::Asn1IntegerRecord>()->getIntValue<uint16_t>(), 1000);
 		PTF_ASSERT_EQUAL(subRecords.at(1)->castAs<pcpp::Asn1OctetStringRecord>()->getValue(), "abcd");
