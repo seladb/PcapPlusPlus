@@ -59,7 +59,7 @@ namespace pcpp
 		PointerVector() = default;
 
 		/// @brief Performs a deep copy of the provided vector and assumes ownership of the copied elements.
-		/// 
+		///
 		/// All elements inside the copied vector are duplicates and the originals remain unchanged.
 		/// @param[in] other The vector to copy from.
 		/// @remarks As the vector is copied via deep copy, all pointers obtained from the copied vector
@@ -81,7 +81,7 @@ namespace pcpp
 		}
 
 		/// @brief Replaces the contents with a copy of the contents of other.
-		/// 
+		///
 		/// See copy constructor for more information on the specific copy procedure.
 		/// @param[in] other The vector to copy from.
 		/// @return A reference to the current object.
