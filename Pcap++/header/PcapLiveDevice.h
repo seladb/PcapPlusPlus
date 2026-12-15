@@ -4,7 +4,6 @@
 #include <vector>
 #include <thread>
 #include <functional>
-#include <stdexcept>
 
 #include "IpAddress.h"
 #include "Device.h"

@@ -1364,48 +1364,6 @@ namespace pcpp
 
 	namespace
 	{
-		Packet const& derefPacketOrRawPacket(Packet const* p)
-		{
-			if (p == nullptr)
-				throw std::invalid_argument("Packet pointer is null");
-			return *p;
-		}
-
-		RawPacket const& derefPacketOrRawPacket(RawPacket const& p)
-		{
-			return p;
-		}
-
-		RawPacket const& derefPacketOrRawPacket(RawPacket const* p)
-		{
-			if (p == nullptr)
-				throw std::invalid_argument("RawPacket pointer is null");
-			return *p;
-		}
-
-		RawPacket const& derefRawPacket(RawPacket const& p)
-		{
-			return p;
-		}
-
-		RawPacket const& derefRawPacket(RawPacket const* p)
-		{
-			if (p == nullptr)
-				throw std::invalid_argument("RawPacket pointer is null");
-			return *p;
-		}
-
-		RawPacket const& derefRawPacket(Packet const* p)
-		{
-			if (p == nullptr)
-				throw std::invalid_argument("Packet pointer is null");
-
-			return *p->getRawPacketReadOnly();
-		}
-	}  // namespace
-
-	namespace
-	{
 		template <typename It, typename Func> int sendPacketsLoop(It begin, It end, Func sendFunc)
 		{
 			int packetsSent = 0;
