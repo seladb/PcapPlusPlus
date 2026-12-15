@@ -167,6 +167,7 @@ namespace pcpp
 		return getNtpHeader()->referenceIdentifier;
 	}
 
+	// cppcheck-suppress passedByValue
 	void NtpLayer::setReferenceIdentifier(IPv4Address val)
 	{
 		getNtpHeader()->referenceIdentifier = val.toInt();

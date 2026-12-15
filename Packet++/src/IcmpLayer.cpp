@@ -26,6 +26,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_router_address_structure*>(reinterpret_cast<uint8_t*>(header) + addressOffset);
 	}
 
+	// cppcheck-suppress passedByValue
 	void icmp_router_address_structure::setRouterAddress(IPv4Address addr, uint32_t preference)
 	{
 		routerAddress = addr.toInt();
@@ -291,6 +292,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_redirect*>(m_Data);
 	}
 
+	// cppcheck-suppress passedByValue
 	icmp_redirect* IcmpLayer::setRedirectData(uint8_t code, IPv4Address gatewayAddress, IPv4Layer* ipHeader,
 	                                          Layer* l4Header)
 	{
@@ -467,6 +469,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_address_mask_request*>(m_Data);
 	}
 
+	// cppcheck-suppress passedByValue
 	icmp_address_mask_request* IcmpLayer::setAddressMaskRequestData(uint16_t id, uint16_t sequence, IPv4Address mask)
 	{
 		if (!cleanIcmpLayer())
@@ -494,6 +497,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_address_mask_reply*>(m_Data);
 	}
 
+	// cppcheck-suppress passedByValue
 	icmp_address_mask_reply* IcmpLayer::setAddressMaskReplyData(uint16_t id, uint16_t sequence, IPv4Address mask)
 	{
 		if (!cleanIcmpLayer())
