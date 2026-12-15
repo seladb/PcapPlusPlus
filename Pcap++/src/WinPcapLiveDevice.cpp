@@ -335,8 +335,8 @@ namespace pcpp
 
 				// Calculate how many packets were sent before the error occurred.
 				size_t microBatchPacketsSent = 0;
-				size_t microBatchDataSize = 0;
 				{
+					size_t microBatchDataSize = 0;
 					size_t i = 0;
 					for (auto mbIt = microBatch.startIt; i < microBatch.size; i++, microBatchPacketsSent++, ++mbIt)
 					{
