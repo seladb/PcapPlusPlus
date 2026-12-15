@@ -38,6 +38,26 @@ namespace pcpp
 			return WinPcapDevice;
 		}
 
+		/// @brief Enable or disable the usage of WinPcap/Npcap send queue for sending packets.
+		///
+		/// WinPcap/Npcap support sending a batch of packets in one call to the kernel.
+		/// This can reduce the overhead of syscalls between the application and the kernel driver.
+		///
+		/// If this setting is enabled, WinPcapLiveDevice leverages this API during sendPackets() calls to send packets
+		/// in batches. If this setting is disabled, each packet is sent individually, via standard libpcap sendpacket calls.
+		///
+		/// @param enable True to enable the send queue, false to disable it.
+		void enableSendQueue(bool enable)
+		{
+			m_UseSendQueue = enable;
+		}
+
+		/// @brief Check if send queue usage is enabled or not.
+		bool isSendQueueEnabled() const
+		{
+			return m_UseSendQueue;
+		}
+
 		/// WinPcap/Npcap have a feature (that doesn't exist in libpcap) to change the minimum amount of data in the
 		/// kernel buffer that causes a read from the application to return (unless the timeout expires). Please see
 		/// documentation for pcap_setmintocopy for more info. This method enables the user to change this size. Note
@@ -65,6 +85,7 @@ namespace pcpp
 	private:
 		bool m_UseSendQueue = true;
 
+		/// @brief Send a batch of packets using the WinPcap/Npcap send queue API.
 		template <typename It, typename T = typename std::iterator_traits<It>::value_type>
 		size_t sendPacketBatchSQ(It first, It last, bool checkMTU);
 	};
