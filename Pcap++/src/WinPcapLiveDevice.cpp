@@ -162,7 +162,15 @@ namespace pcpp
 		if (!m_UseSendQueue || rawPackets.size() == 1)
 			return PcapLiveDevice::sendPackets(rawPackets, checkMtu);
 
-		return sendPacketBatchSQ(rawPackets.begin(), rawPackets.end(), checkMtu);
+		size_t result = sendPacketBatchSQ(rawPackets.begin(), rawPackets.end(), checkMtu);
+		if (result > static_cast<size_t>((std::numeric_limits<int>::max)()))
+		{
+			constexpr int maxInt = (std::numeric_limits<int>::max)();
+			PCPP_LOG_WARN("Number of packets sent ["
+			              << result << "] exceeds maximum value for int. Value will be clamped to " << maxInt);
+			return maxInt;
+		}
+		return static_cast<int>(result);
 	}
 
 	namespace
