@@ -118,7 +118,7 @@ namespace pcpp
 			PCPP_LOG_ERROR("Array length is negative, no packets to send");
 			return 0;
 		}
-		
+
 		if (arrLength == 0)
 		{
 			PCPP_LOG_DEBUG("Array length is 0, no packets to send");
@@ -271,12 +271,12 @@ namespace pcpp
 				// - BestEffort: stop collecting packets for micro-batch, send the micro-batch, and continue to the next
 				// micro-batch.
 				if (checkMTU && !isPayloadWithinMtu(derefPacketOrRawPacket(*it), true))
-					{
-						// Complete this micro batch, and skip the packet that exceeds the MTU.
-						// The next micro batch will start from the next packet.
-						++it;
-						break;
-					}
+				{
+					// Complete this micro batch, and skip the packet that exceeds the MTU.
+					// The next micro batch will start from the next packet.
+					++it;
+					break;
+				}
 
 				// Check if adding this packet would exceed the maximum data buffer size for the send queue.
 				int packetLength = derefRawPacket(*it).getRawDataLen();
@@ -306,7 +306,7 @@ namespace pcpp
 			PcapSendQueue sendQueue(static_cast<uint32_t>(microBatchBufferSize));
 			PCPP_LOG_DEBUG("Allocated send queue of size " << sendQueue.maxSizeBytes());
 			{
-				size_t i = 0; 
+				size_t i = 0;
 				for (auto batchIt = microBatch.startIt; i < microBatch.size; ++i, ++batchIt)
 				{
 					if (sendQueue.pushPacket(derefRawPacket(*batchIt)) == -1)
@@ -365,13 +365,13 @@ namespace pcpp
 				}
 
 				// Continue to the next micro-batch.
-					// The next micro-batch will start from the next packet after the last successfully sent packet.
+				// The next micro-batch will start from the next packet after the last successfully sent packet.
 				// This is to mirror behavior of PcapLiveDevice.
 				PCPP_ASSERT(microBatchPacketsSent <= microBatch.size, "More packets sent than were in the micro-batch");
 				it = std::next(microBatch.startIt, microBatchPacketsSent + 1);
-					packetsSent += microBatchPacketsSent;
-					continue;
-				}
+				packetsSent += microBatchPacketsSent;
+				continue;
+			}
 			packetsSent += microBatch.size;
 		}
 
