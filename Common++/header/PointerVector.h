@@ -55,10 +55,11 @@ namespace pcpp
 		/// Const iterator object that is used for iterating all elements in a constant vector
 		using ConstVectorIterator = typename std::vector<T*>::const_iterator;
 
-		/// A constructor that create an empty instance of this object
+		/// @brief Creates an empty PointerVector.
 		PointerVector() = default;
 
-		/// Copies the vector along with all elements inside it.
+		/// @brief Performs a deep copy of the provided vector and assumes ownership of the copied elements.
+		/// 
 		/// All elements inside the copied vector are duplicates and the originals remain unchanged.
 		/// @param[in] other The vector to copy from.
 		/// @remarks As the vector is copied via deep copy, all pointers obtained from the copied vector
@@ -66,20 +67,21 @@ namespace pcpp
 		PointerVector(const PointerVector& other) : m_Vector(deepCopyUnsafe(other.m_Vector))
 		{}
 
-		/// Move constructor. All elements along with their ownership is transferred to the new vector.
+		/// @brief All elements along with their ownership is transferred to the new vector.
 		/// @param[in] other The vector to move from.
 		PointerVector(PointerVector&& other) noexcept : m_Vector(std::move(other.m_Vector))
 		{
 			other.m_Vector.clear();
 		}
 
-		/// A destructor for this class. The destructor frees all elements that are binded to the vector
+		/// @brief Frees all elements that are binded to the vector
 		~PointerVector()
 		{
 			freeVectorUnsafe(m_Vector);
 		}
 
-		/// A copy assignment operator. Replaces the contents with a copy of the contents of other.
+		/// @brief Replaces the contents with a copy of the contents of other.
+		/// 
 		/// See copy constructor for more information on the specific copy procedure.
 		/// @param[in] other The vector to copy from.
 		/// @return A reference to the current object.
@@ -108,8 +110,7 @@ namespace pcpp
 			return *this;
 		}
 
-		/// A move assignment operator. Replaces the contents with those of other via move semantics.
-		/// The other vector is left empty.
+		/// @brief Replaces the contents with those of other via move semantics. The other vector is left empty.
 		/// @param[in] other The vector to move from.
 		/// @return A reference to the current object.
 		PointerVector& operator=(PointerVector&& other) noexcept
@@ -128,17 +129,17 @@ namespace pcpp
 			return *this;
 		}
 
-		/// Clears all elements of the vector while freeing them
+		/// @brief Clears all elements of the vector while freeing them
 		void clear()
 		{
 			freeVectorUnsafe(m_Vector);
 			m_Vector.clear();
 		}
 
-		/// Adding a nullptr to the vector is not allowed.
+		/// @brief Adding a nullptr to the vector is not allowed.
 		void pushBack(std::nullptr_t element, bool freeElementOnError = true) = delete;
 
-		/// Add a new (pointer to an) element to the vector
+		/// @brief Add a new (pointer to an) element to the vector
 		/// @param[in] element A pointer to an element to assume ownership of.
 		/// @param[in] freeElementOnError If set to true, the element is freed if an exception is thrown during the
 		/// push.
@@ -164,7 +165,7 @@ namespace pcpp
 			}
 		}
 
-		/// Add a new element to the vector that has been managed by an unique pointer.
+		/// @brief Add a new element to the vector that has been managed by an unique pointer.
 		/// @param[in] element A unique pointer holding an element.
 		/// @throws std::invalid_argument The provided pointer is a nullptr.
 		/// @remarks If pushBack throws the element is freed immediately.
@@ -182,43 +183,37 @@ namespace pcpp
 			element.release();
 		}
 
-		/// Get the first element of the vector
-		/// @return An iterator object pointing to the first element of the vector
+		/// @brief Returns an iterator object pointing to the first element of the vector
 		VectorIterator begin()
 		{
 			return m_Vector.begin();
 		}
 
-		/// Get the first element of a constant vector
-		/// @return A const iterator object pointing to the first element of the vector
+		/// @brief Returns a const iterator object pointing to the first element of the vector
 		ConstVectorIterator begin() const
 		{
 			return m_Vector.begin();
 		}
 
-		/// Get the last element of the vector
-		/// @return An iterator object pointing to the last element of the vector
+		/// @brief Returns an iterator object one past the last element of the vector
 		VectorIterator end()
 		{
 			return m_Vector.end();
 		}
 
-		/// Get the last element of a constant vector
-		/// @return A const iterator object pointing to the last element of the vector
+		/// @brief Returns a const iterator object one past the last element of the vector
 		ConstVectorIterator end() const
 		{
 			return m_Vector.end();
 		}
 
-		/// Get number of elements in the vector
-		/// @return The number of elements in the vector
+		/// @brief Returns the number of elements in the vector
 		size_t size() const
 		{
 			return m_Vector.size();
 		}
 
-		/// @brief Get the current capacity of the vector.
-		/// @return The number of elements that can be held in the vector without requiring a reallocation.
+		/// @brief Returns the number of elements that can be held in the vector without requiring a reallocation.
 		size_t capacity() const
 		{
 			return m_Vector.capacity();
@@ -233,19 +228,19 @@ namespace pcpp
 			m_Vector.reserve(newSize);
 		}
 
-		/// @return A pointer of the first element in the vector
+		/// @brief Returns a pointer of the first element in the vector
 		T* front() const
 		{
 			return m_Vector.front();
 		}
 
-		/// @return A pointer to the last element in the vector
+		/// @brief Returns a pointer to the last element in the vector
 		T* back() const
 		{
 			return m_Vector.back();
 		}
 
-		/// Removes from the vector a single element (position). Once the element is erased, it's also freed
+		/// @brief Removes from the vector a single element (position). Once the element is erased, it's also freed
 		/// @param[in] position The position of the element to erase
 		/// @return An iterator pointing to the new location of the element that followed the last element erased by the
 		/// function call
@@ -255,7 +250,7 @@ namespace pcpp
 			return m_Vector.erase(position);
 		}
 
-		/// Removes a range of elements from the vector and frees them.
+		/// @brief Removes a range of elements from the vector and frees them.
 		/// @param[in] first An iterator pointing to the first element in the range to erase.
 		/// @param[in] last An iterator pointing to one past the last element in the range to erase.
 		/// @return An iterator pointing to the new location of the element that followed the last element erased by the
@@ -269,7 +264,7 @@ namespace pcpp
 			return m_Vector.erase(first, last);
 		}
 
-		/// Remove an element from the vector without freeing it
+		/// @brief Remove an element from the vector without freeing it
 		/// @param[in, out] position The position of the element to remove from the vector.
 		/// The iterator is shifted to the following element after the removal is completed.
 		/// @return A pointer to the element which is no longer managed by the vector. It's user responsibility to free
@@ -283,7 +278,7 @@ namespace pcpp
 			return result;
 		}
 
-		/// Removes an element from the vector and transfers ownership to the returned unique pointer.
+		/// @brief Removes an element from the vector and transfers ownership to the returned unique pointer.
 		/// @param[in] index The index of the element to detach.
 		/// @return An unique pointer that holds ownership of the detached element.
 		std::unique_ptr<T> getAndDetach(size_t index)
@@ -291,7 +286,7 @@ namespace pcpp
 			return getAndDetach(m_Vector.begin() + index);
 		}
 
-		/// Removes an element from the vector and transfers ownership to the returned unique pointer.
+		/// @brief Removes an element from the vector and transfers ownership to the returned unique pointer.
 		/// @param[in, out] position An iterator pointing to the element to detach.
 		/// The iterator is shifted to the following element after the detach completes.
 		/// @return An unique pointer that holds ownership of the detached element.
@@ -302,7 +297,7 @@ namespace pcpp
 			return result;
 		}
 
-		/// Removes an element from the vector and transfers ownership to the returned unique pointer.
+		/// @brief Removes an element from the vector and transfers ownership to the returned unique pointer.
 		/// @param[in] position An iterator pointing to the element to detach.
 		/// @return An unique pointer that holds ownership of the detached element.
 		std::unique_ptr<T> getAndDetach(const VectorIterator& position)
@@ -312,7 +307,7 @@ namespace pcpp
 			return result;
 		}
 
-		/// Return a pointer to the element in a certain index
+		/// @brief Returns a pointer to the element in a certain index
 		/// @param[in] index The index to retrieve the element from
 		/// @return The element at the specified position in the vector
 		T* at(int index) const
@@ -320,7 +315,7 @@ namespace pcpp
 			return m_Vector.at(index);
 		}
 
-		/// @return A pointer to the underlying array serving as the vector’s storage
+		/// @brief Returns a pointer to the underlying array serving as the vector’s storage
 		T** data()
 		{
 			return m_Vector.data();
