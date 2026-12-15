@@ -890,11 +890,11 @@ PTF_TEST_CASE(TestSendPackets)
 		// Configure restore operation to restore the send queue state after the test is done
 		restoreSendQueue = RestoreSendQueue(winPcapLiveDev);
 		// Run the test twice for WinPcapLiveDevice, once with send queue enabled and once with it disabled
-		testCount = 2;  
+		testCount = 2;
 	}
 
 #	endif  // _WIN32
-	
+
 	for (size_t i = 0; i < testCount; i++)
 	{
 #	ifdef _WIN32
