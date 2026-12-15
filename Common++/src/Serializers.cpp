@@ -57,6 +57,9 @@ namespace pcpp
 					case '\t':
 						os << "\\t";
 						break;
+					case '\r':
+						os << "\\r";
+						break;
 					default:
 						os << c;
 					}
