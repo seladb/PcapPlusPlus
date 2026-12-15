@@ -44,7 +44,8 @@ namespace pcpp
 		/// This can reduce the overhead of syscalls between the application and the kernel driver.
 		///
 		/// If this setting is enabled, WinPcapLiveDevice leverages this API during sendPackets() calls to send packets
-		/// in batches. If this setting is disabled, each packet is sent individually, via standard libpcap sendpacket calls.
+		/// in batches. If this setting is disabled, each packet is sent individually, via standard libpcap sendpacket
+		/// calls.
 		///
 		/// @param enable True to enable the send queue, false to disable it.
 		void enableSendQueue(bool enable)
