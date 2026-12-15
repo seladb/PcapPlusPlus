@@ -66,6 +66,6 @@ namespace pcpp
 		bool m_UseSendQueue = true;
 
 		template <typename It, typename T = typename std::iterator_traits<It>::value_type>
-		size_t sendPacketBatchSQ(It first, It last, PacketBatchOptions options);
+		size_t sendPacketBatchSQ(It first, It last, bool checkMTU);
 	};
 }  // namespace pcpp

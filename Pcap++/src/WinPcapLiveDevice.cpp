@@ -109,7 +109,6 @@ namespace pcpp
 			std::unique_ptr<pcap_send_queue, PcapSendQueueDeleter> m_Queue;
 		};
 
-		
 	}  // namespace
 
 	int WinPcapLiveDevice::sendPackets(RawPacket* rawPacketsArr, int arrLength, bool checkMtu)
@@ -129,9 +128,7 @@ namespace pcpp
 		if (!m_UseSendQueue)
 			return PcapLiveDevice::sendPackets(rawPacketsArr, arrLength, checkMtu);
 
-		PacketBatchOptions opts;
-		opts.checkMtu = checkMtu;
-		return sendPacketBatchSQ(rawPacketsArr, rawPacketsArr + arrLength, opts);
+		return sendPacketBatchSQ(rawPacketsArr, rawPacketsArr + arrLength, checkMtu);
 	}
 
 	int WinPcapLiveDevice::sendPackets(Packet** packetsArr, int arrLength, bool checkMtu)
@@ -151,9 +148,7 @@ namespace pcpp
 		if (!m_UseSendQueue)
 			return PcapLiveDevice::sendPackets(packetsArr, arrLength, checkMtu);
 
-		PacketBatchOptions opts;
-		opts.checkMtu = checkMtu;
-		return sendPacketBatchSQ(packetsArr, packetsArr + arrLength, opts);
+		return sendPacketBatchSQ(packetsArr, packetsArr + arrLength, checkMtu);
 	}
 
 	int WinPcapLiveDevice::sendPackets(const RawPacketVector& rawPackets, bool checkMtu)
@@ -167,9 +162,7 @@ namespace pcpp
 		if (!m_UseSendQueue)
 			return PcapLiveDevice::sendPackets(rawPackets, checkMtu);
 
-		PacketBatchOptions opts;
-		opts.checkMtu = checkMtu;
-		return sendPacketBatchSQ(rawPackets.begin(), rawPackets.end(), opts);
+		return sendPacketBatchSQ(rawPackets.begin(), rawPackets.end(), checkMtu);
 	}
 
 	namespace
@@ -222,10 +215,9 @@ namespace pcpp
 
 			return *p->getRawPacketReadOnly();
 		}
-	}
+	}  // namespace
 
-	template <typename It, typename T>
-	size_t WinPcapLiveDevice::sendPacketBatchSQ(It first, It last, PacketBatchOptions options)
+	template <typename It, typename T> size_t WinPcapLiveDevice::sendPacketBatchSQ(It first, It last, bool checkMTU)
 	{
 		size_t packetsSent = 0;
 		size_t batchSize = std::distance(first, last);
@@ -266,39 +258,25 @@ namespace pcpp
 			}
 		};
 
-		bool failFastTrigger = false;
 		auto it = first;
-		while (it != last && !failFastTrigger)
+		while (it != last)
 		{
 			MicroBatch microBatch(it);
 
-			for(; it != last; ++it)
+			for (; it != last; ++it)
 			{
 				// If MTU checks are enabled, check if the packet payload length exceeds the device MTU.
 				// If so, handle according to the send mode.
 				// - FailFast: stop collecting packets for micro-batch, send the micro-batch, and terminate.
 				// - BestEffort: stop collecting packets for micro-batch, send the micro-batch, and continue to the next
 				// micro-batch.
-				if (options.checkMtu && !isPayloadWithinMtu(derefPacketOrRawPacket(*it), true))
-				{
-					if (options.sendMode == PacketBatchSendMode::BestEffort)
+				if (checkMTU && !isPayloadWithinMtu(derefPacketOrRawPacket(*it), true))
 					{
 						// Complete this micro batch, and skip the packet that exceeds the MTU.
 						// The next micro batch will start from the next packet.
 						++it;
 						break;
 					}
-					else if (options.sendMode == PacketBatchSendMode::FailFast)
-					{
-						// Complete this micro batch, and terminate after sending it.
-						// Skip the packet that exceeds the MTU to maintain compatibility with BestEffort.
-						++it;
-						failFastTrigger = true;
-						break;
-					}
-					else
-						throw std::logic_error("Invalid PacketBatchSendMode value");
-				}
 
 				// Check if adding this packet would exceed the maximum data buffer size for the send queue.
 				int packetLength = derefRawPacket(*it).getRawDataLen();
@@ -362,33 +340,38 @@ namespace pcpp
 					size_t i = 0;
 					for (auto mbIt = microBatch.startIt; i < microBatch.size; i++, microBatchPacketsSent++, ++mbIt)
 					{
-						size_t packetSize = static_cast<size_t>(derefRawPacket(*mbIt).getRawDataLen());
-						microBatchDataSize += packetSize + sizeof(pcap_pkthdr);
+						const size_t packetSize = static_cast<size_t>(derefRawPacket(*mbIt).getRawDataLen());
+						const size_t wireDataSize = packetSize + sizeof(pcap_pkthdr);
+						microBatchDataSize += wireDataSize;
 						if (microBatchDataSize > bytesTransmitted)
 						{
+							// How many bytes were partially transmitted from the last packet.
+							// WinPcap / Npcap sendqueue should transmit packets in the queue as atomic operations.
+							// There shouldn't be a failure where a packet's buffer is partially transmitted.
+							size_t leftoverBytes = bytesTransmitted - (microBatchDataSize - wireDataSize);
+							if (leftoverBytes != 0)
+							{
+								PCPP_LOG_ERROR(
+								    "WinPcapDevice SendQueue: Unexpected failure in-between packet boundary. "
+								    "WinPcap / NPcap should fail only on packet boundaries. "
+								    "Please report this error to PcapPlusPlus.");
+								throw std::runtime_error("Unexpected failure in-between packet boundary. "
+								                         "WinPcap / NPcap should fail only on packet boundaries. "
+								                         "Please report this error to PcapPlusPlus.");
+							}
 							break;  // Stop counting packets if the total size exceeds the number of bytes transmitted.
 						}
 					}
 				}
 
-				if (options.sendMode == PacketBatchSendMode::FailFast)
-				{
-					// Return the total number of packets sent successfully across all micro-batches.
-					const size_t totalSent = packetsSent + microBatchPacketsSent;
-					PCPP_LOG_DEBUG("Fail Fast: " << totalSent << " packets sent successfully");
-					return totalSent;
-				}
-				else if (options.sendMode == PacketBatchSendMode::BestEffort)
-				{
-					// Continue to the next micro-batch, skipping the packets that failed to send.
+				// Continue to the next micro-batch.
 					// The next micro-batch will start from the next packet after the last successfully sent packet.
-					it = std::next(microBatch.startIt, microBatchPacketsSent);
+				// This is to mirror behavior of PcapLiveDevice.
+				PCPP_ASSERT(microBatchPacketsSent <= microBatch.size, "More packets sent than were in the micro-batch");
+				it = std::next(microBatch.startIt, microBatchPacketsSent + 1);
 					packetsSent += microBatchPacketsSent;
 					continue;
 				}
-				else
-					throw std::logic_error("Invalid PacketBatchSendMode value");
-			}
 			packetsSent += microBatch.size;
 		}
 
