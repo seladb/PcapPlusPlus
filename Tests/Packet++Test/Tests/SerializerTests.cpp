@@ -38,16 +38,16 @@ PTF_TEST_CASE(JsonSerializerTest)
 		PTF_ASSERT_EQUAL(oss.str(), R"({"name":"value"})");
 	}
 
-	// String VALUE escaping: '"', '\\', '\n' and '\t' are backslash-escaped;
+	// String VALUE escaping: '"', '\\', '\n', '\t' and '\r' are backslash-escaped;
 	// every other character passes through unchanged.
 	{
 		std::ostringstream oss;
 		pcpp::JsonSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te"));
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te\rf"));
 		}
-		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"a\"b\\c\nd\te"})");
+		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"a\"b\\c\nd\te\rf"})");
 	}
 
 	// Field NAME escaping: writeKey() runs the name through the same
@@ -452,9 +452,9 @@ PTF_TEST_CASE(YamlSerializerTest)
 		pcpp::YamlSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te"));
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te\rf"));
 		}
-		PTF_ASSERT_EQUAL(oss.str(), "value: \"a\\\"b\\\\c\\nd\\te\"");
+		PTF_ASSERT_EQUAL(oss.str(), "value: \"a\\\"b\\\\c\\nd\\te\\rf\"");
 	}
 
 	// Strings that could otherwise be interpreted as YAML scalars remain
