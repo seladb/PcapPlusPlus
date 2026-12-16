@@ -470,82 +470,80 @@ namespace pcpp
 	}
 
 	/// @class IPv4Network
-	/// A class representing IPv4 network definition
+	/// @brief A class representing IPv4 network definition
 	class IPv4Network
 	{
 	public:
-		/// A constructor that creates an instance of the class out of an address and a full prefix length,
+		/// @brief Creates an instance of the class out of an address and a full prefix length,
 		/// essentially making a network of consisting of only 1 address.
-		/// @param address An address representing the network prefix.
+		/// @param[in] address An address representing the network prefix.
 		explicit IPv4Network(const IPv4Address& address) : IPv4Network(address, 32U)
 		{}
 
-		/// A constructor that creates an instance of the class out of an address representing the network prefix
+		/// @brief Creates an instance of the class out of an address representing the network prefix
 		/// and a prefix length
-		/// @param address An address representing the network prefix. If the address is invalid std::invalid_argument
-		/// exception is thrown
-		/// @param prefixLen A number between 0 and 32 representing the prefix length.
-		/// @throws std::invalid_argument Prefix length is out of acceptable range.
+		/// @param[in] address An address representing the network prefix.
+		/// @param[in] prefixLen A number between 0 and 32 representing the prefix length.
+		/// @throws std::invalid_argument if the prefix length is out of acceptable range.
 		IPv4Network(const IPv4Address& address, uint8_t prefixLen);
 
-		/// A constructor that creates an instance of the class out of an address representing the network prefix
+		/// @brief Creates an instance of the class out of an address representing the network prefix
 		/// and a netmask
-		/// @param address An address representing the network prefix. If the address is invalid std::invalid_argument
-		/// exception is thrown
-		/// @param netmask A string representing a netmask in the format of X.X.X.X, for example: 255.255.0.0.
-		/// Please notice that netmasks that start with zeros are invalid, for example: 0.0.255.255. The only netmask
+		/// @param[in] address An address representing the network prefix.
+		/// @param[in] netmask A string representing a netmask in the format of X.X.X.X, (e.g. 255.255.0.0).
+		/// Please notice that netmasks that start with zeros are invalid, (e.g. 0.0.255.255). The only netmask
 		/// starting with zeros that is valid is 0.0.0.0.
-		/// @throws std::invalid_argument The provided netmask is invalid.
+		/// @throws std::invalid_argument if the provided netmask is invalid.
 		IPv4Network(const IPv4Address& address, const std::string& netmask);
 
-		/// A constructor that creates an instance of the class out of a string representing the network prefix and
+		/// @brief Creates an instance of the class out of a string representing the network prefix and
 		/// a prefix length or a netmask
-		/// @param addressAndNetmask A string in one of these formats:
+		/// @param[in] addressAndNetmask A string in one of these formats:
 		///  - X.X.X.X/Y where X.X.X.X is a valid IPv4 address representing the network prefix and Y is a number between
 		///    0 and 32 representing the network prefix
 		///  - X.X.X.X/Y.Y.Y.Y where X.X.X.X is a valid IPv4 address representing the network prefix and Y.Y.Y.Y is
 		///    a valid netmask
-		/// @throws std::invalid_argument The provided string does not represent a valid address and netmask format.
+		/// @throws std::invalid_argument if the provided string does not represent a valid address and netmask format.
 		IPv4Network(const std::string& addressAndNetmask);
 
-		/// @return The prefix length, for example: the prefix length of 10.10.10.10/255.0.0.0 is 8
+		/// @brief Returns the prefix length, (e.g. the prefix length of 10.10.10.10/255.0.0.0 is 8)
 		uint8_t getPrefixLen() const;
 
-		/// @return The netmask, for example: the netmask of 10.10.10.10/8 is 255.0.0.0
+		/// @brief Returns the netmask, (e.g. the netmask of 10.10.10.10/8 is 255.0.0.0)
 		std::string getNetmask() const
 		{
 			return IPv4Address(m_Mask).toString();
 		}
 
-		/// @return The network prefix, for example: the network prefix of 10.10.10.10/16 is 10.10.0.0
+		/// @brief Returns the network prefix, (e.g. the network prefix of 10.10.10.10/16 is 10.10.0.0)
 		IPv4Address getNetworkPrefix() const
 		{
 			return m_NetworkPrefix;
 		}
 
-		/// @return The lowest non-reserved IPv4 address in this network, for example: the lowest address
-		/// in 10.10.10.10/16 is 10.10.0.1
+		/// @brief Returns the lowest non-reserved IPv4 address in this network, (e.g. the lowest address
+		/// in 10.10.10.10/16 is 10.10.0.1)
 		IPv4Address getLowestAddress() const;
 
-		/// @return The highest non-reserved IPv4 address in this network, for example: the highest address
-		/// in 10.10.10.10/16 is 10.10.255.254
+		/// @brief Returns the highest non-reserved IPv4 address in this network, (e.g. the highest address
+		/// in 10.10.10.10/16 is 10.10.255.254)
 		IPv4Address getHighestAddress() const;
 
-		/// @return The number of addresses in this network including reserved addresses, for example:
-		/// the number of addresses in 10.10.0.0/24 is 256
+		/// @brief Returns the number of addresses in this network including reserved addresses, (e.g. the number of
+		/// addresses in 10.10.0.0/24 is 256)
 		uint64_t getTotalAddressCount() const;
 
-		/// @param address An IPv4 address
-		/// @return True is the address belongs to the network, false otherwise or if the address isn't valid
+		/// @brief Returns true if the address belongs to the network, false otherwise or if the address isn't valid
+		/// @param[in] address An IPv4 address
 		bool includes(const IPv4Address& address) const;
 
-		/// @param network An IPv4 network
-		/// @return True is the input network is completely included within this network, false otherwise, for example:
-		/// 10.10.10.10/16 includes 10.10.10.10/24 but doesn't include 10.10.10.10/8
+		/// @brief Returns true if the input network is completely included within this network, false otherwise.
+		/// (e.g. 10.10.10.10/16 includes 10.10.10.10/24 but doesn't include 10.10.10.10/8)
+		/// @param[in] network An IPv4 network
 		bool includes(const IPv4Network& network) const;
 
-		/// @return A string representation of the network in a format of NETWORK_PREFIX/PREFIX_LEN, for example:
-		/// 192.168.0.0/16
+		/// @brief Returns a string representation of the network in a format of NETWORK_PREFIX/PREFIX_LEN. (e.g.
+		/// 192.168.0.0/16)
 		std::string toString() const;
 
 	private:
@@ -558,37 +556,35 @@ namespace pcpp
 	};
 
 	/// @class IPv6Network
-	/// A class representing IPv6 network definition
+	/// @brief A class representing IPv6 network definition
 	class IPv6Network
 	{
 	public:
-		/// A constructor that creates an instance of the class out of an address and a full prefix length,
+		/// @brief Creates an instance of the class out of an address and a full prefix length,
 		/// essentially making a network of consisting of only 1 address.
-		/// @param address An address representing the network prefix.
+		/// @param[in] address An address representing the network prefix.
 		explicit IPv6Network(const IPv6Address& address) : IPv6Network(address, 128U)
 		{}
 
-		/// A constructor that creates an instance of the class out of an address representing the network prefix
+		/// @brief Creates an instance of the class out of an address representing the network prefix
 		/// and a prefix length
-		/// @param address An address representing the network prefix. If the address is invalid std::invalid_argument
-		/// exception is thrown
-		/// @param prefixLen A number between 0 and 128 representing the prefix length.
-		/// @throws std::invalid_argument Prefix length is out of acceptable range.
+		/// @param[in] address An address representing the network prefix.
+		/// @param[in] prefixLen A number between 0 and 128 representing the prefix length.
+		/// @throws std::invalid_argument if the prefix length is out of acceptable range.
 		IPv6Network(const IPv6Address& address, uint8_t prefixLen);
 
-		/// A constructor that creates an instance of the class out of an address representing the network prefix
+		/// @brief Creates an instance of the class out of an address representing the network prefix
 		/// and a netmask
-		/// @param address An address representing the network prefix. If the address is invalid std::invalid_argument
-		/// exception is thrown
-		/// @param netmask A string representing a netmask in valid IPv6 format, for example: ffff:ffff::.
+		/// @param[in] address An address representing the network prefix.
+		/// @param[in] netmask A string representing a netmask in valid IPv6 format, for example: ffff:ffff::.
 		/// Please notice that netmasks that start with zeros are invalid, for example: 0:ffff::. The only netmask
 		/// starting with zeros that is valid is all zeros (::).
-		/// @throws std::invalid_argument The provided netmask is invalid.
+		/// @throws std::invalid_argument if the provided netmask is invalid.
 		IPv6Network(const IPv6Address& address, const std::string& netmask);
 
-		/// A constructor that creates an instance of the class out of a string representing the network prefix and
+		/// @brief Creates an instance of the class out of a string representing the network prefix and
 		/// a prefix length or a netmask
-		/// @param addressAndNetmask A string in one of these formats:
+		/// @param[in] addressAndNetmask A string in one of these formats:
 		///  - IPV6_ADDRESS/Y where IPV6_ADDRESS is a valid IPv6 address representing the network prefix and Y is
 		///    a number between 0 and 128 representing the network prefix
 		///  - IPV6_ADDRESS/IPV6_NETMASK where IPV6_ADDRESS is a valid IPv6 address representing the network prefix
@@ -596,44 +592,46 @@ namespace pcpp
 		/// @throws std::invalid_argument The provided string does not represent a valid address and netmask format.
 		IPv6Network(const std::string& addressAndNetmask);
 
-		/// @return The prefix length, for example: the prefix length of 3546::/ffff:: is 16
+		/// @brief Returns the prefix length, (e.g. the prefix length of 3546::/ffff:: is 16)
 		uint8_t getPrefixLen() const;
 
-		/// @return The netmask, for example: the netmask of 3546::/16 is ffff::
+		/// @brief Returns the netmask, (e.g. the netmask of 3546::/16 is ffff::)
 		std::string getNetmask() const
 		{
 			return IPv6Address(m_Mask).toString();
 		}
 
-		/// @return The network prefix, for example: the network prefix of 3546:f321::/16 is 3546::
+		/// @brief Returns the network prefix, (e.g. the network prefix of 3546:f321::/16 is 3546::)
 		IPv6Address getNetworkPrefix() const
 		{
 			return { m_NetworkPrefix };
 		}
 
-		/// @return The lowest non-reserved IPv6 address in this network, for example: the lowest address in 3546::/16
-		/// is 3546::1
+		/// @brief Returns the lowest non-reserved IPv6 address in this network, (e.g. the lowest address in 3546::/16
+		/// is 3546::1)
 		IPv6Address getLowestAddress() const;
 
-		/// @return The highest IPv6 address in this network, for example: the highest address in 3546::/16 is
-		/// 3546:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+		/// @brief Returns the highest IPv6 address in this network, (e.g. the highest address in 3546::/16 is
+		/// 3546:ffff:ffff:ffff:ffff:ffff:ffff:ffff)
 		IPv6Address getHighestAddress() const;
 
-		/// @return The number of addresses in this network, for example: the number of addresses in 16ff::/120 is 256.
-		/// If the number of addresses exceeds the size of uint64_t a std::out_of_range exception is thrown
+		/// @brief Returns the number of addresses in this network. (e.g. the number of addresses in 16ff::/120
+		/// is 256)
+		/// @throws std::out_of_range If the number of addresses exceeds the size of uint64_t
 		uint64_t getTotalAddressCount() const;
 
+		/// @brief Returns true if the address belongs to the network, false otherwise or if the address isn't valid
 		/// @param address An IPv6 address
-		/// @return True is the address belongs to the network, false otherwise or if the address isn't valid
 		bool includes(const IPv6Address& address) const;
 
+		/// @brief Returns true if the input network is completely included within this network, false otherwise.
+		///
+		/// For example: 3546::/64 includes 3546::/120 but doesn't include 3546::/16
 		/// @param network An IPv6 network
-		/// @return True is the input network is completely included within this network, false otherwise, for example:
-		/// 3546::/64 includes 3546::/120 but doesn't include 3546::/16
 		bool includes(const IPv6Network& network) const;
 
-		/// @return A string representation of the network in a format of NETWORK_PREFIX/PREFIX_LEN, for example:
-		/// fda7:9f81:6c23:275::/64
+		/// @brief Returns a string representation of the network in a format of NETWORK_PREFIX/PREFIX_LEN. (e.g.
+		/// fda7:9f81:6c23:275::/64)
 		std::string toString() const;
 
 	private:
@@ -646,23 +644,23 @@ namespace pcpp
 	};
 
 	/// @class IPNetwork
-	/// A class representing version independent IP network definition, both IPv4 and IPv6 are included
+	/// @brief A class representing version independent IP network definition, both IPv4 and IPv6 are included
 	class IPNetwork
 	{
 	public:
-		/// A constructor that creates an instance of the class out of an IP address and a full prefix length,
+		/// @brief Creates an instance of the class out of an IP address and a full prefix length,
 		/// essentially making a network of consisting of only 1 address.
 		/// @param address An address representing the network prefix.
 		explicit IPNetwork(const IPAddress& address) : IPNetwork(address, address.isIPv4() ? 32U : 128U)
 		{}
 
-		/// A constructor that creates an instance of the class out of an address representing the network prefix
-		/// and a prefix length
-		/// @param address An address representing the network prefix. If the address is invalid std::invalid_argument
-		/// exception is thrown
-		/// @param prefixLen A number representing the prefix length. Allowed ranges are 0 - 32 for IPv4 networks and 0
+		/// @brief Creates an instance of the class out of an address representing the network prefix and a prefix
+		/// length
+		/// @param[in] address An address representing the network prefix.
+		/// @param[in] prefixLen A number representing the prefix length. Allowed ranges are 0 - 32 for IPv4 networks
+		/// and 0
 		/// - 128 for IPv6 networks.
-		/// @throws std::invalid_argument Prefix length is out of acceptable range.
+		/// @throws std::invalid_argument if the prefix length is out of acceptable range.
 		IPNetwork(const IPAddress& address, uint8_t prefixLen)
 		{
 			if (address.isIPv4())
@@ -675,15 +673,13 @@ namespace pcpp
 			}
 		}
 
-		/// A constructor that creates an instance of the class out of an address representing the network prefix
-		/// and a netmask
-		/// @param address An address representing the network prefix. If the address is invalid std::invalid_argument
-		/// exception is thrown
-		/// @param netmask A string representing a netmask in valid format, for example: ffff:ffff:: for IPv6 networks
-		/// or 255.255.0.0 for IPv4 networks.
-		/// Please notice that netmasks that start with zeros are invalid, for example: 0:ffff:: or 0.255.255.255.
+		/// @brief Creates an instance of the class out of an address representing the network prefix and a netmask
+		/// @param[in] address An address representing the network prefix.
+		/// @param[in] netmask A string representing a netmask in valid format, (e.g. ffff:ffff:: for IPv6 networks
+		/// or 255.255.0.0 for IPv4 networks).
+		/// Please notice that netmasks that start with zeros are invalid, (e.g. 0:ffff:: or 0.255.255.255)
 		/// The only netmask starting with zeros that is valid is all zeros (:: or 0.0.0.0).
-		/// @throws std::invalid_argument The provided netmask is invalid.
+		/// @throws std::invalid_argument if the provided netmask is invalid.
 		IPNetwork(const IPAddress& address, const std::string& netmask)
 		{
 			if (address.isIPv4())
@@ -696,14 +692,14 @@ namespace pcpp
 			}
 		}
 
-		/// A constructor that creates an instance of the class out of a string representing the network prefix and
+		/// @brief Creates an instance of the class out of a string representing the network prefix and
 		/// a prefix length or a netmask
-		/// @param addressAndNetmask A string in one of these formats:
+		/// @param[in] addressAndNetmask A string in one of these formats:
 		///  - IP_ADDRESS/Y where IP_ADDRESS is a valid IP address representing the network prefix and Y is
 		///    a number representing the network prefix
 		///  - IP_ADDRESS/NETMASK where IP_ADDRESS is a valid IP address representing the network prefix and NETMASK
 		///    is a valid netmask for this type of network (IPv4 or IPv6 network)
-		/// @throws std::invalid_argument The provided string does not represent a valid address and netmask format.
+		/// @throws std::invalid_argument if the provided string does not represent a valid address and netmask format.
 		IPNetwork(const std::string& addressAndNetmask)
 		{
 			try
@@ -716,12 +712,12 @@ namespace pcpp
 			}
 		}
 
-		/// A copy c'tor for this class
-		/// @param other The instance to copy from
+		/// @brief A copy c'tor for this class
+		/// @param[in] other The instance to copy from
 		IPNetwork(const IPNetwork& other) : m_NetworkVariant(other.m_NetworkVariant)
 		{}
 
-		/// Overload of an assignment operator.
+		/// @brief Overload of an assignment operator.
 		/// @param[in] other An instance of IPNetwork to assign
 		/// @return A reference to the assignee
 		IPNetwork& operator=(const IPNetwork& other)
@@ -730,7 +726,7 @@ namespace pcpp
 			return *this;
 		}
 
-		/// Overload of an assignment operator.
+		/// @brief Overload of an assignment operator.
 		/// @param[in] other An instance of IPv4Network to assign
 		/// @return A reference to the assignee
 		IPNetwork& operator=(const IPv4Network& other)
@@ -739,7 +735,7 @@ namespace pcpp
 			return *this;
 		}
 
-		/// Overload of an assignment operator.
+		/// @brief Overload of an assignment operator.
 		/// @param[in] other An instance of IPv6Network to assign
 		/// @return A reference to the assignee
 		IPNetwork& operator=(const IPv6Network& other)
@@ -748,8 +744,8 @@ namespace pcpp
 			return *this;
 		}
 
-		/// @return The prefix length, for example: the prefix length of 3546::/ffff:: is 16, the prefix length of
-		/// 10.10.10.10/255.0.0.0 is 8
+		/// @brief Returns the prefix length, (e.g. the prefix length of 3546::/ffff:: is 16, the prefix length of
+		/// 10.10.10.10/255.0.0.0 is 8)
 		uint8_t getPrefixLen() const
 		{
 			auto ip4 = m_NetworkVariant.tryGetIPv4();
@@ -761,8 +757,8 @@ namespace pcpp
 			return m_NetworkVariant.getIPv6().getPrefixLen();
 		}
 
-		/// @return The netmask, for example: the netmask of 3546::/16 is ffff::, the netmask of 10.10.10.10/8 is
-		/// 255.0.0.0
+		/// @brief Returns the netmask, (e.g. the netmask of 3546::/16 is ffff::, the netmask of 10.10.10.10/8 is
+		/// 255.0.0.0)
 		std::string getNetmask() const
 		{
 			auto ip4 = m_NetworkVariant.tryGetIPv4();
@@ -774,8 +770,8 @@ namespace pcpp
 			return m_NetworkVariant.getIPv6().getNetmask();
 		}
 
-		/// @return The network prefix, for example: the network prefix of 3546:f321::/16 is 3546::, the network prefix
-		/// of 10.10.10.10/16 is 10.10.0.0
+		/// @brief Returns the network prefix, (e.g. the network prefix of 3546:f321::/16 is 3546::, the network prefix
+		/// of 10.10.10.10/16 is 10.10.0.0)
 		IPAddress getNetworkPrefix() const
 		{
 			auto ip4 = m_NetworkVariant.tryGetIPv4();
@@ -787,8 +783,8 @@ namespace pcpp
 			return IPAddress(m_NetworkVariant.getIPv6().getNetworkPrefix());
 		}
 
-		/// @return The lowest non-reserved IP address in this network, for example: the lowest address in 3546::/16 is
-		/// 3546::1, the lowest address in 10.10.10.10/16 is 10.10.0.1
+		/// @brief Returns the lowest non-reserved IP address in this network, (e.g. the lowest address in 3546::/16 is
+		/// 3546::1, the lowest address in 10.10.10.10/16 is 10.10.0.1)
 		IPAddress getLowestAddress() const
 		{
 			auto ip4 = m_NetworkVariant.tryGetIPv4();
@@ -799,8 +795,8 @@ namespace pcpp
 			return IPAddress(m_NetworkVariant.getIPv6().getLowestAddress());
 		}
 
-		/// @return The highest non-reserved IP address in this network, for example: the highest address in 3546::/16
-		/// is 3546:ffff:ffff:ffff:ffff:ffff:ffff:ffff, the highest address in 10.10.10.10/16 is 10.10.255.254
+		/// @brief Returns the highest non-reserved IP address in this network, (e.g. the highest address in 3546::/16
+		/// is 3546:ffff:ffff:ffff:ffff:ffff:ffff:ffff, the highest address in 10.10.10.10/16 is 10.10.255.254)
 		IPAddress getHighestAddress() const
 		{
 			auto ip4 = m_NetworkVariant.tryGetIPv4();
@@ -812,9 +808,9 @@ namespace pcpp
 			return IPAddress(m_NetworkVariant.getIPv6().getHighestAddress());
 		}
 
-		/// @return The number of addresses in this network, for example: the number of addresses in 16ff::/120 is 256,
-		/// the number of addresses in 10.10.0.0/24 is 256. If the number of addresses exceeds the size of uint64_t
-		/// a std::out_of_range exception is thrown
+		/// @brief Returns the number of addresses in this network, (e.g. the number of addresses in 16ff::/120 is 256,
+		/// the number of addresses in 10.10.0.0/24 is 256).
+		/// @throws std::out_of_range If the number of addresses exceeds the size of uint64_t
 		uint64_t getTotalAddressCount() const
 		{
 			auto ip4 = m_NetworkVariant.tryGetIPv4();
@@ -825,20 +821,20 @@ namespace pcpp
 			return m_NetworkVariant.getIPv6().getTotalAddressCount();
 		}
 
-		/// @return True if this is an IPv4 network, false otherwise
+		/// @brief Returns true if this is an IPv4 network, false otherwise
 		bool isIPv4Network() const
 		{
 			return m_NetworkVariant.getType() == NetworkVariant::Type::IPv4;
 		}
 
-		/// @return True if this is an IPv6 network, false otherwise
+		/// @brief Returns true if this is an IPv6 network, false otherwise
 		bool isIPv6Network() const
 		{
 			return m_NetworkVariant.getType() == NetworkVariant::Type::IPv6;
 		}
 
-		/// @param address An IP address
-		/// @return True is the address belongs to the network, false otherwise or if the address isn't valid
+		/// @brief Returns true if the address belongs to the network, false otherwise or if the address isn't valid
+		/// @param[in] address An IP address
 		bool includes(const IPAddress& address) const
 		{
 			auto ip4 = m_NetworkVariant.tryGetIPv4();
@@ -859,8 +855,8 @@ namespace pcpp
 			return m_NetworkVariant.getIPv6().includes(address.getIPv6());
 		}
 
-		/// @param network An IP network
-		/// @return True is the input network is completely included within this network, false otherwise
+		/// @brief Returns true if the input network is completely included within this network, false otherwise
+		/// @param[in] network An IP network
 		bool includes(const IPNetwork& network) const
 		{
 			auto ip4 = m_NetworkVariant.tryGetIPv4();
@@ -883,8 +879,8 @@ namespace pcpp
 			return ip6.includes(*otherIp6);
 		}
 
-		/// @return A string representation of the network in a format of NETWORK_PREFIX/PREFIX_LEN, for example:
-		/// fda7:9f81:6c23:275::/64 or 192.168.0.0/16
+		/// @brief Returns a string representation of the network in a format of NETWORK_PREFIX/PREFIX_LEN, (e.g.
+		/// fda7:9f81:6c23:275::/64 or 192.168.0.0/16)
 		std::string toString() const
 		{
 			auto ip4 = m_NetworkVariant.tryGetIPv4();
