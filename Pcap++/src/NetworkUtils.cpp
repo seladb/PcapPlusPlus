@@ -2,6 +2,7 @@
 
 #include <condition_variable>
 #include <mutex>
+#include <random>
 #include "Logger.h"
 #include "Packet.h"
 #include "EthLayer.h"
@@ -185,6 +186,8 @@ namespace pcpp
 		std::mutex& mutex;
 		std::condition_variable& cond;
 		std::string hostname;
+		IPv4Address dnsServerIP;
+		uint16_t srcPort;
 		uint16_t transactionID;
 		std::chrono::steady_clock::time_point start;
 		IPv4Address result;
@@ -210,6 +213,16 @@ namespace pcpp
 		// extract the DNS layer from the packet
 		DnsLayer* dnsResponseLayer = packet.getLayerOfType<DnsLayer>(true);  // lookup in reverse order
 		if (dnsResponseLayer == nullptr)
+			return;
+
+		// verify the response came from the DNS server the request was sent to and not from an arbitrary host
+		IPv4Layer* ipLayer = packet.getLayerOfType<IPv4Layer>(true);  // lookup in reverse order
+		if (ipLayer == nullptr || ipLayer->getSrcIPv4Address() != data->dnsServerIP)
+			return;
+
+		// verify the response is addressed to the port the request was sent from
+		UdpLayer* udpLayer = packet.getLayerOfType<UdpLayer>(true);  // lookup in reverse order
+		if (udpLayer == nullptr || be16toh(udpLayer->getUdpHeader()->portDst) != data->srcPort)
 			return;
 
 		// verify it's the right DNS response
@@ -351,17 +364,22 @@ namespace pcpp
 		IPv4Layer ipLayer(device->getIPv4Address(), dnsServerIP);
 		ipLayer.getIPv4Header()->timeToLive = 128;
 
+		// a response is only accepted if its transaction ID and the port it's sent to match the request, so both
+		// have to be unpredictable to an off-path attacker
+		std::random_device randomDevice;
+		std::mt19937 randomEngine(randomDevice());
+
 		// randomize source port to a number >= 10000
-		int srcPortLowest = 10000;
-		int srcPortRange = 65535 - srcPortLowest;
-		uint16_t srcPort = (rand() % srcPortRange) + srcPortLowest;
+		std::uniform_int_distribution<uint32_t> srcPortDist(10000, 65535);
+		uint16_t srcPort = static_cast<uint16_t>(srcPortDist(randomEngine));
 		UdpLayer udpLayer(srcPort, DNS_PORT);
 
 		// create the DNS request for the hostname
 		DnsLayer dnsLayer;
 
 		// randomize transaction ID
-		uint16_t transactionID = rand() % 65535;
+		std::uniform_int_distribution<uint32_t> transactionIDDist(0, 65535);
+		uint16_t transactionID = static_cast<uint16_t>(transactionIDDist(randomEngine));
 		dnsLayer.getDnsHeader()->transactionID = htobe16(transactionID);
 		dnsLayer.addQuery(hostname, DNS_TYPE_A, DNS_CLASS_IN);
 
@@ -393,9 +411,16 @@ namespace pcpp
 		std::condition_variable cond;
 
 		// this is the token that passes between the 2 threads
-		DNSReceivedData data = {
-			mutex, cond, hostname, transactionID, std::chrono::steady_clock::now(), IPv4Address::Zero, 0, 0
-		};
+		DNSReceivedData data = { mutex,
+			                     cond,
+			                     hostname,
+			                     dnsServerIP,
+			                     srcPort,
+			                     transactionID,
+			                     std::chrono::steady_clock::now(),
+			                     IPv4Address::Zero,
+			                     0,
+			                     0 };
 
 		struct timeval now;
 		gettimeofday(&now, nullptr);
