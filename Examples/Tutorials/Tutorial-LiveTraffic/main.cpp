@@ -109,6 +109,8 @@ static bool onPacketArrivesBlockingMode(pcpp::RawPacket* packet, pcpp::PcapLiveD
  */
 int main(int argc, char* argv[])
 {
+	using namespace std::chrono_literals;
+
 	// IPv4 address of the interface we want to sniff
 	std::string interfaceIPAddr = "10.0.0.1";
 
@@ -156,7 +158,7 @@ int main(int argc, char* argv[])
 	dev->startCapture(onPacketArrives, &stats);
 
 	// sleep for 10 seconds in main thread, in the meantime packets are captured in the async thread
-	std::this_thread::sleep_for(std::chrono::seconds(10));
+	std::this_thread::sleep_for(10s);
 
 	// stop capturing packets
 	dev->stopCapture();
@@ -180,7 +182,7 @@ int main(int argc, char* argv[])
 	dev->startCapture(packetVec);
 
 	// sleep for 10 seconds in main thread, in the meantime packets are captured in the async thread
-	std::this_thread::sleep_for(std::chrono::seconds(10));
+	std::this_thread::sleep_for(10s);
 
 	// stop capturing packets
 	dev->stopCapture();
@@ -268,7 +270,7 @@ int main(int argc, char* argv[])
 	dev->startCapture(onPacketArrives, &stats);
 
 	// sleep for 10 seconds in main thread, in the meantime packets are captured in the async thread
-	std::this_thread::sleep_for(std::chrono::seconds(10));
+	std::this_thread::sleep_for(10s);
 
 	// stop capturing packets
 	dev->stopCapture();

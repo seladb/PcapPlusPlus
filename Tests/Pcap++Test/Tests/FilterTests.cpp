@@ -14,11 +14,14 @@
 #include "../Common/GlobalTestArgs.h"
 #include "../Common/PcapFileNamesDef.h"
 #include "../Common/TestUtils.h"
+#include <chrono>
 
 extern PcapTestArgs PcapTestGlobalArgs;
 
 static int incSleep(const pcpp::RawPacketVector& capturedPackets, size_t expectedPacketCount, int maxTimeToSleep)
 {
+	using namespace std::chrono_literals;
+
 	int totalSleepTime = 0;
 	while (totalSleepTime < maxTimeToSleep)
 	{
@@ -27,7 +30,7 @@ static int incSleep(const pcpp::RawPacketVector& capturedPackets, size_t expecte
 			return totalSleepTime;
 		}
 
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		std::this_thread::sleep_for(1s);
 		totalSleepTime += 1;
 	}
 

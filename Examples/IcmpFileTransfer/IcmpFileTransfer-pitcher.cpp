@@ -6,6 +6,7 @@
  * For more information please refer to README.md
  */
 
+#include <chrono>
 #include <stdexcept>
 #include <iostream>
 #include <fstream>
@@ -49,6 +50,8 @@ void usleep(__int64 usec)
 	CloseHandle(timer);
 }
 #endif
+
+using namespace std::chrono_literals;
 
 /**
  * A struct used for start sending a file to the catcher
@@ -318,7 +321,7 @@ void receiveFile(pcpp::IPv4Address pitcherIP, pcpp::IPv4Address catcherIP, int p
 			if (packetPerSec > 1)
 				std::this_thread::sleep_for(std::chrono::microseconds(sleepBetweenPackets));
 			else if (packetPerSec == 1)
-				std::this_thread::sleep_for(std::chrono::seconds(1));
+				std::this_thread::sleep_for(1s);
 
 			icmpId++;
 		}
@@ -504,7 +507,7 @@ void sendFile(const std::string& filePath, pcpp::IPv4Address pitcherIP, pcpp::IP
 			if (packetPerSec > 1)
 				std::this_thread::sleep_for(std::chrono::microseconds(sleepBetweenPackets));
 			else if (packetPerSec == 1)
-				std::this_thread::sleep_for(std::chrono::seconds(1));
+				std::this_thread::sleep_for(1s);
 
 			bytesSentSoFar += blockSize;
 
