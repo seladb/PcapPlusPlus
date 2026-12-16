@@ -280,13 +280,13 @@ namespace pcpp
 		bool matchNetwork(const IPv6Network& network) const;
 
 		/// @brief Checks whether the address matches a network.
-		/// 
+		///
 		/// For example: this method will return true for address d6e5:83dc:0c58:bc5d:1449:5898:: and network
 		/// which is one of:
 		/// d6e5:83dc:0c58:bc5d::/64, d6e5:83dc:0c58:bc5d::/ffff:ffff:ffff:ffff::
 		/// Another example: this method will return false for address d6e5:83dc:: and network which is one of:
 		/// d6e5:83dc:0c58:bc5d::/64, d6e5:83dc:0c58:bc5d::/ffff:ffff:ffff:ffff::
-		/// 
+		///
 		/// @param[in] network A string in one of these formats:
 		///  - IPV6_ADDRESS/Y where IPV6_ADDRESS is a valid IPv6 address and Y is a number between 0 and 128
 		///  - IPV6_ADDRESS/IPV6_NETMASK where IPV6_ADDRESS is a valid IPv6 address and IPV6_NETMASK is a valid
