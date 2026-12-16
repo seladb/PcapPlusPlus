@@ -121,12 +121,12 @@ namespace pcpp
 		bool matchNetwork(const IPv4Network& network) const;
 
 		/// @brief Checks whether the address matches a network.
-		/// 
+		///
 		/// For example: this method will return true for address 10.1.1.9 and network which is one of:
 		/// 10.1.1.1/24, 10.1.1.1/255.255.255.0
 		/// Another example: this method will return false for address 11.1.1.9 and network which is one of:
 		/// 10.1.1.1/16, 10.1.1.1/255.255.0.0
-		/// 
+		///
 		/// @param[in] network A string in one of these formats:
 		///  - X.X.X.X/Y where X.X.X.X is a valid IP address and Y is a number between 0 and 32
 		///  - X.X.X.X/Y.Y.Y.Y where X.X.X.X is a valid IP address and Y.Y.Y.Y is a valid netmask
@@ -146,7 +146,7 @@ namespace pcpp
 		/// Constants representing the lower and upper bounds of IPv4 multicast ranges. The bounds are inclusive.
 		/// - `MulticastRangeLowerBound` is initialized to "224.0.0.0".
 		/// - `MulticastRangeUpperBound` is initialized to "239.255.255.255".
-		/// 
+		///
 		/// In order to check whether the address is a multicast address the isMulticast method can be used.
 		/// @{
 
