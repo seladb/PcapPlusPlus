@@ -313,112 +313,108 @@ namespace pcpp
 	};  // class IPv6Address
 
 	/// @class IPAddress
-	/// The class is a version-independent representation for an IP address
+	/// @brief The class is a version-independent representation for an IP address
 	class IPAddress
 	{
 	public:
-		/// An enum representing the address type: IPv4 or IPv6
+		/// @brief An enum representing the address type: IPv4 or IPv6
 		enum AddressType : uint8_t
 		{
-			/// IPv4 address type
+			/// @brief IPv4 address type
 			IPv4AddressType,
-			/// IPv6 address type
+			/// @brief IPv6 address type
 			IPv6AddressType
 		};
 
-		/// A default constructor that creates an instance of the class with unspecified IPv4 address
+		/// @brief A default constructor that creates an instance of the class with unspecified IPv4 address
 		IPAddress() : m_Type(IPv4AddressType)
 		{}
 
-		/// A constructor that creates an instance of the class out of IPv4Address.
+		/// @brief Creates an instance of the class out of IPv4Address.
 		/// @param[in] addr A const reference to instance of IPv4Address
 		IPAddress(const IPv4Address& addr) : m_Type(IPv4AddressType), m_IPv4(addr)
 		{}
 
-		/// A constructor that creates an instance of the class out of IPv6Address.
+		/// @brief Creates an instance of the class out of IPv6Address.
 		/// @param[in] addr A const reference to instance of IPv6Address
 		IPAddress(const IPv6Address& addr) : m_Type(IPv6AddressType), m_IPv6(addr)
 		{}
 
-		/// A constructor that creates an instance of the class out of std::string value
+		/// @brief Creates an instance of the class out of std::string value
 		/// @param[in] addrAsString The std::string representation of the address
 		/// @throws std::invalid_argument The provided string does not represent a valid IPv4 or IPv6 address.
 		IPAddress(const std::string& addrAsString);
 
-		/// Overload of an assignment operator.
+		/// @brief Overload of an assignment operator.
 		/// @param[in] addr A const reference to instance of IPv4Address
 		/// @return A reference to the assignee
 		inline IPAddress& operator=(const IPv4Address& addr);
 
-		/// Overload of an assignment operator.
+		/// @brief Overload of an assignment operator.
 		/// @param[in] addr A const reference to instance of IPv6Address
 		/// @return A reference to the assignee
 		inline IPAddress& operator=(const IPv6Address& addr);
 
-		/// Gets the address type: IPv4 or IPv6
+		/// @brief Gets the address type: IPv4 or IPv6
 		/// @return The address type
 		AddressType getType() const
 		{
 			return static_cast<AddressType>(m_Type);
 		}
 
-		/// Returns a std::string representation of the address
-		/// @return A string representation of the address
+		/// @brief Returns a std::string representation of the address
 		std::string toString() const
 		{
 			return (getType() == IPv4AddressType) ? m_IPv4.toString() : m_IPv6.toString();
 		}
 
-		/// @return Determine whether the object contains an IP version 4 address
+		/// @brief True if the object contains an IP version 4 address, false otherwise
 		bool isIPv4() const
 		{
 			return getType() == IPv4AddressType;
 		}
 
-		/// @return Determine whether the object contains an IP version 6 address
+		/// @brief True if the object contains an IP version 6 address, false otherwise
 		bool isIPv6() const
 		{
 			return getType() == IPv6AddressType;
 		}
 
-		/// Determine whether the address is a multicast address
-		/// @return True if an address is multicast
+		/// @brief True if an address is multicast, false otherwise
 		bool isMulticast() const
 		{
 			return (getType() == IPv4AddressType) ? m_IPv4.isMulticast() : m_IPv6.isMulticast();
 		}
 
-		/// Get a reference to IPv4 address instance
-		/// @return The const reference to IPv4Address instance
+		/// @brief Returns a reference to IPv4 address instance contained in this object.
 		const IPv4Address& getIPv4() const
 		{
 			return m_IPv4;
 		}
 
-		/// Get a reference to IPv6 address instance
-		/// @return The const reference to IPv6Address instance
+		/// @brief Returns a reference to IPv6 address instance contained in this object.
 		const IPv6Address& getIPv6() const
 		{
 			return m_IPv6;
 		}
 
-		/// @return True if the address is zero, false otherwise
+		/// @brief True if the address is zero, false otherwise
 		bool isZero() const
 		{
 			return (getType() == IPv4AddressType) ? m_IPv4 == IPv4Address::Zero : m_IPv6 == IPv6Address::Zero;
 		}
 
-		/// Overload of the equal-to operator
+		/// @brief Compares two IPAddress objects for equality
 		/// @param[in] rhs The object to compare with
 		/// @return True if the addresses are equal, false otherwise
 		inline bool operator==(const IPAddress& rhs) const;
 
-		/// Overload of the less-than operator
+		/// @brief Compares two IPAddress objects for less-than relation
 		/// @param[in] rhs The object to compare with
 		/// @return True if the address value is lower than the other address value, false otherwise
 		inline bool operator<(const IPAddress& rhs) const;
 
-		/// Overload of the not-equal-to operator
+		/// @brief Compares two IPAddress objects for not-equal relation
 		/// @param[in] rhs The object to compare with
 		/// @return True if the addresses are not equal, false otherwise
 		bool operator!=(const IPAddress& rhs) const
