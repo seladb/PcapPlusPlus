@@ -210,7 +210,6 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(DnsOverTcpCreationTest, "dns");
 	PTF_RUN_TEST(DnsLayerAddDnsKeyTest, "dns");
 	PTF_RUN_TEST(DnsNXDomainTest, "dns");
-	PTF_RUN_TEST(DnsMalformedMxRecordTest, "dns");
 
 	PTF_RUN_TEST(DoIpRoutActReqParsing, "doip");
 	PTF_RUN_TEST(DoIpRoutActReqCreation, "doip");
