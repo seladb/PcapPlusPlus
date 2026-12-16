@@ -25,66 +25,66 @@ namespace pcpp
 	// http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/n4771.pdf
 
 	/// @class IPv4Address
-	/// Represents an IPv4 address (of type XXX.XXX.XXX.XXX)
+	/// @brief Represents an IPv4 address (of type XXX.XXX.XXX.XXX)
 	class IPv4Address
 	{
 	public:
-		/// A default constructor that creates an instance of the class with the zero-initialized address
+		/// @brief Creates an instance of the class with the zero-initialized address
 		IPv4Address() = default;
 
-		/// A constructor that creates an instance of the class out of 4-byte integer value.
+		/// @brief Creates an instance of the class out of 4-byte integer value.
 		/// @param[in] addrAsInt The address as 4-byte integer in network byte order
 		IPv4Address(const uint32_t addrAsInt)
 		{
 			memcpy(m_Bytes.data(), &addrAsInt, sizeof(addrAsInt));
 		}
 
-		/// A constructor that creates an instance of the class out of 4-byte array.
+		/// @brief Creates an instance of the class out of 4-byte array.
 		/// @param[in] bytes The address as 4-byte array in network byte order
 		/// @remarks This constructor assumes that the provided array is exactly 4 bytes long.
 		/// Prefer using the constructor with size parameter if the array length is not guaranteed to be 4 bytes.
 		IPv4Address(const uint8_t bytes[4]) : IPv4Address(bytes, 4)
 		{}
 
-		/// A constructor that creates an instance of the class out of a 4-byte array.
+		/// @brief Creates an instance of the class out of a 4-byte array.
 		/// @param[in] bytes The address as 4-byte array in network byte order
 		/// @param[in] size The size of the array in bytes
 		/// @throws std::invalid_argument If the provided bytes pointer is null.
 		/// @throws std::out_of_range If the provided size is smaller than 4 bytes.
 		IPv4Address(const uint8_t* bytes, size_t size);
 
-		/// A constructor that creates an instance of the class out of a 4-byte standard array.
+		/// @brief Creates an instance of the class out of a 4-byte standard array.
 		/// @param[in] bytes The address as 4-byte standard array in network byte order
 		IPv4Address(const std::array<uint8_t, 4>& bytes) : m_Bytes(bytes)
 		{}
 
-		/// A constructor that creates an instance of the class out of std::string value.
+		/// @brief Creates an instance of the class out of std::string value.
 		/// @param[in] addrAsString The std::string representation of the address
 		/// @throws std::invalid_argument The provided string does not represent a valid IPv4 address.
 		IPv4Address(const std::string& addrAsString);
 
-		/// @return A 4-byte integer in network byte order representing the IPv4 address
+		/// @brief Returns a 4-byte integer in network byte order representing the IPv4 address
 		inline uint32_t toInt() const;
 
-		/// @return A non-owning pointer to 4-byte C-style array representing the IPv4 address
+		/// @brief Returns a non-owning pointer to 4-byte C-style array representing the IPv4 address
 		const uint8_t* toBytes() const
 		{
 			return m_Bytes.data();
 		}
 
-		/// @return A reference to a 4-byte standard array representing the IPv4 address
+		/// @brief Returns a reference to a 4-byte standard array representing the IPv4 address
 		const std::array<uint8_t, 4>& toByteArray() const
 		{
 			return m_Bytes;
 		}
 
-		/// @return A string representation of the address
+		/// @brief Returns a string representation of the address
 		std::string toString() const;
 
-		/// @return True if an address is multicast, false otherwise.
+		/// @brief True if an address is multicast, false otherwise.
 		bool isMulticast() const;
 
-		/// Overload of the equal-to operator
+		/// @brief Compares two IPv4Address objects for equality
 		/// @param[in] rhs The object to compare with
 		/// @return True if the addresses are equal, false otherwise
 		bool operator==(const IPv4Address& rhs) const
@@ -92,7 +92,7 @@ namespace pcpp
 			return toInt() == rhs.toInt();
 		}
 
-		/// Overload of the less-than operator
+		/// @brief Compares two IPv4Address objects for less-than relationship
 		/// @param[in] rhs The object to compare with
 		/// @return True if the address value is lower than the other address value, false otherwise
 		bool operator<(const IPv4Address& rhs) const
@@ -107,7 +107,7 @@ namespace pcpp
 			return intVal < rhsIntVal;
 		}
 
-		/// Overload of the not-equal-to operator
+		/// @brief Compares two IPv4Address objects for not-equal-to relationship
 		/// @param[in] rhs The object to compare with
 		/// @return True if the addresses are not equal, false otherwise
 		bool operator!=(const IPv4Address& rhs) const
@@ -115,36 +115,48 @@ namespace pcpp
 			return !(*this == rhs);
 		}
 
-		/// Checks whether the address matches a network.
+		/// @brief Checks whether the address matches a network.
 		/// @param network An IPv4Network network
 		/// @return True if the address matches the network or false otherwise
 		bool matchNetwork(const IPv4Network& network) const;
 
-		/// Checks whether the address matches a network.
+		/// @brief Checks whether the address matches a network.
+		/// 
 		/// For example: this method will return true for address 10.1.1.9 and network which is one of:
 		/// 10.1.1.1/24, 10.1.1.1/255.255.255.0
 		/// Another example: this method will return false for address 11.1.1.9 and network which is one of:
 		/// 10.1.1.1/16, 10.1.1.1/255.255.0.0
+		/// 
 		/// @param[in] network A string in one of these formats:
 		///  - X.X.X.X/Y where X.X.X.X is a valid IP address and Y is a number between 0 and 32
 		///  - X.X.X.X/Y.Y.Y.Y where X.X.X.X is a valid IP address and Y.Y.Y.Y is a valid netmask
 		/// @return True if the address matches the network or false if it doesn't or if the network is invalid
 		bool matchNetwork(const std::string& network) const;
 
-		/// A static method that checks whether a string represents a valid IPv4 address
+		/// @brief A static method that checks whether a string represents a valid IPv4 address
 		/// @param[in] addrAsString The std::string representation of the address
 		/// @return True if the address is valid, false otherwise
 		static bool isValidIPv4Address(const std::string& addrAsString);
 
-		/// A static value representing a zero value of IPv4 address, meaning address of value "0.0.0.0".
+		/// @brief A static value representing a zero value of IPv4 address, meaning address of value "0.0.0.0".
 		static const IPv4Address Zero;
 
-		/// A static values representing the lower and upper bound of IPv4 multicast ranges. The bounds are inclusive.
-		/// MulticastRangeLowerBound is initialized to "224.0.0.0".
-		/// MulticastRangeUpperBound is initialized to "239.255.255.255".
+		/// @name IPv4 Multicast Address Bounds
+		///
+		/// Constants representing the lower and upper bounds of IPv4 multicast ranges. The bounds are inclusive.
+		/// - `MulticastRangeLowerBound` is initialized to "224.0.0.0".
+		/// - `MulticastRangeUpperBound` is initialized to "239.255.255.255".
+		/// 
 		/// In order to check whether the address is a multicast address the isMulticast method can be used.
+		/// @{
+
+		/// @brief The lower bound of the IPv4 multicast range (`"224.0.0.0"`), inclusive.
 		static const IPv4Address MulticastRangeLowerBound;
+
+		/// @brief The upper bound of the IPv4 multicast range (`"239.255.255.255"`), inclusive.
 		static const IPv4Address MulticastRangeUpperBound;
+
+		/// @}
 
 	private:
 		std::array<uint8_t, 4> m_Bytes = { 0 };
