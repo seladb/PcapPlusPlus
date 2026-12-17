@@ -172,60 +172,58 @@ namespace pcpp
 	}
 
 	/// @class IPv6Address
-	/// Represents an IPv6 address (of type xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx).
+	/// @brief Represents an IPv6 address (of type xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx:xxxx).
 	class IPv6Address
 	{
 	public:
-		/// A default constructor that creates an instance of the class with the zero-initialized address.
+		/// @brief Creates an instance of the class with the zero-initialized address.
 		IPv6Address() = default;
 
-		/// A constructor that creates an instance of the class out of 16-byte array.
+		/// @brief Creates an instance of the class out of 16-byte array.
 		/// @param[in] bytes The address as 16-byte array in network byte order
 		/// @remarks This constructor assumes that the provided array is exactly 16 bytes long.
 		/// Prefer using the constructor with size parameter if the array length is not guaranteed to be 16 bytes.
 		IPv6Address(const uint8_t bytes[16]) : IPv6Address(bytes, 16)
 		{}
 
-		/// @brief A constructor that creates an instance of the class out of a 16-byte array.
+		/// @brief Creates an instance of the class out of a 16-byte array.
 		/// @param bytes The address as 16-byte array in network byte order
 		/// @param size The size of the array in bytes
 		/// @throws std::invalid_argument If the provided buffer is null.
 		/// @throws std::out_of_range If the provided size is smaller than 16 bytes.
 		IPv6Address(const uint8_t* bytes, size_t size);
 
-		/// A constructor that creates an instance of the class out of a 16-byte standard array.
+		/// @brief Creates an instance of the class out of a 16-byte standard array.
 		/// @param[in] bytes The address as 16-byte standard array in network byte order
 		IPv6Address(const std::array<uint8_t, 16>& bytes) : m_Bytes(bytes)
 		{}
 
-		/// A constructor that creates an instance of the class out of std::string value.
+		/// @brief Creates an instance of the class out of std::string value.
 		/// @param[in] addrAsString The std::string representation of the address
 		/// @throws std::invalid_argument The provided string does not represent a valid IPv6 address.
 		IPv6Address(const std::string& addrAsString);
 
-		/// Returns a view of the IPv6 address as a 16-byte raw C-style array
+		/// @brief Returns a view of the IPv6 address as a 16-byte raw C-style array
 		/// @return A non-owning pointer to 16-byte array representing the IPv6 address
 		const uint8_t* toBytes() const
 		{
 			return m_Bytes.data();
 		}
 
-		/// Returns a view of the IPv6 address as a std::array of bytes
+		/// @brief Returns a view of the IPv6 address as a std::array of bytes
 		/// @return A reference to a 16-byte standard array representing the IPv6 address
 		const std::array<uint8_t, 16>& toByteArray() const
 		{
 			return m_Bytes;
 		}
 
-		/// Returns a std::string representation of the address
-		/// @return A string representation of the address
+		/// @brief Returns a std::string representation of the address
 		std::string toString() const;
 
-		/// Determine whether the address is a multicast address
-		/// @return True if an address is multicast
+		/// @brief True if an address is multicast, false otherwise.
 		bool isMulticast() const;
 
-		/// Overload of the equal-to operator
+		/// @brief Compares two IPv6Address objects for equality.
 		/// @param[in] rhs The object to compare with
 		/// @return True if the addresses are equal, false otherwise
 		bool operator==(const IPv6Address& rhs) const
@@ -233,7 +231,7 @@ namespace pcpp
 			return memcmp(toBytes(), rhs.toBytes(), sizeof(m_Bytes)) == 0;
 		}
 
-		/// Overload of the less-than operator
+		/// @brief Compares two IPv6Address objects for less-than relationship
 		/// @param[in] rhs The object to compare with
 		/// @return True if the address value is lower than the other address value, false otherwise
 		bool operator<(const IPv6Address& rhs) const
@@ -241,7 +239,7 @@ namespace pcpp
 			return memcmp(toBytes(), rhs.toBytes(), sizeof(m_Bytes)) < 0;
 		}
 
-		/// Overload of the not-equal-to operator
+		/// @brief Compares two IPv6Address objects for not-equal relationship
 		/// @param[in] rhs The object to compare with
 		/// @return True if the addresses are not equal, false otherwise
 		bool operator!=(const IPv6Address& rhs) const
@@ -249,7 +247,7 @@ namespace pcpp
 			return !(*this == rhs);
 		}
 
-		/// Allocates a byte array and copies address value into it. Array deallocation is user responsibility
+		/// @brief Allocates a byte array and copies address value into it. Array deallocation is user responsibility
 		/// @param[in] arr A pointer to where array will be allocated
 		/// @param[out] length Returns the length in bytes of the array that was allocated
 		/// @throws std::invalid_argument If the provided pointer is null.
@@ -257,7 +255,7 @@ namespace pcpp
 		PCPP_DEPRECATED("Use copyToNewBuffer instead.")
 		void copyTo(uint8_t** arr, size_t& length) const;
 
-		/// Gets a pointer to an already allocated byte array and copies the address value to it.
+		/// @brief Gets a pointer to an already allocated byte array and copies the address value to it.
 		/// This method assumes array allocated size is at least 16 (the size of an IPv6 address)
 		/// @param[in] arr A pointer to the array which address will be copied to
 		/// @remarks This method assumes that the provided array is at least 16 bytes long.
@@ -288,17 +286,19 @@ namespace pcpp
 		/// @throws std::invalid_argument If the buffer pointer is null.
 		bool copyToNewBuffer(uint8_t** buffer, size_t& size) const;
 
-		/// Checks whether the address matches a network.
+		/// @brief Checks whether the address matches a network.
 		/// @param network An IPv6Network network
 		/// @return True if the address matches the network or false otherwise
 		bool matchNetwork(const IPv6Network& network) const;
 
-		/// Checks whether the address matches a network.
+		/// @brief Checks whether the address matches a network.
+		///
 		/// For example: this method will return true for address d6e5:83dc:0c58:bc5d:1449:5898:: and network
 		/// which is one of:
 		/// d6e5:83dc:0c58:bc5d::/64, d6e5:83dc:0c58:bc5d::/ffff:ffff:ffff:ffff::
 		/// Another example: this method will return false for address d6e5:83dc:: and network which is one of:
 		/// d6e5:83dc:0c58:bc5d::/64, d6e5:83dc:0c58:bc5d::/ffff:ffff:ffff:ffff::
+		///
 		/// @param[in] network A string in one of these formats:
 		///  - IPV6_ADDRESS/Y where IPV6_ADDRESS is a valid IPv6 address and Y is a number between 0 and 128
 		///  - IPV6_ADDRESS/IPV6_NETMASK where IPV6_ADDRESS is a valid IPv6 address and IPV6_NETMASK is a valid
@@ -306,16 +306,16 @@ namespace pcpp
 		/// @return True if the address matches the network or false if it doesn't or if the network is invalid
 		bool matchNetwork(const std::string& network) const;
 
-		/// A static method that checks whether a string represents a valid IPv6 address
+		/// @brief A static method that checks whether a string represents a valid IPv6 address
 		/// @param[in] addrAsString The std::string representation of the address
 		/// @return True if the address is valid, false otherwise
 		static bool isValidIPv6Address(const std::string& addrAsString);
 
-		/// A static value representing a zero value of IPv6 address, meaning address of value
+		/// @brief A static value representing a zero value of IPv6 address, meaning address of value
 		/// "0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0".
 		static const IPv6Address Zero;
 
-		/// A static value representing the lower bound of IPv6 multicast ranges. The bound is inclusive.
+		/// @brief A static value representing the lower bound of IPv6 multicast ranges. The bound is inclusive.
 		/// MulticastRangeLowerBound is initialized to "ff00:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0".
 		/// In order to check whether the address is a multicast address the isMulticast method can be used.
 		static const IPv6Address MulticastRangeLowerBound;
