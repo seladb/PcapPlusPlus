@@ -1258,6 +1258,7 @@ namespace pcpp
 		return packetSent;
 	}
 
+	// cppcheck-suppress constParameter
 	bool DpdkDevice::sendPacket(Packet& packet, uint16_t txQueueId, bool useTxBuffer)
 	{
 		return sendPacket(*(packet.getRawPacket()), txQueueId);
