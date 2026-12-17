@@ -196,21 +196,45 @@ PTF_TEST_CASE(Igmpv3ParsingTest)
 		    R"({"protocolName":"IGMPv3","protocolId":24,"length":20,"type":34,"typeName":"MembershipReportV3","checksum":"0x276d","groupRecords":[{"recordType":1,"auxDataLen":0,"multicastAddress":"224.0.0.9","sources":["192.168.20.222"]}]})");
 	}
 
-	// The group record's numOfSources is larger than the actual number of sources, serialize only the sources
-	// present in the layer
+	// A group record whose numOfSources is larger than the source addresses the layer holds isn't handed out,
+	// so reading one of those addresses can't run past the end of the packet
 	{
 		curGroup = igmpv3ReportLayer->getFirstGroupRecord();
 		PTF_ASSERT_NOT_NULL(curGroup);
 		curGroup->numOfSources = htobe16(100);
+
+		PTF_ASSERT_NULL(igmpv3ReportLayer->getFirstGroupRecord());
 
 		std::ostringstream oss;
 		pcpp::JsonSerializer serializer(oss);
 		igmpv3ReportLayer->serialize(serializer);
 		PTF_ASSERT_EQUAL(
 		    oss.str(),
-		    R"({"protocolName":"IGMPv3","protocolId":24,"length":20,"type":34,"typeName":"MembershipReportV3","checksum":"0x276d","groupRecords":[{"recordType":1,"auxDataLen":0,"multicastAddress":"224.0.0.9","sources":["192.168.20.222"]}]})");
+		    R"({"protocolName":"IGMPv3","protocolId":24,"length":20,"type":34,"typeName":"MembershipReportV3","checksum":"0x276d","groupRecords":[]})");
 
 		curGroup->numOfSources = htobe16(1);
+	}
+
+	// The same for a record that follows a complete one
+	{
+		// Eth + IPv4 (protocol 2) + IGMPv3 report with 2 group records: the first one is complete and the second
+		// one declares 2 source addresses but carries none
+		uint8_t truncatedSources[] = { 0x01, 0x00, 0x5e, 0x00, 0x00, 0x09, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x08,
+			                           0x00, 0x45, 0x00, 0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x01, 0x02, 0x00, 0x00,
+			                           0x0a, 0x00, 0x00, 0x01, 0xe0, 0x00, 0x00, 0x16, 0x22, 0x00, 0x00, 0x00, 0x00,
+			                           0x00, 0x00, 0x02, 0x01, 0x00, 0x00, 0x01, 0xe0, 0x00, 0x00, 0x09, 0xc0, 0xa8,
+			                           0x14, 0xde, 0x01, 0x00, 0x00, 0x02, 0xe0, 0x00, 0x00, 0x0a };
+		pcpp::RawPacket rawPacket(truncatedSources, sizeof(truncatedSources), timeval{ 0, 0 }, false);
+		pcpp::Packet packet(&rawPacket);
+
+		auto* reportLayer = packet.getLayerOfType<pcpp::IgmpV3ReportLayer>();
+		PTF_ASSERT_NOT_NULL(reportLayer);
+		PTF_ASSERT_EQUAL(reportLayer->getGroupRecordCount(), 2);
+
+		auto* firstRecord = reportLayer->getFirstGroupRecord();
+		PTF_ASSERT_NOT_NULL(firstRecord);
+		PTF_ASSERT_EQUAL(firstRecord->getSourceAddressAtIndex(0).toString(), "192.168.20.222");
+		PTF_ASSERT_NULL(reportLayer->getNextGroupRecord(firstRecord));
 	}
 
 	// A report layer that ends in the middle of a group record must not hand that record out.

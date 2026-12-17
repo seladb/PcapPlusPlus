@@ -483,8 +483,9 @@ namespace pcpp
 		/// igmpv3_report_header#numOfGroupRecords field)
 		uint16_t getGroupRecordCount() const;
 
-		/// @return A pointer to the first group record or nullptr if no group records exist. Notice the return value is
-		/// a pointer to the real data, so changes in the return value will affect the packet data
+		/// @return A pointer to the first group record, or nullptr if no group records exist or if the first one is
+		/// not fully contained in the layer. Notice the return value is a pointer to the real data, so changes in the
+		/// return value will affect the packet data
 		igmpv3_group_record* getFirstGroupRecord() const;
 
 		/// Get the group record that comes next to a given group record. If "groupRecord" is nullptr then nullptr will
