@@ -518,7 +518,7 @@ namespace pcpp
 			// create a new thread
 			m_CoreConfiguration[coreId].Channel = m_PfRingDescriptors[rxChannel++];
 			m_CoreConfiguration[coreId].RxThread =
-			    std::thread(&pcpp::PfRingDevice::captureThreadMain, this, startupBlock, coreId);
+			    std::thread(&pcpp::PfRingDevice::captureThreadMain, this, startupBlock);
 
 			try
 			{
@@ -582,7 +582,7 @@ namespace pcpp
 
 		m_CoreConfiguration[0].IsInUse = true;
 		m_CoreConfiguration[0].Channel = m_PfRingDescriptors[0];
-		m_CoreConfiguration[0].RxThread = std::thread(&pcpp::PfRingDevice::captureThreadMain, this, startupBlock, 0);
+		m_CoreConfiguration[0].RxThread = std::thread(&pcpp::PfRingDevice::captureThreadMain, this, startupBlock);
 		m_CoreConfiguration[0].IsAffinitySet = false;
 
 		try
@@ -628,7 +628,7 @@ namespace pcpp
 		PCPP_LOG_DEBUG("All capturing threads stopped");
 	}
 
-	void PfRingDevice::captureThreadMain(std::shared_ptr<StartupBlock> startupBlock, uint8_t coreIdCheck)
+	void PfRingDevice::captureThreadMain(std::shared_ptr<StartupBlock> startupBlock)
 	{
 		if (startupBlock == nullptr)
 		{
@@ -649,12 +649,6 @@ namespace pcpp
 
 		int coreId = this->getCurrentCoreId().Id;
 		pfring* ring = nullptr;
-
-		if (coreId != coreIdCheck)
-		{
-			PCPP_LOG_DEBUG("Capture thread does not run on expected core. Expected ["
-			               << (int)coreIdCheck << "] but running on [" << (int)coreId << "].");
-		}
 
 		PCPP_LOG_DEBUG("Starting capture thread " << coreId);
 
