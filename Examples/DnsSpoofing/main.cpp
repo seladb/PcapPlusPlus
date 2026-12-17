@@ -6,6 +6,7 @@
  * address as the resolved IP. Then it's sent back on the network on the same interface
  */
 
+#include <chrono>
 #include <stdexcept>
 #include <vector>
 #include <iostream>
@@ -311,6 +312,8 @@ void onApplicationInterrupted(void* cookie)
 void doDnsSpoofing(pcpp::PcapLiveDevice* dev, const pcpp::IPAddress& dnsServer, const pcpp::IPAddress& clientIP,
                    const std::vector<std::string>& dnsHostsToSpoof)
 {
+	using namespace std::chrono_literals;
+
 	// open device
 	if (!dev->open())
 		EXIT_WITH_ERROR("Cannot open capture device");
@@ -318,16 +321,13 @@ void doDnsSpoofing(pcpp::PcapLiveDevice* dev, const pcpp::IPAddress& dnsServer, 
 	// set a filter to capture only DNS requests and client IP if provided
 	pcpp::PortFilter dnsPortFilter(53, pcpp::DST);
 
-	std::vector<pcpp::GeneralFilter*> filterForAnd;
-	filterForAnd.push_back(&dnsPortFilter);
+	pcpp::AndFilter andFilter(dnsPortFilter);
 
-	pcpp::IPFilter clientIpFilter(clientIP.toString(), pcpp::SRC);
 	if (!clientIP.isZero())
 	{
-		filterForAnd.push_back(&clientIpFilter);
+		pcpp::IPFilter clientIpFilter(clientIP.toString(), pcpp::SRC);
+		andFilter.addFilter(clientIpFilter);
 	}
-
-	pcpp::AndFilter andFilter(filterForAnd);
 
 	if (!dev->setFilter(andFilter))
 		EXIT_WITH_ERROR("Cannot set DNS and client IP filter for device");
@@ -348,7 +348,7 @@ void doDnsSpoofing(pcpp::PcapLiveDevice* dev, const pcpp::IPAddress& dnsServer, 
 	while (!args.shouldStop)
 	{
 		std::cout << "Spoofed " << args.stats.numOfSpoofedDnsRequests << " DNS requests so far" << std::endl;
-		std::this_thread::sleep_for(std::chrono::seconds(5));
+		std::this_thread::sleep_for(5s);
 	}
 }
 

@@ -31,6 +31,7 @@ namespace pcpp
 		setFieldsOffset(0);
 	}
 
+	// cppcheck-suppress passedByValue
 	SdpLayer::SdpLayer(const std::string& username, long sessionID, long sessionVersion, IPv4Address ipAddress,
 	                   const std::string& sessionName, long startTime, long stopTime)
 	{

@@ -187,6 +187,7 @@ PTF_TEST_CASE(IPv6ExtensionsTest)
 	auto rawPacket4 = createPacketFromHexResource("PacketExamples/ipv6_options_routing2.dat");
 	auto rawPacket5 = createPacketFromHexResource("PacketExamples/ipv6_options_ah.dat");
 	auto rawPacket6 = createPacketFromHexResource("PacketExamples/ipv6_options_multi.dat");
+	auto rawPacket7 = createPacketFromHexResource("PacketExamples/ipv6_options_truncated.dat");
 
 	pcpp::Packet ipv6Dest(rawPacket1.get());
 	pcpp::Packet ipv6HopByHop(rawPacket2.get());
@@ -194,6 +195,7 @@ PTF_TEST_CASE(IPv6ExtensionsTest)
 	pcpp::Packet ipv6Routing2(rawPacket4.get());
 	pcpp::Packet ipv6AuthHdr(rawPacket5.get());
 	pcpp::Packet ipv6MultipleOptions(rawPacket6.get());
+	pcpp::Packet ipv6Truncated(rawPacket7.get());
 
 	// parsing of Destination extension
 	pcpp::IPv6Layer* ipv6Layer = ipv6Dest.getLayerOfType<pcpp::IPv6Layer>();
@@ -308,6 +310,14 @@ PTF_TEST_CASE(IPv6ExtensionsTest)
 		    oss.str(),
 		    R"("extensions":[{"name":"Hop-By-Hop","type":0},{"name":"Destination","type":60},{"name":"Routing","type":43},{"name":"Authentication","type":51}])");
 	}
+
+	// parsing of a Hop-By-Hop extension that claims more bytes than the layer holds
+	ipv6Layer = ipv6Truncated.getLayerOfType<pcpp::IPv6Layer>();
+	PTF_ASSERT_NOT_NULL(ipv6Layer);
+	PTF_ASSERT_EQUAL(ipv6Layer->getDataLen(), 48);
+	PTF_ASSERT_EQUAL(ipv6Layer->getExtensionCount(), 0);
+	PTF_ASSERT_NULL(ipv6Layer->getExtensionOfType<pcpp::IPv6HopByHopHeader>());
+	PTF_ASSERT_EQUAL(ipv6Layer->getHeaderLen(), sizeof(pcpp::ip6_hdr));
 
 	// creation of Destination extension
 	pcpp::EthLayer newEthLayer(*ipv6Dest.getLayerOfType<pcpp::EthLayer>());

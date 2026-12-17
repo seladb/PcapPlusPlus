@@ -52,7 +52,7 @@ namespace pcpp
 		}
 
 		ECPrivateKeyDataView::ECPrivateKeyDataView(Asn1SequenceRecord* root, std::string decoderType)
-		    : PrivateKeyDataView(root, decoderType)
+		    : PrivateKeyDataView(root, std::move(decoderType))
 		{
 			for (size_t currOffset = 2; currOffset < root->getSubRecords().size(); currOffset++)
 			{
