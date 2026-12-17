@@ -621,13 +621,12 @@ namespace pcpp
 		uint64_t getTotalAddressCount() const;
 
 		/// @brief Returns true if the address belongs to the network, false otherwise or if the address isn't valid
-		/// @param address An IPv6 address
+		/// @param[in] address An IPv6 address
 		bool includes(const IPv6Address& address) const;
 
 		/// @brief Returns true if the input network is completely included within this network, false otherwise.
-		///
-		/// For example: 3546::/64 includes 3546::/120 but doesn't include 3546::/16
-		/// @param network An IPv6 network
+		/// (e.g 3546::/64 includes 3546::/120 but doesn't include 3546::/16)
+		/// @param[in] network An IPv6 network
 		bool includes(const IPv6Network& network) const;
 
 		/// @brief Returns a string representation of the network in a format of NETWORK_PREFIX/PREFIX_LEN. (e.g.
@@ -650,7 +649,7 @@ namespace pcpp
 	public:
 		/// @brief Creates an instance of the class out of an IP address and a full prefix length,
 		/// essentially making a network of consisting of only 1 address.
-		/// @param address An address representing the network prefix.
+		/// @param[in] address An address representing the network prefix.
 		explicit IPNetwork(const IPAddress& address) : IPNetwork(address, address.isIPv4() ? 32U : 128U)
 		{}
 
