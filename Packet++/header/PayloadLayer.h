@@ -91,5 +91,10 @@ namespace pcpp
 			// PayloadLayer is special as it can be empty. So, it's valid if data is nullptr and dataLen is 0.
 			return (data == nullptr) != (dataLen != 0);  // XOR
 		};
+
+	protected:
+		/// This layer has no fields to serialize beyond the common fields written by Layer
+		void serializeLayer(ObjectScope& serializer) const override
+		{}
 	};
 }  // namespace pcpp
