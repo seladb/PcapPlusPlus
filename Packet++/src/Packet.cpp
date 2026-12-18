@@ -162,6 +162,20 @@ namespace pcpp
 				parsingNewLayers = true;  // We are now parsing new layers.
 
 				// Parse the next layer. This will update the next layer pointer of the current layer.
+				// The construct helpers of Layer do not construct a next layer beyond the OSI layer limit.
+				struct NextLayerLimitGuard
+				{
+					Layer& layer;
+					OsiModelLayer prevLimit;
+					bool prevStopped;
+					~NextLayerLimitGuard()
+					{
+						layer.m_NextLayerLimit = prevLimit;
+						layer.m_NextLayerStopped = prevStopped;
+					}
+				} guard{ *curLayer, curLayer->m_NextLayerLimit, curLayer->m_NextLayerStopped };
+				curLayer->m_NextLayerLimit = options.parseUntilLayer;
+				curLayer->m_NextLayerStopped = false;
 				curLayer->parseNextLayer();
 			}
 		}

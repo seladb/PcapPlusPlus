@@ -7,6 +7,7 @@
 #include <ostream>
 #include <string>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 /// @file
@@ -34,6 +35,25 @@ namespace pcpp
 
 	namespace internal
 	{
+		template <typename...> using LayerVoidType = void;
+
+		/// @brief The OSI model layer that a layer type declares as `StaticOsiModelLayer`, or OsiModelLayerUnknown.
+		template <typename T, typename = void> struct StaticOsiModelLayerOf
+		{
+			static constexpr OsiModelLayer get()
+			{
+				return OsiModelLayerUnknown;
+			}
+		};
+
+		template <typename T> struct StaticOsiModelLayerOf<T, LayerVoidType<decltype(T::StaticOsiModelLayer)>>
+		{
+			static constexpr OsiModelLayer get()
+			{
+				return T::StaticOsiModelLayer;
+			}
+		};
+
 		/// @brief Holds information about a Layer's data and object ownership.
 		struct LayerAllocationInfo
 		{
@@ -262,6 +282,13 @@ namespace pcpp
 		uint8_t* m_Data;
 		size_t m_DataLen;
 		ProtocolType m_Protocol;
+
+	private:
+		// The limit of the parseNextLayer() call in progress. Packet sets it and the construct helpers read it.
+		bool m_NextLayerStopped = false;
+		OsiModelLayer m_NextLayerLimit = OsiModelLayerUnknown;
+
+	protected:
 		Layer* m_NextLayer;
 		Layer* m_PrevLayer;
 
@@ -293,6 +320,19 @@ namespace pcpp
 		Packet const* getAttachedPacket() const
 		{
 			return m_AllocationInfo.attachedPacket;
+		}
+
+		/// @brief Check a next layer candidate against the limit of the parseNextLayer() call in progress.
+		/// @param[in] candidateOsiLayer The OSI model layer of the candidate, or OsiModelLayerUnknown if it is not
+		/// known
+		/// @return False if the candidate is beyond the limit, or an earlier candidate of this call was.
+		bool canConstructNextLayer(OsiModelLayer candidateOsiLayer)
+		{
+			if (candidateOsiLayer != OsiModelLayerUnknown && candidateOsiLayer > m_NextLayerLimit)
+			{
+				m_NextLayerStopped = true;
+			}
+			return !m_NextLayerStopped;
 		}
 
 		void setNextLayer(Layer* nextLayer)
@@ -360,6 +400,11 @@ namespace pcpp
 				throw std::runtime_error("Next layer already exists");
 			}
 
+			if (!canConstructNextLayer(internal::StaticOsiModelLayerOf<T>::get()))
+			{
+				return nullptr;
+			}
+
 			Layer* newLayer = new T(data, dataLen, this, packet, std::forward<Args>(extraArgs)...);
 			setNextLayer(newLayer);
 			return newLayer;
@@ -412,6 +457,11 @@ namespace pcpp
 			if (hasNextLayer())
 			{
 				throw std::runtime_error("Next layer already exists");
+			}
+
+			if (!canConstructNextLayer(OsiModelLayerUnknown))
+			{
+				return nullptr;
 			}
 
 			// cppcheck-suppress redundantInitialization

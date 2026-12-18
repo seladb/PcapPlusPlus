@@ -366,9 +366,11 @@ namespace pcpp
 
 		std::string toString() const override;
 
+		static constexpr OsiModelLayer StaticOsiModelLayer = OsiModelApplicationLayer;
+
 		OsiModelLayer getOsiModelLayer() const override
 		{
-			return OsiModelApplicationLayer;
+			return StaticOsiModelLayer;
 		}
 
 		/// A static method that checks whether the port is considered as DNS
