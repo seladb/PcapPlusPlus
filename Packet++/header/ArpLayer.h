@@ -195,12 +195,19 @@ namespace pcpp
 
 		~ArpLayer() override = default;
 
+		/// Get a pointer to the ARP header.
+		/// @return A pointer to the @ref arphdr
+		inline const arphdr* getArpHeader() const
+		{
+			return reinterpret_cast<const arphdr*>(m_Data);
+		}
+
 		/// Get a pointer to the ARP header. Notice this points directly to the data, so every change will change the
 		/// actual packet data
 		/// @return A pointer to the @ref arphdr
-		inline arphdr* getArpHeader() const
+		inline arphdr* getArpHeader()
 		{
-			return reinterpret_cast<arphdr*>(m_Data);
+			return const_cast<arphdr*>(static_cast<const ArpLayer&>(*this).getArpHeader());
 		}
 
 		/// Get the ARP opcode
