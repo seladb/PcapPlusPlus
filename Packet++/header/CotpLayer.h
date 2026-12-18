@@ -2,6 +2,7 @@
 
 #include "EthLayer.h"
 #include "Layer.h"
+#include "DeprecationUtils.h"
 
 /// @file
 
@@ -61,14 +62,32 @@ namespace pcpp
 
 		/// Set the value of the length
 		/// @param[in] length The value of the length
+		void setLength(uint8_t length);
+
+		/// Set the value of the version
+		/// @param[in] pduType The number of the PDU type
+		void setPduType(uint8_t pduType);
+
+		/// Set the value of the version
+		/// @param[in] tpduNumber The value of the TPDU number
+		void setTpduNumber(uint8_t tpduNumber);
+
+		/// Set the value of the length
+		/// @param[in] length The value of the length
+		/// @deprecated Use non-const setLength(uint8_t length) instead
+		PCPP_DEPRECATED("Use non-const setLength(uint8_t length) instead")
 		void setLength(uint8_t length) const;
 
 		/// Set the value of the version
 		/// @param[in] pduType The number of the PDU type
+		/// @deprecated Use non-const setPduType(uint8_t pduType) instead
+		PCPP_DEPRECATED("Use non-const setPduType(uint8_t pduType) instead")
 		void setPduType(uint8_t pduType) const;
 
 		/// Set the value of the version
 		/// @param[in] tpduNumber The value of the TPDU number
+		/// @deprecated Use non-constsetTpduNumber(uint8_t tpduNumber) instead
+		PCPP_DEPRECATED("Use non-const setTpduNumber(uint8_t tpduNumber) instead")
 		void setTpduNumber(uint8_t tpduNumber) const;
 
 		/// Does nothing for this layer
@@ -116,9 +135,14 @@ namespace pcpp
 		void serializeLayer(ObjectScope& serializer) const override;
 
 	private:
-		cotphdr* getCotpHeader() const
+		const cotphdr* getCotpHeader() const
 		{
-			return reinterpret_cast<cotphdr*>(m_Data);
+			return reinterpret_cast<const cotphdr*>(m_Data);
+		}
+
+		cotphdr* getCotpHeader()
+		{
+			return const_cast<cotphdr*>(static_cast<const CotpLayer&>(*this).getCotpHeader());
 		}
 	};
 
