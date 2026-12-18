@@ -305,10 +305,10 @@ namespace pcpp
 		/// Opens the entire device (including all RX channels/queues on this interface). All packets will be received
 		/// on a single thread without core affinity
 		/// @return True if this action succeeds, false otherwise
-		bool open();
+		bool open() override;
 
 		/// Closes all RX channels currently opened in device
-		void close();
+		void close() override;
 
 		bool isOpened() const override
 		{
