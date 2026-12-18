@@ -95,6 +95,12 @@ namespace pcpp
 
 	void UdpLayer::parseNextLayer()
 	{
+		LayerParseContext context;
+		parseNextLayer(context);
+	}
+
+	void UdpLayer::parseNextLayer(LayerParseContext& context)
+	{
 		if (m_DataLen <= sizeof(udphdr))
 			return;
 
@@ -106,81 +112,84 @@ namespace pcpp
 
 		if (DhcpLayer::isDhcpPorts(portSrc, portDst))
 		{
-			tryConstructNextLayerWithFallback<DhcpLayer, PayloadLayer>(udpData, udpDataLen);
+			tryConstructNextLayerWithFallback<DhcpLayer, PayloadLayer>(context, udpData, udpDataLen);
 		}
 		else if (VxlanLayer::isVxlanPort(portDst))
 		{
-			tryConstructNextLayerWithFallback<VxlanLayer, PayloadLayer>(udpData, udpDataLen);
+			tryConstructNextLayerWithFallback<VxlanLayer, PayloadLayer>(context, udpData, udpDataLen);
 		}
 		else if (GeneveLayer::isGenevePort(portDst))
 		{
-			tryConstructNextLayerWithFallback<GeneveLayer, PayloadLayer>(udpData, udpDataLen);
+			tryConstructNextLayerWithFallback<GeneveLayer, PayloadLayer>(context, udpData, udpDataLen);
 		}
 		else if (DnsLayer::isDataValid(udpData, udpDataLen) &&
 		         (DnsLayer::isDnsPort(portDst) || DnsLayer::isDnsPort(portSrc)))
 		{
-			constructNextLayer<DnsLayer>(udpData, udpDataLen);
+			constructNextLayer<DnsLayer>(context, udpData, udpDataLen);
 		}
 		else if (QuicV1Layer::isQuicPort(portDst) || QuicV1Layer::isQuicPort(portSrc))
 		{
-			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(QuicV1Layer::parseQuicLayer, udpData,
+			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(context, QuicV1Layer::parseQuicLayer, udpData,
 			                                                           udpDataLen);
 		}
 		else if (SipLayer::isSipPort(portDst) || SipLayer::isSipPort(portSrc))
 		{
 			// Resolves the overload of parseSipLayer, without static_casting a function pointer.
 			auto* (*fac)(uint8_t*, size_t, Layer*, Packet*, uint16_t, uint16_t) = SipLayer::parseSipLayer;
-			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(fac, udpData, udpDataLen, portSrc, portDst);
+			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(context, fac, udpData, udpDataLen, portSrc,
+			                                                           portDst);
 		}
 		else if ((RadiusLayer::isRadiusPort(portDst) || RadiusLayer::isRadiusPort(portSrc)) &&
 		         RadiusLayer::isDataValid(udpData, udpDataLen))
 		{
-			constructNextLayer<RadiusLayer>(udpData, udpDataLen);
+			constructNextLayer<RadiusLayer>(context, udpData, udpDataLen);
 		}
 		else if ((GtpV1Layer::isGTPv1Port(portDst) || GtpV1Layer::isGTPv1Port(portSrc)) &&
 		         GtpV1Layer::isGTPv1(udpData, udpDataLen))
 		{
-			constructNextLayer<GtpV1Layer>(udpData, udpDataLen);
+			constructNextLayer<GtpV1Layer>(context, udpData, udpDataLen);
 		}
 		else if ((GtpV2Layer::isGTPv2Port(portDst) || GtpV2Layer::isGTPv2Port(portSrc)) &&
 		         GtpV2Layer::isDataValid(udpData, udpDataLen))
 		{
-			constructNextLayer<GtpV2Layer>(udpData, udpDataLen);
+			constructNextLayer<GtpV2Layer>(context, udpData, udpDataLen);
 		}
 		else if (DhcpV6LayerBase::isDhcpV6Port(portSrc) || DhcpV6LayerBase::isDhcpV6Port(portDst))
 		{
-			if (!tryConstructNextLayer<DhcpV6RelayLayer>(udpData, udpDataLen))
+			if (!tryConstructNextLayer<DhcpV6RelayLayer>(context, udpData, udpDataLen))
 			{
-				tryConstructNextLayer<DhcpV6Layer>(udpData, udpDataLen);
+				tryConstructNextLayer<DhcpV6Layer>(context, udpData, udpDataLen);
 			}
 		}
 		else if ((NtpLayer::isNTPPort(portSrc) || NtpLayer::isNTPPort(portDst)) &&
 		         NtpLayer::isDataValid(udpData, udpDataLen))
 		{
-			constructNextLayer<NtpLayer>(udpData, udpDataLen);
+			constructNextLayer<NtpLayer>(context, udpData, udpDataLen);
 		}
 		else if ((DoIpLayer::isDoIpPort(portSrc) || DoIpLayer::isDoIpPort(portDst)) &&
 		         (DoIpLayer::isDataValid(udpData, udpDataLen)))
 		{
-			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(DoIpLayer::parseDoIpLayer, udpData, udpDataLen);
+			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(context, DoIpLayer::parseDoIpLayer, udpData,
+			                                                           udpDataLen);
 		}
 		else if (SomeIpLayer::isSomeIpPort(portSrc) || SomeIpLayer::isSomeIpPort(portDst))
 		{
-			constructNextLayerFromFactory(SomeIpLayer::parseSomeIpLayer, udpData, udpDataLen);
+			constructNextLayerFromFactory(context, SomeIpLayer::parseSomeIpLayer, udpData, udpDataLen);
 		}
 		else if ((WakeOnLanLayer::isWakeOnLanPort(portDst) && WakeOnLanLayer::isDataValid(udpData, udpDataLen)))
 		{
-			constructNextLayer<WakeOnLanLayer>(udpData, udpDataLen);
+			constructNextLayer<WakeOnLanLayer>(context, udpData, udpDataLen);
 		}
 		else if ((WireGuardLayer::isWireGuardPorts(portDst, portSrc) &&
 		          WireGuardLayer::isDataValid(udpData, udpDataLen)))
 		{
-			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(WireGuardLayer::parseWireGuardLayer, udpData,
-			                                                           udpDataLen);
+			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(context, WireGuardLayer::parseWireGuardLayer,
+			                                                           udpData, udpDataLen);
 		}
 		else if (GvcpLayer::isGvcpPort(portDst) || GvcpLayer::isGvcpPort(portSrc))
 		{
-			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(GvcpLayer::parseGvcpLayer, udpData, udpDataLen);
+			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(context, GvcpLayer::parseGvcpLayer, udpData,
+			                                                           udpDataLen);
 		}
 
 		// If a valid layer was found, return immediately
@@ -193,13 +202,13 @@ namespace pcpp
 		{
 			// Resolves the overload of parseSipLayer, without static_casting a function pointer.
 			auto* (*fac)(uint8_t*, size_t, Layer*, Packet*) = SipLayer::parseSipLayer;
-			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(fac, udpData, udpDataLen);
+			tryConstructNextLayerFromFactoryWithFallback<PayloadLayer>(context, fac, udpData, udpDataLen);
 		}
 
 		// cppcheck-suppress knownConditionTrueFalse
 		if (!hasNextLayer())
 		{
-			constructNextLayer<PayloadLayer>(udpData, udpDataLen);
+			constructNextLayer<PayloadLayer>(context, udpData, udpDataLen);
 		}
 	}
 

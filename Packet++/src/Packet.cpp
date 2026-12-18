@@ -162,7 +162,9 @@ namespace pcpp
 				parsingNewLayers = true;  // We are now parsing new layers.
 
 				// Parse the next layer. This will update the next layer pointer of the current layer.
-				curLayer->parseNextLayer();
+				// The context lets the layer skip the construction of a next layer beyond the OSI layer limit.
+				LayerParseContext context(options.parseUntilLayer);
+				curLayer->parseNextLayer(context);
 			}
 		}
 
