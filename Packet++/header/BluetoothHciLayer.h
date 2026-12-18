@@ -207,13 +207,6 @@ namespace pcpp
 			return m_Data + getDirectionHeaderLen() + sizeof(uint8_t) + sizeof(bluetooth_hci_event_header);
 		}
 
-		/// Get a pointer to the raw event parameters
-		/// @return A pointer to the raw parameter bytes
-		uint8_t* getParameters()
-		{
-			return const_cast<uint8_t*>(static_cast<const BluetoothHciEventLayer&>(*this).getParameters());
-		}
-
 		/// Replace the parameter bytes of this packet. The parameterTotalLength field is updated to match
 		/// @param[in] parameters The new parameter bytes. Must contain at most 255 bytes
 		/// @throw std::invalid_argument if parameters contains more than 255 bytes
