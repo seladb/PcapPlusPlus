@@ -136,7 +136,7 @@ public:
 	 * This method checks the maximum number of file parameter. If it equals UNLIMITED_FILES_MAGIC_NUMBER it means there
 	 * is no limit. Else it verifies the limit is a positive number
 	 */
-	bool isSplitterParamLegal(std::string& errorString)
+	bool isSplitterParamLegal(std::string& errorString) override
 	{
 		// unlimited number of output files
 		if (m_MaxFiles == UNLIMITED_FILES_MAGIC_NUMBER)
