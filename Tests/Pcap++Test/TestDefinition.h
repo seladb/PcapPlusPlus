@@ -103,6 +103,7 @@ PTF_TEST_CASE(TestTcpReassemblyDisableOOOCleanup);
 PTF_TEST_CASE(TestTcpReassemblyTimeStamps);
 PTF_TEST_CASE(TestTcpReassemblyFinReset);
 PTF_TEST_CASE(TestTcpReassemblyHighPrecision);
+PTF_TEST_CASE(TestTcpReassemblyRetranFillsGap);
 
 // Implemented in IPFragmentationTests.cpp
 PTF_TEST_CASE(TestIPFragmentationSanity);
