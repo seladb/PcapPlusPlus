@@ -328,6 +328,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(TestIPFragMultipleFrags, "no_network;ip_frag");
 	PTF_RUN_TEST(TestIPFragMapOverflow, "no_network;ip_frag");
 	PTF_RUN_TEST(TestIPFragRemove, "no_network;ip_frag");
+	PTF_RUN_TEST(TestIPFragHashCollision, "no_network;ip_frag");
 	PTF_RUN_TEST(TestIPFragWithPadding, "no_network;ip_frag");
 	PTF_RUN_TEST(TestIPv4MalformedFragment, "no_network;ip_frag");
 
