@@ -6,6 +6,7 @@
 #include "HttpLayer.h"
 #include "PcapFileDevice.h"
 #include "EndianPortable.h"
+#include <memory>
 
 static void ipReassemblyOnFragmentsClean(const pcpp::IPReassembly::PacketKey* key, void* userCookie)
 {
@@ -1042,6 +1043,89 @@ PTF_TEST_CASE(TestIPFragRemove)
 	ipReassembly.processPacket(ip4Packet8Frags.at(0), status);
 	PTF_ASSERT_EQUAL(ipReassembly.getCurrentCapacity(), 6);
 }  // TestIPFragRemove
+
+PTF_TEST_CASE(TestIPFragHashCollision)
+{
+	pcpp::PcapFileReaderDevice reader("PcapExamples/ip4_fragments.pcap");
+	PTF_ASSERT_TRUE(reader.open());
+	pcpp::RawPacketVector fragments;
+	PTF_ASSERT_EQUAL(reader.getNextPackets(fragments, 6), 6);
+	reader.close();
+
+	// These distinct IPv4 keys have the same FNV-1 hash. Keep the values fixed so the test is deterministic.
+	const pcpp::IPv4Address srcA("10.0.117.56");
+	const pcpp::IPv4Address srcB("10.0.166.66");
+	const pcpp::IPv4Address dst("192.0.2.1");
+	const uint16_t idA = 30008;
+	const uint16_t idB = 42562;
+	pcpp::IPReassembly::IPv4PacketKey keyA(idA, srcA, dst);
+	pcpp::IPReassembly::IPv4PacketKey keyB(idB, srcB, dst);
+	PTF_ASSERT_EQUAL(keyA.getHashValue(), keyB.getHashValue());
+	PTF_ASSERT_NOT_EQUAL(keyA.getIpID(), keyB.getIpID());
+
+	pcpp::IPReassembly reassembly;
+	pcpp::IPReassembly::ReassemblyStatus status;
+	std::unique_ptr<pcpp::Packet> resultA;
+	std::unique_ptr<pcpp::Packet> resultB;
+
+	for (size_t i = 0; i < fragments.size(); ++i)
+	{
+		pcpp::RawPacket rawA(*fragments.at(i));
+		pcpp::RawPacket rawB(*fragments.at(i));
+		pcpp::Packet packetA(&rawA, pcpp::IPv4);
+		pcpp::Packet packetB(&rawB, pcpp::IPv4);
+		pcpp::IPv4Layer* layerA = packetA.getLayerOfType<pcpp::IPv4Layer>();
+		pcpp::IPv4Layer* layerB = packetB.getLayerOfType<pcpp::IPv4Layer>();
+		PTF_ASSERT_NOT_NULL(layerA);
+		PTF_ASSERT_NOT_NULL(layerB);
+		layerA->setSrcIPv4Address(srcA);
+		layerB->setSrcIPv4Address(srcB);
+		layerA->setDstIPv4Address(dst);
+		layerB->setDstIPv4Address(dst);
+		layerA->getIPv4Header()->ipId = htobe16(idA);
+		layerB->getIPv4Header()->ipId = htobe16(idB);
+		if (i == 0)
+		{
+			layerA->getLayerPayload()[0] = 0x11;
+			layerB->getLayerPayload()[0] = 0x22;
+		}
+		pcpp::IPReassembly::ReassemblyStatus expectedStatus = pcpp::IPReassembly::FRAGMENT;
+		if (i == 0)
+			expectedStatus = pcpp::IPReassembly::FIRST_FRAGMENT;
+		else if (i == fragments.size() - 1)
+			expectedStatus = pcpp::IPReassembly::REASSEMBLED;
+
+		resultA.reset(reassembly.processPacket(&packetA, status, pcpp::IPv4));
+		PTF_ASSERT_EQUAL(status, expectedStatus, enum);
+		resultB.reset(reassembly.processPacket(&packetB, status, pcpp::IPv4));
+		PTF_ASSERT_EQUAL(status, expectedStatus, enum);
+		PTF_ASSERT_EQUAL(reassembly.getCurrentCapacity(), i == fragments.size() - 1 ? 0 : 2);
+
+		if (i == 0)
+		{
+			std::unique_ptr<pcpp::Packet> partialA(reassembly.getCurrentPacket(keyA));
+			std::unique_ptr<pcpp::Packet> partialB(reassembly.getCurrentPacket(keyB));
+			PTF_ASSERT_NOT_NULL(partialA.get());
+			PTF_ASSERT_NOT_NULL(partialB.get());
+			PTF_ASSERT_EQUAL(partialA->getLayerOfType<pcpp::IPv4Layer>()->getLayerPayload()[0], 0x11);
+			PTF_ASSERT_EQUAL(partialB->getLayerOfType<pcpp::IPv4Layer>()->getLayerPayload()[0], 0x22);
+			reassembly.removePacket(keyB);
+			PTF_ASSERT_EQUAL(reassembly.getCurrentCapacity(), 1);
+			PTF_ASSERT_NULL(reassembly.getCurrentPacket(keyB));
+			std::unique_ptr<pcpp::Packet> remaining(reassembly.getCurrentPacket(keyA));
+			PTF_ASSERT_NOT_NULL(remaining.get());
+			PTF_ASSERT_EQUAL(remaining->getLayerOfType<pcpp::IPv4Layer>()->getLayerPayload()[0], 0x11);
+			PTF_ASSERT_NULL(reassembly.processPacket(&packetB, status, pcpp::IPv4));
+			PTF_ASSERT_EQUAL(status, pcpp::IPReassembly::FIRST_FRAGMENT, enum);
+			PTF_ASSERT_EQUAL(reassembly.getCurrentCapacity(), 2);
+		}
+	}
+
+	PTF_ASSERT_NOT_NULL(resultA.get());
+	PTF_ASSERT_NOT_NULL(resultB.get());
+	PTF_ASSERT_EQUAL(resultA->getLayerOfType<pcpp::IPv4Layer>()->getLayerPayload()[0], 0x11);
+	PTF_ASSERT_EQUAL(resultB->getLayerOfType<pcpp::IPv4Layer>()->getLayerPayload()[0], 0x22);
+}  // TestIPFragHashCollision
 
 PTF_TEST_CASE(TestIPFragWithPadding)
 {
