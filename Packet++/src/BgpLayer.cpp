@@ -294,7 +294,7 @@ namespace pcpp
 	void BgpOpenMessageLayer::getOptionalParameters(std::vector<optional_parameter>& optionalParameters) const
 	{
 		size_t headerLen = getHeaderLen();
-		bgp_open_message* msgHdr = getOpenMsgHeader();
+		const bgp_open_message* msgHdr = getOpenMsgHeader();
 
 		// Parentheses around std::min avoid clashes with platform min macros (for example on Windows)
 		size_t optionalParamsLen =
@@ -1072,7 +1072,7 @@ namespace pcpp
 		return 0;
 	}
 
-	uint8_t* BgpNotificationMessageLayer::getNotificationData() const
+	const uint8_t* BgpNotificationMessageLayer::getNotificationData() const
 	{
 		if (getNotificationDataLen() > 0)
 		{
@@ -1080,6 +1080,11 @@ namespace pcpp
 		}
 
 		return nullptr;
+	}
+
+	uint8_t* BgpNotificationMessageLayer::getNotificationData()
+	{
+		return const_cast<uint8_t*>(static_cast<const BgpNotificationMessageLayer&>(*this).getNotificationData());
 	}
 
 	std::string BgpNotificationMessageLayer::getNotificationDataAsHexString() const

@@ -131,9 +131,14 @@ namespace pcpp
 		    : Layer(data, dataLen, prevLayer, packet, BGP)
 		{}
 
-		bgp_common_header* getBasicHeader() const
+		const bgp_common_header* getBasicHeader() const
 		{
-			return reinterpret_cast<bgp_common_header*>(m_Data);
+			return reinterpret_cast<const bgp_common_header*>(m_Data);
+		}
+
+		bgp_common_header* getBasicHeader()
+		{
+			return const_cast<bgp_common_header*>(static_cast<const BgpLayer&>(*this).getBasicHeader());
 		}
 
 		void setBgpFields(size_t messageLen = 0);
@@ -212,12 +217,19 @@ namespace pcpp
 		BgpOpenMessageLayer(uint16_t myAutonomousSystem, uint16_t holdTime, const IPv4Address& bgpId,
 		                    const std::vector<optional_parameter>& optionalParams = std::vector<optional_parameter>());
 
+		/// Get a pointer to the open message data.
+		/// @return A pointer to a bgp_open_message structure containing the data
+		const bgp_open_message* getOpenMsgHeader() const
+		{
+			return reinterpret_cast<const bgp_open_message*>(m_Data);
+		}
+
 		/// Get a pointer to the open message data. Notice this points directly to the data, so any change will modify
 		/// the actual packet data
 		/// @return A pointer to a bgp_open_message structure containing the data
-		bgp_open_message* getOpenMsgHeader() const
+		bgp_open_message* getOpenMsgHeader()
 		{
-			return reinterpret_cast<bgp_open_message*>(m_Data);
+			return const_cast<bgp_open_message*>(static_cast<const BgpOpenMessageLayer&>(*this).getOpenMsgHeader());
 		}
 
 		/// @return The BGP identifier as IPv4Address object
@@ -408,12 +420,19 @@ namespace pcpp
 		    const std::vector<path_attribute>& pathAttributes = std::vector<path_attribute>(),
 		    const std::vector<prefix_and_ip>& nlri = std::vector<prefix_and_ip>());
 
+		/// Get a pointer to the basic BGP message data.
+		/// @return A pointer to a bgp_common_header structure containing the data
+		const bgp_common_header* getBasicMsgHeader() const
+		{
+			return reinterpret_cast<bgp_common_header*>(m_Data);
+		}
+
 		/// Get a pointer to the basic BGP message data. Notice this points directly to the data, so any change will
 		/// modify the actual packet data
 		/// @return A pointer to a bgp_common_header structure containing the data
-		bgp_common_header* getBasicMsgHeader() const
+		bgp_common_header* getBasicMsgHeader()
 		{
-			return reinterpret_cast<bgp_common_header*>(m_Data);
+			return const_cast<bgp_common_header*>(static_cast<const BgpUpdateMessageLayer&>(*this).getBasicMsgHeader());
 		}
 
 		/// @return The size in [bytes] of the Withdrawn Routes data
@@ -625,12 +644,20 @@ namespace pcpp
 		/// will remain empty and an error will be printed to log
 		BgpNotificationMessageLayer(uint8_t errorCode, uint8_t errorSubCode, const std::string& notificationData);
 
+		/// Get a pointer to the notification message data.
+		/// @return A pointer to a bgp_notification_message structure containing the data
+		const bgp_notification_message* getNotificationMsgHeader() const
+		{
+			return reinterpret_cast<const bgp_notification_message*>(m_Data);
+		}
+
 		/// Get a pointer to the notification message data. Notice this points directly to the data, so any change will
 		/// modify the actual packet data
 		/// @return A pointer to a bgp_notification_message structure containing the data
-		bgp_notification_message* getNotificationMsgHeader() const
+		bgp_notification_message* getNotificationMsgHeader()
 		{
-			return reinterpret_cast<bgp_notification_message*>(m_Data);
+			return const_cast<bgp_notification_message*>(
+			    static_cast<const BgpNotificationMessageLayer&>(*this).getNotificationMsgHeader());
 		}
 
 		/// @return The size in [bytes] of the notification data. Notification data is a variable-length field used to
@@ -639,7 +666,11 @@ namespace pcpp
 
 		/// @return A pointer to the notification data. Notification data is a variable-length field used to diagnose
 		/// the reason for the BGP NOTIFICATION
-		uint8_t* getNotificationData() const;
+		const uint8_t* getNotificationData() const;
+
+		/// @return A pointer to the notification data. Notification data is a variable-length field used to diagnose
+		/// the reason for the BGP NOTIFICATION
+		uint8_t* getNotificationData();
 
 		/// @return A hex string which represents the notification data. Notification data is a variable-length field
 		/// used to diagnose the reason for the BGP NOTIFICATION
@@ -724,12 +755,20 @@ namespace pcpp
 		/// A c'tor that creates a new BGP KEEPALIVE message
 		BgpKeepaliveMessageLayer();
 
+		/// Get a pointer to the KeepAlive message data.
+		/// @return A pointer to a bgp_keepalive_message structure containing the data
+		const bgp_keepalive_message* getKeepaliveHeader() const
+		{
+			return reinterpret_cast<const bgp_keepalive_message*>(getBasicHeader());
+		}
+
 		/// Get a pointer to the KeepAlive message data. Notice this points directly to the data, so any change will
 		/// modify the actual packet data
 		/// @return A pointer to a bgp_keepalive_message structure containing the data
-		bgp_keepalive_message* getKeepaliveHeader() const
+		bgp_keepalive_message* getKeepaliveHeader()
 		{
-			return reinterpret_cast<bgp_keepalive_message*>(getBasicHeader());
+			return const_cast<bgp_keepalive_message*>(
+			    static_cast<const BgpKeepaliveMessageLayer&>(*this).getKeepaliveHeader());
 		}
 
 		// implement abstract methods
@@ -790,12 +829,20 @@ namespace pcpp
 		/// @param[in] safi The Subsequent Address Family Identifier (SAFI) value to set in the message
 		BgpRouteRefreshMessageLayer(uint16_t afi, uint8_t safi);
 
+		/// Get a pointer to the ROUTE-REFRESH message data.
+		/// @return A pointer to a bgp_route_refresh_message structure containing the data
+		const bgp_route_refresh_message* getRouteRefreshHeader() const
+		{
+			return reinterpret_cast<const bgp_route_refresh_message*>(getBasicHeader());
+		}
+
 		/// Get a pointer to the ROUTE-REFRESH message data. Notice this points directly to the data, so any change will
 		/// modify the actual packet data
 		/// @return A pointer to a bgp_route_refresh_message structure containing the data
-		bgp_route_refresh_message* getRouteRefreshHeader() const
+		bgp_route_refresh_message* getRouteRefreshHeader()
 		{
-			return reinterpret_cast<bgp_route_refresh_message*>(getBasicHeader());
+			return const_cast<bgp_route_refresh_message*>(
+			    static_cast<const BgpRouteRefreshMessageLayer&>(*this).getRouteRefreshHeader());
 		}
 
 		// implement abstract methods
