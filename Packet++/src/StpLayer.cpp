@@ -464,6 +464,25 @@ namespace pcpp
 		memcpy(getMstpHeader()->mstConfigName, value.c_str(), std::min<size_t>(value.size(), 32));
 	}
 
+	uint8_t MultipleStpLayer::getNumberOfMSTIConfMessages() const
+	{
+		// version3Len covers the part of the MSTP header that follows it plus the MSTI messages, so anything
+		// at or below that fixed part means there are no MSTI messages. The subtraction is unsigned, so without
+		// this check a smaller version3Len wraps around into a message count of up to 255
+		constexpr size_t fixedVersion3Len = sizeof(mstp_conf_bpdu) - sizeof(rstp_conf_bpdu) - sizeof(uint16_t);
+		const size_t version3Len = getVersion3Len();
+		if (version3Len <= fixedVersion3Len || m_DataLen <= sizeof(mstp_conf_bpdu))
+		{
+			return 0;
+		}
+
+		// version3Len can claim more MSTI messages than the layer holds, and getMstiConfMessages() hands out the
+		// messages as a plain array, so bound the count by the messages that are actually there
+		const size_t declaredCount = (version3Len - fixedVersion3Len) / sizeof(msti_conf_msg);
+		const size_t availableCount = (m_DataLen - sizeof(mstp_conf_bpdu)) / sizeof(msti_conf_msg);
+		return static_cast<uint8_t>((std::min)(declaredCount, availableCount));
+	}
+
 	msti_conf_msg* MultipleStpLayer::getMstiConfMessages() const
 	{
 		if (getNumberOfMSTIConfMessages())
