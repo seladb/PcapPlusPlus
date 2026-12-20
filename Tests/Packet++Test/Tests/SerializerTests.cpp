@@ -38,16 +38,27 @@ PTF_TEST_CASE(JsonSerializerTest)
 		PTF_ASSERT_EQUAL(oss.str(), R"({"name":"value"})");
 	}
 
-	// String VALUE escaping: '"', '\\', '\n', '\t' and '\r' are backslash-escaped;
-	// every other character passes through unchanged.
+	// String VALUE escaping: '"', '\\', '\n', '\t', '\r', '\b' and '\f' are backslash-escaped.
 	{
 		std::ostringstream oss;
 		pcpp::JsonSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te\rf"));
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te\rf\bg\fh"));
 		}
-		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"a\"b\\c\nd\te\rf"})");
+		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"a\"b\\c\nd\te\rf\bg\fh"})");
+	}
+
+	// The remaining C0 control characters have no literal form inside a JSON
+	// string (RFC 8259 section 7), so they are written as \u00XX, NUL included.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("\0\x01\x1f", 3));
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"\u0000\u0001\u001f"})");
 	}
 
 	// Field NAME escaping: writeKey() runs the name through the same
@@ -452,9 +463,21 @@ PTF_TEST_CASE(YamlSerializerTest)
 		pcpp::YamlSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te\rf"));
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te\rf\bg\fh"));
 		}
-		PTF_ASSERT_EQUAL(oss.str(), "value: \"a\\\"b\\\\c\\nd\\te\\rf\"");
+		PTF_ASSERT_EQUAL(oss.str(), "value: \"a\\\"b\\\\c\\nd\\te\\rf\\bg\\fh\"");
+	}
+
+	// The remaining C0 control characters can't appear raw in a double-quoted YAML
+	// scalar either, so they are written as \u00XX, NUL included.
+	{
+		std::ostringstream oss;
+		pcpp::YamlSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("\0\x01\x1f", 3));
+		}
+		PTF_ASSERT_EQUAL(oss.str(), "value: \"\\u0000\\u0001\\u001f\"");
 	}
 
 	// Strings that could otherwise be interpreted as YAML scalars remain

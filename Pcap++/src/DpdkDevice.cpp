@@ -1039,6 +1039,8 @@ namespace pcpp
 	uint16_t DpdkDevice::sendPacketsInner(uint16_t txQueueId, void* packetStorage, PacketIterator iter, int arrLength,
 	                                      bool useTxBuffer)
 	{
+		using namespace std::chrono_literals;
+
 		if (unlikely(!m_DeviceOpened))
 		{
 			PCPP_LOG_ERROR("Device '" << m_DeviceName << "' not opened!");
@@ -1082,7 +1084,7 @@ namespace pcpp
 					{
 						PCPP_LOG_DEBUG(
 						    "Since NIC couldn't send all packet in this iteration, waiting for 0.2 second for H/W descriptors to get free");
-						std::this_thread::sleep_for(std::chrono::microseconds(200000));
+						std::this_thread::sleep_for(200ms);
 						lastSleep = packetsSent;
 					}
 				}
@@ -1256,6 +1258,7 @@ namespace pcpp
 		return packetSent;
 	}
 
+	// cppcheck-suppress constParameter
 	bool DpdkDevice::sendPacket(Packet& packet, uint16_t txQueueId, bool useTxBuffer)
 	{
 		return sendPacket(*(packet.getRawPacket()), txQueueId);

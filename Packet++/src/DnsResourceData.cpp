@@ -110,7 +110,8 @@ namespace pcpp
 
 	MxDnsResourceData::MxDnsResourceData(uint8_t* dataPtr, size_t dataLen, IDnsResource* dnsResource)
 	{
-		if (dataPtr && dataLen >= sizeof(uint16_t))
+		// MX data is a 2-byte preference followed by a name of at least 1 byte
+		if (dataPtr && dataLen > sizeof(uint16_t))
 		{
 			uint16_t preference = netToHost<uint16_t>(dataPtr);
 			char tempMX[4096];
@@ -119,7 +120,7 @@ namespace pcpp
 			m_Data.mailExchange = tempMX;
 		}
 		else
-			PCPP_LOG_ERROR("Cannot decode name, dataPtr is nullptr or length is 0");
+			PCPP_LOG_ERROR("Cannot decode MX data, dataPtr is nullptr or length is too short");
 	}
 
 	MxDnsResourceData::MxDnsResourceData(uint16_t preference, const std::string& mailExchange)

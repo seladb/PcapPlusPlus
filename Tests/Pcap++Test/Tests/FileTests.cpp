@@ -10,6 +10,8 @@
 #include <fstream>
 #include <chrono>
 
+using namespace std::chrono_literals;
+
 class FileReaderTeardown
 {
 private:
@@ -409,7 +411,7 @@ std::vector<uint8_t> createPcapPacketHeader(
 	auto now = std::chrono::system_clock::now();
 	auto duration = now.time_since_epoch();
 
-	auto subSec = duration % std::chrono::seconds(1);
+	auto subSec = duration % 1s;
 	auto sec = std::chrono::duration_cast<std::chrono::seconds>(duration).count();
 	auto nsec = precision == pcpp::FileTimestampPrecision::Nanoseconds
 	                ? std::chrono::duration_cast<std::chrono::nanoseconds>(subSec).count()
@@ -1172,6 +1174,29 @@ PTF_TEST_CASE(TestPcapNgShortBlockLength)
 		readerDev.close();
 	}
 }  // TestPcapNgShortBlockLength
+
+PTF_TEST_CASE(TestPcapNgUnknownLinkType)
+{
+	pcpp::PcapNgFileReaderDevice readerDev("PcapExamples/UnknownLinkType.pcapng");
+	PTF_ASSERT_TRUE(readerDev.open());
+
+	pcpp::RawPacket rawPacket;
+	{
+		SuppressLogs suppressLogs;
+		PTF_ASSERT_TRUE(readerDev.getNextPacket(rawPacket));
+	}
+	PTF_ASSERT_EQUAL(rawPacket.getLinkLayerType(), pcpp::LINKTYPE_INVALID, enum);
+	PTF_ASSERT_EQUAL(std::string(pcpp::linkLayerToString(rawPacket.getLinkLayerType())), "Invalid");
+
+	// Serializing a packet with an unknown link type must not throw
+	std::ostringstream oss;
+	pcpp::JsonSerializer serializer(oss);
+	pcpp::Packet parsedPacket(&rawPacket);
+	parsedPacket.serialize(serializer);
+	PTF_ASSERT_TRUE(oss.str().find("\"linkLayer\":65535") != std::string::npos);
+	PTF_ASSERT_TRUE(oss.str().find("\"linkLayerName\":\"Invalid\"") != std::string::npos);
+	readerDev.close();
+}  // TestPcapNgUnknownLinkType
 
 PTF_TEST_CASE(TestPcapSllFileReadWrite)
 {
@@ -2179,7 +2204,7 @@ std::vector<uint8_t> createSnoopPacketHeader(const std::unordered_map<SnoopPacke
 
 	auto now = std::chrono::system_clock::now();
 	auto duration = now.time_since_epoch();
-	auto subSec = duration % std::chrono::seconds(1);
+	auto subSec = duration % 1s;
 	uint32_t sec = static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::seconds>(duration).count());
 	uint32_t usec = static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::microseconds>(subSec).count());
 
