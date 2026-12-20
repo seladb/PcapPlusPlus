@@ -13,6 +13,9 @@ namespace pcpp
 	// DnsLayer
 	// ~~~~~~~~
 
+	// C++14 requires a definition for a static constexpr data member that is odr-used
+	constexpr OsiModelLayer DnsLayer::StaticOsiModelLayer;
+
 	DnsLayer::DnsLayer(uint8_t* data, size_t dataLen, Layer* prevLayer, Packet* packet)
 	    : Layer(data, dataLen, prevLayer, packet)
 	{
