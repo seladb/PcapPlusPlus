@@ -168,7 +168,7 @@ namespace pcpp
 
 		~VrrpLayer() override = default;
 
-		/// @return The VRRP IP Address type
+		/// @brief The VRRP IP Address type
 		IPAddress::AddressType getAddressType() const;
 
 		/// A static method that validates the input data
@@ -178,13 +178,13 @@ namespace pcpp
 		/// couldn't detect VRRP version
 		static ProtocolType getVersionFromData(uint8_t* data, size_t dataLen);
 
-		/// @return VRRP version of this message
+		/// @brief VRRP version of this message
 		uint8_t getVersion() const;
 
-		/// @return VRRP type set in vrrp_header#type as VrrpLayer::VrrpType enum.
+		/// @brief VRRP type set in vrrp_header#type as VrrpLayer::VrrpType enum.
 		VrrpType getType() const;
 
-		/// @return The virtual router id (vrId) in this message
+		/// @brief The virtual router id (vrId) in this message
 		uint8_t getVirtualRouterID() const;
 
 		/// Set the virtual router ID
@@ -195,14 +195,14 @@ namespace pcpp
 
 		uint8_t getPriority() const;
 
-		/// @return An enum describing VRRP priority
+		/// @brief An enum describing VRRP priority
 		VrrpPriority getPriorityAsEnum() const;
 
 		/// Set the priority
 		/// @param priority new priority to set
 		void setPriority(uint8_t priority);
 
-		/// @return VRRP checksum of this message
+		/// @brief VRRP checksum of this message
 		uint16_t getChecksum() const;
 
 		/// Fill the checksum from header and data and write the result to @ref vrrp_header#checksum
@@ -212,13 +212,13 @@ namespace pcpp
 		/// @return The checksum result
 		virtual uint16_t calculateChecksum() const = 0;
 
-		/// @return True if VRRP checksum is correct
+		/// @brief True if VRRP checksum is correct
 		bool isChecksumCorrect() const;
 
-		/// @return The count of VRRP virtual IP addresses in this message
+		/// @brief The count of VRRP virtual IP addresses in this message
 		uint8_t getIPAddressesCount() const;
 
-		/// @return A list of the virtual IP addresses in this message
+		/// @brief A list of the virtual IP addresses in this message
 		std::vector<IPAddress> getIPAddresses() const;
 
 		/// Add a list of virtual IP addresses at a the end of the virtual IP address list. The
@@ -356,17 +356,17 @@ namespace pcpp
 		/// A destructor for this layer (does nothing)
 		~VrrpV2Layer() override = default;
 
-		/// @return The VRRP advertisement interval in this message
+		/// @brief The VRRP advertisement interval in this message
 		uint8_t getAdvInt() const;
 
 		/// Set advertisement interval value in this message
 		/// @param advInt value to set
 		void setAdvInt(uint8_t advInt);
 
-		/// @return The authentication type in this message
+		/// @brief The authentication type in this message
 		uint8_t getAuthType() const;
 
-		/// @return The VRRP authentication type as enum
+		/// @brief The VRRP authentication type as enum
 		VrrpAuthType getAuthTypeAsEnum() const;
 
 		/// Set VRRP authentication type
@@ -447,7 +447,7 @@ namespace pcpp
 		/// A destructor for this layer (does nothing)
 		~VrrpV3Layer() override = default;
 
-		/// @return The maximum advertisement interval in this message
+		/// @brief The maximum advertisement interval in this message
 		uint16_t getMaxAdvInt() const;
 
 		/// Set the maximum advertisement interval value
