@@ -97,6 +97,14 @@ namespace pcpp
 		ISerializer() : m_RootSerializer(this)
 		{}
 
+		/// Create a copy of a serializer, rebinding the root serializer if needed.
+		ISerializer(const ISerializer& other)
+		    : m_ShouldEnforceOneRoot(other.m_ShouldEnforceOneRoot),
+		      m_RootSerializer(other.m_RootSerializer == &other ? this : other.m_RootSerializer),
+		      m_RootWritten(other.m_RootWritten), m_StrictSerialization(other.m_StrictSerialization),
+		      m_SerializationIssues(other.m_SerializationIssues)
+		{}
+
 		/// Destroy the serializer.
 		virtual ~ISerializer() = default;
 
@@ -124,7 +132,7 @@ namespace pcpp
 		/// Enable or disable strict serialization.
 		/// When enabled, exceptions are rethrown. When disabled, they are recorded and skipped.
 		/// @param[in] enabled If true, serialization exceptions are rethrown
-		virtual void setStrictSerialization(bool enabled)
+		void setStrictSerialization(bool enabled)
 		{
 			m_RootSerializer->m_StrictSerialization = enabled;
 		}
@@ -305,10 +313,7 @@ namespace pcpp
 		}
 
 	private:
-		void setStrictSerialization(bool enabled) override
-		{
-			ISerializer::setStrictSerialization(enabled);
-		}
+		using ISerializer::setStrictSerialization;
 
 	protected:
 		void startObject(const FieldDescriptor& field) override;
