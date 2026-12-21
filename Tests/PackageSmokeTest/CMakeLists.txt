@@ -4,4 +4,4 @@ project(PackageSmokeTest LANGUAGES CXX)
 find_package(PcapPlusPlus CONFIG REQUIRED)
 
 add_executable(PackageSmokeTest main.cpp)
-target_link_libraries(PackageSmokeTest PRIVATE PcapPlusPlus::Packet++)
+target_link_libraries(PackageSmokeTest PRIVATE PcapPlusPlus::Packet++ PcapPlusPlus::Pcap++)

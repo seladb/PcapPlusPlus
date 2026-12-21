@@ -7,7 +7,6 @@ set_target_properties(PfRingTrafficFilter PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$
 if(PCAPPP_INSTALL)
   install(
     TARGETS PfRingTrafficFilter
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()

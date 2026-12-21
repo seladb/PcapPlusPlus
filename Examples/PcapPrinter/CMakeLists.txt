@@ -12,7 +12,6 @@ set_target_properties(PcapPrinter PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PCAPPP_
 if(PCAPPP_INSTALL)
   install(
     TARGETS PcapPrinter
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()

@@ -12,7 +12,6 @@ set_target_properties(IPDefragUtil PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PCAPPP
 if(PCAPPP_INSTALL)
   install(
     TARGETS IPDefragUtil
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()

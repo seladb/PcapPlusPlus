@@ -3,6 +3,7 @@
 #include <iostream>
 
 #include <Packet.h>
+#include <PcapLiveDevice.h>
 #include <RawPacket.h>
 
 int main()
@@ -20,6 +21,12 @@ int main()
 	if (!packet.isPacketOfType(pcpp::Ethernet) || !packet.isPacketOfType(pcpp::IPv4))
 	{
 		std::cerr << "Failed to parse the embedded Ethernet/IPv4 frame" << std::endl;
+		return 1;
+	}
+
+	if (pcpp::PcapLiveDevice::getPcapLibVersionInfo().empty())
+	{
+		std::cerr << "Failed to query the packet capture library version" << std::endl;
 		return 1;
 	}
 

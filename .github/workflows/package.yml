@@ -13,6 +13,7 @@ on:
 
 env:
   BUILD_DIR: Dist
+  SHARED_BUILD_DIR: Dist-shared
 
 permissions:
   contents: read
@@ -75,54 +76,79 @@ jobs:
       - name: Debug Cmake
         run: cmake --system-information
 
-      - name: Configure PcapPlusPlus
-        run: cmake -DPCAPPP_PACKAGE=ON -DBUILD_SHARED_LIBS=ON -DLIGHT_PCAPNG_ZSTD=${{ matrix.config-zstd }} ${{ matrix.additional-flags }} -S . -B "$BUILD_DIR"
+      # Static build: produces the devel package (with .a files), examples package and the TGZ archive
+      - name: Configure PcapPlusPlus (static)
+        run: cmake -DPCAPPP_PACKAGE=ON -DBUILD_SHARED_LIBS=OFF -DLIGHT_PCAPNG_ZSTD=${{ matrix.config-zstd }} ${{ matrix.additional-flags }} -S . -B "$BUILD_DIR"
 
-      - name: Build PcapPlusPlus
+      - name: Build PcapPlusPlus (static)
         run: cmake --build "$BUILD_DIR" -j
 
-      - name: Package
+      - name: Package (static)
         run: cmake --build "$BUILD_DIR" --target package
+
+      # Shared build: produces the runtime package (with .so files).
+      # Alpine only ships the TGZ archive, so it has no DEB/RPM runtime package to build.
+      - name: Configure PcapPlusPlus (shared)
+        if: matrix.image != 'alpine320'
+        run: cmake -DPCAPPP_PACKAGE=ON -DBUILD_SHARED_LIBS=ON -DLIGHT_PCAPNG_ZSTD=${{ matrix.config-zstd }} ${{ matrix.additional-flags }} -S . -B "$SHARED_BUILD_DIR"
+
+      - name: Build PcapPlusPlus (shared)
+        if: matrix.image != 'alpine320'
+        run: cmake --build "$SHARED_BUILD_DIR" -j
+
+      - name: Package (shared)
+        if: matrix.image != 'alpine320'
+        run: cmake --build "$SHARED_BUILD_DIR" --target package
 
       - name: Smoke test DEB packages
         if: contains(matrix.image, 'ubuntu')
         run: |
           set -e
-          for pkg in "$BUILD_DIR"/*.deb; do test -s "$pkg"; done
-          deb_packages=$(for pkg in "$BUILD_DIR"/*.deb; do dpkg-deb -f "$pkg" Package; done)
+          deb_packages=$(for pkg in "$BUILD_DIR"/*.deb "$SHARED_BUILD_DIR"/*.deb; do test -s "$pkg" && dpkg-deb -f "$pkg" Package; done)
           echo "$deb_packages"
           for package in pcapplusplus-runtime pcapplusplus-devel pcapplusplus-examples; do
             echo "$deb_packages" | grep -Fxq "$package"
           done
-          apt-get update && apt-get install -y ./"$BUILD_DIR"/*.deb
+          # Install runtime + devel without examples, so the smoke test verifies
+          # that find_package(PcapPlusPlus) works with the devel package alone.
+          apt-get update && apt-get install -y ./"$SHARED_BUILD_DIR"/*runtime*.deb ./"$BUILD_DIR"/*devel*.deb
           dpkg -L pcapplusplus-runtime | grep -Fq 'libPcap++.so'
+          dpkg -L pcapplusplus-devel | grep -Fq 'libPcap++.a'
           dpkg -L pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
           cmake -S Tests/PackageSmokeTest -B package-smoke-build
           cmake --build package-smoke-build -j
           ./package-smoke-build/PackageSmokeTest
+          # Now install the examples package and check its contents.
+          apt-get install -y ./"$BUILD_DIR"/*examples*.deb
+          dpkg -L pcapplusplus-examples | grep -Fq '/bin/'
 
       - name: Smoke test RPM packages
         if: startsWith(matrix.image, 'rhel') || startsWith(matrix.image, 'fedora')
         run: |
           set -e
-          for pkg in "$BUILD_DIR"/*.rpm; do test -s "$pkg"; done
-          rpm_packages=$(for pkg in "$BUILD_DIR"/*.rpm; do rpm -qp --qf '%{NAME}\n' "$pkg"; done)
+          rpm_packages=$(for pkg in "$BUILD_DIR"/*.rpm "$SHARED_BUILD_DIR"/*.rpm; do test -s "$pkg" && rpm -qp --qf '%{NAME}\n' "$pkg"; done)
           echo "$rpm_packages"
           for package in pcapplusplus-runtime pcapplusplus-devel pcapplusplus-examples; do
             echo "$rpm_packages" | grep -Fxq "$package"
           done
-          dnf install -y ./"$BUILD_DIR"/*.rpm
+          # Install runtime + devel without examples, so the smoke test verifies
+          # that find_package(PcapPlusPlus) works with the devel package alone.
+          dnf install -y ./"$SHARED_BUILD_DIR"/*runtime*.rpm ./"$BUILD_DIR"/*devel*.rpm
           rpm -ql pcapplusplus-runtime | grep -Fq 'libPcap++.so'
+          rpm -ql pcapplusplus-devel | grep -Fq 'libPcap++.a'
           rpm -ql pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
           cmake -S Tests/PackageSmokeTest -B package-smoke-build
           cmake --build package-smoke-build -j
           ./package-smoke-build/PackageSmokeTest
+          # Now install the examples package and check its contents.
+          dnf install -y ./"$BUILD_DIR"/*examples*.rpm
+          rpm -ql pcapplusplus-examples | grep -Fq '/bin/'
 
       - name: Generate artifact attestation
         if: github.ref_type == 'tag'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: "${{ env.BUILD_DIR }}/*.tar.gz,${{ env.BUILD_DIR }}/*.deb,${{ env.BUILD_DIR }}/*.rpm"
+          subject-path: "${{ env.BUILD_DIR }}/*.tar.gz,${{ env.BUILD_DIR }}/*.deb,${{ env.BUILD_DIR }}/*.rpm,${{ env.SHARED_BUILD_DIR }}/*.deb,${{ env.SHARED_BUILD_DIR }}/*.rpm"
 
       - name: Upload binaries to release
         if: github.ref_type == 'tag'
@@ -131,7 +157,7 @@ jobs:
           draft: true
           allowUpdates: true
           updateOnlyUnreleased: true
-          artifacts: "${{ env.BUILD_DIR }}/*.tar.gz,${{ env.BUILD_DIR }}/*.deb,${{ env.BUILD_DIR }}/*.rpm"
+          artifacts: "${{ env.BUILD_DIR }}/*.tar.gz,${{ env.BUILD_DIR }}/*.deb,${{ env.BUILD_DIR }}/*.rpm,${{ env.SHARED_BUILD_DIR }}/*.deb,${{ env.SHARED_BUILD_DIR }}/*.rpm"
 
   freebsd:
     runs-on: ubuntu-latest

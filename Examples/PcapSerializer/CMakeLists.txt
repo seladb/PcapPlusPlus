@@ -12,7 +12,6 @@ set_target_properties(PcapSerializer PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PCAP
 if(PCAPPP_INSTALL)
   install(
     TARGETS PcapSerializer
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()

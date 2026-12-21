@@ -12,7 +12,6 @@ set_target_properties(ArpSpoofing PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PCAPPP_
 if(PCAPPP_INSTALL)
   install(
     TARGETS ArpSpoofing
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()

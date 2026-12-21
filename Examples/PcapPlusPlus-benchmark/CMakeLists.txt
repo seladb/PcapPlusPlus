@@ -37,14 +37,12 @@ endif()
 if(PCAPPP_INSTALL)
   install(
     TARGETS BenchmarkExample
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 
   if(TARGET BenchmarkExampleGoogle)
     install(
       TARGETS BenchmarkExampleGoogle
-      EXPORT PcapPlusPlusTargets
       RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
     )
   endif()

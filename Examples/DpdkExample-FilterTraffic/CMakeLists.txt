@@ -7,7 +7,6 @@ set_target_properties(DpdkTrafficFilter PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${P
 if(PCAPPP_INSTALL)
   install(
     TARGETS DpdkTrafficFilter
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()

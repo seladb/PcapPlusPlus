@@ -12,7 +12,6 @@ set_target_properties(TcpReassembly PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PCAPP
 if(PCAPPP_INSTALL)
   install(
     TARGETS TcpReassembly
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()

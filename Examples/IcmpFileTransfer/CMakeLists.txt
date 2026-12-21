@@ -12,7 +12,6 @@ set_target_properties(IcmpFileTransfer-catcher PROPERTIES RUNTIME_OUTPUT_DIRECTO
 if(PCAPPP_INSTALL)
   install(
     TARGETS IcmpFileTransfer-catcher
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()
@@ -31,7 +30,6 @@ set_target_properties(IcmpFileTransfer-pitcher PROPERTIES RUNTIME_OUTPUT_DIRECTO
 if(PCAPPP_INSTALL)
   install(
     TARGETS IcmpFileTransfer-pitcher
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()

@@ -7,7 +7,6 @@ set_target_properties(XdpTrafficFilter PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PC
 if(PCAPPP_INSTALL)
   install(
     TARGETS XdpTrafficFilter
-    EXPORT PcapPlusPlusTargets
     RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
   )
 endif()
