@@ -10,10 +10,7 @@ endif()
 set_target_properties(IcmpFileTransfer-catcher PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PCAPPP_BINARY_EXAMPLES_DIR}")
 
 if(PCAPPP_INSTALL)
-  install(
-    TARGETS IcmpFileTransfer-catcher
-    RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
-  )
+  install(TARGETS IcmpFileTransfer-catcher RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples)
 endif()
 
 add_executable(IcmpFileTransfer-pitcher Common.cpp IcmpFileTransfer-pitcher.cpp)
@@ -28,8 +25,5 @@ endif()
 set_target_properties(IcmpFileTransfer-pitcher PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PCAPPP_BINARY_EXAMPLES_DIR}")
 
 if(PCAPPP_INSTALL)
-  install(
-    TARGETS IcmpFileTransfer-pitcher
-    RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
-  )
+  install(TARGETS IcmpFileTransfer-pitcher RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples)
 endif()

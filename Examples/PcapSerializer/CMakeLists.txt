@@ -10,8 +10,5 @@ endif()
 set_target_properties(PcapSerializer PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PCAPPP_BINARY_EXAMPLES_DIR}")
 
 if(PCAPPP_INSTALL)
-  install(
-    TARGETS PcapSerializer
-    RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
-  )
+  install(TARGETS PcapSerializer RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples)
 endif()

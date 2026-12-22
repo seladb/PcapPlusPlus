@@ -13,8 +13,5 @@ set_target_properties(
 )
 
 if(PCAPPP_INSTALL)
-  install(
-    TARGETS TLSFingerprinting
-    RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
-  )
+  install(TARGETS TLSFingerprinting RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples)
 endif()

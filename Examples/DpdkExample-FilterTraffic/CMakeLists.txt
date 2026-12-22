@@ -5,8 +5,5 @@ target_link_libraries(DpdkTrafficFilter PUBLIC PcapPlusPlus::Pcap++)
 set_target_properties(DpdkTrafficFilter PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PCAPPP_BINARY_EXAMPLES_DIR}")
 
 if(PCAPPP_INSTALL)
-  install(
-    TARGETS DpdkTrafficFilter
-    RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
-  )
+  install(TARGETS DpdkTrafficFilter RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples)
 endif()

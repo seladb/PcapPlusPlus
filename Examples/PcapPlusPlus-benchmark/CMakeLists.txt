@@ -35,15 +35,9 @@ else()
 endif()
 
 if(PCAPPP_INSTALL)
-  install(
-    TARGETS BenchmarkExample
-    RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
-  )
+  install(TARGETS BenchmarkExample RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples)
 
   if(TARGET BenchmarkExampleGoogle)
-    install(
-      TARGETS BenchmarkExampleGoogle
-      RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples
-    )
+    install(TARGETS BenchmarkExampleGoogle RUNTIME DESTINATION ${PCAPPP_INSTALL_BINDIR} COMPONENT examples)
   endif()
 endif()
