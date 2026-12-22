@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include <vector>
 #include <algorithm>
+#include <chrono>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -461,6 +462,8 @@ static void onPacketArrives(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* de
 void doTlsFingerprintingOnLiveTraffic(const std::string& interfaceNameOrIP, std::string& outputFileName,
                                       const std::string& separator, bool chFP, bool shFP, const std::string& bpfFilter)
 {
+	using namespace std::chrono_literals;
+
 	// extract pcap live device by interface name or IP address
 	pcpp::PcapLiveDevice* dev = pcpp::PcapLiveDeviceList::getInstance().getDeviceByIpOrName(interfaceNameOrIP);
 	if (dev == nullptr)
@@ -516,7 +519,7 @@ void doTlsFingerprintingOnLiveTraffic(const std::string& interfaceNameOrIP, std:
 
 	// run in an endless loop until the user press ctrl+c
 	while (!shouldStop)
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		std::this_thread::sleep_for(1s);
 
 	// stop capturing and close the live device
 	dev->stopCapture();

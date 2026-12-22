@@ -357,11 +357,13 @@ namespace pcpp
 
 	namespace
 	{
+		using namespace std::chrono_literals;
+
 		struct StatisticsUpdateContext
 		{
 			OnStatsUpdateCallback cbOnStatsUpdate;
 			void* cbOnStatsUpdateUserCookie = nullptr;
-			std::chrono::milliseconds updateInterval = std::chrono::seconds(1);
+			std::chrono::milliseconds updateInterval = 1s;
 		};
 
 		void statsThreadMain(std::atomic<bool>& stopFlag, internal::PcapHandle const& pcapDescriptor,
@@ -375,7 +377,7 @@ namespace pcpp
 
 			PCPP_LOG_DEBUG("Begin periodic statistics update procedure");
 
-			constexpr auto maxWakeupInterval = std::chrono::milliseconds(500);
+			constexpr auto maxWakeupInterval = 500ms;
 			const auto wakeupInterval = std::min(context.updateInterval, maxWakeupInterval);
 
 			auto nextActionTime = std::chrono::steady_clock::now();

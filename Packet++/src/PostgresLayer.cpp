@@ -1321,6 +1321,7 @@ namespace pcpp
 				sorted.reserve(fields.size());
 				for (const auto& field : fields)
 				{
+					// cppcheck-suppress useStlAlgorithm
 					sorted.emplace_back(static_cast<uint8_t>(field.first), field.second);
 				}
 				std::sort(sorted.begin(), sorted.end());
