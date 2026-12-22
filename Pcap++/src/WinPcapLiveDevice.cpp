@@ -346,12 +346,13 @@ namespace pcpp
 			PCPP_LOG_DEBUG(microBatch.size << " packets were queued successfully");
 
 			// Transmit the micro-batch of packets.
-			size_t bytesTransmitted = sendQueue.transmit(m_PcapDescriptor.get());
+			size_t bytesTransmitted = sendQueue.transmit(m_PcapSendDescriptor);
 			PCPP_LOG_DEBUG("Transmitted " << bytesTransmitted << " bytes");
 			if (bytesTransmitted < sendQueue.sizeBytes())
 			{
-				PCPP_LOG_ERROR("An error occurred sending the packets: " << m_PcapDescriptor.getLastError() << ". Only "
-				                                                         << bytesTransmitted << " bytes were sent");
+				PCPP_LOG_ERROR("An error occurred sending the packets: " << pcap_geterr(m_PcapSendDescriptor)
+				                                                         << ". Only " << bytesTransmitted
+				                                                         << " bytes were sent");
 
 				// Calculate how many packets were sent before the error occurred.
 				size_t microBatchPacketsSent = 0;
