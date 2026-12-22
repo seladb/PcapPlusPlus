@@ -313,8 +313,8 @@ namespace pcpp
 
 			if (microBatch.size == 0)
 			{
-				// No packets were added to the micro-batch. This can happen if the first packet in the batch exceeds
-				// the maximum data buffer size for the send queue.
+				// No packets were added to the micro-batch.
+				// This can happen if the first packet in the micro-batch exceeds MTU.
 				continue;
 			}
 
