@@ -73,6 +73,11 @@ jobs:
         if: startsWith(matrix.image, 'rhel') || startsWith(matrix.image, 'fedora')
         run: dnf install -y rpm-build
 
+      # CPackDeb needs the file utility when CPACK_DEBIAN_PACKAGE_SHLIBDEPS is enabled.
+      - name: Install file utility
+        if: startsWith(matrix.image, 'ubuntu') || startsWith(matrix.image, 'debian')
+        run: apt-get update && apt-get install -y file
+
       - name: Debug Cmake
         run: cmake --system-information
 
