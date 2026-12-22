@@ -332,6 +332,7 @@ namespace pcpp
 			PcapSendQueue sendQueue(static_cast<uint32_t>(microBatchBufferSize));
 			PCPP_LOG_DEBUG("Allocated send queue of size " << sendQueue.maxSizeBytes());
 			{
+				bool queueFillFailed = false;
 				size_t i = 0;
 				for (auto batchIt = microBatch.startIt; i < microBatch.size; ++i, ++batchIt)
 				{
@@ -339,10 +340,19 @@ namespace pcpp
 					{
 						// This should not happen!
 						// We already checked the size of the micro-batch against the maximum size of the send queue.
-						throw std::logic_error("Failed to push packet to send queue.");
+						PCPP_LOG_ERROR("Failed to push packet to send queue. "
+						               "Sending of remaining packets will be aborted.");
+						queueFillFailed = true;
+						break;
 					}
 				}
+
+				if (queueFillFailed)
+				{
+					break;  // Abort sending the remaining packets.
+				}
 			}
+
 			PCPP_LOG_DEBUG(microBatch.size << " packets were queued successfully");
 
 			// Transmit the micro-batch of packets.
@@ -354,41 +364,23 @@ namespace pcpp
 				                                                         << ". Only " << bytesTransmitted
 				                                                         << " bytes were sent");
 
-				// Calculate how many packets were sent before the error occurred.
+				// Calculate how many packets were fully sent before the error occurred.
+				// WinPcap / Npcap transmit packets in the queue atomically, so every packet in the queue is either
+				// fully transmitted or not transmitted at all. A packet that wasn't completely sent doesn't count.
 				size_t microBatchPacketsSent = 0;
+				size_t transmittedOffset = 0;
+				for (auto mbIt = microBatch.startIt; microBatchPacketsSent < microBatch.size;
+				     ++mbIt, ++microBatchPacketsSent)
 				{
-					size_t microBatchDataSize = 0;
-					size_t i = 0;
-					for (auto mbIt = microBatch.startIt; i < microBatch.size; i++, microBatchPacketsSent++, ++mbIt)
-					{
-						const size_t packetSize = static_cast<size_t>(derefRawPacket(*mbIt).getRawDataLen());
-						const size_t wireDataSize = packetSize + sizeof(pcap_pkthdr);
-						microBatchDataSize += wireDataSize;
-						if (microBatchDataSize > bytesTransmitted)
-						{
-							// How many bytes were partially transmitted from the last packet.
-							// WinPcap / Npcap sendqueue should transmit packets in the queue as atomic operations.
-							// There shouldn't be a failure where a packet's buffer is partially transmitted.
-							size_t leftoverBytes = bytesTransmitted - (microBatchDataSize - wireDataSize);
-							if (leftoverBytes != 0)
-							{
-								PCPP_LOG_ERROR(
-								    "WinPcapDevice SendQueue: Unexpected failure in-between packet boundary. "
-								    "WinPcap / NPcap should fail only on packet boundaries. "
-								    "Please report this error to PcapPlusPlus.");
-								throw std::runtime_error("Unexpected failure in-between packet boundary. "
-								                         "WinPcap / NPcap should fail only on packet boundaries. "
-								                         "Please report this error to PcapPlusPlus.");
-							}
-							break;  // Stop counting packets if the total size exceeds the number of bytes transmitted.
-						}
-					}
+					transmittedOffset +=
+					    sizeof(pcap_pkthdr) + static_cast<size_t>(derefRawPacket(*mbIt).getRawDataLen());
+					if (transmittedOffset > bytesTransmitted)
+						break;  // Stop counting packets if the total size exceeds the number of bytes transmitted.
 				}
 
 				// Continue to the next micro-batch.
 				// The next micro-batch will start from the packet after the one that failed to be send.
 				// This is to mirror behavior of PcapLiveDevice.
-				PCPP_ASSERT(microBatchPacketsSent <= microBatch.size, "More packets sent than were in the micro-batch");
 				it = std::next(microBatch.startIt, microBatchPacketsSent + 1);
 				packetsSent += microBatchPacketsSent;
 				continue;
