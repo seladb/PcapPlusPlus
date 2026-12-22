@@ -297,6 +297,13 @@ namespace pcpp
 				microBatch.appendPacket(packetLengthSZ);
 			}
 
+			if (microBatch.size == 0)
+			{
+				// No packets were added to the micro-batch. This can happen if the first packet in the batch exceeds
+				// the maximum data buffer size for the send queue.
+				continue;
+			}
+
 			// After the loop, it points to the next packet that either:
 			// - Will exceed the maximum data buffer size for the send queue.
 			// - Or, if MTU checks are enabled, the packet after a packet that exceeds the device MTU.
