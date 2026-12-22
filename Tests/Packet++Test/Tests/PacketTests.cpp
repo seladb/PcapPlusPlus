@@ -666,8 +666,8 @@ PTF_TEST_CASE(RawPacketTimeStampSetterTest)
 	timespec expected_ts;
 
 	// test usec-precision setter
-	usec_test_time.tv_sec = 1583840642;  // 10.03.2020 15:44
-	usec_test_time.tv_usec = 111222;
+	usec_test_time.tv_sec = 1'583'840'642;  // 10.03.2020 15:44
+	usec_test_time.tv_usec = 111'222;
 	expected_ts.tv_sec = usec_test_time.tv_sec;
 	expected_ts.tv_nsec = usec_test_time.tv_usec * 1000;
 
@@ -676,8 +676,8 @@ PTF_TEST_CASE(RawPacketTimeStampSetterTest)
 	PTF_ASSERT_EQUAL(rawPacket1->getPacketTimeStamp().tv_nsec, expected_ts.tv_nsec);
 
 	// test nsec-precision setter
-	nsec_test_time.tv_sec = 1583842105;  // 10.03.2020 16:08
-	nsec_test_time.tv_nsec = 111222987;
+	nsec_test_time.tv_sec = 1'583'842'105;  // 10.03.2020 16:08
+	nsec_test_time.tv_nsec = 111'222'987;
 	expected_ts = nsec_test_time;
 
 	PTF_ASSERT_TRUE(rawPacket1->setPacketTimeStamp(nsec_test_time));
@@ -1067,7 +1067,7 @@ PTF_TEST_CASE(PayloadLayerNullDataTest)
 PTF_TEST_CASE(PrintPacketAndLayersTest)
 {
 	timeval time;
-	time.tv_sec = 1634026009;
+	time.tv_sec = 1'634'026'009;
 	time.tv_usec = 0;
 
 	// convert the timestamp to a printable format
@@ -1367,8 +1367,8 @@ PTF_TEST_CASE(PacketSerializeTest)
 		pcpp::Packet packet(rawPacket.get(), false);
 
 		timespec timestamp{};
-		timestamp.tv_sec = 1789544222;
-		timestamp.tv_nsec = 100760000;
+		timestamp.tv_sec = 1'789'544'222;
+		timestamp.tv_nsec = 100'760'000;
 		packet.getRawPacket()->setPacketTimeStamp(timestamp);
 
 		PTF_ASSERT_EQUAL(

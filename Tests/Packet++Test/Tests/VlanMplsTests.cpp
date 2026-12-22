@@ -211,11 +211,11 @@ PTF_TEST_CASE(MplsLayerTest)
 	mplsLayer->setBottomOfStack(true);
 	PTF_ASSERT_TRUE(mplsLayer->setExperimentalUseValue(6));
 	mplsLayer->setTTL(111);
-	PTF_ASSERT_TRUE(mplsLayer->setMplsLabel(100000));
+	PTF_ASSERT_TRUE(mplsLayer->setMplsLabel(100'000));
 	uint8_t expectedResult[4] = { 0x18, 0x6A, 0x0d, 0x6f };
 	PTF_ASSERT_BUF_COMPARE(mplsLayer->getData(), expectedResult, 4);
 	PTF_ASSERT_EQUAL(mplsLayer->getTTL(), 111);
-	PTF_ASSERT_EQUAL(mplsLayer->getMplsLabel(), 100000);
+	PTF_ASSERT_EQUAL(mplsLayer->getMplsLabel(), 100'000);
 	PTF_ASSERT_EQUAL(mplsLayer->getExperimentalUseValue(), 6);
 	PTF_ASSERT_TRUE(mplsLayer->isBottomOfStack());
 
@@ -290,7 +290,7 @@ PTF_TEST_CASE(VxlanParsingAndCreationTest)
 	// test vxlan parsing
 	pcpp::VxlanLayer* vxlanLayer = vxlanPacket.getLayerOfType<pcpp::VxlanLayer>();
 	PTF_ASSERT_NOT_NULL(vxlanLayer);
-	PTF_ASSERT_EQUAL(vxlanLayer->getVNI(), 3000001);
+	PTF_ASSERT_EQUAL(vxlanLayer->getVNI(), 3'000'001);
 	PTF_ASSERT_EQUAL(vxlanLayer->getVxlanHeader()->groupPolicyID, htobe16(100));
 	PTF_ASSERT_EQUAL(vxlanLayer->getVxlanHeader()->dontLearnFlag, 1);
 	PTF_ASSERT_EQUAL(vxlanLayer->getVxlanHeader()->gbpFlag, 1);
@@ -326,7 +326,7 @@ PTF_TEST_CASE(VxlanParsingAndCreationTest)
 	vxlanPacket.computeCalculateFields();
 
 	// create new vxlan layer
-	pcpp::VxlanLayer* newVxlanLayer = new pcpp::VxlanLayer(3000001, 100, true, true, true);
+	pcpp::VxlanLayer* newVxlanLayer = new pcpp::VxlanLayer(3'000'001, 100, true, true, true);
 	PTF_ASSERT_TRUE(vxlanPacket.insertLayer(vxlanPacket.getLayerOfType<pcpp::UdpLayer>(), newVxlanLayer, true));
 
 	// verify new vxlan layer

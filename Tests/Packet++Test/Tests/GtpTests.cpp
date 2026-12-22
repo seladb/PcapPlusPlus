@@ -130,7 +130,7 @@ PTF_TEST_CASE(GtpV1LayerParsingTest)
 	PTF_ASSERT_NOT_NULL(gtpLayer->getHeader());
 	PTF_ASSERT_EQUAL(gtpLayer->getHeader()->messageType, 0xff, hex);
 	PTF_ASSERT_EQUAL(be16toh(gtpLayer->getHeader()->messageLength), 496);
-	PTF_ASSERT_EQUAL(be32toh(gtpLayer->getHeader()->teid), 2327461905U);
+	PTF_ASSERT_EQUAL(be32toh(gtpLayer->getHeader()->teid), 2'327'461'905U);
 	PTF_ASSERT_EQUAL(gtpLayer->getHeader()->protocolType, 1);
 
 	PTF_ASSERT_EQUAL(gtpLayer->getHeaderLen(), 8);

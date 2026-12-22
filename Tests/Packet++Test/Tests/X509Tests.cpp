@@ -28,12 +28,12 @@ PTF_TEST_CASE(X509ParsingTest)
 	PTF_ASSERT_EQUAL(std::chrono::duration_cast<std::chrono::microseconds>(
 	                     x509Certificate->getNotBefore().getTimestamp().time_since_epoch())
 	                     .count(),
-	                 1748738743000000);
+	                 1'748'738'743'000'000);
 	PTF_ASSERT_EQUAL(x509Certificate->getNotAfter().toString(), "2025-08-30 01:45:39");
 	PTF_ASSERT_EQUAL(std::chrono::duration_cast<std::chrono::microseconds>(
 	                     x509Certificate->getNotAfter().getTimestamp().time_since_epoch())
 	                     .count(),
-	                 1756518339000000);
+	                 1'756'518'339'000'000);
 
 	auto subject = x509Certificate->getSubject();
 	PTF_ASSERT_EQUAL(subject.toString(), "CN=chatgpt.com");
