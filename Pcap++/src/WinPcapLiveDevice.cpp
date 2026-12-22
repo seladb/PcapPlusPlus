@@ -266,6 +266,7 @@ namespace pcpp
 			}
 		};
 
+		const size_t deviceMtu = static_cast<size_t>(getMtu());
 		auto it = first;
 		while (it != last)
 		{
@@ -275,8 +276,11 @@ namespace pcpp
 			{
 				// If MTU checks are enabled, check if the packet payload length exceeds the device MTU.
 				// If it does, skip this packet and continue to the next one.
-				if (checkMTU && !isPayloadWithinMtu(derefPacketOrRawPacket(*it), true))
+				size_t payloadLength = 0;
+				if (checkMTU && !isPayloadWithinMtu(derefPacketOrRawPacket(*it), true, &payloadLength))
 				{
+					PCPP_LOG_ERROR("Packet payload length [" << payloadLength << " bytes] exceeds device MTU ["
+					                                         << deviceMtu << " bytes]. Packet will be skipped.");
 					// Complete this micro batch, and skip the packet that exceeds the MTU.
 					// The next micro batch will start from the next packet.
 					++it;
