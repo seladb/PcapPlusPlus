@@ -120,7 +120,7 @@ jobs:
           dpkg -L pcapplusplus-runtime | grep -Fq 'libPcap++.so'
           dpkg -L pcapplusplus-devel | grep -Fq 'libPcap++.a'
           dpkg -L pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
-          cmake -S Tests/PackageSmokeTest -B package-smoke-build
+          cmake -S Tests/PackageSmokeTest -B package-smoke-build ${{ matrix.additional-flags }}
           cmake --build package-smoke-build -j
           ./package-smoke-build/PackageSmokeTest
           # Now install the examples package and check its contents.
@@ -142,7 +142,7 @@ jobs:
           rpm -ql pcapplusplus-runtime | grep -Fq 'libPcap++.so'
           rpm -ql pcapplusplus-devel | grep -Fq 'libPcap++.a'
           rpm -ql pcapplusplus-devel | grep -Fq 'PcapPlusPlusConfig.cmake'
-          cmake -S Tests/PackageSmokeTest -B package-smoke-build
+          cmake -S Tests/PackageSmokeTest -B package-smoke-build ${{ matrix.additional-flags }}
           cmake --build package-smoke-build -j
           ./package-smoke-build/PackageSmokeTest
           # Now install the examples package and check its contents.
