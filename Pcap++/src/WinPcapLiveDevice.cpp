@@ -227,6 +227,16 @@ namespace pcpp
 
 	template <typename It, typename T> size_t WinPcapLiveDevice::sendPacketBatchSQ(It first, It last, bool checkMTU)
 	{
+		if (!m_DeviceOpened)
+		{
+			// Log an error and return 0, since the device is not opened and cannot send packets.
+			PCPP_LOG_ERROR("Device '" << m_InterfaceDetails.name << "' not opened! Cannot send packets!");
+			return 0;
+		}
+
+		PCPP_ASSERT(m_PcapDescriptor != nullptr, "Pcap descriptor is null");
+		PCPP_ASSERT(m_PcapSendDescriptor != nullptr, "Pcap send descriptor is null");
+
 		size_t packetsSent = 0;
 		size_t batchSize = std::distance(first, last);
 
