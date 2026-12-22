@@ -864,7 +864,6 @@ PTF_TEST_CASE(TestSendPackets)
 	PTF_ASSERT_EQUAL(fileReaderDev.getNextPackets(rawPacketPtrVec, expectedPacketCount), expectedPacketCount);
 	fileReaderDev.close();
 
-	size_t testCount = 1;
 #	ifdef _WIN32
 	struct RestoreSendQueue
 	{
@@ -886,29 +885,22 @@ PTF_TEST_CASE(TestSendPackets)
 		}
 	};
 
-	RestoreSendQueue restoreSendQueue;
-	pcpp::WinPcapLiveDevice* winPcapLiveDev = nullptr;
-	if (winPcapLiveDev = dynamic_cast<pcpp::WinPcapLiveDevice*>(liveDev))
-	{
-		// Configure restore operation to restore the send queue state after the test is done
-		restoreSendQueue = RestoreSendQueue(winPcapLiveDev);
-		// Run the test twice for WinPcapLiveDevice, once with send queue enabled and once with it disabled
-		testCount = 2;
-	}
+	pcpp::WinPcapLiveDevice* winPcapLiveDev = dynamic_cast<pcpp::WinPcapLiveDevice*>(liveDev);
+	PTF_ASSERT_NOT_NULL(winPcapLiveDev);
+	PTF_ASSERT_TRUE(winPcapLiveDev->isSendQueueEnabled());  // send queue is enabled by default on Windows
+	RestoreSendQueue restoreSendQueue(winPcapLiveDev);
 
+	const std::vector<bool> sendQueueModes = { false, true };
+#	else
+	const std::vector<bool> sendQueueModes = { false };
 #	endif  // _WIN32
 
-	for (size_t i = 0; i < testCount; i++)
+	for (bool useSendQueue : sendQueueModes)
 	{
 #	ifdef _WIN32
-		if (i == 0 && winPcapLiveDev)
-		{
-			winPcapLiveDev->enableSendQueue(true);
-		}
-		else if (i == 1 && winPcapLiveDev)
-		{
-			winPcapLiveDev->enableSendQueue(false);
-		}
+		winPcapLiveDev->enableSendQueue(useSendQueue);
+#	else
+		(void)useSendQueue;
 #	endif  // _WIN32
 
 		PTF_ASSERT_EQUAL(liveDev->sendPackets(rawPacketPtrVec), expectedPacketCount);
