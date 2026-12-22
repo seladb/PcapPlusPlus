@@ -19,7 +19,7 @@
 
 PcapPlusPlus は、多種多様なネットワークプロトコルのデコードと生成機能を提供します。また、[libpcap](https://www.tcpdump.org/)、[WinPcap](https://www.winpcap.org/)、[Npcap](https://nmap.org/npcap/)、[DPDK](https://www.dpdk.org/)、[eBPF AF_XDP](https://www.kernel.org/doc/html/next/networking/af_xdp.html)、[WinDivert](https://reqrypt.org/windivert.html)、[PF_RING](https://www.ntop.org/products/packet-capture/pf_ring/) など、最も人気のあるパケット処理エンジンに対する使いやすい C++ ラッパーも提供します。
 
-翻訳: [English](../README.md) · [正體中文](./README-zh-tw.md) · [한국어](./README-kor.md) · 日本語 · [Русский](./README-rus.md)
+翻訳: [English](../README.md) · [正體中文](./README-zh-tw.md) · [한국어](./README-kor.md) · 日本語 · [Русский](./README-rus.md) · [العربية](./README-ar.md)
 
 ## 目次
 
