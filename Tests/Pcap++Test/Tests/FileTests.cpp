@@ -1175,6 +1175,29 @@ PTF_TEST_CASE(TestPcapNgShortBlockLength)
 	}
 }  // TestPcapNgShortBlockLength
 
+PTF_TEST_CASE(TestPcapNgUnknownLinkType)
+{
+	pcpp::PcapNgFileReaderDevice readerDev("PcapExamples/UnknownLinkType.pcapng");
+	PTF_ASSERT_TRUE(readerDev.open());
+
+	pcpp::RawPacket rawPacket;
+	{
+		SuppressLogs suppressLogs;
+		PTF_ASSERT_TRUE(readerDev.getNextPacket(rawPacket));
+	}
+	PTF_ASSERT_EQUAL(rawPacket.getLinkLayerType(), pcpp::LINKTYPE_INVALID, enum);
+	PTF_ASSERT_EQUAL(std::string(pcpp::linkLayerToString(rawPacket.getLinkLayerType())), "Invalid");
+
+	// Serializing a packet with an unknown link type must not throw
+	std::ostringstream oss;
+	pcpp::JsonSerializer serializer(oss);
+	pcpp::Packet parsedPacket(&rawPacket);
+	parsedPacket.serialize(serializer);
+	PTF_ASSERT_TRUE(oss.str().find("\"linkLayer\":65535") != std::string::npos);
+	PTF_ASSERT_TRUE(oss.str().find("\"linkLayerName\":\"Invalid\"") != std::string::npos);
+	readerDev.close();
+}  // TestPcapNgUnknownLinkType
+
 PTF_TEST_CASE(TestPcapSllFileReadWrite)
 {
 	pcpp::PcapFileReaderDevice readerDev(SLL_PCAP_PATH);
