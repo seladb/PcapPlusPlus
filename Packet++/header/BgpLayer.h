@@ -248,7 +248,7 @@ namespace pcpp
 		void getOptionalParameters(std::vector<optional_parameter>& optionalParameters) const;
 
 		/// @return The length in [bytes] of the optional parameters data in the message
-		size_t getOptionalParametersLength();
+		size_t getOptionalParametersLength() const;
 
 		/// Set optional parameters in the message. This method will override all existing optional parameters currently
 		/// in the message. If the input is an empty vector all optional parameters will be cleared. This method
@@ -424,7 +424,7 @@ namespace pcpp
 		/// @return A pointer to a bgp_common_header structure containing the data
 		const bgp_common_header* getBasicMsgHeader() const
 		{
-			return reinterpret_cast<bgp_common_header*>(m_Data);
+			return reinterpret_cast<const bgp_common_header*>(m_Data);
 		}
 
 		/// Get a pointer to the basic BGP message data. Notice this points directly to the data, so any change will
@@ -588,7 +588,7 @@ namespace pcpp
 		void serializeLayer(ObjectScope& serializer) const override;
 
 	private:
-		void parsePrefixAndIPData(uint8_t* dataPtr, size_t dataLen, std::vector<prefix_and_ip>& result) const;
+		void parsePrefixAndIPData(const uint8_t* dataPtr, size_t dataLen, std::vector<prefix_and_ip>& result) const;
 
 		size_t prefixAndIPDataToByteArray(const std::vector<prefix_and_ip>& prefixAndIpData, uint8_t* resultByteArr,
 		                                  size_t maxByteArrSize);
