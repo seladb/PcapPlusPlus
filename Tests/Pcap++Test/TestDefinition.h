@@ -48,6 +48,7 @@ PTF_TEST_CASE(TestSolarisSnoopFileRead);
 PTF_TEST_CASE(TestPcapNgFilePrecision);
 PTF_TEST_CASE(TestPcapNgSimplePacketBlockOverlongLength);
 PTF_TEST_CASE(TestPcapNgShortBlockLength);
+PTF_TEST_CASE(TestPcapNgUnknownLinkType);
 PTF_TEST_CASE(TestPcapFileWriterDeviceDestructor);
 PTF_TEST_CASE(PcapFileSerializeTest);
 
@@ -102,6 +103,7 @@ PTF_TEST_CASE(TestTcpReassemblyDisableOOOCleanup);
 PTF_TEST_CASE(TestTcpReassemblyTimeStamps);
 PTF_TEST_CASE(TestTcpReassemblyFinReset);
 PTF_TEST_CASE(TestTcpReassemblyHighPrecision);
+PTF_TEST_CASE(TestTcpReassemblyRetranFillsGap);
 
 // Implemented in IPFragmentationTests.cpp
 PTF_TEST_CASE(TestIPFragmentationSanity);

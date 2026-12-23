@@ -356,6 +356,7 @@ namespace pcpp
 		for (GeneralFilter* f : filters)
 		{
 			// Non-owning: shared_ptr aliasing constructor preserves the old semantics
+			// cppcheck-suppress useStlAlgorithm
 			m_FilterList.emplace_back(std::shared_ptr<void>(), f);
 		}
 	}
@@ -387,6 +388,7 @@ namespace pcpp
 		for (GeneralFilter* f : filters)
 		{
 			// Non-owning: shared_ptr aliasing constructor preserves the old semantics
+			// cppcheck-suppress useStlAlgorithm
 			m_FilterList.emplace_back(std::shared_ptr<void>(), f);
 		}
 		invalidateCache();
