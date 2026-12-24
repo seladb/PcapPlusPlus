@@ -38,19 +38,34 @@ namespace pcpp
 		return getCotpHeader()->tpduNumber;
 	}
 
-	void CotpLayer::setLength(uint8_t length) const
+	void CotpLayer::setLength(uint8_t length)
 	{
 		getCotpHeader()->length = length;
 	}
 
-	void CotpLayer::setPduType(uint8_t pduType) const
+	void CotpLayer::setPduType(uint8_t pduType)
 	{
 		getCotpHeader()->pduType = pduType;
 	}
 
-	void CotpLayer::setTpduNumber(uint8_t tpduNumber) const
+	void CotpLayer::setTpduNumber(uint8_t tpduNumber)
 	{
 		getCotpHeader()->tpduNumber = tpduNumber;
+	}
+
+	void CotpLayer::setLength(uint8_t length) const
+	{
+		const_cast<cotphdr*>(getCotpHeader())->length = length;
+	}
+
+	void CotpLayer::setPduType(uint8_t pduType) const
+	{
+		const_cast<cotphdr*>(getCotpHeader())->pduType = pduType;
+	}
+
+	void CotpLayer::setTpduNumber(uint8_t tpduNumber) const
+	{
+		const_cast<cotphdr*>(getCotpHeader())->tpduNumber = tpduNumber;
 	}
 
 	bool CotpLayer::isDataValid(const uint8_t* data, size_t dataSize)
