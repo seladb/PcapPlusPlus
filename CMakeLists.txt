@@ -390,7 +390,11 @@ if(PCAPPP_INSTALL)
       "${CMAKE_CURRENT_BINARY_DIR}/PcapPlusPlus.pc"
       @ONLY
     )
-    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/PcapPlusPlus.pc" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+    install(
+      FILES "${CMAKE_CURRENT_BINARY_DIR}/PcapPlusPlus.pc"
+      DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+      COMPONENT devel
+    )
   endif()
 
   # CMake helpers to compile Pcap++ with CMake (only if PCAP is used)
@@ -425,7 +429,7 @@ if(PCAPPP_INSTALL)
     pcapp_install_cmake_module(ZSTD)
   endif()
 
-  install(EXPORT PcapPlusPlusTargets DESTINATION ${PCAPPP_INSTALL_CMAKEDIR} NAMESPACE PcapPlusPlus::)
+  install(EXPORT PcapPlusPlusTargets DESTINATION ${PCAPPP_INSTALL_CMAKEDIR} NAMESPACE PcapPlusPlus:: COMPONENT devel)
 
   configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/PcapPlusPlusConfig.cmake.in"
@@ -451,20 +455,49 @@ endif()
 
 if(PCAPPP_PACKAGE)
   if(NOT PCAPPP_INSTALL)
-    message(SEND_ERROR "Packaging depends on PCAPP_INSTALL")
+    message(SEND_ERROR "Packaging depends on PCAPPP_INSTALL")
   endif()
 
   set(CPACK_PACKAGE_NAME "pcapplusplus")
   set(CPACK_PACKAGE_VERSION "${PCAPPP_VERSION}")
-  set(CPACK_PACKAGE_MAINTAINER "seladb")
+  set(CPACK_PACKAGE_MAINTAINER "seladb pcapplusplus@gmail.com")
   set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${CPACK_PACKAGE_MAINTAINER}")
   set(
     CPACK_PACKAGE_DESCRIPTION_SUMMARY
     "PcapPlusPlus is a multiplatform C++ library for capturing, parsing and crafting of network packets. It is designed to be efficient, powerful and easy to use."
   )
 
-  # Default output a .tar.gz
-  set(CPACK_GENERATOR "TGZ")
+  # Split install targets into components so DEB/RPM can be published as separate packages.
+  # Shared builds produce the runtime package (with .so files), while static builds produce
+  # the devel package (with .a files) and the TGZ archive.
+  if(BUILD_SHARED_LIBS)
+    set(CPACK_COMPONENTS_ALL runtime)
+  else()
+    set(CPACK_COMPONENTS_ALL devel examples)
+  endif()
+  set(CPACK_COMPONENT_RUNTIME_DESCRIPTION "Shared libraries required to run PcapPlusPlus-based applications.")
+  set(
+    CPACK_COMPONENT_DEVEL_DESCRIPTION
+    "Headers, static libraries, and CMake configuration for developing with PcapPlusPlus."
+  )
+  set(CPACK_COMPONENT_EXAMPLES_DESCRIPTION "Example applications demonstrating the PcapPlusPlus APIs.")
+
+  # Let dpkg-shlibdeps derive the runtime's libpcap dependency from the linked .so files.
+  set(CPACK_DEBIAN_RUNTIME_PACKAGE_SHLIBDEPS ON)
+  # The devel package builds against libpcap headers; the examples package needs the runtime libraries.
+  set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libpcap-dev")
+  set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "libpcap-devel")
+  set(_PCAPPP_RUNTIME_PACKAGE_NAME "${CPACK_PACKAGE_NAME}-runtime")
+  set(CPACK_DEBIAN_EXAMPLES_PACKAGE_DEPENDS "${_PCAPPP_RUNTIME_PACKAGE_NAME} (= ${CPACK_PACKAGE_VERSION})")
+  set(CPACK_RPM_EXAMPLES_PACKAGE_REQUIRES "${_PCAPPP_RUNTIME_PACKAGE_NAME} = ${CPACK_PACKAGE_VERSION}")
+
+  # Default output a .tar.gz containing all components in a single archive (static builds only)
+  if(NOT BUILD_SHARED_LIBS)
+    set(CPACK_GENERATOR "TGZ")
+  endif()
+  set(CPACK_ARCHIVE_COMPONENT_INSTALL OFF)
+  set(CPACK_DEB_COMPONENT_INSTALL ON)
+  set(CPACK_RPM_COMPONENT_INSTALL ON)
 
   # Remove the tweak for Compiler Version
   string(REPLACE "." ";" VERSION_LIST ${CMAKE_CXX_COMPILER_VERSION})
@@ -490,10 +523,10 @@ if(PCAPPP_PACKAGE)
     cmake_host_system_information(RESULT DISTRO_ID QUERY DISTRIB_ID)
     cmake_host_system_information(RESULT DISTRO_VERSION_ID QUERY DISTRIB_VERSION_ID)
     set(_PCAPPP_PACKAGE_README_CUSTOM_PATH "${_PCAPPP_PACKAGE_README_PATH}/README.release.linux")
-    if("${DISTRO_ID}" STREQUAL "ubuntu")
-      # set(CPACK_GENERATOR ${CPACK_GENERATOR};DEB)
-    elseif("${DISTRO_ID}" STREQUAL "centos" OR "${DISTRO_ID}" STREQUAL "rhel")
-      # set(CPACK_GENERATOR ${CPACK_GENERATOR};RPM)
+    if("${DISTRO_ID}" STREQUAL "ubuntu" OR "${DISTRO_ID}" STREQUAL "debian")
+      list(APPEND CPACK_GENERATOR DEB)
+    elseif("${DISTRO_ID}" MATCHES "^(centos|rhel|fedora)")
+      list(APPEND CPACK_GENERATOR RPM)
     elseif("${DISTRO_ID}" STREQUAL "freebsd")
       set(_PCAPPP_PACKAGE_README_CUSTOM_PATH "${_PCAPPP_PACKAGE_README_PATH}/README.release.freebsd")
     endif()
