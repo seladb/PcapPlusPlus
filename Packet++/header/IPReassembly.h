@@ -300,7 +300,7 @@ namespace pcpp
 			/// The processed fragment is not the fragment that was expected at this time
 			OUT_OF_ORDER_FRAGMENT = 0x08,
 			/// The processed fragment is malformed, meaning a fragment which has offset of zero but isn't the first
-			/// fragment
+			/// fragment, has a truncated IP header, or ends beyond the maximum size of an IP packet
 			MALFORMED_FRAGMENT = 0x10,
 			/// Packet is now fully reassembled
 			REASSEMBLED = 0x20

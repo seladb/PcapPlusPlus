@@ -331,6 +331,9 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(TestIPFragRemove, "no_network;ip_frag");
 	PTF_RUN_TEST(TestIPFragWithPadding, "no_network;ip_frag");
 	PTF_RUN_TEST(TestIPv4MalformedFragment, "no_network;ip_frag");
+	PTF_RUN_TEST(TestIPFragIPv6PayloadLength, "no_network;ip_frag");
+	PTF_RUN_TEST(TestIPFragIPv6SingleFragment, "no_network;ip_frag");
+	PTF_RUN_TEST(TestIPFragMaxPacketSize, "no_network;ip_frag");
 
 	PTF_RUN_TEST(TestRawSockets, "raw_sockets");
 
