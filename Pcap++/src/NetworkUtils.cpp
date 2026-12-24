@@ -227,15 +227,6 @@ namespace pcpp
 			return;
 		}
 
-		// verify the response echoes back the question that was asked and not some other one that happens to
-		// carry the same transaction ID
-		DnsQuery* dnsQuery = dnsResponseLayer->getQuery(data->hostname, true);
-		if (dnsQuery == nullptr || dnsQuery->getDnsType() != DNS_TYPE_A || dnsQuery->getDnsClass() != DNS_CLASS_IN)
-		{
-			PCPP_LOG_DEBUG("DNS response doesn't contain the query for hostname '" << data->hostname << "'");
-			return;
-		}
-
 		// DNS resolving can be recursive as many DNS responses contain multiple answers with recursive canonical names
 		// (CNAME) for the hostname. For example: a DNS response for www.a.com can have multiple answers:
 		//- First with CNAME: www.a.com -> www.b.com
@@ -373,16 +364,16 @@ namespace pcpp
 		std::mt19937 randomEngine(randomDevice());
 
 		// randomize source port to a number >= 10000
-		std::uniform_int_distribution<uint32_t> srcPortDist(10000, 65535);
-		uint16_t srcPort = static_cast<uint16_t>(srcPortDist(randomEngine));
+		std::uniform_int_distribution<uint16_t> srcPortDist(10000, 65535);
+		auto srcPort = srcPortDist(randomEngine);
 		UdpLayer udpLayer(srcPort, DNS_PORT);
 
 		// create the DNS request for the hostname
 		DnsLayer dnsLayer;
 
 		// randomize transaction ID
-		std::uniform_int_distribution<uint32_t> transactionIDDist(0, 65535);
-		uint16_t transactionID = static_cast<uint16_t>(transactionIDDist(randomEngine));
+		std::uniform_int_distribution<uint16_t> transactionIDDist(0, 65535);
+		auto transactionID = transactionIDDist(randomEngine);
 		dnsLayer.getDnsHeader()->transactionID = htobe16(transactionID);
 		dnsLayer.addQuery(hostname, DNS_TYPE_A, DNS_CLASS_IN);
 
