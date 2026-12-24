@@ -186,7 +186,6 @@ namespace pcpp
 		std::mutex& mutex;
 		std::condition_variable& cond;
 		std::string hostname;
-		IPv4Address dnsServerIP;
 		uint16_t srcPort;
 		uint16_t transactionID;
 		std::chrono::steady_clock::time_point start;
@@ -215,11 +214,6 @@ namespace pcpp
 		if (dnsResponseLayer == nullptr)
 			return;
 
-		// verify the response came from the DNS server the request was sent to and not from an arbitrary host
-		IPv4Layer* ipLayer = packet.getLayerOfType<IPv4Layer>(true);  // lookup in reverse order
-		if (ipLayer == nullptr || ipLayer->getSrcIPv4Address() != data->dnsServerIP)
-			return;
-
 		// verify the response is addressed to the port the request was sent from
 		UdpLayer* udpLayer = packet.getLayerOfType<UdpLayer>(true);  // lookup in reverse order
 		if (udpLayer == nullptr || be16toh(udpLayer->getUdpHeader()->portDst) != data->srcPort)
@@ -230,6 +224,15 @@ namespace pcpp
 		    || dnsResponseLayer->getDnsHeader()->numberOfAnswers < htobe16(1) ||
 		    dnsResponseLayer->getDnsHeader()->transactionID != htobe16(data->transactionID))
 		{
+			return;
+		}
+
+		// verify the response echoes back the question that was asked and not some other one that happens to
+		// carry the same transaction ID
+		DnsQuery* dnsQuery = dnsResponseLayer->getQuery(data->hostname, true);
+		if (dnsQuery == nullptr || dnsQuery->getDnsType() != DNS_TYPE_A || dnsQuery->getDnsClass() != DNS_CLASS_IN)
+		{
+			PCPP_LOG_DEBUG("DNS response doesn't contain the query for hostname '" << data->hostname << "'");
 			return;
 		}
 
@@ -411,16 +414,9 @@ namespace pcpp
 		std::condition_variable cond;
 
 		// this is the token that passes between the 2 threads
-		DNSReceivedData data = { mutex,
-			                     cond,
-			                     hostname,
-			                     dnsServerIP,
-			                     srcPort,
-			                     transactionID,
-			                     std::chrono::steady_clock::now(),
-			                     IPv4Address::Zero,
-			                     0,
-			                     0 };
+		DNSReceivedData data = {
+			mutex, cond, hostname, srcPort, transactionID, std::chrono::steady_clock::now(), IPv4Address::Zero, 0, 0
+		};
 
 		struct timeval now;
 		gettimeofday(&now, nullptr);
