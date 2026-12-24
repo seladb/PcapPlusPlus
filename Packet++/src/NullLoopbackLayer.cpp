@@ -3,6 +3,7 @@
 #include "IPv4Layer.h"
 #include "IPv6Layer.h"
 #include "PayloadLayer.h"
+#include <cstring>
 
 namespace pcpp
 {
@@ -22,7 +23,8 @@ namespace pcpp
 
 	uint32_t NullLoopbackLayer::getFamily() const
 	{
-		uint32_t family = *(reinterpret_cast<uint32_t*>(m_Data));
+		uint32_t family;
+		std::memcpy(&family, m_Data, sizeof(family));
 		if ((family & 0xFFFF'0000) != 0)
 		{
 			if ((family & 0xFF00'0000) == 0 && (family & 0x00FF'0000) < 0x0006'0000)

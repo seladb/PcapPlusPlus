@@ -224,7 +224,7 @@ namespace pcpp
 			return IPv4Address();
 
 		uint8_t* ptr = m_Data + ptrOffset;
-		return IPv4Address(*reinterpret_cast<uint32_t*>(ptr));
+		return IPv4Address(ptr);
 	}
 
 	size_t IgmpV3QueryLayer::getHeaderLen() const
@@ -514,7 +514,7 @@ namespace pcpp
 
 		int offset = index * sizeof(uint32_t);
 		const uint8_t* ptr = sourceAddresses + offset;
-		return IPv4Address(*reinterpret_cast<const uint32_t*>(ptr));
+		return IPv4Address(ptr);
 	}
 
 	size_t igmpv3_group_record::getRecordLen() const

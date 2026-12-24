@@ -413,6 +413,12 @@ PTF_TEST_CASE(GreEditTest)
 	grev0Layer->getGreHeader()->routingBit = 1;
 	PTF_ASSERT_TRUE(grev0Layer->getOffset(value16));
 	PTF_ASSERT_EQUAL(value16, 0);
+	auto* offsetBytes = grev0Layer->getData() + sizeof(pcpp::gre_basic_header) + sizeof(uint16_t);
+	offsetBytes[0] = 0x12;
+	offsetBytes[1] = 0x34;
+	PTF_ASSERT_TRUE(grev0Layer->getOffset(value16));
+	PTF_ASSERT_EQUAL(value16, 0x1234);
+	offsetBytes[0] = offsetBytes[1] = 0;
 	grev0Layer->getGreHeader()->routingBit = 0;
 
 	PTF_ASSERT_TRUE(grev0Layer->setSequenceNumber(5678));

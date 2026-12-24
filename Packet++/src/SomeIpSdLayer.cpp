@@ -2,6 +2,7 @@
 
 #include "SomeIpSdLayer.h"
 #include "EndianPortable.h"
+#include "SystemUtils.h"
 #include <algorithm>
 #include <memory>
 #include <sstream>
@@ -856,8 +857,7 @@ namespace pcpp
 			if (len + sizeof(uint16_t) + 3 * sizeof(uint8_t) > lenOptions)
 				return false;
 
-			uint32_t lenOption =
-			    be16toh(*(reinterpret_cast<uint16_t const*>(data + offsetOption + len))) + 3 * sizeof(uint8_t);
+			uint32_t lenOption = netToHost<uint16_t>(data + offsetOption + len) + 3 * sizeof(uint8_t);
 			len += lenOption;
 			if (len > lenOptions)  // the last one must be equal to lenOptions
 				return false;
@@ -874,7 +874,7 @@ namespace pcpp
 		uint32_t i = 0;
 		while (i < m_NumOptions)
 		{
-			uint32_t lenOption = be16toh(*(reinterpret_cast<uint16_t*>(m_Data + offsetOption))) + 3 * sizeof(uint8_t);
+			uint32_t lenOption = netToHost<uint16_t>(m_Data + offsetOption) + 3 * sizeof(uint8_t);
 
 			if (option.getLength() == lenOption)
 			{
@@ -1010,7 +1010,8 @@ namespace pcpp
 
 	size_t SomeIpSdLayer::getLenEntries(const uint8_t* data)
 	{
-		return be32toh(*(reinterpret_cast<const uint32_t*>(data + sizeof(someipsdhdr))));
+		uint32_t value = netToHost<uint32_t>(data + sizeof(someipsdhdr));
+		return value;
 	}
 
 	size_t SomeIpSdLayer::getLenOptions() const
@@ -1020,18 +1021,19 @@ namespace pcpp
 
 	size_t SomeIpSdLayer::getLenOptions(const uint8_t* data)
 	{
-		return be32toh(
-		    *(reinterpret_cast<const uint32_t*>(data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries(data))));
+		const uint8_t* valuePos = data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries(data);
+
+		uint32_t value = netToHost<uint32_t>(valuePos);
+		return value;
 	}
 
 	void SomeIpSdLayer::setLenEntries(uint32_t length)
 	{
-		*(reinterpret_cast<uint32_t*>(m_Data + sizeof(someipsdhdr))) = htobe32(length);
+		hostToNet<uint32_t>(length, m_Data + sizeof(someipsdhdr));
 	}
 
 	void SomeIpSdLayer::setLenOptions(uint32_t length)
 	{
-		*(reinterpret_cast<uint32_t*>(m_Data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries())) =
-		    htobe32(length);
+		hostToNet<uint32_t>(length, m_Data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries());
 	}
 }  // namespace pcpp

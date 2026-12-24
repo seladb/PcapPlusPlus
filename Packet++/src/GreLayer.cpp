@@ -12,6 +12,7 @@
 #include "PacketUtils.h"
 #include "Logger.h"
 #include "EndianPortable.h"
+#include "SystemUtils.h"
 
 // ==============
 // GreLayer class
@@ -135,11 +136,11 @@ namespace pcpp
 		if (header->sequenceNumBit == 0)
 			return false;
 
-		uint32_t* val = (uint32_t*)getFieldValue(GreSeq, false);
+		uint8_t* val = getFieldValue(GreSeq, false);
 		if (val == nullptr)
 			return false;
 
-		seqNumber = be32toh(*val);
+		seqNumber = netToHost<uint32_t>(val);
 		return true;
 	}
 
@@ -164,8 +165,7 @@ namespace pcpp
 
 		header = (gre_basic_header*)m_Data;
 		header->sequenceNumBit = 1;
-		uint32_t* seqPtr = (uint32_t*)(m_Data + offset);
-		*seqPtr = htobe32(seqNumber);
+		hostToNet<uint32_t>(seqNumber, m_Data + offset);
 
 		return true;
 	}
@@ -304,11 +304,11 @@ namespace pcpp
 		if (getGreHeader()->checksumBit == 0)
 			return false;
 
-		uint16_t* val = (uint16_t*)getFieldValue(GreChecksumOrRouting, false);
+		const uint8_t* val = getFieldValue(GreChecksumOrRouting, false);
 		if (val == nullptr)
 			return false;
 
-		checksum = be16toh(*val);
+		checksum = netToHost<uint16_t>(val);
 		return true;
 	}
 
@@ -330,14 +330,12 @@ namespace pcpp
 			return false;
 		}
 
-		uint16_t* checksumPtr = (uint16_t*)(m_Data + offset);
-		*checksumPtr = htobe16(checksum);
+		hostToNet<uint16_t>(checksum, m_Data + offset);
 
 		// if layer was extended in 4 bytes, make sure the offset field stays 0
 		if (needToExtendLayer)
 		{
-			checksumPtr++;
-			*checksumPtr = 0;
+			hostToNet<uint16_t>(0, m_Data + offset + sizeof(uint16_t));
 		}
 
 		header = getGreHeader();
@@ -369,8 +367,7 @@ namespace pcpp
 
 		if (!needToShortenLayer)  // meaning routing bit is set - only zero the checksum field
 		{
-			uint16_t* checksumPtr = (uint16_t*)(m_Data + offset);
-			*checksumPtr = 0;
+			hostToNet<uint16_t>(0, m_Data + offset);
 		}
 
 		header = getGreHeader();
@@ -384,11 +381,11 @@ namespace pcpp
 		if (getGreHeader()->routingBit == 0)
 			return false;
 
-		uint8_t* val = (uint8_t*)getFieldValue(GreChecksumOrRouting, false);
+		const uint8_t* val = getFieldValue(GreChecksumOrRouting, false);
 		if (val == nullptr)
 			return false;
 
-		offset = be16toh(*(val + 2));
+		offset = netToHost<uint16_t>(val + sizeof(uint16_t));
 		return true;
 	}
 
@@ -397,11 +394,11 @@ namespace pcpp
 		if (getGreHeader()->keyBit == 0)
 			return false;
 
-		uint32_t* val = (uint32_t*)getFieldValue(GreKey, false);
+		uint8_t* val = getFieldValue(GreKey, false);
 		if (val == nullptr)
 			return false;
 
-		key = be32toh(*val);
+		key = netToHost<uint32_t>(val);
 		return true;
 	}
 
@@ -426,8 +423,7 @@ namespace pcpp
 
 		header = getGreHeader();
 		header->keyBit = 1;
-		uint32_t* keyPtr = (uint32_t*)(m_Data + offset);
-		*keyPtr = htobe32(key);
+		hostToNet<uint32_t>(key, m_Data + offset);
 
 		return true;
 	}
@@ -526,11 +522,11 @@ namespace pcpp
 		if (getGreHeader()->ackSequenceNumBit == 0)
 			return false;
 
-		uint32_t* val = (uint32_t*)getFieldValue(GreAck, false);
+		uint8_t* val = getFieldValue(GreAck, false);
 		if (val == nullptr)
 			return false;
 
-		ackNum = be32toh(*val);
+		ackNum = netToHost<uint32_t>(val);
 		return true;
 	}
 
@@ -553,8 +549,7 @@ namespace pcpp
 
 		header = getGreHeader();
 		header->ackSequenceNumBit = 1;
-		uint32_t* ackPtr = (uint32_t*)(m_Data + offset);
-		*ackPtr = htobe32(ackNum);
+		hostToNet<uint32_t>(ackNum, m_Data + offset);
 		return true;
 	}
 

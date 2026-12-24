@@ -349,7 +349,7 @@ namespace pcpp
 	{
 		if (getAddressType() == IPAddress::IPv4AddressType)
 		{
-			return IPv4Address(*reinterpret_cast<const uint32_t*>(data));
+			return IPv4Address(data);
 		}
 
 		return IPv6Address(data);

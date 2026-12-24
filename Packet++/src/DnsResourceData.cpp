@@ -3,6 +3,7 @@
 #include "DnsResourceData.h"
 #include "Logger.h"
 #include "GeneralUtils.h"
+#include "SystemUtils.h"
 #include <sstream>
 #include <utility>
 #include "EndianPortable.h"
@@ -78,8 +79,7 @@ namespace pcpp
 			return;
 		}
 
-		uint32_t addrAsInt = *(uint32_t*)dataPtr;
-		m_Data = IPv4Address(addrAsInt);
+		m_Data = IPv4Address(dataPtr);
 	}
 
 	std::vector<uint8_t> IPv4DnsResourceData::toBytes(IDnsResource*) const
@@ -113,11 +113,10 @@ namespace pcpp
 		// MX data is a 2-byte preference followed by a name of at least 1 byte
 		if (dataPtr && dataLen > sizeof(uint16_t))
 		{
-			uint16_t preference = 0;
-			memcpy(&preference, dataPtr, sizeof(preference));
+			uint16_t preference = netToHost<uint16_t>(dataPtr);
 			char tempMX[4096];
 			decodeName((const char*)(dataPtr + sizeof(preference)), tempMX, dnsResource);
-			m_Data.preference = be16toh(preference);
+			m_Data.preference = preference;
 			m_Data.mailExchange = tempMX;
 		}
 		else

@@ -2,6 +2,7 @@
 
 #include "EndianPortable.h"
 #include "md5.h"
+#include "SystemUtils.h"
 #include <sstream>
 #include <unordered_map>
 #include <set>
@@ -1355,7 +1356,7 @@ namespace pcpp
 		}
 
 		uint8_t const* hostNameLengthPos = extensionDataPtr + sizeof(uint16_t) + sizeof(uint8_t);
-		uint16_t hostNameLength = be16toh(*reinterpret_cast<uint16_t const*>(hostNameLengthPos));
+		uint16_t hostNameLength = netToHost<uint16_t>(hostNameLengthPos);
 
 		uint8_t const* hostNameDataIt = hostNameLengthPos + sizeof(uint16_t);
 		uint8_t const* hostNameDataEndIt = hostNameDataIt + hostNameLength;
@@ -1394,7 +1395,8 @@ namespace pcpp
 
 		if (extensionLength == 2)  // server hello message
 		{
-			result.push_back(SSLVersion(be16toh(*reinterpret_cast<uint16_t*>(getData()))));
+			uint16_t version = netToHost<uint16_t>(getData());
+			result.push_back(SSLVersion(version));
 		}
 		else  // client-hello message
 		{
@@ -1405,7 +1407,8 @@ namespace pcpp
 			uint8_t* dataPtr = getData() + sizeof(uint8_t);
 			for (int i = 0; i < listLength / 2; i++)
 			{
-				result.push_back(SSLVersion(be16toh(*reinterpret_cast<uint16_t*>(dataPtr))));
+				uint16_t version = netToHost<uint16_t>(dataPtr);
+				result.push_back(SSLVersion(version));
 				dataPtr += sizeof(uint16_t);
 			}
 		}
@@ -1442,14 +1445,14 @@ namespace pcpp
 		if (extensionLength < sizeof(uint16_t))
 			return result;  // bad extension data
 
-		uint16_t listLength = be16toh(*(uint16_t*)getData());
+		uint16_t listLength = netToHost<uint16_t>(getData());
 		if (listLength != (extensionLength - sizeof(uint16_t)) || listLength % 2 != 0)
 			return result;  // bad extension data
 
 		uint8_t* dataPtr = getData() + sizeof(uint16_t);
 		for (int i = 0; i < listLength / 2; i++)
 		{
-			result.push_back(be16toh(*reinterpret_cast<uint16_t*>(dataPtr)));
+			result.push_back(netToHost<uint16_t>(dataPtr));
 			dataPtr += sizeof(uint16_t);
 		}
 
@@ -1568,15 +1571,20 @@ namespace pcpp
 
 		ssl_tls_handshake_layer* hsMsgHeader = reinterpret_cast<ssl_tls_handshake_layer*>(data);
 
-		if (dataLen >= 16 && (be64toh(*(uint64_t*)data) <= 0xFFFFFF || hsMsgHeader->length1 >= 1))
+		if (dataLen >= 16)
 		{
-			// possibly Encrypted Handshake Message
-			// used heuristic:
-			// - handshake layer of more than 16 byte
-			// - first 5 bytes of the handshake message are zeroes
-			// - or wrong message length is over 64K
-			// - or message type makes so sense (handled through the switch statement)
-			return new SSLUnknownMessage(data, dataLen, container);
+			static constexpr uint8_t zeroPrefix[5] = {};
+
+			if (std::memcmp(data, zeroPrefix, sizeof(zeroPrefix)) == 0 || hsMsgHeader->length1 >= 1)
+			{
+				// possibly Encrypted Handshake Message
+				// used heuristic:
+				// - handshake layer of more than 16 byte
+				// - first 5 bytes of the handshake message are zeroes
+				// - or wrong message length is over 64K
+				// - or message type makes so sense (handled through the switch statement)
+				return new SSLUnknownMessage(data, dataLen, container);
+			}
 		}
 
 		switch (hsMsgHeader->handshakeType)
@@ -1698,7 +1706,7 @@ namespace pcpp
 		{
 			std::unique_ptr<SSLExtension> newExt;
 
-			uint16_t sslExtType = be16toh(*reinterpret_cast<uint16_t*>(extensionIt));
+			uint16_t sslExtType = netToHost<uint16_t>(extensionIt);
 			size_t availableDataLen = std::distance(extensionIt, extensionEndIt);
 
 			switch (sslExtType)
@@ -1785,8 +1793,7 @@ namespace pcpp
 		if (cipherSuiteOffset + sizeof(uint16_t) > m_DataLen)
 			return 0;
 
-		uint16_t cipherSuiteLen = *(uint16_t*)(m_Data + cipherSuiteOffset);
-		return be16toh(cipherSuiteLen) / 2;
+		return netToHost<uint16_t>(m_Data + cipherSuiteOffset) / 2;
 	}
 
 	SSLCipherSuite* SSLClientHelloMessage::getCipherSuite(int index) const
@@ -1813,8 +1820,7 @@ namespace pcpp
 		}
 
 		isValid = true;
-		uint16_t* cipherSuiteStartPos = (uint16_t*)(m_Data + cipherSuiteStartOffset);
-		return be16toh(*(cipherSuiteStartPos + index));
+		return netToHost<uint16_t>(m_Data + cipherSuiteStartOffset + index * sizeof(uint16_t));
 	}
 
 	uint8_t SSLClientHelloMessage::getCompressionMethodsValue() const
@@ -1842,7 +1848,7 @@ namespace pcpp
 			return 0;
 
 		uint8_t* extensionLengthPos = m_Data + extensionLengthOffset;
-		return be16toh(*reinterpret_cast<uint16_t*>(extensionLengthPos));
+		return netToHost<uint16_t>(extensionLengthPos);
 	}
 
 	SSLExtension* SSLClientHelloMessage::getExtension(int index) const
@@ -2053,7 +2059,7 @@ namespace pcpp
 		{
 			std::unique_ptr<SSLExtension> newExt;
 
-			uint16_t sslExtType = be16toh(*reinterpret_cast<uint16_t*>(extensionIt));
+			uint16_t sslExtType = netToHost<uint16_t>(extensionIt);
 			size_t availableDataLen = std::distance(extensionIt, extensionEndIt);
 
 			switch (sslExtType)
@@ -2158,8 +2164,7 @@ namespace pcpp
 		}
 
 		isValid = true;
-		uint16_t* cipherSuiteStartPos = (uint16_t*)(m_Data + cipherSuiteStartOffset);
-		return be16toh(*(cipherSuiteStartPos));
+		return netToHost<uint16_t>(m_Data + cipherSuiteStartOffset);
 	}
 
 	uint8_t SSLServerHelloMessage::getCompressionMethodsValue() const
@@ -2184,8 +2189,8 @@ namespace pcpp
 		if (extensionLengthOffset + sizeof(uint16_t) > m_DataLen)
 			return 0;
 
-		uint16_t* extensionLengthPos = (uint16_t*)(m_Data + extensionLengthOffset);
-		return be16toh(*extensionLengthPos);
+		uint16_t extensionLength = netToHost<uint16_t>(m_Data + extensionLengthOffset);
+		return extensionLength;
 	}
 
 	SSLExtension* SSLServerHelloMessage::getExtension(int index) const
@@ -2322,7 +2327,7 @@ namespace pcpp
 		// read certificates length
 		// TODO: certificates length is 3B. Currently assuming the MSB is 0 and reading only 2 LSBs
 		uint8_t* curPos = data + sizeof(ssl_tls_handshake_layer) + sizeof(uint8_t);
-		uint16_t certificatesLength = be16toh(*reinterpret_cast<uint16_t*>(curPos));
+		uint16_t certificatesLength = netToHost<uint16_t>(curPos);
 		if (certificatesLength == 0)
 			return;
 
@@ -2338,7 +2343,7 @@ namespace pcpp
 
 			// read certificate length
 			curPos += sizeof(uint8_t);
-			uint16_t certificateLength = be16toh(*reinterpret_cast<uint16_t*>(curPos));
+			uint16_t certificateLength = netToHost<uint16_t>(curPos);
 
 			// advance to start position of certificate
 			curPos += sizeof(uint16_t);
@@ -2518,7 +2523,7 @@ namespace pcpp
 		if (offset + sizeof(uint16_t) >= messageLen)
 			return 0;
 
-		uint16_t certAuthLen = be16toh(*(uint16_t*)(m_Data + offset));
+		uint16_t certAuthLen = netToHost<uint16_t>(m_Data + offset);
 
 		offset += sizeof(uint16_t);
 
