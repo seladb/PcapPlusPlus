@@ -46,15 +46,15 @@ PTF_TEST_CASE(PacketUtilsHash5TupleUdp)
 	PTF_ASSERT_NOT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, true), pcpp::hash5Tuple(&dstSrcPacket, true));
 	PTF_ASSERT_NOT_EQUAL(pcpp::hash5Tuple(srcDstPacket, true), pcpp::hash5Tuple(dstSrcPacket, true));
 
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, false), 683027169);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, true), 926590153);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, false), 683027169);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, true), 683027169);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, false), 683'027'169);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, true), 926'590'153);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, false), 683'027'169);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, true), 683'027'169);
 
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, false), 683027169);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, true), 926590153);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, false), 683027169);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, true), 683027169);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, false), 683'027'169);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, true), 926'590'153);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, false), 683'027'169);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, true), 683'027'169);
 }  // PacketUtilsHash5TupleUdp
 
 PTF_TEST_CASE(PacketUtilsHash5TupleTcp)
@@ -100,15 +100,15 @@ PTF_TEST_CASE(PacketUtilsHash5TupleTcp)
 	PTF_ASSERT_NOT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, true), pcpp::hash5Tuple(&dstSrcPacket, true));
 	PTF_ASSERT_NOT_EQUAL(pcpp::hash5Tuple(srcDstPacket, true), pcpp::hash5Tuple(dstSrcPacket, true));
 
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, false), 1576639238);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, true), 2243556734);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, false), 1576639238);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, true), 1576639238);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, false), 1'576'639'238);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, true), 2'243'556'734);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, false), 1'576'639'238);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, true), 1'576'639'238);
 
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, false), 1576639238);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, true), 2243556734);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, false), 1576639238);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, true), 1576639238);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, false), 1'576'639'238);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, true), 2'243'556'734);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, false), 1'576'639'238);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, true), 1'576'639'238);
 
 	tcpLayer.getTcpHeader()->portDst = 80;
 	tcpLayer.getTcpHeader()->portSrc = 80;
@@ -153,15 +153,15 @@ PTF_TEST_CASE(PacketUtilsHash5TupleIPv6)
 	PTF_ASSERT_NOT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, true), pcpp::hash5Tuple(&dstSrcPacket, true));
 	PTF_ASSERT_NOT_EQUAL(pcpp::hash5Tuple(srcDstPacket, true), pcpp::hash5Tuple(dstSrcPacket, true));
 
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, false), 4288746927);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, true), 2229527039);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, false), 4288746927);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, true), 4288746927);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, false), 4'288'746'927);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&srcDstPacket, true), 2'229'527'039);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, false), 4'288'746'927);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(&dstSrcPacket, true), 4'288'746'927);
 
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, false), 4288746927);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, true), 2229527039);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, false), 4288746927);
-	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, true), 4288746927);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, false), 4'288'746'927);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(srcDstPacket, true), 2'229'527'039);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, false), 4'288'746'927);
+	PTF_ASSERT_EQUAL(pcpp::hash5Tuple(dstSrcPacket, true), 4'288'746'927);
 
 	udpLayer.getUdpHeader()->portDst = 80;
 	udpLayer.getUdpHeader()->portSrc = 80;

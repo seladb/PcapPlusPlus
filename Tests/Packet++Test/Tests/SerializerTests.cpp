@@ -225,7 +225,7 @@ PTF_TEST_CASE(JsonSerializerTest)
 			obj.writeField(pcpp::FieldDescriptor{ 2, "zero" }, static_cast<uint64_t>(0));
 			obj.writeField(pcpp::FieldDescriptor{ 3, "small" }, static_cast<uint32_t>(65535));
 			obj.writeField(pcpp::FieldDescriptor{ 4, "maxSafe" },
-			               9007199254740991ULL);  // 2^53 - 1
+			               9'007'199'254'740'991ULL);  // 2^53 - 1
 		}
 		PTF_ASSERT_EQUAL(oss.str(), R"({"zero":0,"small":65535,"maxSafe":9007199254740991})");
 	}
@@ -238,7 +238,7 @@ PTF_TEST_CASE(JsonSerializerTest)
 		pcpp::JsonSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "justOver" }, 9007199254740992ULL);  // 2^53
+			obj.writeField(pcpp::FieldDescriptor{ 2, "justOver" }, 9'007'199'254'740'992ULL);  // 2^53
 			obj.writeField(pcpp::FieldDescriptor{ 3, "max" }, std::numeric_limits<uint64_t>::max());
 		}
 		PTF_ASSERT_EQUAL(oss.str(), R"({"justOver":"9007199254740992","max":"18446744073709551615"})");
@@ -639,7 +639,7 @@ PTF_TEST_CASE(YamlSerializerTest)
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
 			obj.writeField(pcpp::FieldDescriptor{ 2, "zero" }, static_cast<uint64_t>(0));
 			obj.writeField(pcpp::FieldDescriptor{ 3, "small" }, static_cast<uint32_t>(65535));
-			obj.writeField(pcpp::FieldDescriptor{ 4, "maxSafe" }, 9007199254740991ULL);
+			obj.writeField(pcpp::FieldDescriptor{ 4, "maxSafe" }, 9'007'199'254'740'991ULL);
 		}
 		PTF_ASSERT_EQUAL(oss.str(), "zero: 0\n"
 		                            "small: 65535\n"
@@ -652,7 +652,7 @@ PTF_TEST_CASE(YamlSerializerTest)
 		pcpp::YamlSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "justOver" }, 9007199254740992ULL);
+			obj.writeField(pcpp::FieldDescriptor{ 2, "justOver" }, 9'007'199'254'740'992ULL);
 			obj.writeField(pcpp::FieldDescriptor{ 3, "max" }, std::numeric_limits<uint64_t>::max());
 		}
 		PTF_ASSERT_EQUAL(oss.str(), "justOver: \"9007199254740992\"\n"
