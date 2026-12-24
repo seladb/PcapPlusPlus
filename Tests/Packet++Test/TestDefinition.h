@@ -30,6 +30,7 @@ PTF_TEST_CASE(IPv4PacketCreation);
 PTF_TEST_CASE(IPv4PacketParsing);
 PTF_TEST_CASE(IPv4FragmentationTest);
 PTF_TEST_CASE(IPv4OptionsParsingTest);
+PTF_TEST_CASE(IPv4OptionsMalformedTest);
 PTF_TEST_CASE(IPv4OptionsEditTest);
 PTF_TEST_CASE(IPv4UdpChecksum);
 PTF_TEST_CASE(IPv4ComputeFieldsInvalidIhl);
