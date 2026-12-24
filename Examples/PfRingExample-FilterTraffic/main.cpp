@@ -175,7 +175,7 @@ void listPfRingDevices()
 void packetArrived(pcpp::RawPacket* packets, uint32_t numOfPackets, uint8_t threadId, pcpp::PfRingDevice* device,
                    void* userCookie)
 {
-	CaptureThreadArgs* args = (CaptureThreadArgs*)userCookie;
+	CaptureThreadArgs* args = reinterpret_cast<CaptureThreadArgs*>(userCookie);
 	for (uint32_t i = 0; i < numOfPackets; i++)
 	{
 		// parse packet
@@ -240,7 +240,7 @@ void packetArrived(pcpp::RawPacket* packets, uint32_t numOfPackets, uint8_t thre
  */
 void onApplicationInterrupted(void* cookie)
 {
-	bool* shouldStop = (bool*)cookie;
+	bool* shouldStop = reinterpret_cast<bool*>(cookie);
 
 	*shouldStop = true;
 }
