@@ -585,3 +585,40 @@ PTF_TEST_CASE(IPv4ComputeFieldsInvalidIhl)
 
 	PTF_ASSERT_EQUAL(ipv4Layer->getDataLen(), 46);
 }  // IPv4ComputeFieldsInvalidIhl
+
+PTF_TEST_CASE(IPv4OptionsMalformedTest)
+{
+	timeval time = {};
+
+	// Timestamp option with overflow = 1 and flag = 1 (timestamps and IP addresses) sharing one byte
+	uint8_t timestampData[] = { 0x48, 0x00, 0x00, 0x20, 0x00, 0x01, 0x00, 0x00, 0x40, 0xfd, 0x00,
+		                        0x00, 0x0a, 0x00, 0x00, 0x01, 0x0a, 0x00, 0x00, 0x02, 0x44, 0x0c,
+		                        0x0d, 0x11, 0x0a, 0x00, 0x00, 0x01, 0x00, 0x00, 0x12, 0x34 };
+	pcpp::RawPacket timestampRawPacket(timestampData, sizeof(timestampData), time, false, pcpp::LINKTYPE_IPV4);
+	pcpp::Packet timestampPacket(&timestampRawPacket);
+
+	pcpp::IPv4Layer* ipLayer = timestampPacket.getLayerOfType<pcpp::IPv4Layer>();
+	PTF_ASSERT_NOT_NULL(ipLayer);
+	auto timestampValue = ipLayer->getOption(pcpp::IPV4OPT_Timestamp).getTimestampOptionValue();
+	PTF_ASSERT_EQUAL(timestampValue.type, pcpp::IPv4TimestampOptionValue::TimestampAndIP, enum);
+	PTF_ASSERT_EQUAL(timestampValue.ipAddresses.size(), 1);
+	PTF_ASSERT_EQUAL(timestampValue.ipAddresses.at(0), pcpp::IPv4Address("10.0.0.1"));
+	PTF_ASSERT_EQUAL(timestampValue.timestamps.size(), 1);
+	PTF_ASSERT_EQUAL(timestampValue.timestamps.at(0), htobe32(0x1234));
+
+	// Record route option with only one byte after the pointer, followed by 3 bytes of payload
+	uint8_t recordRouteData[] = { 0x46, 0x00, 0x00, 0x1b, 0x00, 0x01, 0x00, 0x00, 0x40, 0xfd, 0x00, 0x00, 0x0a, 0x00,
+		                          0x00, 0x01, 0x0a, 0x00, 0x00, 0x02, 0x07, 0x04, 0x04, 0xc0, 0xa8, 0x01, 0x01 };
+	pcpp::RawPacket recordRouteRawPacket(recordRouteData, sizeof(recordRouteData), time, false, pcpp::LINKTYPE_IPV4);
+	pcpp::Packet recordRoutePacket(&recordRouteRawPacket);
+
+	ipLayer = recordRoutePacket.getLayerOfType<pcpp::IPv4Layer>();
+	PTF_ASSERT_NOT_NULL(ipLayer);
+	PTF_ASSERT_EQUAL(ipLayer->getOption(pcpp::IPV4OPT_RecordRoute).getValueAsIpList().size(), 0);
+
+	// The same single byte inside a timestamp option
+	recordRoutePacket.getLayerOfType<pcpp::IPv4Layer>()->getData()[20] = pcpp::IPV4OPT_Timestamp;
+	auto truncatedValue = ipLayer->getOption(pcpp::IPV4OPT_Timestamp).getTimestampOptionValue();
+	PTF_ASSERT_EQUAL(truncatedValue.timestamps.size(), 0);
+	PTF_ASSERT_EQUAL(truncatedValue.ipAddresses.size(), 0);
+}  // IPv4OptionsMalformedTest
