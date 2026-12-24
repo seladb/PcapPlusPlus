@@ -1577,6 +1577,7 @@ PTF_TEST_CASE(PacketSerializeTest)
 		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "broken");
 		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "nested failure");
 	}
+	// Strict mode is reflected from nested scopes by default
 	{
 		std::ostringstream oss;
 		pcpp::JsonSerializer serializer(oss);
