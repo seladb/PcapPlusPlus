@@ -247,6 +247,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(TestPcapNgFileReadWriteAdv, "no_network;pcap;pcapng");
 	PTF_RUN_TEST(TestPcapNgFileTooManyInterfaces, "no_network;pcap;pcapng");
 	PTF_RUN_TEST(TestPcapNgFilePrecision, "no_network;pcapng");
+	PTF_RUN_TEST(TestPcapNgFileSectionLength, "no_network;pcapng");
 	PTF_RUN_TEST(TestPcapNgSimplePacketBlockOverlongLength, "no_network;pcapng;spb");
 	PTF_RUN_TEST(TestPcapNgShortBlockLength, "no_network;pcapng");
 	PTF_RUN_TEST(TestPcapNgUnknownLinkType, "no_network;pcapng");
