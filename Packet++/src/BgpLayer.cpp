@@ -294,13 +294,13 @@ namespace pcpp
 	void BgpOpenMessageLayer::getOptionalParameters(std::vector<optional_parameter>& optionalParameters) const
 	{
 		size_t headerLen = getHeaderLen();
-		bgp_open_message* msgHdr = getOpenMsgHeader();
+		const bgp_open_message* msgHdr = getOpenMsgHeader();
 
 		// Parentheses around std::min avoid clashes with platform min macros (for example on Windows)
 		size_t optionalParamsLen =
 		    (std::min)(static_cast<size_t>(msgHdr->optionalParameterLength), headerLen - sizeof(bgp_open_message));
 
-		uint8_t* dataPtr = m_Data + sizeof(bgp_open_message);
+		const uint8_t* dataPtr = m_Data + sizeof(bgp_open_message);
 		size_t byteCount = 0;
 		while (byteCount < optionalParamsLen)
 		{
@@ -336,10 +336,10 @@ namespace pcpp
 		}
 	}
 
-	size_t BgpOpenMessageLayer::getOptionalParametersLength()
+	size_t BgpOpenMessageLayer::getOptionalParametersLength() const
 	{
 		size_t headerLen = getHeaderLen();
-		bgp_open_message* msgHdr = getOpenMsgHeader();
+		const bgp_open_message* msgHdr = getOpenMsgHeader();
 		auto optParamLen = static_cast<size_t>(msgHdr->optionalParameterLength);
 
 		constexpr size_t bgpOpenMsgHeaderSize = sizeof(bgp_open_message);
@@ -511,7 +511,7 @@ namespace pcpp
 		m_Protocol = BGP;
 	}
 
-	void BgpUpdateMessageLayer::parsePrefixAndIPData(uint8_t* dataPtr, size_t dataLen,
+	void BgpUpdateMessageLayer::parsePrefixAndIPData(const uint8_t* dataPtr, size_t dataLen,
 	                                                 std::vector<prefix_and_ip>& result) const
 	{
 		size_t byteCount = 0;
@@ -678,7 +678,7 @@ namespace pcpp
 			return;
 		}
 
-		uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + sizeof(uint16_t);
+		const uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + sizeof(uint16_t);
 		parsePrefixAndIPData(dataPtr, withdrawnRouteLen, withdrawnRoutes);
 	}
 
@@ -762,7 +762,7 @@ namespace pcpp
 			return;
 		}
 
-		uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + getWithdrawnRoutesLength();
+		const uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + getWithdrawnRoutesLength();
 		constexpr size_t pathAttrHdrSize =
 		    sizeof(path_attribute::flags) + sizeof(path_attribute::type) + sizeof(path_attribute::length);
 		size_t byteCount = 0;
@@ -875,8 +875,8 @@ namespace pcpp
 			return;
 		}
 
-		uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + getWithdrawnRoutesLength() +
-		                   getPathAttributesLength();
+		const uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) +
+		                         getWithdrawnRoutesLength() + getPathAttributesLength();
 		parsePrefixAndIPData(dataPtr, nlriSize, nlri);
 	}
 
@@ -1072,7 +1072,7 @@ namespace pcpp
 		return 0;
 	}
 
-	uint8_t* BgpNotificationMessageLayer::getNotificationData() const
+	const uint8_t* BgpNotificationMessageLayer::getNotificationData() const
 	{
 		if (getNotificationDataLen() > 0)
 		{
@@ -1080,6 +1080,11 @@ namespace pcpp
 		}
 
 		return nullptr;
+	}
+
+	uint8_t* BgpNotificationMessageLayer::getNotificationData()
+	{
+		return const_cast<uint8_t*>(static_cast<const BgpNotificationMessageLayer&>(*this).getNotificationData());
 	}
 
 	std::string BgpNotificationMessageLayer::getNotificationDataAsHexString() const
