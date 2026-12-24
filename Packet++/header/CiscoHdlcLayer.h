@@ -117,9 +117,14 @@ namespace pcpp
 #pragma pack(pop)
 		static_assert(sizeof(cisco_hdlc_header) == 4, "cisco_hdlc_header size is not 4 bytes");
 
-		cisco_hdlc_header* getCiscoHdlcHeader() const
+		const cisco_hdlc_header* getCiscoHdlcHeader() const
 		{
-			return reinterpret_cast<cisco_hdlc_header*>(m_Data);
+			return reinterpret_cast<const cisco_hdlc_header*>(m_Data);
+		}
+
+		cisco_hdlc_header* getCiscoHdlcHeader()
+		{
+			return const_cast<cisco_hdlc_header*>(static_cast<const CiscoHdlcLayer&>(*this).getCiscoHdlcHeader());
 		}
 
 		void setNextProtocol(uint16_t protocol);
