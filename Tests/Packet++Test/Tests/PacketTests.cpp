@@ -1510,4 +1510,82 @@ PTF_TEST_CASE(PacketSerializeTest)
 		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 1);
 		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "messageID");
 	}
+
+	// In a multi-layer packet, a throwing layer is recorded in safe mode while other layers still serialize
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(false);
+		auto rawPacket = createPacketFromHexResource("PacketExamples/ldap_bind_request1.dat");
+		pcpp::Packet packet(rawPacket.get());
+		PTF_ASSERT_TRUE(packet.addLayer(new ThrowingLayer(), true));
+		packet.serialize(serializer);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "HTTPRequest layer");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "layer getter failed");
+		PTF_ASSERT_TRUE(oss.str().find(R"("protocolName":"Ethernet")") != std::string::npos);
+		PTF_ASSERT_TRUE(oss.str().find(R"("protocolName":"LDAP")") != std::string::npos);
+	}
+
+	// Clearing serialization diagnostics removes previously recorded issues
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(false);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "broken" },
+			                  []() -> std::string { throw std::runtime_error("bad getter"); });
+			PTF_ASSERT_EQUAL(obj.getSerializationIssues().size(), 1);
+			obj.clearSerializationIssues();
+			PTF_ASSERT_EQUAL(obj.getSerializationIssues().size(), 0);
+		}
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 0);
+	}
+
+	// Strict mode rethrows tryWriteHexField() exceptions without recording them
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			auto writeBrokenHexField = [&] {
+				obj.tryWriteHexField(pcpp::FieldDescriptor{ 2, "brokenHex" },
+				                     []() -> uint32_t { throw std::runtime_error("strict hex failure"); });
+			};
+			PTF_ASSERT_RAISES(writeBrokenHexField(), std::runtime_error, "strict hex failure");
+		}
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 0);
+	}
+
+	// isStrictSerialization() reflects the root mode from nested scopes
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(false);
+		{
+			auto outer = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			PTF_ASSERT_EQUAL(outer.isStrictSerialization(), false);
+			{
+				auto inner = outer.writeObject(pcpp::FieldDescriptor{ 2, "nested" });
+				PTF_ASSERT_EQUAL(inner.isStrictSerialization(), false);
+				inner.tryWriteField(pcpp::FieldDescriptor{ 3, "broken" },
+				                    []() -> std::string { throw std::runtime_error("nested failure"); });
+			}
+		}
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "broken");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "nested failure");
+	}
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto outer = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			{
+				auto inner = outer.writeObject(pcpp::FieldDescriptor{ 2, "nested" });
+				PTF_ASSERT_EQUAL(inner.isStrictSerialization(), true);
+			}
+		}
+	}
 }  // PacketSerializeTest

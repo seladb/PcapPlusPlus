@@ -70,20 +70,23 @@ namespace pcpp
 	void Layer::serialize(ISerializer& serializer) const
 	{
 		auto layerObject = serializer.writeObject(LayerObject);
-		layerObject.writeField(SerializedFields::ProtocolName, protocolTypeToString(m_Protocol));
-		layerObject.writeField(SerializedFields::ProtocolId, m_Protocol);
-		layerObject.writeField(SerializedFields::Length, getHeaderLen());
+		auto serializeFields = [&]() {
+			layerObject.writeField(SerializedFields::ProtocolName, protocolTypeToString(m_Protocol));
+			layerObject.writeField(SerializedFields::ProtocolId, m_Protocol);
+			layerObject.writeField(SerializedFields::Length, getHeaderLen());
+			serializeLayer(layerObject);
+		};
 
 		if (serializer.isStrictSerialization())
 		{
-			serializeLayer(layerObject);
+			serializeFields();
 			return;
 		}
 
 		const auto context = std::string(protocolTypeToString(m_Protocol)) + " layer";
 		try
 		{
-			serializeLayer(layerObject);
+			serializeFields();
 		}
 		catch (const std::exception& e)
 		{

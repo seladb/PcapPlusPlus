@@ -119,15 +119,15 @@ namespace pcpp
 		ObjectScope writeObject(const FieldDescriptor& field);
 
 		/// @return Diagnostics collected by safe serialization
-		virtual const std::vector<SerializationIssue>& getSerializationIssues() const;
+		const std::vector<SerializationIssue>& getSerializationIssues() const;
 
 		/// Remove all serialization diagnostics.
-		virtual void clearSerializationIssues();
+		void clearSerializationIssues();
 
 		/// Record a serialization diagnostic.
 		/// @param[in] context The context associated with the issue
 		/// @param[in] message A human-readable description of the issue
-		virtual void recordSerializationIssue(const std::string& context, const std::string& message);
+		void recordSerializationIssue(const std::string& context, const std::string& message);
 
 		/// Enable or disable strict serialization.
 		/// When enabled, exceptions are rethrown. When disabled, they are recorded and skipped.
@@ -138,7 +138,7 @@ namespace pcpp
 		}
 
 		/// @return True if serialization exceptions are rethrown
-		virtual bool isStrictSerialization() const
+		bool isStrictSerialization() const
 		{
 			return m_RootSerializer->m_StrictSerialization;
 		}
@@ -262,8 +262,12 @@ namespace pcpp
 	class ScopeBase : public ISerializer
 	{
 	public:
+		/// @cond PCPP_INTERNAL
+		// Hidden from Doxygen: it misparses using-declarations of member templates and reports their
+		// inherited @param docs as mismatched. The documentation lives on ISerializer.
 		using ISerializer::tryWriteField;
 		using ISerializer::tryWriteHexField;
+		/// @endcond
 		using ISerializer::writeField;
 
 		/// Write a string field.

@@ -1,5 +1,3 @@
-#define NOMINMAX
-
 #include "../TestDefinition.h"
 #include "Serializers.h"
 #include <limits>
