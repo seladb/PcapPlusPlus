@@ -429,7 +429,7 @@ static void tcpReassemblyMsgReadyCallback(const int8_t sideIndex, const pcpp::Tc
 	flow->second.bytesFromSide[sideIndex] += (int)tcpData.getDataLength();
 
 	// write the new data to the file
-	flow->second.fileStreams[side]->write((char*)tcpData.getData(), tcpData.getDataLength());
+	flow->second.fileStreams[side]->write(reinterpret_cast<const char*>(tcpData.getData()), tcpData.getDataLength());
 }
 
 /**
@@ -500,7 +500,7 @@ static void tcpReassemblyConnectionEndCallback(const pcpp::ConnectionData& conne
  */
 static void onApplicationInterrupted(void* cookie)
 {
-	bool* shouldStop = (bool*)cookie;
+	bool* shouldStop = reinterpret_cast<bool*>(cookie);
 	*shouldStop = true;
 }
 
