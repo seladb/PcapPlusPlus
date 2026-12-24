@@ -1377,3 +1377,61 @@ PTF_TEST_CASE(TestTcpReassemblyHighPrecision)
 	    readFileIntoString(std::string("PcapExamples/three_http_streams_conn_1_output.txt"));
 	PTF_ASSERT_EQUAL(expectedReassemblyData, stats.begin()->second.reassembledData);
 }  // TestTcpReassemblyHighPrecision
+
+PTF_TEST_CASE(TestTcpReassemblyRetranFillsGap)
+{
+	std::string errMsg;
+	std::vector<pcpp::RawPacket> packetStream;
+
+	PTF_ASSERT_TRUE(readPcapIntoPacketVec("PcapExamples/one_tcp_stream.pcap", packetStream, errMsg));
+
+	// replace a data packet with its first 10 bytes, its data from byte 20 (out-of-order) and a retransmission of its
+	// first 20 bytes which fills the gap
+	pcpp::RawPacket origPacket = packetStream.at(10);
+	size_t origPayloadLen = getPayloadLen(origPacket);
+	pcpp::RawPacket firstPacket = tcpReassemblyAddRetransmissions(origPacket, 0, 10);
+	pcpp::RawPacket oooPacket = tcpReassemblyAddRetransmissions(origPacket, 20, 0);
+	pcpp::RawPacket retPacket = tcpReassemblyAddRetransmissions(origPacket, 0, 20);
+
+	packetStream.erase(packetStream.begin() + 10);
+	packetStream.insert(packetStream.begin() + 10, retPacket);
+	packetStream.insert(packetStream.begin() + 10, oooPacket);
+	packetStream.insert(packetStream.begin() + 10, firstPacket);
+	const size_t retPacketIndex = 12;
+
+	std::string expectedReassemblyData = readFileIntoString(std::string("PcapExamples/one_tcp_stream_output.txt"));
+
+	for (bool enableBaseBufferClearCondition : { true, false })
+	{
+		TcpReassemblyMultipleConnStats tcpReassemblyResults;
+		pcpp::TcpReassemblyConfiguration config(true, 5, 30, 0, enableBaseBufferClearCondition);
+		pcpp::TcpReassembly tcpReassembly(tcpReassemblyMsgReadyCallback, &tcpReassemblyResults, nullptr, nullptr,
+		                                  config);
+
+		for (size_t i = 0; i < retPacketIndex; i++)
+		{
+			pcpp::Packet packet(&packetStream[i]);
+			tcpReassembly.reassemblePacket(packet);
+		}
+
+		PTF_ASSERT_EQUAL(tcpReassemblyResults.stats.size(), 1);
+		std::string& reassembledData = tcpReassemblyResults.stats.begin()->second.reassembledData;
+		size_t dataLenBeforeRetran = reassembledData.size();
+
+		// the out-of-order data is contiguous once the retransmission is processed, so it should be sent right away
+		pcpp::Packet parsedRetPacket(&packetStream[retPacketIndex]);
+		PTF_ASSERT_EQUAL(tcpReassembly.reassemblePacket(parsedRetPacket), pcpp::TcpReassembly::TcpMessageHandled, enum);
+		PTF_ASSERT_EQUAL(reassembledData.size() - dataLenBeforeRetran, origPayloadLen - 10);
+
+		for (size_t i = retPacketIndex + 1; i < packetStream.size(); i++)
+		{
+			pcpp::Packet packet(&packetStream[i]);
+			tcpReassembly.reassemblePacket(packet);
+		}
+
+		tcpReassembly.closeAllConnections();
+
+		PTF_ASSERT_EQUAL(tcpReassemblyResults.stats.size(), 1);
+		PTF_ASSERT_EQUAL(expectedReassemblyData, reassembledData);
+	}
+}  // TestTcpReassemblyRetranFillsGap
