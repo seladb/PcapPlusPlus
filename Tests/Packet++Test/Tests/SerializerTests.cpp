@@ -2,6 +2,7 @@
 #include "Serializers.h"
 #include <limits>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 PTF_TEST_CASE(JsonSerializerTest)
@@ -293,6 +294,78 @@ PTF_TEST_CASE(JsonSerializerTest)
 			obj.writeHexField(pcpp::FieldDescriptor{ 4, "big" }, static_cast<uint64_t>(0xDEADBEEFULL));
 		}
 		PTF_ASSERT_EQUAL(oss.str(), R"({"zero":"0x0","byte":"0xff","big":"0xdeadbeef"})");
+	}
+
+	// Safe field writes skip throwing getters, record diagnostics, and continue with later fields.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(false);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "broken" },
+			                  []() -> std::string { throw std::runtime_error("bad getter"); });
+			obj.tryWriteField(pcpp::FieldDescriptor{ 3, "kept" }, [] { return std::string("value"); });
+			PTF_ASSERT_EQUAL(obj.isStrictSerialization(), false);
+			PTF_ASSERT_EQUAL(obj.getSerializationIssues().size(), 1);
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"kept":"value"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "broken");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "bad getter");
+	}
+
+	// Strict safe writes rethrow getter exceptions without recording them.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			auto writeBrokenField = [&] {
+				obj.tryWriteField(pcpp::FieldDescriptor{ 2, "broken" },
+				                  []() -> std::string { throw std::runtime_error("strict failure"); });
+			};
+			PTF_ASSERT_RAISES(writeBrokenField(), std::runtime_error, "strict failure");
+		}
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 0);
+	}
+
+	// Safe writes also accept a lambda that calls a member getter
+	{
+		struct Holder
+		{
+			std::string getValue() const
+			{
+				return "member value";
+			}
+		};
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			Holder holder;
+			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "value" }, [&] { return holder.getValue(); });
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"member value"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 0);
+	}
+
+	// Safe hex writes skip throwing getters and record diagnostics
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(false);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.tryWriteHexField(pcpp::FieldDescriptor{ 2, "brokenHex" },
+			                     []() -> uint32_t { throw std::runtime_error("bad hex getter"); });
+			obj.tryWriteHexField(pcpp::FieldDescriptor{ 3, "keptHex" },
+			                     [] { return static_cast<uint32_t>(0xdeadbeef); });
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"keptHex":"0xdeadbeef"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "brokenHex");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "bad hex getter");
 	}
 
 	// Multiple root elements are not allowed
