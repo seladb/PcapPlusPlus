@@ -203,6 +203,31 @@ PTF_TEST_CASE(SipRequestLayerParsingTest)
 	}
 }  // SipRequestLayerParsingTest
 
+PTF_TEST_CASE(SipRequestNoVersionParsingTest)
+{
+	// A SIP request whose first line carries a known method but no " SIP/" version.
+	// The byte right before the SIP layer (the low byte of the UDP checksum) is '\n'.
+	auto rawPacket = createPacketFromHexResource("PacketExamples/sip_req_no_version.dat");
+	pcpp::Packet sipReqPacket(rawPacket.get());
+
+	PTF_ASSERT_TRUE(sipReqPacket.isPacketOfType(pcpp::SIPRequest));
+
+	auto* sipReqLayer = sipReqPacket.getLayerOfType<pcpp::SipRequestLayer>();
+	PTF_ASSERT_NOT_NULL(sipReqLayer);
+	PTF_ASSERT_EQUAL(sipReqLayer->getDataLen(), 5);
+
+	auto* firstLine = sipReqLayer->getFirstLine();
+	PTF_ASSERT_EQUAL(firstLine->getMethod(), pcpp::SipRequestLayer::SipBYE, enum);
+	PTF_ASSERT_EQUAL(firstLine->getVersion(), "");
+	PTF_ASSERT_EQUAL(firstLine->getUri(), "");
+	PTF_ASSERT_FALSE(firstLine->isComplete());
+	PTF_ASSERT_EQUAL(firstLine->getSize(), 5);
+
+	// the copy c'tor re-parses the first line over a buffer that holds the layer alone
+	pcpp::SipRequestLayer sipReqLayerCopy(*sipReqLayer);
+	PTF_ASSERT_EQUAL(sipReqLayerCopy.getFirstLine()->getSize(), 5);
+}  // SipRequestNoVersionParsingTest
+
 PTF_TEST_CASE(SipDetectionByContentOnNonStandardPort)
 {
 	timeval time;
