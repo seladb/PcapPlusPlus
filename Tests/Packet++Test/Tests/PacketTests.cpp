@@ -1590,3 +1590,40 @@ PTF_TEST_CASE(PacketSerializeTest)
 		}
 	}
 }  // PacketSerializeTest
+
+PTF_TEST_CASE(RawPacketRemoveDataBounds)
+{
+	uint8_t buffer[64];
+	memset(buffer, 0xAB, sizeof(buffer));
+
+	timeval time;
+	gettimeofday(&time, nullptr);
+
+	pcpp::RawPacket rawPacket(buffer, sizeof(buffer), time, false, pcpp::LINKTYPE_ETHERNET);
+
+	// Negative index
+	PTF_ASSERT_FALSE(rawPacket.removeData(-1, 10));
+
+	// Index out of bounds
+	PTF_ASSERT_FALSE(rawPacket.removeData(65, 1));
+	PTF_ASSERT_FALSE(rawPacket.removeData(64, 1));
+
+	// Bytes to remove exceeds remaining size
+	PTF_ASSERT_FALSE(rawPacket.removeData(50, 20));
+
+	// Huge numOfBytesToRemove (testing integer overflow)
+	PTF_ASSERT_FALSE(rawPacket.removeData(50, static_cast<size_t>(-1)));
+	PTF_ASSERT_FALSE(rawPacket.removeData(64, static_cast<size_t>(-1)));
+
+	// Valid remove 0 bytes at end of buffer
+	PTF_ASSERT_TRUE(rawPacket.removeData(64, 0));
+	PTF_ASSERT_EQUAL(rawPacket.getRawDataLen(), 64);
+
+	// Valid remove 14 bytes from index 10
+	PTF_ASSERT_TRUE(rawPacket.removeData(10, 14));
+	PTF_ASSERT_EQUAL(rawPacket.getRawDataLen(), 50);
+
+	// Valid remove to the end
+	PTF_ASSERT_TRUE(rawPacket.removeData(40, 10));
+	PTF_ASSERT_EQUAL(rawPacket.getRawDataLen(), 40);
+}  // RawPacketRemoveDataBounds
