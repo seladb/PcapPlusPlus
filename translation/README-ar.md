@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 > ⚠️ **ملاحظة:** هذه الترجمة تُصان وتُزامَن باستخدام AI، وقد تختلف عن أحدث نسخة إنجليزية. إذا لاحظت أي خطأ فيُرجى فتح issue على GitHub أو إرسال PR.
 
 <div align="center">
@@ -15,9 +17,9 @@
 
 </div>
 
-[PcapPlusPlus](https://pcapplusplus.github.io/) هي مكتبة C++ متعددة المنصات لالتقاط حزم الشبكة وتحليلها وتكوينها. صُمّمت لتكون فعّالة وقوية وسهلة الاستخدام.
+[PcapPlusPlus](https://pcapplusplus.github.io/) هي مكتبة C++‎ متعددة المنصات لالتقاط حزم الشبكة وتحليلها وتكوينها. صُمّمت لتكون فعّالة وقوية وسهلة الاستخدام.
 
-يوفّر PcapPlusPlus إمكانات فك الترميز وتكوين الحزم لمجموعة واسعة من بروتوكولات الشبكة. كما يوفّر أغلفة C++ سهلة الاستخدام لأشهر محركات معالجة الحزم، مثل [libpcap](https://www.tcpdump.org/), [WinPcap](https://www.winpcap.org/), [Npcap](https://nmap.org/npcap/), [DPDK](https://www.dpdk.org/), [eBPF AF_XDP](https://www.kernel.org/doc/html/next/networking/af_xdp.html), [WinDivert](https://reqrypt.org/windivert.html) و[PF_RING](https://www.ntop.org/products/packet-capture/pf_ring/).
+يوفّر PcapPlusPlus إمكانات فك الترميز وتكوين الحزم لمجموعة واسعة من بروتوكولات الشبكة. كما يوفّر أغلفة C++‎ سهلة الاستخدام لأشهر محركات معالجة الحزم، مثل [libpcap](https://www.tcpdump.org/), [WinPcap](https://www.winpcap.org/), [Npcap](https://nmap.org/npcap/), [DPDK](https://www.dpdk.org/), [eBPF AF_XDP](https://www.kernel.org/doc/html/next/networking/af_xdp.html), [WinDivert](https://reqrypt.org/windivert.html) و[PF_RING](https://www.ntop.org/products/packet-capture/pf_ring/).
 
 الترجمات: [English](../README.md) · [正體中文](./README-zh-tw.md) · [한국어](./README-kor.md) · [日本語](./README-ja.md) · [Русский](./README-rus.md) · العربية
 
@@ -116,14 +118,14 @@ gh attestation verify <path-to-package-file> --repository seladb/PcapPlusPlus
 
 ## نظرة عامة على الميزات
 
-- __التقاط الحزم__ عبر غلاف C++ سهل الاستخدام لمحركات التقاط الحزم الشائعة مثل [libpcap](https://www.tcpdump.org/), [WinPcap](https://www.winpcap.org/), [Npcap](https://nmap.org/npcap/), [Intel DPDK](https://www.dpdk.org/), [eBPF AF_XDP](https://www.kernel.org/doc/html/next/networking/af_xdp.html), [WinDivert](https://reqrypt.org/windivert.html), و[PF_RING من ntop](https://www.ntop.org/products/packet-capture/pf_ring/) و[raw sockets](https://en.wikipedia.org/wiki/Network_socket#Raw_socket) [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#packet-capture)]
+- __التقاط الحزم__ عبر غلاف C++‎ سهل الاستخدام لمحركات التقاط الحزم الشائعة مثل [libpcap](https://www.tcpdump.org/), [WinPcap](https://www.winpcap.org/), [Npcap](https://nmap.org/npcap/), [Intel DPDK](https://www.dpdk.org/), [eBPF AF_XDP](https://www.kernel.org/doc/html/next/networking/af_xdp.html), [WinDivert](https://reqrypt.org/windivert.html), و[PF_RING من ntop](https://www.ntop.org/products/packet-capture/pf_ring/) و[raw sockets](https://en.wikipedia.org/wiki/Network_socket#Raw_socket) [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#packet-capture)]
 - __تحليل الحزم وتكوينها__، ويشمل التحليل التفصيلي للبروتوكولات والطبقات، وتوليد الحزم وتحريرها لمجموعة واسعة من [بروتوكولات الشبكة](https://pcapplusplus.github.io/docs/features#supported-network-protocols) [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#packet-parsing-and-crafting)]
 - __قراءة الحزم من الملفات وكتابتها فيها__ بصيغتي __PCAP__ و__PCAPNG__ [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#read-and-write-packets-fromto-files)]
-- __معالجة الحزم بسرعة الخط (line rate)__ عبر غلاف C++ فعّال وسهل الاستخدام لـ [DPDK](https://www.dpdk.org/) و[eBPF AF_XDP](https://www.kernel.org/doc/html/next/networking/af_xdp.html) و[PF_RING](https://www.ntop.org/products/packet-capture/pf_ring/) [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#dpdk-support)]
+- __معالجة الحزم بسرعة الخط (line rate)__ عبر غلاف C++‎ فعّال وسهل الاستخدام لـ [DPDK](https://www.dpdk.org/) و[eBPF AF_XDP](https://www.kernel.org/doc/html/next/networking/af_xdp.html) و[PF_RING](https://www.ntop.org/products/packet-capture/pf_ring/) [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#dpdk-support)]
 - __دعم المنصات المتعددة__ - يدعم PcapPlusPlus دعماً كاملاً أنظمة Linux وMacOS وWindows وAndroid وFreeBSD
 - __إعادة تجميع الحزم__ - تنفيذ فريد لـ__TCP Reassembly__ يتعامل مع إعادة إرسال TCP والحزم غير المرتّبة والبيانات المفقودة، وكذلك __IP Fragmentation وDefragmentation__ لإنشاء شظايا IPv4 وIPv6 وإعادة تجميعها [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#packet-reassembly)]
 - __تصفية الحزم__ بما يجعل مرشّحات BPF في libpcap أسهل استخداماً بكثير [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#packet-filtering)]
-- __TLS Fingerprinting__ - تنفيذ بلغة C++ لبصمة TLS بخوارزميتي [JA3 وJA3S](https://github.com/salesforce/ja3) [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#tls-fingerprinting)]
+- __TLS Fingerprinting__ - تنفيذ بلغة C++‎ لبصمة TLS بخوارزميتي [JA3 وJA3S](https://github.com/salesforce/ja3) [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#tls-fingerprinting)]
 
 ## البدء السريع
 
@@ -181,7 +183,7 @@ int main(int argc, char* argv[])
 يتكوّن PcapPlusPlus من 3 مكتبات:
 
 1. __Packet++__ - مكتبة لتحليل حزم الشبكة وإنشائها وتحريرها
-2. __Pcap++__ - مكتبة لاعتراض الحزم وإرسالها، وتوفّر معلومات الشبكة وبطاقة الشبكة (NIC) والإحصاءات وغيرها. وهي في الحقيقة غلاف C++ لمحركات التقاط الحزم مثل libpcap وWinPcap وNpcap وDPDK وAF_XDP وWinDivert وPF_RING
+2. __Pcap++__ - مكتبة لاعتراض الحزم وإرسالها، وتوفّر معلومات الشبكة وبطاقة الشبكة (NIC) والإحصاءات وغيرها. وهي في الحقيقة غلاف C++‎ لمحركات التقاط الحزم مثل libpcap وWinPcap وNpcap وDPDK وAF_XDP وWinDivert وPF_RING
 3. __Common++__ - مكتبة تضم أدوات برمجية مشتركة تستخدمها Packet++ وPcap++ معاً
 
 يمكنك العثور على توثيق API موسّع في [قسم توثيق API](https://pcapplusplus.github.io/docs/api) في موقع PcapPlusPlus.
@@ -304,11 +306,11 @@ __FreeBSD__
 [PF_RING™](https://www.ntop.org/products/packet-capture/pf_ring/) هو نوع جديد من مقابس الشبكة (network socket) يحسّن سرعة التقاط الحزم تحسيناً كبيراً.
 
 يوفّر كلا الإطارين معالجة سريعة جداً للحزم (حتى سرعة الخط) ويُستخدمان في كثير من تطبيقات الشبكات مثل الموجّهات وجدران الحماية وموازنات الحمل وغيرها.
-يوفّر PcapPlusPlus طبقة تجريد بلغة C++ فوق DPDK وPF_RING. وتوفّر هذه الطبقة واجهة سهلة الاستخدام تزيل كثيراً من الشيفرة المتكررة اللازمة لاستخدام هذين الإطارين. ويمكنك معرفة المزيد بزيارة صفحتي دعم [DPDK](https://pcapplusplus.github.io/docs/dpdk) و[PF_RING](https://pcapplusplus.github.io/docs/features#pf_ring-support) في موقع PcapPlusPlus.
+يوفّر PcapPlusPlus طبقة تجريد بلغة C++‎ فوق DPDK وPF_RING. وتوفّر هذه الطبقة واجهة سهلة الاستخدام تزيل كثيراً من الشيفرة المتكررة اللازمة لاستخدام هذين الإطارين. ويمكنك معرفة المزيد بزيارة صفحتي دعم [DPDK](https://pcapplusplus.github.io/docs/dpdk) و[PF_RING](https://pcapplusplus.github.io/docs/features#pf_ring-support) في موقع PcapPlusPlus.
 
 ## اختبارات الأداء
 
-استخدمنا مشروع [packet-capture-benchmarks](https://github.com/mfontanini/packet-capture-benchmarks) لـ Matias Fontanini لمقارنة أداء PcapPlusPlus بمكتبات C++ مشابهة أخرى (مثل `libtins` و`libcrafter`).
+استخدمنا مشروع [packet-capture-benchmarks](https://github.com/mfontanini/packet-capture-benchmarks) لـ Matias Fontanini لمقارنة أداء PcapPlusPlus بمكتبات C++‎ مشابهة أخرى (مثل `libtins` و`libcrafter`).
 
 يمكنك الاطلاع على النتائج في صفحة [اختبارات الأداء](https://pcapplusplus.github.io/docs/benchmark) في موقع PcapPlusPlus.
 
@@ -335,3 +337,5 @@ __FreeBSD__
 PcapPlusPlus مُصدَر بموجب [رخصة Unlicense](https://choosealicense.com/licenses/unlicense/).
 
 [![GitHub](https://img.shields.io/github/license/seladb/PcapPlusPlus?style=flat&color=blue&logo=unlicense)](https://choosealicense.com/licenses/unlicense/)
+
+</div>
