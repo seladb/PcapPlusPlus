@@ -125,7 +125,7 @@ gh attestation verify <path-to-package-file> --repository seladb/PcapPlusPlus
 - __دعم المنصات المتعددة__ - يدعم PcapPlusPlus دعماً كاملاً أنظمة Linux وMacOS وWindows وAndroid وFreeBSD
 - __إعادة تجميع الحزم__ - تنفيذ فريد لـ__TCP Reassembly__ يتعامل مع إعادة إرسال TCP والحزم غير المرتّبة والبيانات المفقودة، وكذلك __IP Fragmentation وDefragmentation__ لإنشاء شظايا IPv4 وIPv6 وإعادة تجميعها [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#packet-reassembly)]
 - __تصفية الحزم__ بما يجعل مرشّحات BPF في libpcap أسهل استخداماً بكثير [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#packet-filtering)]
-- __TLS Fingerprinting__ - تنفيذ بلغة C++‎ لبصمة TLS بخوارزميتي [JA3 وJA3S](https://github.com/salesforce/ja3) [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#tls-fingerprinting)]
+- ‏__TLS Fingerprinting__ - تنفيذ بلغة C++‎ لبصمة TLS بخوارزميتي [JA3 وJA3S](https://github.com/salesforce/ja3) [[اعرف المزيد](https://pcapplusplus.github.io/docs/features#tls-fingerprinting)]
 
 ## البدء السريع
 
@@ -182,9 +182,9 @@ int main(int argc, char* argv[])
 
 يتكوّن PcapPlusPlus من 3 مكتبات:
 
-1. __Packet++__ - مكتبة لتحليل حزم الشبكة وإنشائها وتحريرها
-2. __Pcap++__ - مكتبة لاعتراض الحزم وإرسالها، وتوفّر معلومات الشبكة وبطاقة الشبكة (NIC) والإحصاءات وغيرها. وهي في الحقيقة غلاف C++‎ لمحركات التقاط الحزم مثل libpcap وWinPcap وNpcap وDPDK وAF_XDP وWinDivert وPF_RING
-3. __Common++__ - مكتبة تضم أدوات برمجية مشتركة تستخدمها Packet++ وPcap++ معاً
+1. ‏__Packet++__ - مكتبة لتحليل حزم الشبكة وإنشائها وتحريرها
+2. ‏__Pcap++__ - مكتبة لاعتراض الحزم وإرسالها، وتوفّر معلومات الشبكة وبطاقة الشبكة (NIC) والإحصاءات وغيرها. وهي في الحقيقة غلاف C++‎ لمحركات التقاط الحزم مثل libpcap وWinPcap وNpcap وDPDK وAF_XDP وWinDivert وPF_RING
+3. ‏__Common++__ - مكتبة تضم أدوات برمجية مشتركة تستخدمها Packet++ وPcap++ معاً
 
 يمكنك العثور على توثيق API موسّع في [قسم توثيق API](https://pcapplusplus.github.io/docs/api) في موقع PcapPlusPlus.
 إذا لاحظت أي بيانات ناقصة فيُرجى [التواصل معنا](#إرسال-الملاحظات).
@@ -220,82 +220,82 @@ __FreeBSD__
 
 ### طبقة ربط البيانات (L2)
 
-1. Bluetooth HCI
-2. Cisco HDLC
-3. Ethernet II
-4. GENEVE
-5. IEEE 802.3 Ethernet
-6. LLC (يُدعم BPDU فقط)
-7. Null/Loopback
-8. Packet trailer (ويُعرف أيضاً بـ footer أو padding)
-9. PPPoE
-10. SLL (Linux cooked capture)
-11. SLL2 (Linux cooked capture v2)
-12. STP
-13. VLAN
-14. VXLAN
-15. Wake on LAN (WoL)
-16. NFLOG (Linux Netfilter NFLOG) - تحليل فقط (بدون إمكانية التحرير)
+1. ‏Bluetooth HCI
+2. ‏Cisco HDLC
+3. ‏Ethernet II
+4. ‏GENEVE
+5. ‏IEEE 802.3 Ethernet
+6. ‏LLC (يُدعم BPDU فقط)
+7. ‏Null/Loopback
+8. ‏Packet trailer (ويُعرف أيضاً بـ footer أو padding)
+9. ‏PPPoE
+10. ‏SLL (Linux cooked capture)
+11. ‏SLL2 (Linux cooked capture v2)
+12. ‏STP
+13. ‏VLAN
+14. ‏VXLAN
+15. ‏Wake on LAN (WoL)
+16. ‏NFLOG (Linux Netfilter NFLOG) - تحليل فقط (بدون إمكانية التحرير)
 
 
 ### طبقة الشبكة (L3)
 
-17. ARP
-18. GRE
-19. ICMP
-20. ICMPv6
-21. IGMP (يُدعم IGMPv1 وIGMPv2 وIGMPv3)
-22. IPv4
-23. IPv6
-24. MPLS
-25. NDP
-26. Raw IP (IPv4 وIPv6)
-27. VRRP (IPv4 وIPv6)
-28. WireGuard
+17. ‏ARP
+18. ‏GRE
+19. ‏ICMP
+20. ‏ICMPv6
+21. ‏IGMP (يُدعم IGMPv1 وIGMPv2 وIGMPv3)
+22. ‏IPv4
+23. ‏IPv6
+24. ‏MPLS
+25. ‏NDP
+26. ‏Raw IP (IPv4 وIPv6)
+27. ‏VRRP (IPv4 وIPv6)
+28. ‏WireGuard
 
 ### طبقة النقل (L4)
 
-29. COTP
-30. GTP (الإصداران v1 وv2)
-31. IPSec AH & ESP - تحليل فقط (بدون إمكانية التحرير)
-32. QUIC v1 - تحليل فقط (بدون إمكانية التحرير)
-33. TCP
-34. TPKT
-35. UDP
+29. ‏COTP
+30. ‏GTP (الإصداران v1 وv2)
+31. ‏IPSec AH & ESP - تحليل فقط (بدون إمكانية التحرير)
+32. ‏QUIC v1 - تحليل فقط (بدون إمكانية التحرير)
+33. ‏TCP
+34. ‏TPKT
+35. ‏UDP
 
 ### طبقة الجلسة (L5)
 
-36. SDP
-37. SIP
+36. ‏SDP
+37. ‏SIP
 
 ### طبقة العرض (L6)
 
-38. SSL/TLS - تحليل فقط (بدون إمكانية التحرير)
+38. ‏SSL/TLS - تحليل فقط (بدون إمكانية التحرير)
 
 ### طبقة التطبيقات (L7)
 
 39. فك وترميز ASN.1
-40. BGP (الإصدار v4)
+40. ‏BGP (الإصدار v4)
 41. مفكّكات المفاتيح التشفيرية
-42. DHCP
-43. DHCPv6
-44. DNS
-45. DoIP
-46. FTP
-47. GVCP
+42. ‏DHCP
+43. ‏DHCPv6
+44. ‏DNS
+45. ‏DoIP
+46. ‏FTP
+47. ‏GVCP
 48. ترويسات HTTP (الطلب والاستجابة)
-49. LDAP
-50. Modbus
-51. MySQL - تحليل فقط (بدون إمكانية التحرير)
-52. NTP (v3, v4)
+49. ‏LDAP
+50. ‏Modbus
+51. ‏MySQL - تحليل فقط (بدون إمكانية التحرير)
+52. ‏NTP (v3, v4)
 53. فك وترميز PEM
-54. PostgreSQL Wire Protocol (PGWire) - تحليل فقط (بدون إمكانية التحرير)
-55. Radius
-56. S7 Communication (S7comm)
-57. SMTP
-58. SOME/IP
-59. SSH - تحليل فقط (بدون إمكانية التحرير)
-60. Telnet - تحليل فقط (بدون إمكانية التحرير)
+54. ‏PostgreSQL Wire Protocol (PGWire) - تحليل فقط (بدون إمكانية التحرير)
+55. ‏Radius
+56. ‏S7 Communication (S7comm)
+57. ‏SMTP
+58. ‏SOME/IP
+59. ‏SSH - تحليل فقط (بدون إمكانية التحرير)
+60. ‏Telnet - تحليل فقط (بدون إمكانية التحرير)
 61. شهادات X509 - تحليل فقط (بدون إمكانية التحرير)
 62. الحمولة العامة (Generic payload)
 
