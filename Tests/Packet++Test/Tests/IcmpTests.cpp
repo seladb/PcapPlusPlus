@@ -520,9 +520,9 @@ PTF_TEST_CASE(IcmpCreationTest)
 	pcpp::EthLayer ethLayer5(ethLayer);
 	pcpp::IPv4Layer ipLayer5(ipLayer);
 	pcpp::IcmpLayer timestampReplyLayer;
-	timeval orig = { 16131, 171000 };
-	timeval recv = { 16133, 474000 };
-	timeval tran = { 16133, 474000 };
+	timeval orig = { 16131, 171'000 };
+	timeval recv = { 16133, 474'000 };
+	timeval tran = { 16133, 474'000 };
 	PTF_ASSERT_NOT_NULL(timestampReplyLayer.setTimestampReplyData(14640, 0, orig, recv, tran));
 	pcpp::Packet timestampReplyPacket(20);
 	PTF_ASSERT_TRUE(timestampReplyPacket.addLayer(&ethLayer5));

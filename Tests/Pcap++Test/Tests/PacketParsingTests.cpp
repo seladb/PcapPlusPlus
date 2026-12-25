@@ -208,7 +208,7 @@ PTF_TEST_CASE(TestHttpResponseParsing)
 		{
 			std::string lengthAsString = contentLengthField->getFieldValue();
 			int length = atoi(lengthAsString.c_str());
-			if (length > 100000)
+			if (length > 100'000)
 				bigResponses++;
 		}
 	}

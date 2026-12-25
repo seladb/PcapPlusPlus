@@ -438,7 +438,7 @@ namespace
 	 */
 	bool processBurst(pcpp::MBufRawPacket packets[], uint32_t numOfPackets, pcpp::KniDevice* kni, void* cookie)
 	{
-		PacketStats* packetStats = (PacketStats*)cookie;
+		PacketStats* packetStats = reinterpret_cast<PacketStats*>(cookie);
 		pcpp::Packet packet;
 		pcpp::ArpLayer* arpLayer = nullptr;
 		pcpp::UdpLayer* udpLayer = nullptr;
