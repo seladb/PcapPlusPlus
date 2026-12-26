@@ -202,10 +202,10 @@ PTF_TEST_CASE(QuicV1ParsingTest)
 	// Varint length (1/2/4/8 bytes)
 	{
 		std::vector<std::tuple<std::vector<uint8_t>, uint64_t>> lengthBytesAndExpectedLengths = {
-			{ { 0x25 },			                               37            }, // 1 byte length
-			{ { 0x41, 0x2C },			                         300           }, // 2 byte length
-			{ { 0x80, 0x01, 0x86, 0xA0 },                         100'000       }, // 4 byte length
-			{ { 0xC0, 0x00, 0x00, 0x01, 0x2A, 0x05, 0xF2, 0x00 }, 5000000000ULL }  // 8 byte length
+			{ { 0x25 },			                               37               }, // 1 byte length
+			{ { 0x41, 0x2C },			                         300              }, // 2 byte length
+			{ { 0x80, 0x01, 0x86, 0xA0 },                         100'000          }, // 4 byte length
+			{ { 0xC0, 0x00, 0x00, 0x01, 0x2A, 0x05, 0xF2, 0x00 }, 5'000'000'000ULL }  // 8 byte length
 		};
 
 		for (const auto& lengthBytesAndExpectedLength : lengthBytesAndExpectedLengths)

@@ -15,6 +15,8 @@ useStlAlgorithm:Examples/*
 noExplicitConstructor:Pcap++/header/PcapFileDevice.h
 
 unknownMacro:Tests/*
-missingOverride:Pcap++/*
 missingOverride:Examples/*
-cstyleCast:*
+cstyleCast:Packet++/*
+cstyleCast:Pcap++/*
+cstyleCast:Tests/*
+cstyleCast:Examples/PcapSearch/dirent-for-Visual-Studio/*

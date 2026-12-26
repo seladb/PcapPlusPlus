@@ -292,7 +292,7 @@ namespace pcpp
 			return res;
 		}
 
-		/// @return IPv4 option type casted as pcpp::IPv4OptionTypes enum
+		/// @brief Returns IPv4 option type casted as pcpp::IPv4OptionTypes enum
 		IPv4OptionTypes getIPv4OptionType() const
 		{
 			return getIPv4OptionType(m_Data);
@@ -349,7 +349,7 @@ namespace pcpp
 		}
 
 	private:
-		/// @return IPv4 option type casted as pcpp::IPv4OptionTypes enum
+		/// @brief Returns IPv4 option type casted as pcpp::IPv4OptionTypes enum
 		static IPv4OptionTypes getIPv4OptionType(const TLVRawData* data)
 		{
 			if (data == nullptr)
@@ -499,21 +499,21 @@ namespace pcpp
 			getIPv4Header()->ipDst = ipAddr.toInt();
 		}
 
-		/// @return True if this packet is a fragment (in sense of IP fragmentation), false otherwise
+		/// @brief Returns true if this packet is a fragment (in sense of IP fragmentation), false otherwise
 		bool isFragment() const;
 
-		/// @return True if this packet is a fragment (in sense of IP fragmentation) and is the first fragment
+		/// @brief Returns true if this packet is a fragment (in sense of IP fragmentation) and is the first fragment
 		/// (which usually contains the L4 header). Return false otherwise (not a fragment or not the first fragment)
 		bool isFirstFragment() const;
 
-		/// @return True if this packet is a fragment (in sense of IP fragmentation) and is the last fragment.
+		/// @brief Returns true if this packet is a fragment (in sense of IP fragmentation) and is the last fragment.
 		/// Return false otherwise (not a fragment or not the last fragment)
 		bool isLastFragment() const;
 
-		/// @return A bitmask containing the fragmentation flags (e.g IP_DONT_FRAGMENT or IP_MORE_FRAGMENTS)
+		/// @brief Returns a bitmask containing the fragmentation flags (e.g IP_DONT_FRAGMENT or IP_MORE_FRAGMENTS)
 		uint8_t getFragmentFlags() const;
 
-		/// @return The fragment offset in case this packet is a fragment, 0 otherwise
+		/// @brief Returns the fragment offset in case this packet is a fragment, 0 otherwise
 		uint16_t getFragmentOffset() const;
 
 		/// Get an IPv4 option by type.
@@ -522,8 +522,8 @@ namespace pcpp
 		/// (IPv4Option#isNull() == true) if no such option found
 		IPv4Option getOption(IPv4OptionTypes option) const;
 
-		/// @return The first IPv4 option in the packet. If the current layer contains no options the returned value
-		/// will contain a logical null (IPv4Option#isNull() == true)
+		/// @brief Returns the first IPv4 option in the packet. If the current layer contains no options the returned
+		/// value will contain a logical null (IPv4Option#isNull() == true)
 		IPv4Option getFirstOption() const;
 
 		/// Get the IPv4 option that comes after a given option. If the given option was the last one, the
@@ -534,7 +534,7 @@ namespace pcpp
 		/// packet
 		IPv4Option getNextOption(IPv4Option& option) const;
 
-		/// @return The number of IPv4 options in this layer
+		/// @brief Returns the number of IPv4 options in this layer
 		size_t getOptionCount() const;
 
 		/// Add a new IPv4 option at the end of the layer (after the last IPv4 option)
@@ -583,8 +583,8 @@ namespace pcpp
 		/// Otherwise sets PayloadLayer
 		void parseNextLayer() override;
 
-		/// @return Size of IPv4 header (including IPv4 options if exist). If the IHL field claims more bytes than the
-		/// layer actually holds, the size of the layer data is returned instead
+		/// @brief Returns size of IPv4 header (including IPv4 options if exist). If the IHL field claims more bytes
+		/// than the layer actually holds, the size of the layer data is returned instead
 		size_t getHeaderLen() const override
 		{
 			return (std::min)(static_cast<size_t>(static_cast<uint16_t>(getIPv4Header()->internetHeaderLength) * 4) +
@@ -618,7 +618,7 @@ namespace pcpp
 		/// Layer::SerializedFields.
 		struct SerializedFields : Layer::SerializedFields
 		{
-			/// @return All field descriptors for IPv4Layer
+			/// @brief Returns all field descriptors for IPv4Layer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = Layer::SerializedFields::all();

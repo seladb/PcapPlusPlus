@@ -121,8 +121,8 @@ PTF_TEST_CASE(TcpPacketWithOptionsParsing)
 	PTF_ASSERT_EQUAL(timestampOptionData.getTotalSize(), 10);
 	uint32_t tsValue = timestampOptionData.getValueAs<uint32_t>();
 	uint32_t tsEchoReply = timestampOptionData.getValueAs<uint32_t>(4);
-	PTF_ASSERT_EQUAL(tsValue, htobe32(195102));
-	PTF_ASSERT_EQUAL(tsEchoReply, htobe32(3555729271UL));
+	PTF_ASSERT_EQUAL(tsValue, htobe32(195'102));
+	PTF_ASSERT_EQUAL(tsEchoReply, htobe32(3'555'729'271UL));
 	// end deprecated
 
 	PTF_ASSERT_TRUE(!tcpLayer->getTcpOption(pcpp::TcpOptionEnumType::Nop).isNull());
@@ -131,8 +131,8 @@ PTF_TEST_CASE(TcpPacketWithOptionsParsing)
 	PTF_ASSERT_EQUAL(timestampOptionData2.getTotalSize(), 10);
 	uint32_t tsValue2 = timestampOptionData2.getValueAs<uint32_t>();
 	uint32_t tsEchoReply2 = timestampOptionData2.getValueAs<uint32_t>(4);
-	PTF_ASSERT_EQUAL(tsValue2, htobe32(195102));
-	PTF_ASSERT_EQUAL(tsEchoReply2, htobe32(3555729271UL));
+	PTF_ASSERT_EQUAL(tsValue2, htobe32(195'102));
+	PTF_ASSERT_EQUAL(tsEchoReply2, htobe32(3'555'729'271UL));
 
 	std::ostringstream oss;
 	pcpp::JsonSerializer serializer(oss);
@@ -294,8 +294,8 @@ PTF_TEST_CASE(TcpPacketCreation)
 	tcpPacket.addLayer(&tcpLayer);
 	tcpPacket.addLayer(&payloadLayer);
 
-	uint32_t tsEchoReply = htobe32(196757);
-	uint32_t tsValue = htobe32(3555735960UL);
+	uint32_t tsEchoReply = htobe32(196'757);
+	uint32_t tsValue = htobe32(3'555'735'960UL);
 	pcpp::TcpOption tsOption = tcpLayer.getTcpOption(pcpp::PCPP_TCPOPT_TIMESTAMP);
 	PTF_ASSERT_TRUE(tsOption.isNotNull());
 	tsOption.setValue<uint32_t>(tsValue);
@@ -341,7 +341,7 @@ PTF_TEST_CASE(TcpPacketCreation2)
 	pcpp::TcpOption tsOption = tcpLayer.addTcpOptionAfter(
 	    pcpp::TcpOptionBuilder(pcpp::PCPP_TCPOPT_TIMESTAMP, nullptr, PCPP_TCPOLEN_TIMESTAMP - 2), pcpp::TCPOPT_MSS);
 	PTF_ASSERT_TRUE(tsOption.isNotNull());
-	tsOption.setValue<uint32_t>(htobe32(197364));
+	tsOption.setValue<uint32_t>(htobe32(197'364));
 	tsOption.setValue<uint32_t>(0, 4);
 	PTF_ASSERT_EQUAL(tcpLayer.getHeaderLen(), 36);
 

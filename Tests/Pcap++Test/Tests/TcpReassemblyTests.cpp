@@ -369,15 +369,15 @@ PTF_TEST_CASE(TestTcpReassemblySanity)
 	pcpp::IPv4Address expectedDstIP(std::string("81.218.72.15"));
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.srcIP, expectedSrcIP);
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.dstIP, expectedDstIP);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1491516383);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 915793);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1'491'516'383);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 915'793);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1491516383915793000);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1491516399);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 576245);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1'491'516'383'915'793'000);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1'491'516'399);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 576'245);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1491516399576245000);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1'491'516'399'576'245'000);
 	// clang-format on
 
 	std::string expectedReassemblyData = readFileIntoString(std::string("PcapExamples/one_tcp_stream_output.txt"));
@@ -866,15 +866,15 @@ PTF_TEST_CASE(TestTcpReassemblyMultipleConns)
 	PTF_ASSERT_EQUAL(iterConn1->second.srcPort, 54615);
 	PTF_ASSERT_EQUAL(iterConn1->second.dstPort, 80);
 	PTF_ASSERT_EQUAL(iterConn1->second.flowKey, results.flowKeysList[0]);
-	PTF_ASSERT_EQUAL(iterConn1->second.startTime.tv_sec, 1361916156);
-	PTF_ASSERT_EQUAL(iterConn1->second.startTime.tv_usec, 677488);
+	PTF_ASSERT_EQUAL(iterConn1->second.startTime.tv_sec, 1'361'916'156);
+	PTF_ASSERT_EQUAL(iterConn1->second.startTime.tv_usec, 677'488);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(iterConn1->second.startTimePrecise.time_since_epoch()).count(), 1361916156677488000);
-	PTF_ASSERT_EQUAL(iterConn1->second.endTime.tv_sec, 1361916156);
-	PTF_ASSERT_EQUAL(iterConn1->second.endTime.tv_usec, 766111);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(iterConn1->second.startTimePrecise.time_since_epoch()).count(), 1'361'916'156'677'488'000);
+	PTF_ASSERT_EQUAL(iterConn1->second.endTime.tv_sec, 1'361'916'156);
+	PTF_ASSERT_EQUAL(iterConn1->second.endTime.tv_usec, 766'111);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(iterConn1->second.endTimePrecise.time_since_epoch()).count(), 1361916156766111000);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(iterConn1->second.endTimePrecise.time_since_epoch()).count(), 1'361'916'156'766'111'000);
 	// clang-format on
 
 	// test the return of invalid connection flowKey
@@ -921,15 +921,15 @@ PTF_TEST_CASE(TestTcpReassemblyIPv6)
 	pcpp::IPv6Address expectedDstIP("2001:618:1:8000::5");
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.srcIP, expectedSrcIP);
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.dstIP, expectedDstIP);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1147551796);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 702602);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1'147'551'796);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 702'602);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1147551796702602000);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1147551797);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1'147'551'796'702'602'000);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1'147'551'797);
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 29966);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1147551797029966000);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1'147'551'797'029'966'000);
 	// clang-format on
 
 	std::string expectedReassemblyData = readFileIntoString(std::string("PcapExamples/one_ipv6_http_stream.txt"));
@@ -965,15 +965,15 @@ PTF_TEST_CASE(TestTcpReassemblyIPv6MultConns)
 	PTF_ASSERT_EQUAL(iter->second.connData.srcIP, expectedSrcIP);
 	PTF_ASSERT_EQUAL(iter->second.connData.dstIP, expectedDstIP1);
 	PTF_ASSERT_EQUAL(iter->second.connData.srcPort, 35995);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1147551795);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 526632);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1'147'551'795);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 526'632);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1147551795526632000);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1147551797);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 111060);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1'147'551'795'526'632'000);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1'147'551'797);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 111'060);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1147551797111060000);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1'147'551'797'111'060'000);
 	// clang-format on
 	expectedReassemblyData = readFileIntoString(std::string("PcapExamples/one_ipv6_http_stream4.txt"));
 	PTF_ASSERT_EQUAL(expectedReassemblyData, iter->second.reassembledData);
@@ -989,15 +989,15 @@ PTF_TEST_CASE(TestTcpReassemblyIPv6MultConns)
 	PTF_ASSERT_EQUAL(iter->second.connData.srcIP, expectedSrcIP);
 	PTF_ASSERT_EQUAL(iter->second.connData.dstIP, expectedDstIP1);
 	PTF_ASSERT_EQUAL(iter->second.connData.srcPort, 35999);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1147551795);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 526632);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1'147'551'795);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 526'632);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1147551795526632000);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1147551797);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 111060);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1'147'551'795'526'632'000);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1'147'551'797);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 111'060);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1147551797111060000);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1'147'551'797'111'060'000);
 	// clang-format on
 
 	++iter;
@@ -1011,15 +1011,15 @@ PTF_TEST_CASE(TestTcpReassemblyIPv6MultConns)
 	PTF_ASSERT_EQUAL(iter->second.connData.srcIP, expectedSrcIP);
 	PTF_ASSERT_EQUAL(iter->second.connData.dstIP, expectedDstIP2);
 	PTF_ASSERT_EQUAL(iter->second.connData.srcPort, 40426);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1147551795);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 526632);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1'147'551'795);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 526'632);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1147551795526632000);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1147551797);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 111060);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1'147'551'795'526'632'000);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1'147'551'797);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 111'060);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1147551797111060000);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1'147'551'797'111'060'000);
 	// clang-format on
 	expectedReassemblyData = readFileIntoString(std::string("PcapExamples/one_ipv6_http_stream3.txt"));
 	PTF_ASSERT_EQUAL(expectedReassemblyData, iter->second.reassembledData);
@@ -1035,15 +1035,15 @@ PTF_TEST_CASE(TestTcpReassemblyIPv6MultConns)
 	PTF_ASSERT_EQUAL(iter->second.connData.srcIP, expectedSrcIP);
 	PTF_ASSERT_EQUAL(iter->second.connData.dstIP, expectedDstIP1);
 	PTF_ASSERT_EQUAL(iter->second.connData.srcPort, 35997);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1147551795);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 526632);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1'147'551'795);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 526'632);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1147551795526632000);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1147551797);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 111060);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1'147'551'795'526'632'000);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1'147'551'797);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 111'060);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1147551797111060000);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1'147'551'797'111'060'000);
 	// clang-format on
 
 	expectedReassemblyData = readFileIntoString(std::string("PcapExamples/one_ipv6_http_stream2.txt"));
@@ -1082,15 +1082,15 @@ PTF_TEST_CASE(TestTcpReassemblyIPv6_OOO)
 	pcpp::IPv6Address expectedDstIP("2001:618:1:8000::5");
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.srcIP, expectedSrcIP);
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.dstIP, expectedDstIP);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1147551796);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 702602);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1'147'551'796);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 702'602);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1147551796702602000);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1147551797);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1'147'551'796'702'602'000);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1'147'551'797);
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 29966);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1147551797029966000);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1'147'551'797'029'966'000);
 	// clang-format on
 
 	std::string expectedReassemblyData = readFileIntoString(std::string("PcapExamples/one_ipv6_http_stream.txt"));
@@ -1239,15 +1239,15 @@ PTF_TEST_CASE(TestTcpReassemblyMaxSeq)
 	pcpp::IPv4Address expectedDstIP(std::string("81.218.72.15"));
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.srcIP, expectedSrcIP);
 	PTF_ASSERT_EQUAL(stats.begin()->second.connData.dstIP, expectedDstIP);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1491516383);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 915793);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_sec, 1'491'516'383);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.startTime.tv_usec, 915'793);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1491516383915793000);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1491516399);
-	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 576245);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.startTimePrecise.time_since_epoch()).count(), 1'491'516'383'915'793'000);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_sec, 1'491'516'399);
+	PTF_ASSERT_EQUAL(stats.begin()->second.connData.endTime.tv_usec, 576'245);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1491516399576245000);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats.begin()->second.connData.endTimePrecise.time_since_epoch()).count(), 1'491'516'399'576'245'000);
 	// clang-format on
 
 	std::string expectedReassemblyData = readFileIntoString(std::string("PcapExamples/one_tcp_stream_output.txt"));
@@ -1313,8 +1313,8 @@ PTF_TEST_CASE(TestTcpReassemblyTimeStamps)
 		timeval t = tcpReassemblyResults.timestamps[i];
 		std::string expected;
 		expectedOutput >> expected;
-		const int expUsec = std::stoll(expected) % 1000000;
-		const int expSec = std::stoll(expected) / 1000000;
+		const int expUsec = std::stoll(expected) % 1'000'000;
+		const int expSec = std::stoll(expected) / 1'000'000;
 		PTF_ASSERT_EQUAL(t.tv_usec, expUsec);
 		PTF_ASSERT_EQUAL(t.tv_sec, expSec);
 	}
@@ -1362,18 +1362,76 @@ PTF_TEST_CASE(TestTcpReassemblyHighPrecision)
 
 	TcpReassemblyMultipleConnStats::Stats& stats = tcpReassemblyResults.stats;
 	PTF_ASSERT_EQUAL(stats[flowKeys[2]].numOfDataPackets, 2);
-	PTF_ASSERT_EQUAL(stats[flowKeys[2]].connData.startTime.tv_sec, 1361916156);
-	PTF_ASSERT_EQUAL(stats[flowKeys[2]].connData.startTime.tv_usec, 716947);
+	PTF_ASSERT_EQUAL(stats[flowKeys[2]].connData.startTime.tv_sec, 1'361'916'156);
+	PTF_ASSERT_EQUAL(stats[flowKeys[2]].connData.startTime.tv_usec, 716'947);
 	// clang-format off
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats[flowKeys[2]].connData.startTimePrecise.time_since_epoch()).count(), 1361916156716947055);
-	PTF_ASSERT_EQUAL(stats[flowKeys[2]].connData.endTime.tv_sec, 1361916156);
-	PTF_ASSERT_EQUAL(stats[flowKeys[2]].connData.endTime.tv_usec, 800214);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats[flowKeys[2]].connData.startTimePrecise.time_since_epoch()).count(), 1'361'916'156'716'947'055);
+	PTF_ASSERT_EQUAL(stats[flowKeys[2]].connData.endTime.tv_sec, 1'361'916'156);
+	PTF_ASSERT_EQUAL(stats[flowKeys[2]].connData.endTime.tv_usec, 800'214);
 	PTF_ASSERT_EQUAL(
-	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats[flowKeys[2]].connData.endTimePrecise.time_since_epoch()).count(), 1361916156800214055);
+	    std::chrono::duration_cast<std::chrono::nanoseconds>(stats[flowKeys[2]].connData.endTimePrecise.time_since_epoch()).count(), 1'361'916'156'800'214'055);
 	// clang-format on
 
 	std::string expectedReassemblyData =
 	    readFileIntoString(std::string("PcapExamples/three_http_streams_conn_1_output.txt"));
 	PTF_ASSERT_EQUAL(expectedReassemblyData, stats.begin()->second.reassembledData);
 }  // TestTcpReassemblyHighPrecision
+
+PTF_TEST_CASE(TestTcpReassemblyRetranFillsGap)
+{
+	std::string errMsg;
+	std::vector<pcpp::RawPacket> packetStream;
+
+	PTF_ASSERT_TRUE(readPcapIntoPacketVec("PcapExamples/one_tcp_stream.pcap", packetStream, errMsg));
+
+	// replace a data packet with its first 10 bytes, its data from byte 20 (out-of-order) and a retransmission of its
+	// first 20 bytes which fills the gap
+	pcpp::RawPacket origPacket = packetStream.at(10);
+	size_t origPayloadLen = getPayloadLen(origPacket);
+	pcpp::RawPacket firstPacket = tcpReassemblyAddRetransmissions(origPacket, 0, 10);
+	pcpp::RawPacket oooPacket = tcpReassemblyAddRetransmissions(origPacket, 20, 0);
+	pcpp::RawPacket retPacket = tcpReassemblyAddRetransmissions(origPacket, 0, 20);
+
+	packetStream.erase(packetStream.begin() + 10);
+	packetStream.insert(packetStream.begin() + 10, retPacket);
+	packetStream.insert(packetStream.begin() + 10, oooPacket);
+	packetStream.insert(packetStream.begin() + 10, firstPacket);
+	const size_t retPacketIndex = 12;
+
+	std::string expectedReassemblyData = readFileIntoString(std::string("PcapExamples/one_tcp_stream_output.txt"));
+
+	for (bool enableBaseBufferClearCondition : { true, false })
+	{
+		TcpReassemblyMultipleConnStats tcpReassemblyResults;
+		pcpp::TcpReassemblyConfiguration config(true, 5, 30, 0, enableBaseBufferClearCondition);
+		pcpp::TcpReassembly tcpReassembly(tcpReassemblyMsgReadyCallback, &tcpReassemblyResults, nullptr, nullptr,
+		                                  config);
+
+		for (size_t i = 0; i < retPacketIndex; i++)
+		{
+			pcpp::Packet packet(&packetStream[i]);
+			tcpReassembly.reassemblePacket(packet);
+		}
+
+		PTF_ASSERT_EQUAL(tcpReassemblyResults.stats.size(), 1);
+		std::string& reassembledData = tcpReassemblyResults.stats.begin()->second.reassembledData;
+		size_t dataLenBeforeRetran = reassembledData.size();
+
+		// the out-of-order data is contiguous once the retransmission is processed, so it should be sent right away
+		pcpp::Packet parsedRetPacket(&packetStream[retPacketIndex]);
+		PTF_ASSERT_EQUAL(tcpReassembly.reassemblePacket(parsedRetPacket), pcpp::TcpReassembly::TcpMessageHandled, enum);
+		PTF_ASSERT_EQUAL(reassembledData.size() - dataLenBeforeRetran, origPayloadLen - 10);
+
+		for (size_t i = retPacketIndex + 1; i < packetStream.size(); i++)
+		{
+			pcpp::Packet packet(&packetStream[i]);
+			tcpReassembly.reassemblePacket(packet);
+		}
+
+		tcpReassembly.closeAllConnections();
+
+		PTF_ASSERT_EQUAL(tcpReassemblyResults.stats.size(), 1);
+		PTF_ASSERT_EQUAL(expectedReassemblyData, reassembledData);
+	}
+}  // TestTcpReassemblyRetranFillsGap
