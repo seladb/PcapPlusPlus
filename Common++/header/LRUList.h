@@ -26,7 +26,7 @@ namespace pcpp
 		using ListIterator = typename std::list<T>::iterator;
 		using MapIterator = typename std::unordered_map<T, ListIterator>::iterator;
 
-		/// A c'tor for this class
+		/// @brief Creates an instance of the class that stores up to @p maxSize elements.
 		/// @param[in] maxSize The max size this list can go
 		explicit LRUList(std::size_t maxSize) : m_MaxSize(maxSize)
 		{}
@@ -77,21 +77,19 @@ namespace pcpp
 			return 0;
 		}
 
-		/// Get the most recently used element (the one at the beginning of the list)
-		/// @return The most recently used element
+		/// @brief Returns the most recently used element (i.e. the one at the beginning of the list)
 		const T& getMRUElement() const
 		{
 			return m_CacheItemsList.front();
 		}
 
-		/// Get the least recently used element (the one at the end of the list)
-		/// @return The least recently used element
+		/// @brief Returns the least recently used element (i.e. the one at the end of the list)
 		const T& getLRUElement() const
 		{
 			return m_CacheItemsList.back();
 		}
 
-		/// Erase an element from the list. If element isn't found in the list nothing happens
+		/// @brief Erases an element from the list. If the element isn't found in the list, nothing happens
 		/// @param[in] element The element to erase
 		void eraseElement(const T& element)
 		{
@@ -105,13 +103,13 @@ namespace pcpp
 			m_CacheItemsMap.erase(iter);
 		}
 
-		/// @return The max size of this list as determined in the c'tor
+		/// @brief Returns the max size of this list as determined in the c'tor
 		size_t getMaxSize() const
 		{
 			return m_MaxSize;
 		}
 
-		/// @return The number of elements currently in this list
+		/// @brief Returns the number of elements currently in this list
 		size_t getSize() const
 		{
 			return m_CacheItemsMap.size();
