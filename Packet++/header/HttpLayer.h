@@ -100,7 +100,7 @@ namespace pcpp
 			{
 				using ObjectFieldDescriptor::ObjectFieldDescriptor;
 
-				/// @return All field descriptors for one header field
+				/// @brief Returns all field descriptors for one header field
 				static std::vector<FieldDescriptor> all()
 				{
 					return { Name, Value };
@@ -219,7 +219,7 @@ namespace pcpp
 		/// @return A reference to the assignee
 		HttpRequestLayer& operator=(const HttpRequestLayer& other);
 
-		/// @return A pointer to the first line instance for this message
+		/// @brief Returns a pointer to the first line instance for this message
 		HttpRequestFirstLine* getFirstLine() const
 		{
 			return m_FirstLine;
@@ -240,7 +240,7 @@ namespace pcpp
 		/// HttpMessage::SerializedFields.
 		struct SerializedFields : HttpMessage::SerializedFields
 		{
-			/// @return All field descriptors for HttpRequestLayer
+			/// @brief Returns all field descriptors for HttpRequestLayer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = HttpMessage::SerializedFields::all();
@@ -582,7 +582,7 @@ namespace pcpp
 		/// @return A reference to the assignee
 		HttpResponseLayer& operator=(const HttpResponseLayer& other);
 
-		/// @return A pointer to the first line instance for this message
+		/// @brief Returns a pointer to the first line instance for this message
 		HttpResponseFirstLine* getFirstLine() const
 		{
 			return m_FirstLine;
@@ -619,7 +619,7 @@ namespace pcpp
 		/// HttpMessage::SerializedFields.
 		struct SerializedFields : HttpMessage::SerializedFields
 		{
-			/// @return All field descriptors for HttpResponseLayer
+			/// @brief Returns all field descriptors for HttpResponseLayer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = HttpMessage::SerializedFields::all();
@@ -665,7 +665,7 @@ namespace pcpp
 		friend class HttpRequestLayer;
 
 	public:
-		/// @return The HTTP method
+		/// @brief Returns the HTTP method
 		HttpRequestLayer::HttpMethod getMethod() const
 		{
 			return m_Method;
@@ -677,7 +677,7 @@ namespace pcpp
 		/// HttpRequestLayer data failed. True otherwise
 		bool setMethod(HttpRequestLayer::HttpMethod newMethod);
 
-		/// @return A copied version of the URI (notice changing the return value won't change the actual data of the
+		/// @brief Returns a copied version of the URI (notice changing the return value won't change the actual data of the
 		/// packet)
 		std::string getUri() const;
 
@@ -686,7 +686,7 @@ namespace pcpp
 		/// @return False if shortening/extending the HttpRequestLayer data failed. True otherwise
 		bool setUri(std::string newUri);
 
-		/// @return The HTTP version
+		/// @brief Returns the HTTP version
 		HttpVersion getVersion() const
 		{
 			return m_Version;
@@ -703,7 +703,7 @@ namespace pcpp
 		/// @return The parsed HTTP method
 		static HttpRequestLayer::HttpMethod parseMethod(const char* data, size_t dataLen);
 
-		/// @return The size in bytes of the HTTP first line
+		/// @brief Returns the size in bytes of the HTTP first line
 		int getSize() const
 		{
 			return m_FirstLineEndOffset;
@@ -773,16 +773,16 @@ namespace pcpp
 		friend class HttpResponseLayer;
 
 	public:
-		/// @return The status code as HttpResponseStatusCode enum
+		/// @brief Returns the status code as HttpResponseStatusCode enum
 		HttpResponseStatusCode getStatusCode() const
 		{
 			return m_StatusCode;
 		}
 
-		/// @return The status code number as integer (e.g 200, 404, etc.)
+		/// @brief Returns the status code number as integer (e.g 200, 404, etc.)
 		int getStatusCodeAsInt() const;
 
-		/// @return The status code message (e.g "OK", "Not Found", etc.)
+		/// @brief Returns the status code message (e.g "OK", "Not Found", etc.)
 		std::string getStatusCodeString() const;
 
 		/// Set the status code
@@ -800,7 +800,7 @@ namespace pcpp
 		/// @return True if setting the status code was completed successfully, false otherwise
 		bool setStatusCode(const HttpResponseStatusCode& newStatusCode);
 
-		/// @return The HTTP version
+		/// @brief Returns the HTTP version
 		HttpVersion getVersion() const
 		{
 			return m_Version;
@@ -823,7 +823,7 @@ namespace pcpp
 		/// @return The parsed HTTP status code as enum
 		static HttpVersion parseVersion(const char* data, size_t dataLen);
 
-		/// @return The size in bytes of the HTTP first line
+		/// @brief Returns the size in bytes of the HTTP first line
 		int getSize() const
 		{
 			return m_FirstLineEndOffset;
