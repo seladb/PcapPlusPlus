@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   Fuzzing:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

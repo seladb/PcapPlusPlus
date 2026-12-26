@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   pre-commit:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-latest
     container: seladb/alpine317
     steps:
@@ -52,6 +53,7 @@ jobs:
           pre-commit run --all-files
 
   clang-tidy:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-latest
     container: seladb/alpine317
     steps:
@@ -76,6 +78,7 @@ jobs:
           ./ci/clang-tidy-all.sh changed "$BUILD_DIR"
 
   linux:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ${{ matrix.runner }}
     container: seladb/${{ matrix.image }}
     strategy:
@@ -202,6 +205,7 @@ jobs:
           key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
 
   packet-only:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-latest
     container: seladb/ubuntu2404
     env:
@@ -273,6 +277,7 @@ jobs:
           key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
 
   libpcap-free:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-latest
     container: seladb/ubuntu2404
     env:
@@ -335,6 +340,7 @@ jobs:
           key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
 
   dpdk:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-24.04
     strategy:
       matrix:
@@ -431,6 +437,7 @@ jobs:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   pfring:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-latest
     container: seladb/ubuntu2604-pfring
     strategy:
@@ -486,6 +493,7 @@ jobs:
           key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
 
   macos:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ${{ matrix.os-version }}
     strategy:
       matrix:
@@ -915,6 +923,7 @@ jobs:
           python ci\run_tests\run_tests_windows.py --include-tests windivert --build-dir "$env:BUILD_DIR" --packet-test-exe "Tests/Packet++Test/Debug/Packet++Test.exe" --pcap-test-exe "Tests/Pcap++Test/Debug/Pcap++Test.exe"
 
   freebsd:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -954,6 +963,7 @@ jobs:
             python -m pytest --interface "$interface_name" --root-path=../../Dist/examples_bin
 
   android:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     strategy:
       matrix:
         include:
@@ -1045,6 +1055,7 @@ jobs:
 #            gradle -is connectedCheck
 
   xdp:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -1178,6 +1189,7 @@ jobs:
           key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
 
   test_regressions:
+    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     name: Run ${{ matrix.engine }}-${{ matrix.sanitizer }} fuzzer for regressions
     runs-on: ubuntu-latest
     strategy:
