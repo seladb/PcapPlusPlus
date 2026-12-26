@@ -12,7 +12,8 @@ if "%NPCAP_OEM_CREDENTIALS_DEFINED%"=="2" (
 set "CURL=curl --fail --show-error --location --connect-timeout 10 --max-time 10 --retry 5 --retry-delay 0 --retry-max-time 120"
 if "%NPCAP_OEM_CREDENTIALS_DEFINED%"=="2" (
 	echo Using Npcap OEM version %NPCAP_FILE%
-	%CURL% --digest --user %NPCAP_USERNAME%:%NPCAP_PASSWORD% https://npcap.com/oem/dist/%NPCAP_FILE% --output %NPCAP_FILE% || goto :fail
+	%CURL% --cookie-jar npcap-cookies.txt --data-urlencode "customer_id=%NPCAP_USERNAME%" --data-urlencode "license_key=%NPCAP_PASSWORD%" https://npcap.com/oem/dist/%NPCAP_FILE% --output %NPCAP_FILE% || goto :fail
+	if exist npcap-cookies.txt del npcap-cookies.txt
 ) else (
 	echo Using Npcap free version %NPCAP_FILE%
 	%CURL%  https://raw.githubusercontent.com/seladb/PcapPlusPlus-Deploy/e455ad26ca1365e2f32889002e309e1ab642e6cb/Packages/%NPCAP_FILE% --output %NPCAP_FILE% || goto :fail
