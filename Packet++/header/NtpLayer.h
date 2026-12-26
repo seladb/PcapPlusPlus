@@ -321,82 +321,82 @@ namespace pcpp
 		/// Empty c'tor
 		NtpLayer();
 
-		/// @return The leap indicator
+		/// @brief Returns the leap indicator
 		LeapIndicator getLeapIndicator() const;
 
 		/// Set the leap indicator
 		void setLeapIndicator(LeapIndicator val);
 
-		/// @return The version of NTP
+		/// @brief Returns the version of NTP
 		uint8_t getVersion() const;
 
 		/// Set the version of NTP
 		void setVersion(uint8_t val);
 
-		/// @return The mode value
+		/// @brief Returns the mode value
 		Mode getMode() const;
 
-		/// @return The mode as string
+		/// @brief Returns the mode as string
 		std::string getModeString() const;
 
 		/// Set the mode
 		void setMode(Mode val);
 
-		/// @return The value of stratum
+		/// @brief Returns the value of stratum
 		uint8_t getStratum() const;
 
 		/// Set the value of stratum
 		void setStratum(uint8_t val);
 
-		/// @return The value of poll interval in log2 seconds
+		/// @brief Returns the value of poll interval in log2 seconds
 		int8_t getPollInterval() const;
 
 		/// Set the value of poll interval
 		/// @param[in] val Poll interval in log2 seconds
 		void setPollInterval(int8_t val);
 
-		/// @return The value of poll interval in seconds
+		/// @brief Returns the value of poll interval in seconds
 		double getPollIntervalInSecs() const;
 
-		/// @return The value of precision in log2 seconds
+		/// @brief Returns the value of precision in log2 seconds
 		int8_t getPrecision() const;
 
 		/// Set the value of precision
 		/// @param[in] val Precision in log2 seconds
 		void setPrecision(int8_t val);
 
-		/// @return The value of precision in seconds
+		/// @brief Returns the value of precision in seconds
 		double getPrecisionInSecs() const;
 
-		/// @return The value of root delay in NTP short format
+		/// @brief Returns the value of root delay in NTP short format
 		uint32_t getRootDelay() const;
 
 		/// Set the value of root delay
 		/// @param[in] val Root delay in NTP short format
 		void setRootDelay(uint32_t val);
 
-		/// @return The value of root delay in seconds
+		/// @brief Returns the value of root delay in seconds
 		double getRootDelayInSecs() const;
 
 		/// Set the value of root delay
 		/// @param[in] val Root delay in seconds
 		void setRootDelayInSecs(double val);
 
-		/// @return The value of root dispersion in NTP short format
+		/// @brief Returns the value of root dispersion in NTP short format
 		uint32_t getRootDispersion() const;
 
 		/// Set the value of root delay
 		/// @param[in] val Root dispersion in NTP short format
 		void setRootDispersion(uint32_t val);
 
-		/// @return The value of root dispersion in seconds
+		/// @brief Returns the value of root dispersion in seconds
 		double getRootDispersionInSecs() const;
 
 		/// Set the value of root dispersion
 		/// @param[in] val Root dispersion in seconds
 		void setRootDispersionInSecs(double val);
 
-		/// @return The value of reference identifier
+		/// @brief Returns the value of reference identifier
 		uint32_t getReferenceIdentifier() const;
 
 		/// Set the value of reference identifier
@@ -411,83 +411,83 @@ namespace pcpp
 		/// @param[in] val Value of the reference identifier as Kiss-O-Death code
 		void setReferenceIdentifier(KissODeath val);
 
-		/// @return The value of reference identifier as a string. String representation of NTP clock source if
+		/// @brief Returns the value of reference identifier as a string. String representation of NTP clock source if
 		/// stratum is 1, IPv4 address or MD5 hash of first four octets of IPv6
 		std::string getReferenceIdentifierString() const;
 
-		/// @return The value of reference timestamp in NTP timestamp format
+		/// @brief Returns the value of reference timestamp in NTP timestamp format
 		uint64_t getReferenceTimestamp() const;
 
 		/// Set the value of reference timestamp
 		/// @param[in] val Timestamp in NTP timestamp format
 		void setReferenceTimestamp(uint64_t val);
 
-		/// @return The value of reference timestamp in seconds from Unix Epoch (1 Jan 1970)
+		/// @brief Returns the value of reference timestamp in seconds from Unix Epoch (1 Jan 1970)
 		double getReferenceTimestampInSecs() const;
 
 		/// Set the value of reference timestamp
 		/// @param[in] val Value in seconds from Unix Epoch (1 Jan 1970)
 		void setReferenceTimestampInSecs(double val);
 
-		/// @return The reference timestamp value as readable string in ISO8601 format
+		/// @brief Returns the reference timestamp value as readable string in ISO8601 format
 		std::string getReferenceTimestampAsString();
 
-		/// @return The value of origin timestamp in NTP timestamp format
+		/// @brief Returns the value of origin timestamp in NTP timestamp format
 		uint64_t getOriginTimestamp() const;
 
 		/// Set the value of origin timestamp
 		/// @param[in] val Value in NTP timestamp format
 		void setOriginTimestamp(uint64_t val);
 
-		/// @return The value of origin timestamp in seconds from Unix Epoch (1 Jan 1970)
+		/// @brief Returns the value of origin timestamp in seconds from Unix Epoch (1 Jan 1970)
 		double getOriginTimestampInSecs() const;
 
 		/// Set the value of origin timestamp
 		/// @param[in] val Value in seconds from Unix Epoch (1 Jan 1970)
 		void setOriginTimestampInSecs(double val);
 
-		/// @return the origin timestamp value as readable string in ISO8601 format
+		/// @brief Returns the origin timestamp value as readable string in ISO8601 format
 		std::string getOriginTimestampAsString();
 
-		/// @return The value of receive timestamp in NTP timestamp format
+		/// @brief Returns the value of receive timestamp in NTP timestamp format
 		uint64_t getReceiveTimestamp() const;
 
 		/// Set the value of receive timestamp
 		/// @param[in] val Value in NTP timestamp format
 		void setReceiveTimestamp(uint64_t val);
 
-		/// @return The value of receive timestampin seconds from Unix Epoch (1 Jan 1970)
+		/// @brief Returns the value of receive timestamp in seconds from Unix Epoch (1 Jan 1970)
 		double getReceiveTimestampInSecs() const;
 
 		/// Set the value of receive timestamp
 		/// @param[in] val Value in seconds from Unix Epoch (1 Jan 1970)
 		void setReceiveTimestampInSecs(double val);
 
-		/// @return The receive timestamp value as readable string in ISO8601 format
+		/// @brief Returns the receive timestamp value as readable string in ISO8601 format
 		std::string getReceiveTimestampAsString();
 
-		/// @return The value of transmit timestamp in NTP timestamp format
+		/// @brief Returns the value of transmit timestamp in NTP timestamp format
 		uint64_t getTransmitTimestamp() const;
 
 		/// Set the value of transmit timestamp
 		/// @param[in] val Value in NTP timestamp format
 		void setTransmitTimestamp(uint64_t val);
 
-		/// @return The value of transmit timestamp in seconds from Unix Epoch (1 Jan 1970)
+		/// @brief Returns the value of transmit timestamp in seconds from Unix Epoch (1 Jan 1970)
 		double getTransmitTimestampInSecs() const;
 
 		/// Set the value of transmit timestamp
 		/// @param[in] val Value in seconds from Unix Epoch (1 Jan 1970)
 		void setTransmitTimestampInSecs(double val);
 
-		/// @return The transmit timestamp value as readable string in ISO8601 format
+		/// @brief Returns the transmit timestamp value as readable string in ISO8601 format
 		std::string getTransmitTimestampAsString();
 
-		/// @return Returns the key identifier if exists, returns 0 on unsupported NTP version or key identifier not
+		/// @brief Returns the key identifier if exists, returns 0 on unsupported NTP version or key identifier not
 		/// found
 		uint32_t getKeyID() const;
 
-		/// @return Get the digest value as hexadecimal string, empty string on unsupported version
+		/// @brief Returns the digest value as hexadecimal string, empty string on unsupported version
 		std::string getDigest() const;
 
 		/// Convert NTP short format to seconds from the Unix Epoch
@@ -539,7 +539,7 @@ namespace pcpp
 		void parseNextLayer() override
 		{}
 
-		/// @return Get the size of the layer (Including the extension and authentication fields if exists)
+		/// @brief Returns the size of the layer (Including the extension and authentication fields if exists)
 		size_t getHeaderLen() const override
 		{
 			return m_DataLen;
@@ -549,13 +549,13 @@ namespace pcpp
 		void computeCalculateFields() override
 		{}
 
-		/// @return The OSI layer level of NTP (Application Layer).
+		/// @brief Returns the OSI layer level of NTP (Application Layer).
 		OsiModelLayer getOsiModelLayer() const override
 		{
 			return OsiModelApplicationLayer;
 		}
 
-		/// @return Returns the protocol info as readable string
+		/// @brief Returns the protocol info as readable string
 		std::string toString() const override;
 
 		/// @struct SerializedFields
