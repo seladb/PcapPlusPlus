@@ -114,6 +114,9 @@ PTF_TEST_CASE(TestIPFragMapOverflow);
 PTF_TEST_CASE(TestIPFragRemove);
 PTF_TEST_CASE(TestIPFragWithPadding);
 PTF_TEST_CASE(TestIPv4MalformedFragment);
+PTF_TEST_CASE(TestIPFragIPv6PayloadLength);
+PTF_TEST_CASE(TestIPFragIPv6SingleFragment);
+PTF_TEST_CASE(TestIPFragMaxPacketSize);
 
 // Implemented in PfRingTests.cpp
 PTF_TEST_CASE(TestPfRingDevice);
