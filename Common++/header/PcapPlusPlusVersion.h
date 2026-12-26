@@ -101,22 +101,28 @@ namespace pcpp
 /// @brief Full version string including version and release type (e.g., "v26.07-dev (development build)")
 #define PCAPPLUSPLUS_VERSION_FULL "v" PCAPPLUSPLUS_VERSION " (" PCAPPLUSPLUS_VERSION_OFFICIAL ")"
 
-	/// @return PcapPlusPlus current version, e.g: 26.07. Notice that for development builds (which were pulled from
-	/// GitHub) the version will end with a 'dev'. For example: '26.07-dev' means development build but '26.07' means
-	/// official release
+	/// @brief Returns the current PcapPlusPlus version as a string (e.g., "26.07" for official release or "26.07-dev"
+	/// for development build)
+	///
+	/// @note Development builds are considered to be any build that was pulled from GitHub and not an official release.
 	inline std::string getPcapPlusPlusVersion()
 	{
 		return PCAPPLUSPLUS_VERSION;
 	}
 
-	/// @return PcapPlusPlus long version string which includes the version and info whether it's an official or
-	/// development build. For example: "v26.07-dev (development build)" or "v26.07 (official release)"
+	/// @brief Returns the full version string of PcapPlusPlus, including version and release type.
+	///
+	/// Examples:
+	/// - "v26.07 (official release)" for official releases.
+	/// - "v26.07-dev (development build)" for development builds
+	///
+	/// @note Development builds are considered to be any build that was pulled from GitHub and not an official release.
 	inline std::string getPcapPlusPlusVersionFull()
 	{
 		return PCAPPLUSPLUS_VERSION_FULL;
 	}
 
-	/// @return The build date and time in a format of "Mmm dd yyyy hh:mm:ss"
+	/// @brief Returns the build date and time in a format of "Mmm dd yyyy hh:mm:ss"
 #ifdef PCAPPP_BUILD_REPRODUCIBLE
 	inline std::string getBuildDateTime()
 	{
@@ -129,13 +135,13 @@ namespace pcpp
 	}
 #endif
 
-	/// @return The Git commit (revision) the binaries are built from
+	/// @brief Returns the Git commit (revision) the binaries are built from
 	std::string getGitCommit();
 
-	/// @return The Git branch the binaries are built from
+	/// @brief Returns the Git branch the binaries are built from
 	std::string getGitBranch();
 
-	/// @return Git branch and commit the binaries are built from.
+	/// @brief Returns Git branch and commit the binaries are built from.
 	/// Aggregates data from getGitCommit() and getGitBranch()
 	std::string getGitInfo();
 
