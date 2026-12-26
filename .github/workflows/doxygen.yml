@@ -14,7 +14,6 @@ concurrency:
 
 jobs:
   doxygen:
-    if: false # TEMP: disabled while fixing Windows CI, revert before merging
     runs-on: ubuntu-latest
     container: seladb/ubuntu2204:latest
     steps:
