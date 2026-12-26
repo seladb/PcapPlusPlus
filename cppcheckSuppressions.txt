@@ -19,5 +19,4 @@ missingOverride:Examples/*
 cstyleCast:Packet++/*
 cstyleCast:Pcap++/*
 cstyleCast:Tests/*
-cstyleCast:Common++/*
 cstyleCast:Examples/PcapSearch/dirent-for-Visual-Studio/*
