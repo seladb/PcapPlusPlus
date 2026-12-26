@@ -862,23 +862,62 @@ PTF_TEST_CASE(TestSendPackets)
 	int expectedPacketCount = 10;
 	pcpp::RawPacketVector rawPacketPtrVec;
 	PTF_ASSERT_EQUAL(fileReaderDev.getNextPackets(rawPacketPtrVec, expectedPacketCount), expectedPacketCount);
-
-	PTF_ASSERT_EQUAL(liveDev->sendPackets(rawPacketPtrVec), expectedPacketCount);
-
-	std::vector<pcpp::RawPacket> rawPacketVec;
-	rawPacketVec.reserve(rawPacketPtrVec.size());
-	std::transform(rawPacketPtrVec.begin(), rawPacketPtrVec.end(), std::back_inserter(rawPacketVec),
-	               [](const auto& rawPacketPtr) { return *rawPacketPtr; });
-	PTF_ASSERT_EQUAL(liveDev->sendPackets(rawPacketVec.data(), expectedPacketCount), expectedPacketCount);
-
-	pcpp::PointerVector<pcpp::Packet> packetPtrVec;
-	for (const auto& rawPacket : rawPacketPtrVec)
-	{
-		packetPtrVec.pushBack(new pcpp::Packet(rawPacket));
-	}
-	PTF_ASSERT_EQUAL(liveDev->sendPackets(packetPtrVec.data(), expectedPacketCount), expectedPacketCount);
-
 	fileReaderDev.close();
+
+#	ifdef _WIN32
+	struct RestoreSendQueue
+	{
+		pcpp::WinPcapLiveDevice* dev = nullptr;
+		bool restoreEnableSendQueueValue = false;
+		RestoreSendQueue() = default;
+		explicit RestoreSendQueue(pcpp::WinPcapLiveDevice* dev)
+		{
+			this->dev = dev;
+			restoreEnableSendQueueValue = dev->isSendQueueEnabled();
+		}
+
+		~RestoreSendQueue()
+		{
+			if (dev)
+			{
+				dev->enableSendQueue(restoreEnableSendQueueValue);
+			}
+		}
+	};
+
+	pcpp::WinPcapLiveDevice* winPcapLiveDev = dynamic_cast<pcpp::WinPcapLiveDevice*>(liveDev);
+	PTF_ASSERT_NOT_NULL(winPcapLiveDev);
+	PTF_ASSERT_TRUE(winPcapLiveDev->isSendQueueEnabled());  // send queue is enabled by default on Windows
+	RestoreSendQueue restoreSendQueue(winPcapLiveDev);
+
+	const std::vector<bool> sendQueueModes = { false, true };
+#	else
+	const std::vector<bool> sendQueueModes = { false };
+#	endif  // _WIN32
+
+	for (bool useSendQueue : sendQueueModes)
+	{
+#	ifdef _WIN32
+		winPcapLiveDev->enableSendQueue(useSendQueue);
+#	else
+		(void)useSendQueue;
+#	endif  // _WIN32
+
+		PTF_ASSERT_EQUAL(liveDev->sendPackets(rawPacketPtrVec), expectedPacketCount);
+
+		std::vector<pcpp::RawPacket> rawPacketVec;
+		rawPacketVec.reserve(rawPacketPtrVec.size());
+		std::transform(rawPacketPtrVec.begin(), rawPacketPtrVec.end(), std::back_inserter(rawPacketVec),
+		               [](const auto& rawPacketPtr) { return *rawPacketPtr; });
+		PTF_ASSERT_EQUAL(liveDev->sendPackets(rawPacketVec.data(), expectedPacketCount), expectedPacketCount);
+
+		pcpp::PointerVector<pcpp::Packet> packetPtrVec;
+		for (const auto& rawPacket : rawPacketPtrVec)
+		{
+			packetPtrVec.pushBack(new pcpp::Packet(rawPacket));
+		}
+		PTF_ASSERT_EQUAL(liveDev->sendPackets(packetPtrVec.data(), expectedPacketCount), expectedPacketCount);
+	}
 #else
 	PTF_SKIP_TEST("pcap not configured");
 #endif
