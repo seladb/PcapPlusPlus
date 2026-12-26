@@ -310,7 +310,7 @@ namespace pcpp
 		/// Set the log printer back to the default printer
 		void resetLogPrinter();
 
-		/// @return Get the last error message
+		/// @brief Get the last error message
 		std::string getLastError() const
 		{
 			return { m_LastError.data() };
