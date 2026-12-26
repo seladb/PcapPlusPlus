@@ -12,8 +12,6 @@ if "%NPCAP_OEM_CREDENTIALS_DEFINED%"=="2" (
 set "CURL=curl --fail --show-error --location --connect-timeout 10 --max-time 10 --retry 5 --retry-delay 0 --retry-max-time 120"
 if "%NPCAP_OEM_CREDENTIALS_DEFINED%"=="2" (
 	echo Using Npcap OEM version %NPCAP_FILE%
-	rem npcap.com no longer uses HTTP digest auth: the credentials are posted to its login form
-	rem and the session cookie it sets is used to follow the redirect to the installer
 	%CURL% --cookie-jar npcap-cookies.txt --data-urlencode "customer_id=%NPCAP_USERNAME%" --data-urlencode "license_key=%NPCAP_PASSWORD%" https://npcap.com/oem/dist/%NPCAP_FILE% --output %NPCAP_FILE% || goto :fail
 	if exist npcap-cookies.txt del npcap-cookies.txt
 ) else (
