@@ -42,7 +42,7 @@ namespace pcpp
 		auto receiveTime = std::chrono::steady_clock::now();
 
 		// get the data from the main thread
-		ArpingReceivedData* data = (ArpingReceivedData*)userCookie;
+		ArpingReceivedData* data = static_cast<ArpingReceivedData*>(userCookie);
 
 		// parse the response packet
 		Packet packet(rawPacket);
@@ -198,7 +198,7 @@ namespace pcpp
 		auto receiveTime = std::chrono::steady_clock::now();
 
 		// get data from the main thread
-		DNSReceivedData* data = (DNSReceivedData*)userCookie;
+		DNSReceivedData* data = static_cast<DNSReceivedData*>(userCookie);
 
 		// parse the response packet
 		Packet packet(rawPacket);

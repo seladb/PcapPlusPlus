@@ -380,7 +380,7 @@ namespace pcpp
 	{
 		for (pfring* rxChannel : m_PfRingDescriptors)
 		{
-			int res = pfring_set_bpf_filter(rxChannel, (char*)filterAsString.c_str());
+			int res = pfring_set_bpf_filter(rxChannel, filterAsString.c_str());
 			if (res < 0)
 			{
 				if (res == PF_RING_ERROR_NOT_SUPPORTED)
@@ -824,8 +824,9 @@ namespace pcpp
 			if (packetDataLength > m_DeviceMTU)
 				packetDataLength = m_DeviceMTU;
 
-			// if the device is opened, m_PfRingDescriptors[0] will always be set and enables
-			res = pfring_send(m_PfRingDescriptors[0], (char*)packetData, packetDataLength, flushTxAsUint);
+			// if the device is opened, m_PfRingDescriptors[0] will always be set and enabled
+			res = pfring_send(m_PfRingDescriptors[0], const_cast<char*>(reinterpret_cast<const char*>(packetData)),
+			                  packetDataLength, flushTxAsUint);
 
 			// res == -1 means it's an error coming from "sendto" which is the Linux API PF_RING is using to send
 			// packets errno == ENOBUFS means write buffer is full. PF_RING driver expects the userspace to handle this
