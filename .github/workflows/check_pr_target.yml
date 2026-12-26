@@ -1,0 +1,22 @@
+name: Check PR target
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  check-target:
+    runs-on: ubuntu-latest
+    steps:
+      # Don't prevent going from dev -> master
+      - name: Fail if targeting master
+        if: >-
+          github.base_ref == 'master' &&
+          (github.head_ref != 'dev' ||
+           github.event.pull_request.head.repo.full_name != github.repository)
+        run: |
+          msg="PRs must target dev, not master. Please edit the PR and change the base branch."
+          echo "::error title=Wrong target branch::$msg"
+          echo "### $msg" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
