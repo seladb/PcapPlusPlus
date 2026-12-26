@@ -192,6 +192,7 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	auto rawPacket6 = createPacketFromHexResource("PacketExamples/IPv4Option6.dat");
 	auto rawPacket7 = createPacketFromHexResource("PacketExamples/IPv4Option7.dat");
 	auto rawPacket8 = createPacketFromHexResource("PacketExamples/IPv4Option8.dat");
+	auto rawPacket9 = createPacketFromHexResource("PacketExamples/IPv4Option9.dat");
 
 	pcpp::Packet ipOpt1(rawPacket1.get());
 	pcpp::Packet ipOpt2(rawPacket2.get());
@@ -201,6 +202,7 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	pcpp::Packet ipOpt6(rawPacket6.get());
 	pcpp::Packet ipOpt7(rawPacket7.get());
 	pcpp::Packet ipOpt8(rawPacket8.get());
+	pcpp::Packet ipOpt9(rawPacket9.get());
 
 	pcpp::IPv4Layer* ipLayer = ipOpt1.getLayerOfType<pcpp::IPv4Layer>();
 	PTF_ASSERT_NOT_NULL(ipLayer);
@@ -350,6 +352,16 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	PTF_ASSERT_EQUAL(opt.getIPv4OptionType(), pcpp::IPV4OPT_NOP, enum);
 	PTF_ASSERT_TRUE(ipLayer->getNextOption(opt).isNull());
 	PTF_ASSERT_TRUE(ipLayer->getOption(pcpp::IPV4OPT_RecordRoute).isNull());
+
+	// the Loose Source Route option declares a length of 1, which doesn't cover its own type and length bytes
+	ipLayer = ipOpt9.getLayerOfType<pcpp::IPv4Layer>();
+	PTF_ASSERT_NOT_NULL(ipLayer);
+	PTF_ASSERT_EQUAL(ipLayer->getHeaderLen(), 24);
+	opt = ipLayer->getOption(pcpp::IPV4OPT_LooseSourceRoute);
+	PTF_ASSERT_FALSE(opt.isNull());
+	PTF_ASSERT_EQUAL(opt.getTotalSize(), 1);
+	PTF_ASSERT_EQUAL(opt.getDataSize(), 0);
+	PTF_ASSERT_TRUE(opt.getValueAsIpList().empty());
 }  // Ipv4OptionsParsingTest
 
 PTF_TEST_CASE(IPv4OptionsEditTest)

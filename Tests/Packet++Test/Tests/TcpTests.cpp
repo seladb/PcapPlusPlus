@@ -236,6 +236,19 @@ PTF_TEST_CASE(TcpMalformedPacketParsing)
 
 	PTF_ASSERT_NOT_NULL(badTcpPacket.getLayerOfType<pcpp::IPv4Layer>());
 	PTF_ASSERT_NULL(badTcpPacket.getLayerOfType<pcpp::TcpLayer>());
+
+	// a Timestamp option that declares a length of 1, which doesn't cover its own type and length bytes
+	auto rawPacket2 = createPacketFromHexResource("PacketExamples/tcp-malformed2.dat");
+
+	pcpp::Packet badTcpPacket2(rawPacket2.get());
+
+	auto* tcpLayer = badTcpPacket2.getLayerOfType<pcpp::TcpLayer>();
+	PTF_ASSERT_NOT_NULL(tcpLayer);
+	auto tsOption = tcpLayer->getTcpOption(pcpp::TcpOptionEnumType::Timestamp);
+	PTF_ASSERT_FALSE(tsOption.isNull());
+	PTF_ASSERT_EQUAL(tsOption.getTotalSize(), 1);
+	PTF_ASSERT_EQUAL(tsOption.getDataSize(), 0);
+	PTF_ASSERT_EQUAL(tsOption.getValueAs<uint32_t>(), 0);
 }  // TcpMalformedPacketParsing
 
 PTF_TEST_CASE(TcpPacketCreation)

@@ -55,6 +55,10 @@ namespace pcpp
 			if (m_Data == nullptr)
 				return 0;
 
+			// an attribute whose length field doesn't cover its own type and length bytes carries no value
+			if (m_Data->recordLen < 2 * sizeof(uint8_t))
+				return 0;
+
 			return static_cast<size_t>(m_Data->recordLen) - 2 * sizeof(uint8_t);
 		}
 	};
