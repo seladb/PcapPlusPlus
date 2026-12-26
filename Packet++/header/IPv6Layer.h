@@ -128,7 +128,7 @@ namespace pcpp
 			return getIPv6Header()->ipDst;
 		}
 
-		/// @return Number of IPv6 extensions in this layer
+		/// @brief Returns the number of IPv6 extensions in this layer
 		size_t getExtensionCount() const;
 
 		/// A templated getter for an IPv6 extension of a type TIPv6Extension. TIPv6Extension has to be one of the
@@ -149,7 +149,7 @@ namespace pcpp
 		/// Remove all IPv6 extensions in this layer
 		void removeAllExtensions();
 
-		/// @return True if this packet is an IPv6 fragment, meaning if it has an IPv6FragmentationHeader extension
+		/// @brief Returns true if this packet is an IPv6 fragment, meaning if it has an IPv6FragmentationHeader extension
 		bool isFragment() const;
 
 		/// The static method makes validation of input data
@@ -172,7 +172,7 @@ namespace pcpp
 		/// Otherwise sets PayloadLayer
 		void parseNextLayer() override;
 
-		/// @return Size of @ref ip6_hdr
+		/// @brief Returns the size of @ref ip6_hdr
 		size_t getHeaderLen() const override
 		{
 			return sizeof(ip6_hdr) + m_ExtensionsLen;
@@ -197,7 +197,7 @@ namespace pcpp
 		/// Layer::SerializedFields.
 		struct SerializedFields : Layer::SerializedFields
 		{
-			/// @return All field descriptors for IPv6Layer
+			/// @brief Returns all field descriptors for IPv6Layer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = Layer::SerializedFields::all();
@@ -213,7 +213,7 @@ namespace pcpp
 			{
 				using ObjectFieldDescriptor::ObjectFieldDescriptor;
 
-				/// @return All field descriptors for one extension header
+				/// @brief Returns all field descriptors for one extension header
 				static std::vector<FieldDescriptor> all()
 				{
 					return { Name, Type };
