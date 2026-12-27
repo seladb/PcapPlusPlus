@@ -59,7 +59,7 @@
 
 light_option light_create_option(const uint16_t option_code, const uint16_t option_length, void *option_value)
 {
-	uint16_t size = 0;
+	uint32_t size = 0;
 	light_option option = calloc(1, sizeof(struct _light_option));
 
 	PADD32(option_length, &size);
@@ -130,7 +130,7 @@ int light_add_option(light_pcapng section, light_pcapng pcapng, light_option opt
 int light_update_option(light_pcapng section, light_pcapng pcapng, light_option option)
 {
 	light_option iterator = pcapng->options;
-	uint16_t old_data_size, new_data_size;
+	uint32_t old_data_size, new_data_size;
 
 	while (iterator != NULL) {
 		if (iterator->custom_option_code == option->custom_option_code) {
