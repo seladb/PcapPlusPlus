@@ -46,7 +46,7 @@ namespace pcpp
 		/// A destructor for this layer (does nothing)
 		~NullLoopbackLayer() override = default;
 
-		/// @return The protocol family in this layer
+		/// @brief Returns the protocol family in this layer
 		uint32_t getFamily() const;
 
 		/// Set a protocol family
@@ -62,7 +62,7 @@ namespace pcpp
 		/// - for other values the next layer in PayloadLayer (unknown protocol)
 		void parseNextLayer() override;
 
-		/// @return Size of Null/Loopback header = 4B
+		/// @brief Returns size of Null/Loopback header = 4B
 		size_t getHeaderLen() const override
 		{
 			return sizeof(uint32_t);
