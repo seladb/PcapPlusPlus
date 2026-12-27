@@ -62,52 +62,52 @@ namespace pcpp
 	class Base64
 	{
 	public:
-		/// Encode an array of bytes to a Base64 string
+		/// @brief Encode an array of bytes to a Base64 string
 		/// @param[in] input The array of bytes to be encoded
 		/// @param[in] inputLen The length of the input array [in bytes]
-		/// @brief Returns the encoded string
+		/// @return The encoded string
 		static std::string encode(const uint8_t* input, size_t inputLen);
 
-		/// Encode a string to a Base64 string
+		/// @brief Encode a string to a Base64 string
 		/// @param[in] input The string to be encoded
-		/// @brief Returns the encoded string
+		/// @return The encoded string
 		static std::string encode(const std::string& input);
 
-		/// Encode a hex string to a Base64 string
+		/// @brief Encode a hex string to a Base64 string
 		/// @param[in] hexStringInput The hex string to be encoded
-		/// @brief Returns the encoded string
+		/// @return The encoded string
 		static std::string encodeHexString(const std::string& hexStringInput);
 
-		/// Encode a vector of bytes to a Base64 string
+		/// @brief Encode a vector of bytes to a Base64 string
 		/// @param[in] input The vector of bytes to be encoded
-		/// @brief Returns the encoded string
+		/// @return The encoded string
 		static std::string encode(const std::vector<uint8_t>& input);
 
-		/// Decode a Base64 string to a vector of bytes
+		/// @brief Decode a Base64 string to a vector of bytes
 		/// @param[in] input The Base64 string to be decoded
-		/// @brief Returns the decoded vector of bytes
+		/// @return The decoded vector of bytes
 		static std::vector<uint8_t> decodeToByteVector(const std::string& input);
 
-		/// Decode a Base64 string to a hex string
+		/// @brief Decode a Base64 string to a hex string
 		/// @param[in] input The Base64 string to be decoded
-		/// @brief Returns the decoded hex string
+		/// @return The decoded hex string
 		static std::string decodeToHexString(const std::string& input);
 
-		/// Decode a Base64 string to a regular string
+		/// @brief Decode a Base64 string to a regular string
 		/// @param[in] input The Base64 string to be decoded
-		/// @brief Returns the decoded string
+		/// @return The decoded string
 		static std::string decodeToString(const std::string& input);
 
-		/// Decode a Base64 string to a byte array
+		/// @brief Decode a Base64 string to a byte array
 		/// @param[in] input The Base64 string to be decoded
 		/// @param[out] resultByteArr A pre-allocated byte array where the result will be written to
 		/// @param[in] resultByteArrSize The size of the pre-allocated byte array
-		/// @brief Returns the size of the decoded data
+		/// @return The size of the decoded data
 		static size_t decodeToByteArray(const std::string& input, uint8_t* resultByteArr, size_t resultByteArrSize);
 
-		/// Get the expected decoded size of a Base64 string without actually decoding it
+		/// @brief Get the expected decoded size of a Base64 string without actually decoding it
 		/// @param[in] input The Base64 string to be decoded
-		/// @brief Returns the expected size of the decoded data
+		/// @return The expected size of the decoded data
 		static size_t getDecodedSize(const std::string& input);
 
 	private:
