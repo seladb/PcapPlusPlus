@@ -32,7 +32,7 @@
 light_option light_alloc_option(uint16_t option_length)
 {
 	struct _light_option *option = calloc(1, sizeof(struct _light_option));
-	uint16_t actual_size = 0;
+	uint32_t actual_size = 0;
 
 	option->option_length = option_length;
 
