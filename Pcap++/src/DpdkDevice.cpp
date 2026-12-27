@@ -1152,7 +1152,7 @@ namespace pcpp
 			}
 			else
 			{
-				rawPacket = static_cast<MBufRawPacket*>(packetsArr[i]->getRawPacketReadOnly());
+				rawPacket = static_cast<MBufRawPacket*>(packetsArr[i]->getRawPacket());
 			}
 
 			mBufArr[i] = rawPacket->getMBuf();
