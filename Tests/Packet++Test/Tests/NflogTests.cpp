@@ -6,7 +6,6 @@
 #include "Packet.h"
 #include "NflogLayer.h"
 #include "IPv4Layer.h"
-#include "UdpLayer.h"
 #include "DnsLayer.h"
 #include "SystemUtils.h"
 #include "GeneralUtils.h"
