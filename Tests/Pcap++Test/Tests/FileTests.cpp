@@ -2024,6 +2024,34 @@ PTF_TEST_CASE(TestPcapNgFileReadWriteAdv)
 #endif
 }  // TestPcapNgFileReadWriteAdv
 
+PTF_TEST_CASE(TestPcapNgLongCommentOption)
+{
+	// Option lengths are stored in a uint16_t, but the padded size of the
+	// longest lengths (65533 to 65535) is 65536 and must not wrap to zero.
+	const std::string longComment(65535, 'A');
+	const std::string longerComment(70000, 'B');
+
+	pcpp::PcapNgFileWriterDevice writerDev(EXAMPLE2_PCAPNG_WRITE_PATH);
+	PTF_ASSERT_TRUE(writerDev.open("os", "hw", "app", longerComment));
+
+	uint8_t packetData[60] = { 0 };
+	pcpp::RawPacket rawPacket(packetData, sizeof(packetData), timespec{ 1, 0 }, false, pcpp::LINKTYPE_ETHERNET);
+	PTF_ASSERT_TRUE(writerDev.writePacket(rawPacket, longComment));
+	PTF_ASSERT_TRUE(writerDev.writePacket(rawPacket, longerComment));
+	writerDev.close();
+
+	pcpp::PcapNgFileReaderDevice readerDev(EXAMPLE2_PCAPNG_WRITE_PATH);
+	PTF_ASSERT_TRUE(readerDev.open());
+	PTF_ASSERT_EQUAL(readerDev.getCaptureFileComment().size(), static_cast<size_t>(65535));
+
+	std::string pktComment;
+	PTF_ASSERT_TRUE(readerDev.getNextPacket(rawPacket, pktComment));
+	PTF_ASSERT_EQUAL(pktComment.size(), static_cast<size_t>(65535));
+	PTF_ASSERT_TRUE(readerDev.getNextPacket(rawPacket, pktComment));
+	PTF_ASSERT_EQUAL(pktComment.size(), static_cast<size_t>(65535));
+	readerDev.close();
+}  // TestPcapNgLongCommentOption
+
 PTF_TEST_CASE(TestPcapNgFileTooManyInterfaces)
 {
 	pcpp::PcapNgFileReaderDevice readerDev(EXAMPLE_PCAPNG_INTERFACES_PATH);
