@@ -40,11 +40,11 @@ static struct _light_option *__parse_options(uint32_t **memory, const int32_t ma
    }
    else {
       struct _light_option *opt = calloc(1, sizeof(struct _light_option));
-      uint16_t actual_length;
+      uint32_t actual_length;
       uint16_t alignment = sizeof(uint32_t);
 
       uint16_t *local_memory = (uint16_t*)*memory;
-      uint16_t remaining_size;
+      int32_t remaining_size;
 
       opt->custom_option_code = *local_memory++;
       opt->option_length = *local_memory++;
@@ -63,7 +63,7 @@ static struct _light_option *__parse_options(uint32_t **memory, const int32_t ma
 
       // PCPP patch
       // Validate actual_length
-      if (actual_length <= 0 || actual_length > max_len - 2 * sizeof(*local_memory)) {
+      if (actual_length == 0 || actual_length > (uint32_t)(max_len - 2 * sizeof(*local_memory))) {
           free(opt);
           return NULL;
       }
