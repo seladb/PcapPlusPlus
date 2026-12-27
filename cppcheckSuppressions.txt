@@ -15,7 +15,6 @@ useStlAlgorithm:Examples/*
 noExplicitConstructor:Pcap++/header/PcapFileDevice.h
 
 unknownMacro:Tests/*
-missingOverride:Examples/*
 cstyleCast:Packet++/*
 cstyleCast:Pcap++/*
 cstyleCast:Tests/*
