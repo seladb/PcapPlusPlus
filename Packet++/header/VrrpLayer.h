@@ -62,7 +62,6 @@ namespace pcpp
 
 	/// @struct vrrp_header
 	/// VRRP generic header
-
 #pragma pack(push, 1)
 	struct vrrp_header
 	{

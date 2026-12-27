@@ -115,7 +115,6 @@ namespace pcpp
 	public:
 		/// @struct ipv6_frag_header
 		/// A struct representing IPv6 fragmentation header
-
 #pragma pack(push, 1)
 		struct ipv6_frag_header
 		{
@@ -370,7 +369,6 @@ namespace pcpp
 	public:
 		/// @struct ipv6_routing_header
 		/// A struct representing the fixed part of the IPv6 routing extension header
-
 #pragma pack(push, 1)
 		struct ipv6_routing_header
 		{
@@ -439,7 +437,6 @@ namespace pcpp
 	public:
 		/// @struct ipv6_authentication_header
 		/// A struct representing the fixed part of the IPv6 authentication header extension
-
 #pragma pack(push, 1)
 		struct ipv6_authentication_header
 		{

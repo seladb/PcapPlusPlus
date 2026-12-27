@@ -12,7 +12,6 @@ namespace pcpp
 {
 	/// @struct igmp_header
 	/// IGMPv1 and IGMPv2 basic protocol header
-
 #pragma pack(push, 1)
 	struct igmp_header
 	{
@@ -30,7 +29,6 @@ namespace pcpp
 
 	/// @struct igmpv3_query_header
 	/// IGMPv3 membership query basic header
-
 #pragma pack(push, 1)
 	struct igmpv3_query_header
 	{
@@ -54,7 +52,6 @@ namespace pcpp
 
 	/// @struct igmpv3_report_header
 	/// IGMPv3 membership report basic header
-
 #pragma pack(push, 1)
 	struct igmpv3_report_header
 	{
@@ -75,7 +72,6 @@ namespace pcpp
 	/// @struct igmpv3_group_record
 	/// A block of fields containing information pertaining to the sender's membership in a single multicast group on
 	/// the interface from which the Report is sent. Relevant only for IGMPv3 membership report messages
-
 #pragma pack(push, 1)
 	struct igmpv3_group_record
 	{

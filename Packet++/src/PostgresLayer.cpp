@@ -661,7 +661,7 @@ namespace pcpp
 			}
 
 			// The length covers itself and the 4 byte tag
-			size_t messageLength = netToHost<uint32_t>(data);
+			uint32_t messageLength = netToHost<uint32_t>(data);
 			if (messageLength < 2 * sizeof(uint32_t) || messageLength > dataLen)
 			{
 				return std::unique_ptr<PostgresMessage>(
@@ -710,7 +710,7 @@ namespace pcpp
 		// The length covers itself (4 bytes) but not the message type byte, so the smallest valid length is 4 (for
 		// example a Sync message) and the message takes messageLength + 1 bytes.
 		// The check doesn't add 1: with a 32-bit size_t, 0xFFFFFFFF + 1 wraps around to 0.
-		size_t messageLength = netToHost<uint32_t>(data + 1);
+		uint32_t messageLength = netToHost<uint32_t>(data + 1);
 		if (messageLength < sizeof(uint32_t) || messageLength >= dataLen)
 		{
 			return std::unique_ptr<PostgresMessage>(

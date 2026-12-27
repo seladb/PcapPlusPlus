@@ -83,9 +83,7 @@ namespace pcpp
 	IPv4Address SomeIpSdIPv4Option::getIpAddress() const
 	{
 		someipsdhdroptionsipv4* hdr = reinterpret_cast<someipsdhdroptionsipv4*>(getDataPtr());
-		IPv4Address ipAddr(hdr->ipv4Address);
-
-		return ipAddr;
+		return IPv4Address(hdr->ipv4Address);
 	}
 
 	uint16_t SomeIpSdIPv4Option::getPort() const
@@ -138,9 +136,7 @@ namespace pcpp
 	IPv6Address SomeIpSdIPv6Option::getIpAddress() const
 	{
 		someipsdhdroptionsipv6* hdr = reinterpret_cast<someipsdhdroptionsipv6*>(getDataPtr());
-		IPv6Address ipAddr(hdr->ipv6Address);
-
-		return ipAddr;
+		return IPv6Address(hdr->ipv6Address);
 	}
 
 	uint16_t SomeIpSdIPv6Option::getPort() const
@@ -1010,8 +1006,7 @@ namespace pcpp
 
 	size_t SomeIpSdLayer::getLenEntries(const uint8_t* data)
 	{
-		uint32_t value = netToHost<uint32_t>(data + sizeof(someipsdhdr));
-		return value;
+		return netToHost<uint32_t>(data + sizeof(someipsdhdr));
 	}
 
 	size_t SomeIpSdLayer::getLenOptions() const
@@ -1021,10 +1016,7 @@ namespace pcpp
 
 	size_t SomeIpSdLayer::getLenOptions(const uint8_t* data)
 	{
-		const uint8_t* valuePos = data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries(data);
-
-		uint32_t value = netToHost<uint32_t>(valuePos);
-		return value;
+		return netToHost<uint32_t>(data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries(data));
 	}
 
 	void SomeIpSdLayer::setLenEntries(uint32_t length)

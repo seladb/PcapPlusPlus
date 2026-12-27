@@ -1571,20 +1571,16 @@ namespace pcpp
 
 		ssl_tls_handshake_layer* hsMsgHeader = reinterpret_cast<ssl_tls_handshake_layer*>(data);
 
-		if (dataLen >= 16)
+		static constexpr uint8_t zeroPrefix[5] = {};
+		if (dataLen >= 16 && (std::memcmp(data, zeroPrefix, sizeof(zeroPrefix)) == 0 || hsMsgHeader->length1 >= 1))
 		{
-			static constexpr uint8_t zeroPrefix[5] = {};
-
-			if (std::memcmp(data, zeroPrefix, sizeof(zeroPrefix)) == 0 || hsMsgHeader->length1 >= 1)
-			{
-				// possibly Encrypted Handshake Message
-				// used heuristic:
-				// - handshake layer of more than 16 byte
-				// - first 5 bytes of the handshake message are zeroes
-				// - or wrong message length is over 64K
-				// - or message type makes so sense (handled through the switch statement)
-				return new SSLUnknownMessage(data, dataLen, container);
-			}
+			// possibly Encrypted Handshake Message
+			// used heuristic:
+			// - handshake layer of more than 16 byte
+			// - first 5 bytes of the handshake message are zeroes
+			// - or wrong message length is over 64K
+			// - or message type makes so sense (handled through the switch statement)
+			return new SSLUnknownMessage(data, dataLen, container);
 		}
 
 		switch (hsMsgHeader->handshakeType)

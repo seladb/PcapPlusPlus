@@ -200,8 +200,7 @@ namespace pcpp
 
 	DnsType IDnsResource::getDnsType() const
 	{
-		uint16_t dnsType = netToHost<uint16_t>(getRawData() + m_NameLength);
-		return static_cast<DnsType>(dnsType);
+		return static_cast<DnsType>(netToHost<uint16_t>(getRawData() + m_NameLength));
 	}
 
 	void IDnsResource::setDnsType(DnsType newType)
@@ -212,8 +211,7 @@ namespace pcpp
 
 	DnsClass IDnsResource::getDnsClass() const
 	{
-		uint16_t dnsClass = netToHost<uint16_t>(getRawData() + m_NameLength + sizeof(uint16_t));
-		return static_cast<DnsClass>(dnsClass);
+		return static_cast<DnsClass>(netToHost<uint16_t>(getRawData() + m_NameLength + sizeof(uint16_t)));
 	}
 
 	void IDnsResource::setDnsClass(DnsClass newClass)
@@ -274,8 +272,7 @@ namespace pcpp
 
 	uint32_t DnsResource::getTTL() const
 	{
-		uint32_t ttl = netToHost<uint32_t>(getRawData() + m_NameLength + 2 * sizeof(uint16_t));
-		return ttl;
+		return netToHost<uint32_t>(getRawData() + m_NameLength + 2 * sizeof(uint16_t));
 	}
 
 	void DnsResource::setTTL(uint32_t newTTL)
@@ -296,8 +293,7 @@ namespace pcpp
 			return 0;
 		}
 
-		uint16_t dataLength = netToHost<uint16_t>(getRawData() + sizeToRead);
-		return dataLength;
+		return netToHost<uint16_t>(getRawData() + sizeToRead);
 	}
 
 	DnsResourceDataPtr DnsResource::getData() const
@@ -457,8 +453,7 @@ namespace pcpp
 
 	uint16_t DnsResource::getCustomDnsClass() const
 	{
-		uint16_t value = netToHost<uint16_t>(getRawData() + m_NameLength + sizeof(uint16_t));
-		return value;
+		return netToHost<uint16_t>(getRawData() + m_NameLength + sizeof(uint16_t));
 	}
 
 	void DnsResource::setCustomDnsClass(uint16_t customValue)

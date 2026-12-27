@@ -1108,7 +1108,7 @@ namespace pcpp
 	void DnsOverTcpLayer::serializeLayer(ObjectScope& serializer) const
 	{
 		DnsLayer::serializeLayer(serializer);
-		serializer.writeField(SerializedFields::TcpMessageLength, be16toh(*reinterpret_cast<uint16_t*>(m_Data)));
+		serializer.writeField(SerializedFields::TcpMessageLength, netToHost<uint16_t>(m_Data));
 	}
 
 }  // namespace pcpp

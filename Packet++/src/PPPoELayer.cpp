@@ -96,8 +96,7 @@ namespace pcpp
 			return 0;
 		}
 
-		uint16_t pppNextProto = netToHost<uint16_t>(m_Data + sizeof(pppoe_header));
-		return pppNextProto;
+		return netToHost<uint16_t>(m_Data + sizeof(pppoe_header));
 	}
 
 	void PPPoESessionLayer::setPPPNextProtocol(uint16_t nextProtocol)

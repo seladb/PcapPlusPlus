@@ -136,7 +136,7 @@ namespace pcpp
 		if (header->sequenceNumBit == 0)
 			return false;
 
-		uint8_t* val = getFieldValue(GreSeq, false);
+		const uint8_t* val = getFieldValue(GreSeq, false);
 		if (val == nullptr)
 			return false;
 
@@ -153,7 +153,7 @@ namespace pcpp
 		if (header->sequenceNumBit == 0)
 			needToExtendLayer = true;
 
-		uint8_t* offsetPtr = getFieldValue(GreSeq, true);
+		const uint8_t* offsetPtr = getFieldValue(GreSeq, true);
 
 		int offset = offsetPtr - m_Data;
 		if (needToExtendLayer && !extendLayer(offset, sizeof(uint32_t)))
@@ -180,7 +180,7 @@ namespace pcpp
 			return false;
 		}
 
-		uint8_t* offsetPtr = getFieldValue(GreSeq, true);
+		const uint8_t* offsetPtr = getFieldValue(GreSeq, true);
 
 		int offset = offsetPtr - m_Data;
 		if (!shortenLayer(offset, sizeof(uint32_t)))
@@ -321,7 +321,7 @@ namespace pcpp
 		if (header->routingBit == 0 && header->checksumBit == 0)
 			needToExtendLayer = true;
 
-		uint8_t* offsetPtr = getFieldValue(GreChecksumOrRouting, true);
+		const uint8_t* offsetPtr = getFieldValue(GreChecksumOrRouting, true);
 		int offset = offsetPtr - m_Data;
 		// extend layer in 4 bytes to keep 4-byte alignment
 		if (needToExtendLayer && !extendLayer(offset, sizeof(uint32_t)))
@@ -357,7 +357,7 @@ namespace pcpp
 		// if both routing and checksum are unset we need to shorted the layer
 		bool needToShortenLayer = (header->routingBit == 0);
 
-		uint8_t* offsetPtr = getFieldValue(GreChecksumOrRouting, true);
+		const uint8_t* offsetPtr = getFieldValue(GreChecksumOrRouting, true);
 		int offset = offsetPtr - m_Data;
 		if (needToShortenLayer && !shortenLayer(offset, sizeof(uint32_t)))
 		{
@@ -394,7 +394,7 @@ namespace pcpp
 		if (getGreHeader()->keyBit == 0)
 			return false;
 
-		uint8_t* val = getFieldValue(GreKey, false);
+		const uint8_t* val = getFieldValue(GreKey, false);
 		if (val == nullptr)
 			return false;
 
@@ -411,7 +411,7 @@ namespace pcpp
 		if (header->keyBit == 0)
 			needToExtendLayer = true;
 
-		uint8_t* offsetPtr = getFieldValue(GreKey, true);
+		const uint8_t* offsetPtr = getFieldValue(GreKey, true);
 
 		int offset = offsetPtr - m_Data;
 		if (needToExtendLayer && !extendLayer(offset, sizeof(uint32_t)))
@@ -438,7 +438,7 @@ namespace pcpp
 			return false;
 		}
 
-		uint8_t* offsetPtr = getFieldValue(GreKey, true);
+		const uint8_t* offsetPtr = getFieldValue(GreKey, true);
 
 		int offset = offsetPtr - m_Data;
 		if (!shortenLayer(offset, sizeof(uint32_t)))
@@ -522,7 +522,7 @@ namespace pcpp
 		if (getGreHeader()->ackSequenceNumBit == 0)
 			return false;
 
-		uint8_t* val = getFieldValue(GreAck, false);
+		const uint8_t* val = getFieldValue(GreAck, false);
 		if (val == nullptr)
 			return false;
 
@@ -539,7 +539,7 @@ namespace pcpp
 		if (header->ackSequenceNumBit == 0)
 			needToExtendLayer = true;
 
-		uint8_t* offsetPtr = getFieldValue(GreAck, true);
+		const uint8_t* offsetPtr = getFieldValue(GreAck, true);
 		int offset = offsetPtr - m_Data;
 		if (needToExtendLayer && !extendLayer(offset, sizeof(uint32_t)))
 		{
@@ -563,7 +563,7 @@ namespace pcpp
 			return false;
 		}
 
-		uint8_t* offsetPtr = getFieldValue(GreAck, true);
+		const uint8_t* offsetPtr = getFieldValue(GreAck, true);
 
 		int offset = offsetPtr - m_Data;
 		if (!shortenLayer(offset, sizeof(uint32_t)))

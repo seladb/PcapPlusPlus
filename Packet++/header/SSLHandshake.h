@@ -184,7 +184,6 @@ namespace pcpp
 
 		/// @struct SSLExtensionStruct
 		/// Represents the common fields of the extension
-
 #pragma pack(push, 1)
 		struct SSLExtensionStruct
 		{
