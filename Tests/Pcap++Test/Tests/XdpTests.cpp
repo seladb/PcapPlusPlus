@@ -14,6 +14,8 @@ extern PcapTestArgs PcapTestGlobalArgs;
 
 #ifdef USE_XDP
 
+using namespace std::chrono_literals;
+
 struct XdpPacketData
 {
 	int packetCount;
@@ -73,7 +75,7 @@ bool waitOpenDevice(pcpp::XdpDevice& device, std::chrono::seconds timeout,
 	const auto startTime = std::chrono::steady_clock::now();
 	while (!openDevice() && (startTime + timeout) > std::chrono::steady_clock::now())
 	{
-		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		std::this_thread::sleep_for(100ms);
 	}
 	return device.isOpened();
 }
@@ -89,7 +91,7 @@ PTF_TEST_CASE(TestXdpDeviceReceivePackets)
 
 	PTF_ASSERT_NULL(device.getConfig());
 
-	PTF_ASSERT_TRUE(waitOpenDevice(device, std::chrono::seconds(2)));
+	PTF_ASSERT_TRUE(waitOpenDevice(device, 2s));
 
 	PTF_ASSERT_TRUE(assertConfig(device.getConfig(), pcpp::XdpDevice::XdpDeviceConfiguration::AutoMode, 4096, 4096,
 	                             4096, 2048, 2048, 2048, 64));
@@ -173,7 +175,7 @@ PTF_TEST_CASE(TestXdpDeviceSendPackets)
 	pcpp::RawPacketVector packets;
 	reader.getNextPackets(packets);
 
-	PTF_ASSERT_TRUE(waitOpenDevice(device, std::chrono::seconds(2)));
+	PTF_ASSERT_TRUE(waitOpenDevice(device, 2s));
 
 	PTF_ASSERT_TRUE(device.sendPackets(packets, true));
 
@@ -217,7 +219,7 @@ PTF_TEST_CASE(TestXdpDeviceNonDefaultConfig)
 
 	auto config = pcpp::XdpDevice::XdpDeviceConfiguration(pcpp::XdpDevice::XdpDeviceConfiguration::SkbMode, 1000, 4096,
 	                                                      512, 512, 512, 512, 20);
-	PTF_ASSERT_TRUE(waitOpenDevice(device, std::chrono::seconds(2), &config));
+	PTF_ASSERT_TRUE(waitOpenDevice(device, 2s, &config));
 
 	PTF_ASSERT_TRUE(assertConfig(device.getConfig(), pcpp::XdpDevice::XdpDeviceConfiguration::SkbMode, 1000, 4096, 512,
 	                             512, 512, 512, 20));

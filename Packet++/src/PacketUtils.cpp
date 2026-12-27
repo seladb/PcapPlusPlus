@@ -119,6 +119,7 @@ namespace pcpp
 	                                                        const IPv6Address& dstIPAddress);
 
 	uint16_t computePseudoHdrChecksum(uint8_t* dataPtr, size_t dataLen, IPAddress::AddressType ipAddrType,
+	                                  // cppcheck-suppress passedByValue
 	                                  uint8_t protocolType, IPAddress srcIPAddress, IPAddress dstIPAddress)
 	{
 		if (ipAddrType == IPAddress::IPv4AddressType)

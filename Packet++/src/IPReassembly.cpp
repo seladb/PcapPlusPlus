@@ -57,7 +57,7 @@ namespace pcpp
 
 		virtual uint8_t* getIPLayerPayload() = 0;
 		virtual size_t getIPLayerPayloadSize() = 0;
-		virtual size_t getIPLayerDataLen() = 0;
+		virtual bool isHeaderTruncated() = 0;
 
 		virtual ~IPFragmentWrapper()
 		{}
@@ -133,9 +133,10 @@ namespace pcpp
 			return m_IPLayer->getLayerPayloadSize();
 		}
 
-		size_t getIPLayerDataLen() override
+		bool isHeaderTruncated() override
 		{
-			return m_IPLayer->getDataLen();
+			// IPv4Layer::getHeaderLen() is capped by the layer data length, so look at the IHL field itself
+			return static_cast<size_t>(m_IPLayer->getIPv4Header()->internetHeaderLength) * 4 > m_IPLayer->getDataLen();
 		}
 
 	private:
@@ -224,9 +225,9 @@ namespace pcpp
 			return m_IPLayer->getLayerPayloadSize();
 		}
 
-		size_t getIPLayerDataLen() override
+		bool isHeaderTruncated() override
 		{
-			return m_IPLayer->getDataLen();
+			return m_IPLayer->getHeaderLen() > m_IPLayer->getDataLen();
 		}
 
 	private:
@@ -318,9 +319,9 @@ namespace pcpp
 			return fragment;
 		}
 
-		if (fragWrapper->getIPLayerPayloadSize() > fragWrapper->getIPLayerDataLen())
+		if (fragWrapper->isHeaderTruncated())
 		{
-			PCPP_LOG_DEBUG("Data length problem");
+			PCPP_LOG_DEBUG("IP header is longer than the packet data");
 			status = MALFORMED_FRAGMENT;
 			return fragment;
 		}

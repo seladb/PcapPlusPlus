@@ -10,6 +10,8 @@
 #include <fstream>
 #include <chrono>
 
+using namespace std::chrono_literals;
+
 class FileReaderTeardown
 {
 private:
@@ -409,7 +411,7 @@ std::vector<uint8_t> createPcapPacketHeader(
 	auto now = std::chrono::system_clock::now();
 	auto duration = now.time_since_epoch();
 
-	auto subSec = duration % std::chrono::seconds(1);
+	auto subSec = duration % 1s;
 	auto sec = std::chrono::duration_cast<std::chrono::seconds>(duration).count();
 	auto nsec = precision == pcpp::FileTimestampPrecision::Nanoseconds
 	                ? std::chrono::duration_cast<std::chrono::nanoseconds>(subSec).count()
@@ -460,7 +462,7 @@ PTF_TEST_CASE(TestPcapFileReadWrite)
 		PTF_ASSERT_TRUE(writerDev.isOpened());
 		PTF_ASSERT_EQUAL(readerDev.getFileName(), EXAMPLE_PCAP_PATH);
 		PTF_ASSERT_EQUAL(writerDev.getFileName(), EXAMPLE_PCAP_WRITE_PATH);
-		PTF_ASSERT_EQUAL(readerDev.getFileSize(), 3812643);
+		PTF_ASSERT_EQUAL(readerDev.getFileSize(), 3'812'643);
 		pcpp::RawPacket rawPacket;
 		int packetCount = 0;
 		int ethCount = 0;
@@ -586,8 +588,8 @@ PTF_TEST_CASE(TestPcapFileMicroPrecision)
 
 		pcpp::RawPacket rawPacket;
 		PTF_ASSERT_TRUE(readerDevMicroBE.getNextPacket(rawPacket));
-		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_sec, 1474059824);
-		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_nsec, 864984000);
+		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_sec, 1'474'059'824);
+		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_nsec, 864'984'000);
 	}
 }  // TestPcapFileMicroPrecision
 
@@ -640,8 +642,8 @@ PTF_TEST_CASE(TestPcapFileNanoPrecision)
 
 		pcpp::RawPacket rawPacket;
 		PTF_ASSERT_TRUE(readerDevNanoBE.getNextPacket(rawPacket));
-		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_sec, 1766361926);
-		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_nsec, 167647291);
+		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_sec, 1'766'361'926);
+		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_nsec, 167'647'291);
 	}
 }  // TestPcapFileNanoPrecision
 
@@ -1128,7 +1130,7 @@ PTF_TEST_CASE(TestPcapNgFilePrecision)
 {
 	std::array<uint8_t, 16> testPayload = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
 		                                    0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
-	pcpp::RawPacket rawPacketNano(testPayload.data(), testPayload.size(), timespec({ 1722196160, 123456789 }),
+	pcpp::RawPacket rawPacketNano(testPayload.data(), testPayload.size(), timespec({ 1'722'196'160, 123'456'789 }),
 	                              false);  // 1722196160.123456789
 
 	pcpp::PcapNgFileWriterDevice writerDev(EXAMPLE_PCAPNG_NANO_PATH);
@@ -1140,8 +1142,8 @@ PTF_TEST_CASE(TestPcapNgFilePrecision)
 	PTF_ASSERT_TRUE(readerDev.open());
 	pcpp::RawPacket readPacket;
 	PTF_ASSERT_TRUE(readerDev.getNextPacket(readPacket));
-	PTF_ASSERT_EQUAL(readPacket.getPacketTimeStamp().tv_sec, 1722196160);
-	PTF_ASSERT_EQUAL(readPacket.getPacketTimeStamp().tv_nsec, 123456789);
+	PTF_ASSERT_EQUAL(readPacket.getPacketTimeStamp().tv_sec, 1'722'196'160);
+	PTF_ASSERT_EQUAL(readPacket.getPacketTimeStamp().tv_nsec, 123'456'789);
 	readerDev.close();
 }  // TestPcapNgFilePrecision
 
@@ -1172,6 +1174,29 @@ PTF_TEST_CASE(TestPcapNgShortBlockLength)
 		readerDev.close();
 	}
 }  // TestPcapNgShortBlockLength
+
+PTF_TEST_CASE(TestPcapNgUnknownLinkType)
+{
+	pcpp::PcapNgFileReaderDevice readerDev("PcapExamples/UnknownLinkType.pcapng");
+	PTF_ASSERT_TRUE(readerDev.open());
+
+	pcpp::RawPacket rawPacket;
+	{
+		SuppressLogs suppressLogs;
+		PTF_ASSERT_TRUE(readerDev.getNextPacket(rawPacket));
+	}
+	PTF_ASSERT_EQUAL(rawPacket.getLinkLayerType(), pcpp::LINKTYPE_INVALID, enum);
+	PTF_ASSERT_EQUAL(std::string(pcpp::linkLayerToString(rawPacket.getLinkLayerType())), "Invalid");
+
+	// Serializing a packet with an unknown link type must not throw
+	std::ostringstream oss;
+	pcpp::JsonSerializer serializer(oss);
+	pcpp::Packet parsedPacket(&rawPacket);
+	parsedPacket.serialize(serializer);
+	PTF_ASSERT_TRUE(oss.str().find("\"linkLayer\":65535") != std::string::npos);
+	PTF_ASSERT_TRUE(oss.str().find("\"linkLayerName\":\"Invalid\"") != std::string::npos);
+	readerDev.close();
+}  // TestPcapNgUnknownLinkType
 
 PTF_TEST_CASE(TestPcapSllFileReadWrite)
 {
@@ -1854,12 +1879,12 @@ PTF_TEST_CASE(TestPcapNgFileReadWriteAdv)
 		if (packet1_timestamp.tv_nsec < packet2_timestamp.tv_nsec)
 		{
 			uint64_t timeDiff = (uint64_t)(packet2_timestamp.tv_nsec - packet1_timestamp.tv_nsec);
-			PTF_ASSERT_LOWER_THAN(timeDiff, 100000);
+			PTF_ASSERT_LOWER_THAN(timeDiff, 100'000);
 		}
 		else
 		{
 			uint64_t timeDiff = (uint64_t)(packet1_timestamp.tv_nsec - packet2_timestamp.tv_nsec);
-			PTF_ASSERT_LOWER_THAN(timeDiff, 100000);
+			PTF_ASSERT_LOWER_THAN(timeDiff, 100'000);
 		}
 
 		if (packet1_timestamp.tv_sec < packetCompress_timestamp.tv_sec)
@@ -1876,12 +1901,12 @@ PTF_TEST_CASE(TestPcapNgFileReadWriteAdv)
 		if (packet1_timestamp.tv_nsec < packetCompress_timestamp.tv_nsec)
 		{
 			uint64_t timeDiff = (uint64_t)(packetCompress_timestamp.tv_nsec - packet1_timestamp.tv_nsec);
-			PTF_ASSERT_LOWER_THAN(timeDiff, 100000);
+			PTF_ASSERT_LOWER_THAN(timeDiff, 100'000);
 		}
 		else
 		{
 			uint64_t timeDiff = (uint64_t)(packet1_timestamp.tv_nsec - packetCompress_timestamp.tv_nsec);
-			PTF_ASSERT_LOWER_THAN(timeDiff, 100000);
+			PTF_ASSERT_LOWER_THAN(timeDiff, 100'000);
 		}
 	}
 
@@ -2179,7 +2204,7 @@ std::vector<uint8_t> createSnoopPacketHeader(const std::unordered_map<SnoopPacke
 
 	auto now = std::chrono::system_clock::now();
 	auto duration = now.time_since_epoch();
-	auto subSec = duration % std::chrono::seconds(1);
+	auto subSec = duration % 1s;
 	uint32_t sec = static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::seconds>(duration).count());
 	uint32_t usec = static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::microseconds>(subSec).count());
 
@@ -2275,10 +2300,10 @@ PTF_TEST_CASE(TestSolarisSnoopFileRead)
 		PTF_ASSERT_EQUAL(ipCount, 71);
 		PTF_ASSERT_EQUAL(tcpCount, 15);
 		PTF_ASSERT_EQUAL(udpCount, 55);
-		PTF_ASSERT_EQUAL(timeStamps[0].tv_sec, 911274719);
-		PTF_ASSERT_EQUAL(timeStamps[0].tv_nsec, 885516000);
-		PTF_ASSERT_EQUAL(timeStamps[249].tv_sec, 911274726);
-		PTF_ASSERT_EQUAL(timeStamps[249].tv_nsec, 499893000);
+		PTF_ASSERT_EQUAL(timeStamps[0].tv_sec, 911'274'719);
+		PTF_ASSERT_EQUAL(timeStamps[0].tv_nsec, 885'516'000);
+		PTF_ASSERT_EQUAL(timeStamps[249].tv_sec, 911'274'726);
+		PTF_ASSERT_EQUAL(timeStamps[249].tv_nsec, 499'893'000);
 
 		PTF_ASSERT_EQUAL(readerDev.getLinkLayerType(), pcpp::LINKTYPE_ETHERNET, enum);
 		readerDev.close();
@@ -2335,7 +2360,7 @@ PTF_TEST_CASE(TestSolarisSnoopFileRead)
 		PTF_ASSERT_EQUAL(rawPacket.getRawDataLen(), packetData.size());
 		PTF_ASSERT_EQUAL(rawPacket.getFrameLength(), packetData.size() + 5);
 		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_sec, 1234);
-		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_nsec, 5678000);
+		PTF_ASSERT_EQUAL(rawPacket.getPacketTimeStamp().tv_nsec, 5'678'000);
 
 		PTF_ASSERT_BUF_COMPARE(rawPacket.getRawData(), packetData.data(), packetData.size());
 	}

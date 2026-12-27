@@ -81,6 +81,11 @@ namespace pcpp
 		{
 			return OsiModelDataLinkLayer;
 		}
+
+	protected:
+		/// This layer has no fields to serialize beyond the common fields written by Layer
+		void serializeLayer(ObjectScope& serializer) const override
+		{}
 	};
 
 }  // namespace pcpp

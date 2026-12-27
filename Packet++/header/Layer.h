@@ -590,11 +590,10 @@ namespace pcpp
 
 		/// Serializes the layer's data into a provided serializer object.
 		/// This is used for generating serialized representations (like JSON) of the packet layers.
-		/// This method should be overridden by derived layers to provide specific serialization logic.
+		/// Every derived layer must implement this method to provide its specific serialization logic.
 		///
 		/// @param[in] serializer The object scope serializer to which the layer details should be written.
-		virtual void serializeLayer(ObjectScope& serializer) const
-		{}
+		virtual void serializeLayer(ObjectScope& serializer) const = 0;
 	};
 
 	inline std::ostream& operator<<(std::ostream& os, const pcpp::Layer& layer)

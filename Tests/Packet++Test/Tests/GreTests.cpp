@@ -159,7 +159,7 @@ PTF_TEST_CASE(GreParsingTest)
 	PTF_ASSERT_FALSE(grev1Layer->getAcknowledgmentNum(value32));
 	PTF_ASSERT_EQUAL(value32, 40000);
 	PTF_ASSERT_TRUE(grev1Layer->getSequenceNumber(value32));
-	PTF_ASSERT_EQUAL(value32, 539320);
+	PTF_ASSERT_EQUAL(value32, 539'320);
 	PTF_ASSERT_NOT_NULL(grev1Layer->getNextLayer());
 	PTF_ASSERT_EQUAL(grev1Layer->getNextLayer()->getProtocol(), pcpp::PPP_PPTP, enum);
 	pcpp::PPP_PPTPLayer* pppLayer = grev1Packet2.getLayerOfType<pcpp::PPP_PPTPLayer>();
@@ -495,7 +495,7 @@ PTF_TEST_CASE(GreEditTest)
 	PTF_ASSERT_EQUAL(grev1Layer->getGreHeader()->keyBit, 1);
 	PTF_ASSERT_EQUAL(grev1Layer->getGreHeader()->checksumBit, 0);
 	PTF_ASSERT_TRUE(grev1Layer->getSequenceNumber(value32));
-	PTF_ASSERT_EQUAL(value32, 539320);
+	PTF_ASSERT_EQUAL(value32, 539'320);
 	PTF_ASSERT_EQUAL(grev1Layer->getGreHeader()->callID, htobe16(17));
 	PTF_ASSERT_EQUAL(grev1Layer->getGreHeader()->payloadLength, htobe16(178));
 

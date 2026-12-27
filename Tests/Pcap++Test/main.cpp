@@ -249,6 +249,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(TestPcapNgFilePrecision, "no_network;pcapng");
 	PTF_RUN_TEST(TestPcapNgSimplePacketBlockOverlongLength, "no_network;pcapng;spb");
 	PTF_RUN_TEST(TestPcapNgShortBlockLength, "no_network;pcapng");
+	PTF_RUN_TEST(TestPcapNgUnknownLinkType, "no_network;pcapng");
 	PTF_RUN_TEST(TestPcapFileReadLinkTypeIPv6, "no_network;pcap");
 	PTF_RUN_TEST(TestPcapFileReadLinkTypeIPv4, "no_network;pcap");
 	PTF_RUN_TEST(TestSolarisSnoopFileRead, "no_network;pcap;snoop");
@@ -276,6 +277,8 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(TestPcapFilters_General_BPFStr, "no_network;filters;skip_mem_leak_check");
 	PTF_RUN_TEST(TestPcapFiltersOffline, "no_network;filters");
 	PTF_RUN_TEST(TestPcapFilters_LinkLayer, "no_network;filters;skip_mem_leak_check");
+	PTF_RUN_TEST(TestPcapFilters_CompositeFilter, "no_network;filters");
+	PTF_RUN_TEST(TestPcapFilters_NotFilter, "no_network;filters");
 
 	PTF_RUN_TEST(TestHttpRequestParsing, "no_network;http");
 	PTF_RUN_TEST(TestHttpResponseParsing, "no_network;http");
@@ -318,6 +321,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(TestTcpReassemblyTimeStamps, "no_network;tcp_reassembly");
 	PTF_RUN_TEST(TestTcpReassemblyFinReset, "no_network;tcp_reassembly");
 	PTF_RUN_TEST(TestTcpReassemblyHighPrecision, "no_network;tcp_reassembly");
+	PTF_RUN_TEST(TestTcpReassemblyRetranFillsGap, "no_network;tcp_reassembly");
 
 	PTF_RUN_TEST(TestIPFragmentationSanity, "no_network;ip_frag");
 	PTF_RUN_TEST(TestIPFragOutOfOrder, "no_network;ip_frag");

@@ -11,6 +11,7 @@
 #include "../Common/GlobalTestArgs.h"
 #include "../Common/TestUtils.h"
 #include "../Common/PcapFileNamesDef.h"
+#include <chrono>
 #include <array>
 #include <vector>
 #include <iterator>
@@ -22,6 +23,8 @@
 #	include "WinPcapLiveDevice.h"
 #	include <windows.h>
 #endif
+
+using namespace std::chrono_literals;
 
 extern PcapTestArgs PcapTestGlobalArgs;
 
@@ -327,7 +330,7 @@ PTF_TEST_CASE(TestPcapLiveDevice)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 20)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		if (packetCount > 0)
 			break;
@@ -393,7 +396,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceClone)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 20)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		if (packetCount > 0)
 			break;
@@ -471,7 +474,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceStatsMode)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 6)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		pcpp::PcapStats statistics;
 		liveDev->getStatistics(statistics);
@@ -547,7 +550,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceBlockingMode)
 		int totalSleepTime = 0;
 		while (totalSleepTime <= 5)
 		{
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			totalSleepTime += 1;
 			if (packetCount > 0)
 				break;
@@ -587,7 +590,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceBlockingMode)
 		totalSleepTime = 0;
 		while (totalSleepTime <= 5)
 		{
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			totalSleepTime += 1;
 			if (packetCount > 0)
 				break;
@@ -635,7 +638,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceWithLambda)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 20)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		if (packetCount > 0)
 			break;
@@ -711,7 +714,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceSpecialCfg)
 	packetCount = 0;
 
 	// create a non-default configuration with timeout of 10ms and open the device again
-	pcpp::PcapLiveDevice::DeviceConfiguration devConfig(pcpp::PcapLiveDevice::Promiscuous, 10, 2000000);
+	pcpp::PcapLiveDevice::DeviceConfiguration devConfig(pcpp::PcapLiveDevice::Promiscuous, 10, 2'000'000);
 	PTF_ASSERT_TRUE(liveDev->open(devConfig));
 
 	// start capturing in non-default configuration
@@ -728,7 +731,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceSpecialCfg)
 	// Setting direction isn't available on Windows, and setting "outgoing only" isn't available on macOS
 #	if !defined(_WIN32) && !defined(__APPLE__)
 	// create a non-default configuration with only capturing incoming packets and open the device again
-	pcpp::PcapLiveDevice::DeviceConfiguration devConfigWithDirection(pcpp::PcapLiveDevice::Promiscuous, 10, 2000000,
+	pcpp::PcapLiveDevice::DeviceConfiguration devConfigWithDirection(pcpp::PcapLiveDevice::Promiscuous, 10, 2'000'000,
 	                                                                 pcpp::PcapLiveDevice::PCPP_OUT);
 	PTF_ASSERT_TRUE(liveDev->open(devConfigWithDirection));
 
@@ -773,7 +776,7 @@ PTF_TEST_CASE(TestWinPcapLiveDevice)
 	PTF_ASSERT_EQUAL(defaultDataToCopy, 16000);
 	PTF_ASSERT_TRUE(winPcapLiveDevice->open());
 	DeviceTeardown devTeardown(winPcapLiveDevice);
-	PTF_ASSERT_TRUE(winPcapLiveDevice->setMinAmountOfDataToCopyFromKernelToApplication(100000));
+	PTF_ASSERT_TRUE(winPcapLiveDevice->setMinAmountOfDataToCopyFromKernelToApplication(100'000));
 	int packetCount = 0;
 	int numOfTimeStatsWereInvoked = 0;
 	PTF_ASSERT_TRUE(winPcapLiveDevice->startCapture(&packetArrives, static_cast<void*>(&packetCount), 1, &statsUpdate,
@@ -1022,7 +1025,7 @@ PTF_TEST_CASE(TestRemoteCapture)
 			break;
 		}
 
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		std::this_thread::sleep_for(1s);
 		totalSleepTime += 1;
 	}
 

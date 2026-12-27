@@ -222,9 +222,11 @@ namespace pcpp
 
 	bool IDnsResource::setName(const std::string& newName)
 	{
-		char encodedName[4096];
+		// the encoded name can't be longer than the decoded one plus a length byte for each label and the
+		// terminating zero byte
+		std::vector<char> encodedName(newName.size() + 2);
 		size_t encodedNameLen = 0;
-		encodeName(newName, encodedName, encodedNameLen);
+		encodeName(newName, encodedName.data(), encodedNameLen);
 		if (m_DnsLayer != nullptr)
 		{
 			if (encodedNameLen > m_NameLength)
@@ -253,7 +255,7 @@ namespace pcpp
 			delete[] tempData;
 		}
 
-		memcpy(getRawData(), encodedName, encodedNameLen);
+		memcpy(getRawData(), encodedName.data(), encodedNameLen);
 		m_NameLength = encodedNameLen;
 		m_DecodedName = newName;
 

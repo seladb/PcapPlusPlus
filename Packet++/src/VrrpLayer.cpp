@@ -184,7 +184,7 @@ namespace pcpp
 		size_t ipAddressLen = getIPAddressLen();
 
 		// check if there are virtual IP address at all
-		if (getHeaderLen() <= VrrpPacketFixedLength + ipAddressLen)
+		if (getHeaderLen() < VrrpPacketFixedLength + ipAddressLen)
 		{
 			return nullptr;
 		}

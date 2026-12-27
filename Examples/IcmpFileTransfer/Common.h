@@ -48,7 +48,7 @@ void readCommandLineArguments(int argc, char* argv[], const std::string& thisSid
  */
 bool sendIcmpRequest(pcpp::PcapLiveDevice* dev, pcpp::MacAddress const& srcMacAddr, pcpp::MacAddress const& dstMacAddr,
                      pcpp::IPv4Address const& srcIPAddr, pcpp::IPv4Address const& dstIPAddr, size_t icmpMsgId,
-                     uint64_t msgType, uint8_t* data, size_t dataLen);
+                     uint64_t msgType, const uint8_t* data, size_t dataLen);
 
 /**
  * Send an ICMP reply from source to dest with certain ICMP ID, msgType will be written in the timestamp field of the
@@ -56,7 +56,7 @@ bool sendIcmpRequest(pcpp::PcapLiveDevice* dev, pcpp::MacAddress const& srcMacAd
  */
 bool sendIcmpResponse(pcpp::PcapLiveDevice* dev, pcpp::MacAddress const& srcMacAddr, pcpp::MacAddress const& dstMacAddr,
                       pcpp::IPv4Address const& srcIPAddr, pcpp::IPv4Address const& dstIPAddr, size_t icmpMsgId,
-                      uint64_t msgType, uint8_t* data, size_t dataLen);
+                      uint64_t msgType, const uint8_t* data, size_t dataLen);
 
 /**
  * An auxiliary method for extracting the file name from file path,

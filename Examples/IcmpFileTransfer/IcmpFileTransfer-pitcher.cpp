@@ -6,6 +6,7 @@
  * For more information please refer to README.md
  */
 
+#include <chrono>
 #include <stdexcept>
 #include <iostream>
 #include <fstream>
@@ -49,6 +50,8 @@ void usleep(__int64 usec)
 	CloseHandle(timer);
 }
 #endif
+
+using namespace std::chrono_literals;
 
 /**
  * A struct used for start sending a file to the catcher
@@ -102,7 +105,7 @@ static void waitForFileTransferStart(pcpp::RawPacket* rawPacket, pcpp::PcapLiveD
 	if (icmpVoidData == nullptr)
 		return;
 
-	IcmpFileTransferStartRecv* icmpFTStart = (IcmpFileTransferStartRecv*)icmpVoidData;
+	IcmpFileTransferStartRecv* icmpFTStart = reinterpret_cast<IcmpFileTransferStartRecv*>(icmpVoidData);
 
 	// extract the ICMP layer, verify it's an ICMP reply
 	pcpp::IcmpLayer* icmpLayer = parsedPacket.getLayerOfType<pcpp::IcmpLayer>();
@@ -125,7 +128,7 @@ static void waitForFileTransferStart(pcpp::RawPacket* rawPacket, pcpp::PcapLiveD
 		return;
 
 	// extract the file name from the ICMP reply data
-	icmpFTStart->fileName = std::string((char*)icmpLayer->getEchoReplyData()->data);
+	icmpFTStart->fileName = std::string(reinterpret_cast<char*>(icmpLayer->getEchoReplyData()->data));
 
 	// signal the receiveFile() file name was extracted and it can stop capturing packets
 	icmpFTStart->gotFileTransferStartMsg = true;
@@ -147,7 +150,7 @@ static void getFileContent(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* dev
 	if (icmpVoidData == nullptr)
 		return;
 
-	IcmpFileContentData* icmpFileContentData = (IcmpFileContentData*)icmpVoidData;
+	IcmpFileContentData* icmpFileContentData = reinterpret_cast<IcmpFileContentData*>(icmpVoidData);
 
 	// extract the ICMP layer, verify it's an ICMP reply
 	pcpp::IcmpLayer* icmpLayer = parsedPacket.getLayerOfType<pcpp::IcmpLayer>();
@@ -200,7 +203,7 @@ static void getFileContent(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* dev
 	icmpFileContentData->expectedIcmpId++;
 
 	// write the file data chunk in the ICMP reply data to the output file
-	icmpFileContentData->file->write((char*)icmpLayer->getEchoReplyData()->data,
+	icmpFileContentData->file->write(reinterpret_cast<char*>(icmpLayer->getEchoReplyData()->data),
 	                                 icmpLayer->getEchoReplyData()->dataLength);
 
 	// count the bytes received
@@ -318,7 +321,7 @@ void receiveFile(pcpp::IPv4Address pitcherIP, pcpp::IPv4Address catcherIP, int p
 			if (packetPerSec > 1)
 				std::this_thread::sleep_for(std::chrono::microseconds(sleepBetweenPackets));
 			else if (packetPerSec == 1)
-				std::this_thread::sleep_for(std::chrono::seconds(1));
+				std::this_thread::sleep_for(1s);
 
 			icmpId++;
 		}
@@ -371,7 +374,7 @@ static bool waitForFileTransferStartAck(pcpp::RawPacket* rawPacket, pcpp::PcapLi
 	if (icmpVoidData == nullptr)
 		return false;
 
-	IcmpFileTransferStartSend* icmpData = (IcmpFileTransferStartSend*)icmpVoidData;
+	IcmpFileTransferStartSend* icmpData = reinterpret_cast<IcmpFileTransferStartSend*>(icmpVoidData);
 
 	// extract the ICMP layer, verify it's an ICMP reply
 	pcpp::IcmpLayer* icmpLayer = parsedPacket.getLayerOfType<pcpp::IcmpLayer>();
@@ -442,7 +445,7 @@ void sendFile(const std::string& filePath, pcpp::IPv4Address pitcherIP, pcpp::IP
 		uint16_t icmpId = 1;
 
 		// copy the file name to the buffer
-		strcpy((char*)memblock, fileName.c_str());
+		strcpy(reinterpret_cast<char*>(memblock), fileName.c_str());
 
 		IcmpFileTransferStartSend ftStartData = { icmpId, pitcherIP, catcherIP };
 
@@ -492,7 +495,7 @@ void sendFile(const std::string& filePath, pcpp::IPv4Address pitcherIP, pcpp::IP
 
 		// read one chunk of the file and send it to catcher. This loop breaks when it is reaching the end of the file
 		// and can't read a block of size blockSize from the file
-		while (file.read((char*)memblock, blockSize))
+		while (file.read(reinterpret_cast<char*>(memblock), blockSize))
 		{
 			// send an ICMP request to the catcher containing the data chunk.The message type (set in the timestamp
 			// field) is ICMP_FT_DATA so the catcher knows it's a data chunk
@@ -504,7 +507,7 @@ void sendFile(const std::string& filePath, pcpp::IPv4Address pitcherIP, pcpp::IP
 			if (packetPerSec > 1)
 				std::this_thread::sleep_for(std::chrono::microseconds(sleepBetweenPackets));
 			else if (packetPerSec == 1)
-				std::this_thread::sleep_for(std::chrono::seconds(1));
+				std::this_thread::sleep_for(1s);
 
 			bytesSentSoFar += blockSize;
 

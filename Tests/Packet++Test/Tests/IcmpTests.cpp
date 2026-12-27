@@ -409,7 +409,8 @@ PTF_TEST_CASE(IcmpTruncatedPacketTest)
 	PTF_ASSERT_EQUAL(timeExceededLayer->getDataLen(), 28);
 	auto* quotedIpLayer = timeExceededPacket.getNextLayerOfType<pcpp::IPv4Layer>(timeExceededLayer);
 	PTF_ASSERT_NOT_NULL(quotedIpLayer);
-	PTF_ASSERT_EQUAL(quotedIpLayer->getHeaderLen(), 60);
+	// the IHL claims 60 bytes but the header length is capped by the quoted layer's data
+	PTF_ASSERT_EQUAL(quotedIpLayer->getHeaderLen(), 20);
 	timeExceededPacket.computeCalculateFields();
 	PTF_ASSERT_EQUAL(timeExceededLayer->getIcmpHeader()->checksum, htobe16(0xf4ff));
 }  // IcmpTruncatedPacketTest
@@ -519,9 +520,9 @@ PTF_TEST_CASE(IcmpCreationTest)
 	pcpp::EthLayer ethLayer5(ethLayer);
 	pcpp::IPv4Layer ipLayer5(ipLayer);
 	pcpp::IcmpLayer timestampReplyLayer;
-	timeval orig = { 16131, 171000 };
-	timeval recv = { 16133, 474000 };
-	timeval tran = { 16133, 474000 };
+	timeval orig = { 16131, 171'000 };
+	timeval recv = { 16133, 474'000 };
+	timeval tran = { 16133, 474'000 };
 	PTF_ASSERT_NOT_NULL(timestampReplyLayer.setTimestampReplyData(14640, 0, orig, recv, tran));
 	pcpp::Packet timestampReplyPacket(20);
 	PTF_ASSERT_TRUE(timestampReplyPacket.addLayer(&ethLayer5));

@@ -1213,7 +1213,7 @@ namespace pcpp
 
 		uint8_t* myPacketData = new uint8_t[pktHeader.captured_length];
 		memcpy(myPacketData, pktData, pktHeader.captured_length);
-		const LinkLayerType linkType = static_cast<LinkLayerType>(pktHeader.data_link);
+		const LinkLayerType linkType = toLinkLayerType(pktHeader.data_link);
 		if (linkType == LinkLayerType::LINKTYPE_INVALID)
 		{
 			PCPP_LOG_ERROR("Link layer type of raw packet could not be determined");

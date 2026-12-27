@@ -191,6 +191,7 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	auto rawPacket5 = createPacketFromHexResource("PacketExamples/IPv4Option5.dat");
 	auto rawPacket6 = createPacketFromHexResource("PacketExamples/IPv4Option6.dat");
 	auto rawPacket7 = createPacketFromHexResource("PacketExamples/IPv4Option7.dat");
+	auto rawPacket8 = createPacketFromHexResource("PacketExamples/IPv4Option8.dat");
 
 	pcpp::Packet ipOpt1(rawPacket1.get());
 	pcpp::Packet ipOpt2(rawPacket2.get());
@@ -199,6 +200,7 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	pcpp::Packet ipOpt5(rawPacket5.get());
 	pcpp::Packet ipOpt6(rawPacket6.get());
 	pcpp::Packet ipOpt7(rawPacket7.get());
+	pcpp::Packet ipOpt8(rawPacket8.get());
 
 	pcpp::IPv4Layer* ipLayer = ipOpt1.getLayerOfType<pcpp::IPv4Layer>();
 	PTF_ASSERT_NOT_NULL(ipLayer);
@@ -237,7 +239,7 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	PTF_ASSERT_EQUAL(tsValue.type, pcpp::IPv4TimestampOptionValue::TimestampOnly, enum);
 	PTF_ASSERT_EQUAL(tsValue.timestamps.size(), 1);
 	PTF_ASSERT_EQUAL(tsValue.ipAddresses.size(), 0);
-	PTF_ASSERT_EQUAL(tsValue.timestamps.at(0), htobe32(82524601));
+	PTF_ASSERT_EQUAL(tsValue.timestamps.at(0), htobe32(82'524'601));
 	opt = ipLayer->getNextOption(opt);
 	PTF_ASSERT_TRUE(opt.isNull());
 
@@ -285,8 +287,8 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	PTF_ASSERT_EQUAL(tsValue.type, pcpp::IPv4TimestampOptionValue::TimestampAndIP, enum);
 	PTF_ASSERT_EQUAL(tsValue.timestamps.size(), 3);
 	PTF_ASSERT_EQUAL(tsValue.ipAddresses.size(), 3);
-	PTF_ASSERT_EQUAL(tsValue.timestamps.at(0), htobe32(70037668));
-	PTF_ASSERT_EQUAL(tsValue.timestamps.at(2), htobe32(77233718));
+	PTF_ASSERT_EQUAL(tsValue.timestamps.at(0), htobe32(70'037'668));
+	PTF_ASSERT_EQUAL(tsValue.timestamps.at(2), htobe32(77'233'718));
 	PTF_ASSERT_EQUAL(tsValue.ipAddresses.at(0), pcpp::IPv4Address("10.0.0.6"));
 	PTF_ASSERT_EQUAL(tsValue.ipAddresses.at(1), pcpp::IPv4Address("10.0.0.138"));
 	opt = ipLayer->getNextOption(opt);
@@ -336,6 +338,18 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	pcpp::JsonSerializer serializer(oss);
 	ipLayer->serialize(serializer);
 	PTF_ASSERT_CONTAINS(oss.str(), R"("options":["NOP","LooseSourceRoute"])");
+
+	// the IHL claims 40 bytes of options but the packet ends 8 bytes into them, so only the NOP is readable
+	ipLayer = ipOpt8.getLayerOfType<pcpp::IPv4Layer>();
+	PTF_ASSERT_NOT_NULL(ipLayer);
+	PTF_ASSERT_EQUAL(ipLayer->getDataLen(), 28);
+	PTF_ASSERT_EQUAL(ipLayer->getHeaderLen(), 28);
+	PTF_ASSERT_EQUAL(ipLayer->getOptionCount(), 1);
+	opt = ipLayer->getFirstOption();
+	PTF_ASSERT_FALSE(opt.isNull());
+	PTF_ASSERT_EQUAL(opt.getIPv4OptionType(), pcpp::IPV4OPT_NOP, enum);
+	PTF_ASSERT_TRUE(ipLayer->getNextOption(opt).isNull());
+	PTF_ASSERT_TRUE(ipLayer->getOption(pcpp::IPV4OPT_RecordRoute).isNull());
 }  // Ipv4OptionsParsingTest
 
 PTF_TEST_CASE(IPv4OptionsEditTest)
@@ -381,7 +395,7 @@ PTF_TEST_CASE(IPv4OptionsEditTest)
 	ipLayer = ipOpt2.getLayerOfType<pcpp::IPv4Layer>();
 	pcpp::IPv4TimestampOptionValue tsOption;
 	tsOption.type = pcpp::IPv4TimestampOptionValue::TimestampOnly;
-	tsOption.timestamps.push_back(82524601);
+	tsOption.timestamps.push_back(82'524'601);
 	for (int i = 0; i < 8; i++)
 	{
 		tsOption.timestamps.push_back(0);
@@ -430,9 +444,9 @@ PTF_TEST_CASE(IPv4OptionsEditTest)
 		SuppressLogs suppressLogs;
 		PTF_ASSERT_TRUE(ipLayer->addOption(pcpp::IPv4OptionBuilder(tsOption)).isNull());
 	}
-	tsOption.timestamps.push_back(70037668);
-	tsOption.timestamps.push_back(77233718);
-	tsOption.timestamps.push_back(77233718);
+	tsOption.timestamps.push_back(70'037'668);
+	tsOption.timestamps.push_back(77'233'718);
+	tsOption.timestamps.push_back(77'233'718);
 	tsOption.timestamps.push_back(0);
 	pcpp::IPv4Option optData = ipLayer->addOption(pcpp::IPv4OptionBuilder(tsOption));
 	PTF_ASSERT_FALSE(optData.isNull());
@@ -442,7 +456,7 @@ PTF_TEST_CASE(IPv4OptionsEditTest)
 	tsOption = optData.getTimestampOptionValue();
 	PTF_ASSERT_EQUAL(tsOption.type, pcpp::IPv4TimestampOptionValue::TimestampAndIP, enum);
 	PTF_ASSERT_EQUAL(tsOption.timestamps.size(), 3);
-	PTF_ASSERT_EQUAL(tsOption.timestamps.at(1), htobe32(77233718));
+	PTF_ASSERT_EQUAL(tsOption.timestamps.at(1), htobe32(77'233'718));
 	PTF_ASSERT_EQUAL(tsOption.ipAddresses.size(), 3);
 	PTF_ASSERT_EQUAL(tsOption.ipAddresses.at(2), pcpp::IPv4Address("10.0.0.138"));
 	ipOpt5.computeCalculateFields();
@@ -483,8 +497,8 @@ PTF_TEST_CASE(IPv4OptionsEditTest)
 	tsOption.type = pcpp::IPv4TimestampOptionValue::TimestampAndIP;
 	tsOption.ipAddresses.push_back(pcpp::IPv4Address("10.0.0.6"));
 	tsOption.ipAddresses.push_back(pcpp::IPv4Address::Zero);
-	tsOption.timestamps.push_back(70037668);
-	tsOption.timestamps.push_back(70037669);
+	tsOption.timestamps.push_back(70'037'668);
+	tsOption.timestamps.push_back(70'037'669);
 	PTF_ASSERT_FALSE(ipLayer->addOptionAfter(pcpp::IPv4OptionBuilder(tsOption), pcpp::IPV4OPT_NOP).isNull());
 	PTF_ASSERT_FALSE(
 	    ipLayer->addOptionAfter(pcpp::IPv4OptionBuilder(pcpp::IPV4OPT_RouterAlert, (uint16_t)routerAlerVal)).isNull());
@@ -492,7 +506,7 @@ PTF_TEST_CASE(IPv4OptionsEditTest)
 	ipOpt7.computeCalculateFields();
 	tsOption.clear();
 	tsOption.type = pcpp::IPv4TimestampOptionValue::TimestampOnly;
-	tsOption.timestamps.push_back(70037670);
+	tsOption.timestamps.push_back(70'037'670);
 	PTF_ASSERT_FALSE(ipLayer->addOption(pcpp::IPv4OptionBuilder(tsOption)).isNull());
 	PTF_ASSERT_EQUAL(ipLayer->getOptionCount(), 5);
 	{
@@ -562,7 +576,8 @@ PTF_TEST_CASE(IPv4ComputeFieldsInvalidIhl)
 
 	auto ipv4Layer = packet.getLayerOfType<pcpp::IPv4Layer>();
 	PTF_ASSERT_NOT_NULL(ipv4Layer);
-	PTF_ASSERT_EQUAL(ipv4Layer->getHeaderLen(), 52);
+	// the IHL claims 52 bytes but the header length is capped by the layer data
+	PTF_ASSERT_EQUAL(ipv4Layer->getHeaderLen(), 46);
 	PTF_ASSERT_EQUAL(ipv4Layer->getDataLen(), 46);
 	PTF_ASSERT_NULL(ipv4Layer->getNextLayer());
 

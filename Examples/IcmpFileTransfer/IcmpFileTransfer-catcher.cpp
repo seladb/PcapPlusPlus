@@ -72,7 +72,7 @@ static bool waitForFileTransferStart(pcpp::RawPacket* rawPacket, pcpp::PcapLiveD
 	if (icmpVoidData == nullptr)
 		return false;
 
-	IcmpFileTransferStart* icmpFTStart = (IcmpFileTransferStart*)icmpVoidData;
+	IcmpFileTransferStart* icmpFTStart = reinterpret_cast<IcmpFileTransferStart*>(icmpVoidData);
 
 	// extract the ICMP layer, verify it's an ICMP request
 	pcpp::IcmpLayer* icmpLayer = parsedPacket.getLayerOfType<pcpp::IcmpLayer>();
@@ -93,7 +93,7 @@ static bool waitForFileTransferStart(pcpp::RawPacket* rawPacket, pcpp::PcapLiveD
 		return false;
 
 	// extract the file name from the ICMP request data
-	icmpFTStart->fileName = std::string((char*)icmpLayer->getEchoRequestData()->data);
+	icmpFTStart->fileName = std::string(reinterpret_cast<char*>(icmpLayer->getEchoRequestData()->data));
 
 	// extract ethernet layer and ICMP ID to be able to respond to the pitcher
 	pcpp::EthLayer* ethLayer = parsedPacket.getLayerOfType<pcpp::EthLayer>();
@@ -129,7 +129,7 @@ static bool getFileContent(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* dev
 	if (icmpVoidData == nullptr)
 		return false;
 
-	IcmpFileContentDataRecv* icmpData = (IcmpFileContentDataRecv*)icmpVoidData;
+	IcmpFileContentDataRecv* icmpData = reinterpret_cast<IcmpFileContentDataRecv*>(icmpVoidData);
 
 	// extract the ICMP layer, verify it's an ICMP request
 	pcpp::IcmpLayer* icmpLayer = parsedPacket.getLayerOfType<pcpp::IcmpLayer>();
@@ -180,7 +180,8 @@ static bool getFileContent(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* dev
 	icmpData->expectedIcmpId++;
 
 	// write the data received from the pitcher to the local file
-	icmpData->file->write((char*)icmpLayer->getEchoRequestData()->data, icmpLayer->getEchoRequestData()->dataLength);
+	icmpData->file->write(reinterpret_cast<char*>(icmpLayer->getEchoRequestData()->data),
+	                      icmpLayer->getEchoRequestData()->dataLength);
 
 	// add chunk size to the aggregated file size
 	icmpData->fileSize += icmpLayer->getEchoRequestData()->dataLength;
@@ -275,7 +276,7 @@ static bool startFileTransfer(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* 
 	if (icmpVoidData == nullptr)
 		return false;
 
-	IcmpFileTransferStart* icmpFTStart = (IcmpFileTransferStart*)icmpVoidData;
+	IcmpFileTransferStart* icmpFTStart = reinterpret_cast<IcmpFileTransferStart*>(icmpVoidData);
 
 	// extract the ICMP layer, verify it's an ICMP request
 	pcpp::IcmpLayer* icmpLayer = parsedPacket.getLayerOfType<pcpp::IcmpLayer>();
@@ -301,7 +302,8 @@ static bool startFileTransfer(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* 
 
 	// send the ICMP response containing the file name back to the pitcher
 	if (!sendIcmpResponse(dev, dev->getMacAddress(), ethLayer->getSourceMac(), icmpFTStart->catcherIPAddr,
-	                      icmpFTStart->pitcherIPAddr, icmpId, ICMP_FT_START, (uint8_t*)icmpFTStart->fileName.c_str(),
+	                      icmpFTStart->pitcherIPAddr, icmpId, ICMP_FT_START,
+	                      reinterpret_cast<const uint8_t*>(icmpFTStart->fileName.c_str()),
 	                      icmpFTStart->fileName.length() + 1))
 		EXIT_WITH_ERROR("Cannot send file transfer start message to pitcher");
 
@@ -324,7 +326,7 @@ static bool sendContent(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* dev, v
 	if (icmpVoidData == nullptr)
 		return false;
 
-	IcmpFileContentDataSend* icmpFileContentData = (IcmpFileContentDataSend*)icmpVoidData;
+	IcmpFileContentDataSend* icmpFileContentData = reinterpret_cast<IcmpFileContentDataSend*>(icmpVoidData);
 
 	// extract the ICMP layer, verify it's an ICMP request
 	pcpp::IcmpLayer* icmpLayer = parsedPacket.getLayerOfType<pcpp::IcmpLayer>();
@@ -372,7 +374,8 @@ static bool sendContent(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* dev, v
 		// the response data
 		if (!sendIcmpResponse(dev, dev->getMacAddress(), ethLayer->getSourceMac(), icmpFileContentData->catcherIPAddr,
 		                      icmpFileContentData->pitcherIPAddr, icmpId, ICMP_FT_DATA,
-		                      (uint8_t*)icmpFileContentData->memblock, icmpFileContentData->blockSize))
+		                      reinterpret_cast<uint8_t*>(icmpFileContentData->memblock),
+		                      icmpFileContentData->blockSize))
 			EXIT_WITH_ERROR("Cannot send file transfer data message to pitcher");
 
 		// print a dot ('.') on every 1MB sent
@@ -390,7 +393,8 @@ static bool sendContent(pcpp::RawPacket* rawPacket, pcpp::PcapLiveDevice* dev, v
 		// response data
 		if (!sendIcmpResponse(dev, dev->getMacAddress(), ethLayer->getSourceMac(), icmpFileContentData->catcherIPAddr,
 		                      icmpFileContentData->pitcherIPAddr, icmpId, ICMP_FT_DATA,
-		                      (uint8_t*)icmpFileContentData->memblock, icmpFileContentData->file->gcount()))
+		                      reinterpret_cast<uint8_t*>(icmpFileContentData->memblock),
+		                      icmpFileContentData->file->gcount()))
 			EXIT_WITH_ERROR("Cannot send file transfer last data message to pitcher");
 
 		// set an indication that all file was delivered to the pitcher

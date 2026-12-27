@@ -16,6 +16,7 @@
 #include "XdpDevice.h"
 #include "PcapFileDevice.h"
 #include "PcapLiveDeviceList.h"
+#include <chrono>
 #include <getopt.h>
 #include <unordered_map>
 #include <future>
@@ -265,8 +266,10 @@ void printStats(PacketStats* packetStats, pcpp::XdpDevice::XdpDeviceStats* rxDev
  */
 void collectStats(std::future<void> futureObj, PacketStats* packetStats, pcpp::XdpDevice* dev, pcpp::XdpDevice* sendDev)
 {
+	using namespace std::chrono_literals;
+
 	// run in an endless loop until the signal is received and print stats every 1 sec
-	while (futureObj.wait_for(std::chrono::milliseconds(1000)) == std::future_status::timeout)
+	while (futureObj.wait_for(1s) == std::future_status::timeout)
 	{
 		// collect RX stats
 		auto rxStats = dev->getStatistics();

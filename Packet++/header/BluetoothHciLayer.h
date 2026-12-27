@@ -202,7 +202,7 @@ namespace pcpp
 
 		/// Get a pointer to the raw event parameters
 		/// @return A pointer to the raw parameter bytes
-		uint8_t* getParameters() const
+		const uint8_t* getParameters() const
 		{
 			return m_Data + getDirectionHeaderLen() + sizeof(uint8_t) + sizeof(bluetooth_hci_event_header);
 		}
@@ -283,9 +283,16 @@ namespace pcpp
 		/// @throw std::invalid_argument if parameters contains more than 255 bytes
 		void initLayer(uint8_t eventCode, const std::vector<uint8_t>& parameters);
 
-		bluetooth_hci_event_header* getEventHeader() const
+		const bluetooth_hci_event_header* getEventHeader() const
 		{
-			return reinterpret_cast<bluetooth_hci_event_header*>(m_Data + getDirectionHeaderLen() + sizeof(uint8_t));
+			return reinterpret_cast<const bluetooth_hci_event_header*>(m_Data + getDirectionHeaderLen() +
+			                                                           sizeof(uint8_t));
+		}
+
+		bluetooth_hci_event_header* getEventHeader()
+		{
+			return const_cast<bluetooth_hci_event_header*>(
+			    static_cast<const BluetoothHciEventLayer&>(*this).getEventHeader());
 		}
 	};
 

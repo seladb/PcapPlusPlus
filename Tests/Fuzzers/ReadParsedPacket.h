@@ -24,7 +24,7 @@
 // as `pcpp::Packet::toString` or `pcpp::Packet::computeCalculateFields` to trigger possible crashes.
 // The general rule is the functions do not modify the `parsedPacket`.
 // If you made changes to PcapPlusPlus and the code doesn't compile - fix the method call as any other unit test
-static void readParsedPacket(pcpp::Packet parsedPacket, pcpp::Layer* layer)
+static void readParsedPacket(const pcpp::Packet& parsedPacket, pcpp::Layer* layer)
 {
 	if (parsedPacket.isPacketOfType(pcpp::Telnet))
 	{
@@ -326,9 +326,9 @@ static void readParsedPacket(pcpp::Packet parsedPacket, pcpp::Layer* layer)
 			if (icmpLayer->isMessageOfType(pcpp::ICMP_TIMESTAMP_REPLY))
 			{
 				icmpLayer->getTimestampReplyData();
-				timeval orig = { 16131, 171000 };
-				timeval recv = { 16133, 474000 };
-				timeval tran = { 16133, 474000 };
+				timeval orig = { 16131, 171'000 };
+				timeval recv = { 16133, 474'000 };
+				timeval tran = { 16133, 474'000 };
 				icmpLayer2.setTimestampReplyData(14640, 0, orig, recv, tran);
 			}
 			else if (icmpLayer->isMessageOfType(pcpp::ICMP_ADDRESS_MASK_REQUEST))

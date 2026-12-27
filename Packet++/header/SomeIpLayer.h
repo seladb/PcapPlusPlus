@@ -379,6 +379,12 @@ namespace pcpp
 		/// Destroy the layer object
 		~SomeIpTpLayer() override = default;
 
+		/// The static method makes validation of input data
+		/// @param[in] data The pointer to the beginning of the byte stream of the SOME/IP message
+		/// @param[in] dataLen The length of the byte stream
+		/// @return True if the data is valid and can represent a SOME/IP-TP message
+		static bool isDataValid(const uint8_t* data, size_t dataLen);
+
 		/// Get a pointer to the basic SOME/IP-TP header. Notice this points directly to the data, so every change will
 		/// change the actual packet data
 		/// @return A pointer to the @ref someiptphdr

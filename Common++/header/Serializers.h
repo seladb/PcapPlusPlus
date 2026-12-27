@@ -1,9 +1,11 @@
 #pragma once
 
 #include <cstdint>
+#include <exception>
 #include <iosfwd>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 /// @file
@@ -55,6 +57,16 @@ namespace pcpp
 		{}
 	};
 
+	/// @struct SerializationIssue
+	/// Describes a serialization failure and the context where it happened.
+	struct SerializationIssue
+	{
+		/// Context in which the failure happened, e.g. a field name or a layer protocol.
+		std::string context;
+		/// Exception text associated with the failure.
+		std::string message;
+	};
+
 	class ScopeBase;
 	class ArrayScope;
 	class ObjectScope;
@@ -81,6 +93,18 @@ namespace pcpp
 		friend class ObjectScope;
 
 	public:
+		/// Create a serializer that owns its serialization state.
+		ISerializer() : m_RootSerializer(this)
+		{}
+
+		/// Create a copy of a serializer, rebinding the root serializer if needed.
+		ISerializer(const ISerializer& other)
+		    : m_ShouldEnforceOneRoot(other.m_ShouldEnforceOneRoot),
+		      m_RootSerializer(other.m_RootSerializer == &other ? this : other.m_RootSerializer),
+		      m_RootWritten(other.m_RootWritten), m_StrictSerialization(other.m_StrictSerialization),
+		      m_SerializationIssues(other.m_SerializationIssues)
+		{}
+
 		/// Destroy the serializer.
 		virtual ~ISerializer() = default;
 
@@ -93,6 +117,31 @@ namespace pcpp
 		/// @param[in] field The descriptor of the object field
 		/// @return A scope representing the newly opened object
 		ObjectScope writeObject(const FieldDescriptor& field);
+
+		/// @return Diagnostics collected by safe serialization
+		const std::vector<SerializationIssue>& getSerializationIssues() const;
+
+		/// Remove all serialization diagnostics.
+		void clearSerializationIssues();
+
+		/// Record a serialization diagnostic.
+		/// @param[in] context The context associated with the issue
+		/// @param[in] message A human-readable description of the issue
+		void recordSerializationIssue(const std::string& context, const std::string& message);
+
+		/// Enable or disable strict serialization.
+		/// When enabled, exceptions are rethrown. When disabled, they are recorded and skipped.
+		/// @param[in] enabled If true, serialization exceptions are rethrown
+		void setStrictSerialization(bool enabled)
+		{
+			m_RootSerializer->m_StrictSerialization = enabled;
+		}
+
+		/// @return True if serialization exceptions are rethrown
+		bool isStrictSerialization() const
+		{
+			return m_RootSerializer->m_StrictSerialization;
+		}
 
 	protected:
 		// --- Scalar field writes (canonical virtuals) ---
@@ -128,6 +177,70 @@ namespace pcpp
 			writeHexField(field, static_cast<uint64_t>(value));
 		}
 
+		/// Write a field from a value provider, recording the field if the provider throws in safe mode.
+		/// @param[in] field The descriptor of the field
+		/// @param[in] getter A callable returning the value to write
+		template <typename Getter> void tryWriteField(const FieldDescriptor& field, Getter&& getter)
+		{
+			using ValueType = std::decay_t<decltype(std::forward<Getter>(getter)())>;
+			ValueType value{};
+			try
+			{
+				value = std::forward<Getter>(getter)();
+			}
+			catch (const std::exception& e)
+			{
+				if (isStrictSerialization())
+				{
+					throw;
+				}
+				recordSerializationIssue(field.name, e.what());
+				return;
+			}
+			catch (...)
+			{
+				if (isStrictSerialization())
+				{
+					throw;
+				}
+				recordSerializationIssue(field.name, "unknown exception");
+				return;
+			}
+			writeField(field, value);
+		}
+
+		/// Write a hexadecimal field from a value provider, recording the field if the provider throws in safe mode.
+		/// @param[in] field The descriptor of the field
+		/// @param[in] getter A callable returning the value to write
+		template <typename Getter> void tryWriteHexField(const FieldDescriptor& field, Getter&& getter)
+		{
+			using ValueType = std::decay_t<decltype(std::forward<Getter>(getter)())>;
+			ValueType value{};
+			try
+			{
+				value = std::forward<Getter>(getter)();
+			}
+			catch (const std::exception& e)
+			{
+				if (isStrictSerialization())
+				{
+					throw;
+				}
+				recordSerializationIssue(field.name, e.what());
+				return;
+			}
+			catch (...)
+			{
+				if (isStrictSerialization())
+				{
+					throw;
+				}
+				recordSerializationIssue(field.name, "unknown exception");
+				return;
+			}
+			writeHexField(field, value);
+		}
+
 		virtual void startObject(const FieldDescriptor& field) = 0;
 		virtual void endObject() = 0;
 		virtual void startArray(const FieldDescriptor& field) = 0;
@@ -138,7 +251,10 @@ namespace pcpp
 		bool m_ShouldEnforceOneRoot = true;
 
 	private:
+		ISerializer* m_RootSerializer;
 		bool m_RootWritten = false;
+		bool m_StrictSerialization = true;
+		std::vector<SerializationIssue> m_SerializationIssues;
 	};
 
 	/// @class ScopeBase
@@ -146,6 +262,12 @@ namespace pcpp
 	class ScopeBase : public ISerializer
 	{
 	public:
+		/// @cond PCPP_INTERNAL
+		// Hidden from Doxygen: it misparses using-declarations of member templates and reports their
+		// inherited @param docs as mismatched. The documentation lives on ISerializer.
+		using ISerializer::tryWriteField;
+		using ISerializer::tryWriteHexField;
+		/// @endcond
 		using ISerializer::writeField;
 
 		/// Write a string field.
@@ -194,6 +316,9 @@ namespace pcpp
 			writeField(field, static_cast<uint64_t>(value));
 		}
 
+	private:
+		using ISerializer::setStrictSerialization;
+
 	protected:
 		void startObject(const FieldDescriptor& field) override;
 		void endObject() override;
@@ -203,6 +328,7 @@ namespace pcpp
 		explicit ScopeBase(ISerializer* serializer) : m_Serializer(serializer)
 		{
 			m_ShouldEnforceOneRoot = false;
+			m_RootSerializer = serializer->m_RootSerializer;
 		}
 
 		ISerializer* m_Serializer;

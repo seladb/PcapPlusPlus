@@ -360,6 +360,10 @@ namespace pcpp
 					m_OnMessageReadyCallback(sideIndex, streamData, m_UserCookie);
 				}
 				status = TcpMessageHandled;
+
+				// the new data may have filled a gap, so go over the list of out-of-order packets and see if one or
+				// more of them fits now
+				checkOutOfOrderFragments(tcpReassemblyData, sideIndex, false);
 			}
 			else
 			{

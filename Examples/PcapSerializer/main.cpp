@@ -218,6 +218,8 @@ void onApplicationInterrupted(void* cookie)
 int serializeFromLiveTraffic(const std::string& interfaceNameOrIP, const std::string& filter, int packetCount,
                              pcpp::ISerializer& serializer, bool printStatus)
 {
+	using namespace std::chrono_literals;
+
 	auto* dev = pcpp::PcapLiveDeviceList::getInstance().getDeviceByIpOrName(interfaceNameOrIP);
 	if (dev == nullptr)
 	{
@@ -262,7 +264,7 @@ int serializeFromLiveTraffic(const std::string& interfaceNameOrIP, const std::st
 
 		while (!data.shouldStop)
 		{
-			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+			std::this_thread::sleep_for(100ms);
 		}
 
 		dev->stopCapture();

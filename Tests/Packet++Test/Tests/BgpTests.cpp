@@ -451,8 +451,8 @@ PTF_TEST_CASE(BgpLayerCreationTest)
 	ip4Layer.getIPv4Header()->fragmentOffset = 0x40;
 
 	pcpp::TcpLayer tcpLayer(20576, 179);
-	tcpLayer.getTcpHeader()->sequenceNumber = htobe32(3136152551);
-	tcpLayer.getTcpHeader()->ackNumber = htobe32(4120889265);
+	tcpLayer.getTcpHeader()->sequenceNumber = htobe32(3'136'152'551);
+	tcpLayer.getTcpHeader()->ackNumber = htobe32(4'120'889'265);
 	tcpLayer.getTcpHeader()->windowSize = htobe16(16306);
 	tcpLayer.getTcpHeader()->pshFlag = 1;
 	tcpLayer.getTcpHeader()->ackFlag = 1;
@@ -868,3 +868,77 @@ PTF_TEST_CASE(BgpMessageTooShortTest)
 		PTF_ASSERT_EQUAL(packet.getLayerOfType<pcpp::PayloadLayer>()->getDataLen(), 19);
 	}
 }  // BgpMessageTooShortTest
+
+PTF_TEST_CASE(BgpUpdateTruncatedRecordsTest)
+{
+	// Suppress expected error/warning logs from malformed packet parsing
+	SuppressLogs suppress;
+
+	// Withdrawn routes field of 3 bytes: a valid /8 route followed by the prefix octet of a /32 route
+	{
+		auto rawPacket = createPacketFromHexResource("PacketExamples/Bgp_update_truncated_withdrawn_route.dat");
+		pcpp::Packet packet(rawPacket.get());
+
+		auto* bgpUpdateLayer = packet.getLayerOfType<pcpp::BgpUpdateMessageLayer>();
+		PTF_ASSERT_NOT_NULL(bgpUpdateLayer);
+		PTF_ASSERT_EQUAL(bgpUpdateLayer->getWithdrawnRoutesLength(), 3);
+
+		std::vector<pcpp::BgpUpdateMessageLayer::prefix_and_ip> withdrawnRoutes;
+		bgpUpdateLayer->getWithdrawnRoutes(withdrawnRoutes);
+		PTF_ASSERT_EQUAL(withdrawnRoutes.size(), 1);
+		PTF_ASSERT_EQUAL(withdrawnRoutes[0].prefix, 8);
+		PTF_ASSERT_EQUAL(withdrawnRoutes[0].ipAddr, pcpp::IPv4Address("10.0.0.0"));
+	}
+
+	// Path attributes field of 3 bytes: the attribute header declares 32 value bytes that aren't there
+	{
+		auto rawPacket = createPacketFromHexResource("PacketExamples/Bgp_update_truncated_path_attr_value.dat");
+		pcpp::Packet packet(rawPacket.get());
+
+		auto* bgpUpdateLayer = packet.getLayerOfType<pcpp::BgpUpdateMessageLayer>();
+		PTF_ASSERT_NOT_NULL(bgpUpdateLayer);
+		PTF_ASSERT_EQUAL(bgpUpdateLayer->getPathAttributesLength(), 3);
+
+		std::vector<pcpp::BgpUpdateMessageLayer::path_attribute> pathAttributes;
+		bgpUpdateLayer->getPathAttributes(pathAttributes);
+		PTF_ASSERT_EQUAL(pathAttributes.size(), 0);
+	}
+
+	// Path attributes field of 4 bytes: a valid zero-length attribute followed by a single flags octet
+	{
+		auto rawPacket = createPacketFromHexResource("PacketExamples/Bgp_update_truncated_path_attr_header.dat");
+		pcpp::Packet packet(rawPacket.get());
+
+		auto* bgpUpdateLayer = packet.getLayerOfType<pcpp::BgpUpdateMessageLayer>();
+		PTF_ASSERT_NOT_NULL(bgpUpdateLayer);
+		PTF_ASSERT_EQUAL(bgpUpdateLayer->getPathAttributesLength(), 4);
+
+		std::vector<pcpp::BgpUpdateMessageLayer::path_attribute> pathAttributes;
+		bgpUpdateLayer->getPathAttributes(pathAttributes);
+		PTF_ASSERT_EQUAL(pathAttributes.size(), 1);
+		PTF_ASSERT_EQUAL(pathAttributes[0].flags, 0x40);
+		PTF_ASSERT_EQUAL(pathAttributes[0].type, 1);
+		PTF_ASSERT_EQUAL(pathAttributes[0].length, 0);
+	}
+
+	// NLRI field of 6 bytes: a valid /32 route followed by the prefix octet of a /32 route
+	{
+		auto rawPacket = createPacketFromHexResource("PacketExamples/Bgp_update_truncated_nlri.dat");
+		pcpp::Packet packet(rawPacket.get());
+
+		auto* bgpUpdateLayer = packet.getLayerOfType<pcpp::BgpUpdateMessageLayer>();
+		PTF_ASSERT_NOT_NULL(bgpUpdateLayer);
+		PTF_ASSERT_EQUAL(bgpUpdateLayer->getNetworkLayerReachabilityInfoLength(), 6);
+
+		std::vector<pcpp::BgpUpdateMessageLayer::prefix_and_ip> nlri;
+		bgpUpdateLayer->getNetworkLayerReachabilityInfo(nlri);
+		PTF_ASSERT_EQUAL(nlri.size(), 1);
+		PTF_ASSERT_EQUAL(nlri[0].prefix, 32);
+		PTF_ASSERT_EQUAL(nlri[0].ipAddr, pcpp::IPv4Address("10.0.0.1"));
+
+		// Packet::serialize() reaches all three getters through BgpUpdateMessageLayer::serializeLayer()
+		std::ostringstream jsonStream;
+		pcpp::JsonSerializer serializer(jsonStream);
+		packet.serialize(serializer);
+	}
+}  // BgpUpdateTruncatedRecordsTest

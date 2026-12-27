@@ -433,6 +433,7 @@ namespace pcpp
 				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
 				return result;
 			}
+			// cppcheck-suppress duplInheritedMember
 			/// @brief DHCPv6 message type name
 			static const FieldDescriptor MessageType;
 			/// @brief Transaction identifier in hexadecimal
@@ -525,6 +526,7 @@ namespace pcpp
 				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
 				return result;
 			}
+			// cppcheck-suppress duplInheritedMember
 			/// @brief DHCPv6 message type name
 			static const FieldDescriptor MessageType;
 			/// @brief Hop count
