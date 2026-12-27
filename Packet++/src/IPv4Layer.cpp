@@ -536,9 +536,19 @@ namespace pcpp
 			newNumberOfTrailingBytes++;
 
 		if (newNumberOfTrailingBytes < m_NumOfTrailingBytes)
-			shortenLayer(ipHdrSize + totalOptSize, m_NumOfTrailingBytes - newNumberOfTrailingBytes);
+		{
+			if (!shortenLayer(ipHdrSize + totalOptSize, m_NumOfTrailingBytes - newNumberOfTrailingBytes))
+			{
+				throw std::runtime_error("Could not shorten the IPv4 layer to adjust the options trailer");
+			}
+		}
 		else if (newNumberOfTrailingBytes > m_NumOfTrailingBytes)
-			extendLayer(ipHdrSize + totalOptSize, newNumberOfTrailingBytes - m_NumOfTrailingBytes);
+		{
+			if (!extendLayer(ipHdrSize + totalOptSize, newNumberOfTrailingBytes - m_NumOfTrailingBytes))
+			{
+				throw std::runtime_error("Could not extend the IPv4 layer to adjust the options trailer");
+			}
+		}
 
 		m_NumOfTrailingBytes = newNumberOfTrailingBytes;
 

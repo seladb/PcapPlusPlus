@@ -817,7 +817,10 @@ namespace pcpp
 		size_t lenEntries = getLenEntries();
 		int offsetToAddAt = sizeof(someipsdhdr) + sizeof(uint32_t) + lenEntries;
 
-		extendLayer(offsetToAddAt, entry.getLength());
+		if (!extendLayer(offsetToAddAt, entry.getLength()))
+		{
+			throw std::runtime_error("Could not extend the SOME/IP-SD layer to fit the new entry");
+		}
 
 		setLenEntries(lenEntries + entry.getLength());
 
@@ -894,7 +897,10 @@ namespace pcpp
 	{
 		int offsetToAddAt = (int)getHeaderLen();
 
-		extendLayer(offsetToAddAt, option.getLength());
+		if (!extendLayer(offsetToAddAt, option.getLength()))
+		{
+			throw std::runtime_error("Could not extend the SOME/IP-SD layer to fit the new option");
+		}
 		memcpy(m_Data + offsetToAddAt, option.getDataPtr(), option.getLength());
 
 		setLenOptions(uint32_t(getLenOptions() + option.getLength()));

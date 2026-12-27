@@ -314,9 +314,20 @@ namespace pcpp
 			newNumberOfTrailingBytes++;
 
 		if (newNumberOfTrailingBytes < m_NumOfTrailingBytes)
-			shortenLayer(sizeof(tcphdr) + totalOptSize, m_NumOfTrailingBytes - newNumberOfTrailingBytes - 1);
+		{
+			if (!shortenLayer(sizeof(tcphdr) + totalOptSize,
+			                  m_NumOfTrailingBytes - newNumberOfTrailingBytes - 1))
+			{
+				throw std::runtime_error("Could not shorten the TCP layer to adjust the options trailer");
+			}
+		}
 		else if (newNumberOfTrailingBytes > m_NumOfTrailingBytes)
-			extendLayer(sizeof(tcphdr) + totalOptSize, newNumberOfTrailingBytes - m_NumOfTrailingBytes);
+		{
+			if (!extendLayer(sizeof(tcphdr) + totalOptSize, newNumberOfTrailingBytes - m_NumOfTrailingBytes))
+			{
+				throw std::runtime_error("Could not extend the TCP layer to adjust the options trailer");
+			}
+		}
 
 		m_NumOfTrailingBytes = newNumberOfTrailingBytes;
 
