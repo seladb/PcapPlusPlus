@@ -315,8 +315,7 @@ namespace pcpp
 
 		if (newNumberOfTrailingBytes < m_NumOfTrailingBytes)
 		{
-			if (!shortenLayer(sizeof(tcphdr) + totalOptSize,
-			                  m_NumOfTrailingBytes - newNumberOfTrailingBytes - 1))
+			if (!shortenLayer(sizeof(tcphdr) + totalOptSize, m_NumOfTrailingBytes - newNumberOfTrailingBytes - 1))
 			{
 				throw std::runtime_error("Could not shorten the TCP layer to adjust the options trailer");
 			}
