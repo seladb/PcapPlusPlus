@@ -1116,8 +1116,8 @@ PTF_TEST_CASE(PayloadLayerNullDataTest)
 		PTF_ASSERT_TRUE(preallocatedPacket.addLayer(&preallocatedPayload));
 		uint8_t longerPayload[] = { 0x01, 0x02, 0x03, 0x04, 0x05 };
 		SuppressLogs suppressLogs;
-		PTF_ASSERT_RAISES(preallocatedPayload.setPayload(longerPayload, sizeof(longerPayload)),
-		                  std::runtime_error, "Could not extend the Payload layer to fit the new payload");
+		PTF_ASSERT_RAISES(preallocatedPayload.setPayload(longerPayload, sizeof(longerPayload)), std::runtime_error,
+		                  "Could not extend the Payload layer to fit the new payload");
 		PTF_ASSERT_EQUAL(preallocatedPayload.getDataLen(), 4);
 		PTF_ASSERT_BUF_COMPARE(buffer, payload, 4);
 	}
