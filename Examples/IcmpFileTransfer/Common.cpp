@@ -220,7 +220,7 @@ void readCommandLineArguments(int argc, char* argv[], const std::string& thisSid
 
 bool sendIcmpMessage(pcpp::PcapLiveDevice* dev, pcpp::MacAddress srcMacAddr, pcpp::MacAddress dstMacAddr,
                      pcpp::IPv4Address srcIPAddr, pcpp::IPv4Address dstIPAddr, size_t icmpMsgId, uint64_t msgType,
-                     uint8_t* data, size_t dataLen, bool sendRequest)
+                     const uint8_t* data, size_t dataLen, bool sendRequest)
 {
 	// a static variable that holds an incrementing IP ID
 	static uint16_t ipID = 0x1234;
@@ -260,14 +260,14 @@ bool sendIcmpMessage(pcpp::PcapLiveDevice* dev, pcpp::MacAddress srcMacAddr, pcp
 
 bool sendIcmpRequest(pcpp::PcapLiveDevice* dev, pcpp::MacAddress const& srcMacAddr, pcpp::MacAddress const& dstMacAddr,
                      pcpp::IPv4Address const& srcIPAddr, pcpp::IPv4Address const& dstIPAddr, size_t icmpMsgId,
-                     uint64_t msgType, uint8_t* data, size_t dataLen)
+                     uint64_t msgType, const uint8_t* data, size_t dataLen)
 {
 	return sendIcmpMessage(dev, srcMacAddr, dstMacAddr, srcIPAddr, dstIPAddr, icmpMsgId, msgType, data, dataLen, true);
 }
 
 bool sendIcmpResponse(pcpp::PcapLiveDevice* dev, pcpp::MacAddress const& srcMacAddr, pcpp::MacAddress const& dstMacAddr,
                       pcpp::IPv4Address const& srcIPAddr, pcpp::IPv4Address const& dstIPAddr, size_t icmpMsgId,
-                      uint64_t msgType, uint8_t* data, size_t dataLen)
+                      uint64_t msgType, const uint8_t* data, size_t dataLen)
 {
 	return sendIcmpMessage(dev, srcMacAddr, dstMacAddr, srcIPAddr, dstIPAddr, icmpMsgId, msgType, data, dataLen, false);
 }

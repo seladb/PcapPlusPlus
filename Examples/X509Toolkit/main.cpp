@@ -180,7 +180,7 @@ static void convertCertFile(const std::string& inputFileName, const std::string&
 		{
 			EXIT_WITH_ERROR("Failed to open output file");
 		}
-		derFile.write(reinterpret_cast<const char*>(der.data()), der.size());
+		derFile.write(reinterpret_cast<char*>(der.data()), der.size());
 		derFile.close();
 
 		std::cout << GREEN_COLOR << "[V] Converted successfully to: " << outputFileName << RESET_COLOR << std::endl;

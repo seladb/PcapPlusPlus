@@ -428,9 +428,9 @@ const char* inet_ntop(int af, const void* src, char* dst, size_t size)
 	switch (af)
 	{
 	case AF_INET:
-		return (inet_ntop4((const uint8_t*)src, dst, size));
+		return (inet_ntop4(reinterpret_cast<const uint8_t*>(src), dst, size));
 	case AF_INET6:
-		return (inet_ntop6((const uint8_t*)src, dst, size));
+		return (inet_ntop6(reinterpret_cast<const uint8_t*>(src), dst, size));
 	default:
 		return (nullptr);
 	}

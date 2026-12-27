@@ -160,7 +160,7 @@ void listInterfaces()
  */
 static void onApplicationInterrupted(void* cookie)
 {
-	bool* shouldStop = (bool*)cookie;
+	bool* shouldStop = reinterpret_cast<bool*>(cookie);
 	*shouldStop = true;
 }
 

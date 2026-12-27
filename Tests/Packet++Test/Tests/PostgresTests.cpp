@@ -714,15 +714,17 @@ PTF_TEST_CASE(PostgresMessageParsingTest)
 		std::vector<std::tuple<std::string, uint32_t, uint16_t, uint32_t, int32_t, int32_t,
 		                       pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat>>
 		    expected = {
-			    { "id",            53384878, 1, 20,   8,  -1,   pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text },
-			    { "title",         53384878, 2, 1043, -1, 1004,
-                 pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text                                                },
-			    { "content",       53384878, 3, 25,   -1, -1,   pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text },
-			    { "created",       53384878, 4, 1082, 4,  -1,
-                 pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text                                                },
-			    { "featured",      53384878, 5, 16,   1,  -1,   pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text },
-			    { "release_image", 53384878, 6, 1043, -1, 259,
-                 pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text                                                }
+			    { "id",            53'384'878, 1, 20,   8,  -1,   pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text },
+			    { "title",         53'384'878, 2, 1043, -1, 1004,
+                 pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text                                                  },
+			    { "content",       53'384'878, 3, 25,   -1, -1,
+                 pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text                                                  },
+			    { "created",       53'384'878, 4, 1082, 4,  -1,
+                 pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text                                                  },
+			    { "featured",      53'384'878, 5, 16,   1,  -1,
+                 pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text                                                  },
+			    { "release_image", 53'384'878, 6, 1043, -1, 259,
+                 pcpp::PostgresRowDescriptionMessage::PostgresColumnFormat::Text                                                  }
         };
 
 		for (size_t i = 0; i < expected.size(); ++i)

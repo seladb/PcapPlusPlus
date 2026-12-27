@@ -407,7 +407,7 @@ PTF_TEST_CASE(MultipleStpParsingTests)
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getMstConfigurationFormatSelector(), 0x0);
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getMstConfigurationName(), std::string());
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getMstConfigRevision(), 0x0);
-	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTIrpc(), 200000);
+	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTIrpc(), 200'000);
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTBridgeId(), 0x8000001aa197d180);
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTBridgePriority(), 32768);
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTBridgeSystemIDExtension(), 0);
@@ -421,7 +421,7 @@ PTF_TEST_CASE(MultipleStpParsingTests)
 
 	PTF_ASSERT_EQUAL(ptrExtension->flags, 0x7c);
 	PTF_ASSERT_EQUAL(ptrExtension->regionalRootId, be64toh(0x8005000c305dd100));
-	PTF_ASSERT_EQUAL(ptrExtension->pathCost, be32toh(200000));
+	PTF_ASSERT_EQUAL(ptrExtension->pathCost, be32toh(200'000));
 	PTF_ASSERT_EQUAL(ptrExtension->bridgePriority, 8 << 4);
 	PTF_ASSERT_EQUAL(ptrExtension->portPriority, 8 << 4);
 	PTF_ASSERT_EQUAL(ptrExtension->remainingHops, 19);
@@ -529,7 +529,7 @@ PTF_TEST_CASE(MultipleStpCreationTests)
 	stpMultipleLayer.setMstConfigurationFormatSelector(0x0);
 	stpMultipleLayer.setMstConfigurationName(std::string("Test Message"));
 	stpMultipleLayer.setMstConfigRevision(0x0);
-	stpMultipleLayer.setCISTIrpc(200000);
+	stpMultipleLayer.setCISTIrpc(200'000);
 	stpMultipleLayer.setCISTBridgeId(0x8000001aa197d180);
 	stpMultipleLayer.setRemainingHopCount(19);
 
@@ -563,7 +563,7 @@ PTF_TEST_CASE(MultipleStpEditTests)
 	stpMultipleLayerOrig->setMstConfigurationFormatSelector(0x3);
 	stpMultipleLayerOrig->setMstConfigurationName("Test String");
 	stpMultipleLayerOrig->setMstConfigRevision(0x11);
-	stpMultipleLayerOrig->setCISTIrpc(212345);
+	stpMultipleLayerOrig->setCISTIrpc(212'345);
 	stpMultipleLayerOrig->setCISTBridgeId(0x7000003bb79180d1);
 	stpMultipleLayerOrig->setRemainingHopCount(17);
 

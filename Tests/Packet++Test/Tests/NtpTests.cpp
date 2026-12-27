@@ -13,7 +13,7 @@
 #include <sstream>
 
 #define EPSILON 1e-6
-#define EPOCH_OFFSET 2208988800ULL
+#define EPOCH_OFFSET 2'208'988'800ULL
 
 using pcpp_tests::utils::createPacketAndBufferFromHexResource;
 using pcpp_tests::utils::createPacketFromHexResource;
@@ -39,8 +39,8 @@ PTF_TEST_CASE(NtpMethodsTests)
 	PTF_ASSERT_EQUAL(pcpp::NtpLayer::convertToIsoFormat(uint64_t(0)), std::string("1900-01-01T00:00:00.0000Z"));
 #endif
 
-	PTF_ASSERT_EQUAL(pcpp::NtpLayer::convertToIsoFormat(1642879410.0), "2022-01-22T19:23:30.0000Z");
-	PTF_ASSERT_EQUAL(pcpp::NtpLayer::convertToIsoFormat(pcpp::NtpLayer::convertToTimestampFormat(1642879410.0)),
+	PTF_ASSERT_EQUAL(pcpp::NtpLayer::convertToIsoFormat(1'642'879'410.0), "2022-01-22T19:23:30.0000Z");
+	PTF_ASSERT_EQUAL(pcpp::NtpLayer::convertToIsoFormat(pcpp::NtpLayer::convertToTimestampFormat(1'642'879'410.0)),
 	                 "2022-01-22T19:23:30.0000Z");
 
 	// Serialize signed exponent boundaries and maximum timestamps without trailing raw data.
@@ -130,8 +130,8 @@ PTF_TEST_CASE(NtpParsingV3Tests)
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getRootDispersionInSecs() - 0), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReferenceTimestampInSecs() - -double(EPOCH_OFFSET)), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getOriginTimestampInSecs() - -double(EPOCH_OFFSET)), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReceiveTimestampInSecs() - 1436864657.0), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getTransmitTimestampInSecs() - 1436864657.0), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReceiveTimestampInSecs() - 1'436'864'657.0), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getTransmitTimestampInSecs() - 1'436'864'657.0), EPSILON);
 
 #if defined(_WIN32)
 	PTF_ASSERT_EQUAL(ntpLayer->getReferenceTimestampAsString(), "1970-01-01T00:00:00.0000Z");
@@ -187,10 +187,10 @@ PTF_TEST_CASE(NtpParsingV4Tests)
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getPrecisionInSecs() - 0.0000004), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getRootDelayInSecs() - 0.0168457), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getRootDispersionInSecs() - 0.014328), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReferenceTimestampInSecs() - 1436865347.192958377), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getOriginTimestampInSecs() - 1436145877.188284862), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReceiveTimestampInSecs() - 1436145877.194166747), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getTransmitTimestampInSecs() - 1436865396.176374611), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReferenceTimestampInSecs() - 1'436'865'347.192'958'377), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getOriginTimestampInSecs() - 1'436'145'877.188'284'862), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReceiveTimestampInSecs() - 1'436'145'877.194'166'747), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getTransmitTimestampInSecs() - 1'436'865'396.176'374'611), EPSILON);
 
 	PTF_ASSERT_EQUAL(ntpLayer->getReferenceTimestampAsString(), "2015-07-14T09:15:47.1930Z");
 	PTF_ASSERT_EQUAL(ntpLayer->getOriginTimestampAsString(), "2015-07-06T01:24:37.1883Z");
@@ -237,10 +237,10 @@ PTF_TEST_CASE(NtpParsingV4Tests)
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getPrecisionInSecs() - 0.000000059), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getRootDelayInSecs() - 0.002213), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getRootDispersionInSecs() - 0.02623), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReferenceTimestampInSecs() - 1495804247.476651454), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReferenceTimestampInSecs() - 1'495'804'247.476'651'454), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getOriginTimestampInSecs() - -double(EPOCH_OFFSET)), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReceiveTimestampInSecs() - -double(EPOCH_OFFSET)), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getTransmitTimestampInSecs() - 1495804929.482904187), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getTransmitTimestampInSecs() - 1'495'804'929.482'904'187), EPSILON);
 
 	PTF_ASSERT_EQUAL(ntpLayer->getReferenceTimestampAsString(), "2017-05-26T13:10:47.4767Z");
 #if defined(_WIN32)
@@ -293,10 +293,10 @@ PTF_TEST_CASE(NtpParsingV4Tests)
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getPrecisionInSecs() - 0.0000038), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getRootDelayInSecs() - 0.0), EPSILON);
 	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getRootDispersionInSecs() - 0.00383), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReferenceTimestampInSecs() - 1495804991.888536368), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getOriginTimestampInSecs() - 1495805028.556691954), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReceiveTimestampInSecs() - 1495805028.55711825), EPSILON);
-	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getTransmitTimestampInSecs() - 1495805028.557834828), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReferenceTimestampInSecs() - 1'495'804'991.888'536'368), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getOriginTimestampInSecs() - 1'495'805'028.556'691'954), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getReceiveTimestampInSecs() - 1'495'805'028.557'118'25), EPSILON);
+	PTF_ASSERT_LOWER_THAN(fabs(ntpLayer->getTransmitTimestampInSecs() - 1'495'805'028.557'834'828), EPSILON);
 
 	PTF_ASSERT_EQUAL(ntpLayer->getReferenceTimestampAsString(), "2017-05-26T13:23:11.8885Z");
 	PTF_ASSERT_EQUAL(ntpLayer->getOriginTimestampAsString(), "2017-05-26T13:23:48.5567Z");
@@ -382,10 +382,10 @@ PTF_TEST_CASE(NtpCreationTests)
 	ntpLayer2.setRootDelayInSecs(0.031250);
 	ntpLayer2.setRootDispersionInSecs(0.125);
 	ntpLayer2.setReferenceIdentifier(pcpp::NtpLayer::ClockSource::DCFa);
-	ntpLayer2.setReferenceTimestampInSecs(1121509470.0);
-	ntpLayer2.setOriginTimestampInSecs(1121509866.0);
-	ntpLayer2.setReceiveTimestampInSecs(1121509865.0);
-	ntpLayer2.setTransmitTimestampInSecs(1121509865.0);
+	ntpLayer2.setReferenceTimestampInSecs(1'121'509'470.0);
+	ntpLayer2.setOriginTimestampInSecs(1'121'509'866.0);
+	ntpLayer2.setReceiveTimestampInSecs(1'121'509'865.0);
+	ntpLayer2.setTransmitTimestampInSecs(1'121'509'865.0);
 
 	pcpp::Packet craftedPacket2;
 	PTF_ASSERT_TRUE(craftedPacket2.addLayer(&ethLayer2));

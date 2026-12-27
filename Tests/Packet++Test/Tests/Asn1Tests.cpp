@@ -70,7 +70,7 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(record->getUniversalTagType(), pcpp::Asn1UniversalTagType::Integer, enumclass);
 		PTF_ASSERT_EQUAL(record->getTotalLength(), 5);
 		PTF_ASSERT_EQUAL(record->getValueLength(), 3);
-		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1IntegerRecord>()->getIntValue<uint32_t>(), 100000);
+		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1IntegerRecord>()->getIntValue<uint32_t>(), 100'000);
 		PTF_ASSERT_EQUAL(record->toString(), "Integer, Length: 2+3, Value: 100000");
 	}
 
@@ -85,8 +85,8 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(record->getUniversalTagType(), pcpp::Asn1UniversalTagType::Integer, enumclass);
 		PTF_ASSERT_EQUAL(record->getTotalLength(), 6);
 		PTF_ASSERT_EQUAL(record->getValueLength(), 4);
-		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1IntegerRecord>()->getIntValue<uint32_t>(), 10000000);
-		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1IntegerRecord>()->getValue(), 10000000);
+		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1IntegerRecord>()->getIntValue<uint32_t>(), 10'000'000);
+		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1IntegerRecord>()->getValue(), 10'000'000);
 		PTF_ASSERT_EQUAL(record->toString(), "Integer, Length: 2+4, Value: 10000000");
 		PTF_ASSERT_RAISES(record->castAs<pcpp::Asn1IntegerRecord>()->getIntValue<uint8_t>(), std::overflow_error,
 		                  "Value cannot fit into requested int type");
@@ -308,7 +308,7 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(std::chrono::duration_cast<std::chrono::microseconds>(
 		                     record->castAs<pcpp::Asn1UtcTimeRecord>()->getValue().time_since_epoch())
 		                     .count(),
-		                 1748100645000000);
+		                 1'748'100'645'000'000);
 		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1UtcTimeRecord>()->getValueAsString("%Y%m%d"), "20250524");
 		PTF_ASSERT_EQUAL(record->toString(), "UTCTime, Length: 2+13, Value: 2025-05-24 15:30:45");
 	}
@@ -327,7 +327,7 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(std::chrono::duration_cast<std::chrono::microseconds>(
 		                     record->castAs<pcpp::Asn1UtcTimeRecord>()->getValue().time_since_epoch())
 		                     .count(),
-		                 1748100600000000);
+		                 1'748'100'600'000'000);
 		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1UtcTimeRecord>()->getValueAsString("%Y%m%d"), "20250524");
 		PTF_ASSERT_EQUAL(record->toString(), "UTCTime, Length: 2+11, Value: 2025-05-24 15:30:00");
 	}
@@ -346,7 +346,7 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(std::chrono::duration_cast<std::chrono::microseconds>(
 		                     record->castAs<pcpp::Asn1UtcTimeRecord>()->getValue().time_since_epoch())
 		                     .count(),
-		                 480403800000000);
+		                 480'403'800'000'000);
 		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1UtcTimeRecord>()->getValueAsString("%Y%m%d"), "19850323");
 		PTF_ASSERT_EQUAL(record->toString(), "UTCTime, Length: 2+13, Value: 1985-03-23 05:30:00");
 	}
@@ -375,7 +375,7 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(std::chrono::duration_cast<std::chrono::microseconds>(
 		                     record->castAs<pcpp::Asn1GeneralizedTimeRecord>()->getValue().time_since_epoch())
 		                     .count(),
-		                 1748701800000000);
+		                 1'748'701'800'000'000);
 		PTF_ASSERT_EQUAL(record->toString(), "GeneralizedTime, Length: 2+15, Value: 2025-05-31 14:30:00");
 	}
 
@@ -393,7 +393,7 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(std::chrono::duration_cast<std::chrono::microseconds>(
 		                     record->castAs<pcpp::Asn1GeneralizedTimeRecord>()->getValue().time_since_epoch())
 		                     .count(),
-		                 1748716200000000);
+		                 1'748'716'200'000'000);
 		PTF_ASSERT_EQUAL(record->toString(), "GeneralizedTime, Length: 2+19, Value: 2025-05-31 18:30:00");
 	}
 
@@ -411,16 +411,16 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(std::chrono::duration_cast<std::chrono::microseconds>(
 		                     record->castAs<pcpp::Asn1GeneralizedTimeRecord>()->getValue().time_since_epoch())
 		                     .count(),
-		                 1748701800123000);
+		                 1'748'701'800'123'000);
 		PTF_ASSERT_EQUAL(record->toString(), "GeneralizedTime, Length: 2+19, Value: 2025-05-31 14:30:00.123");
 	}
 
 	// Generalized time - the fraction is a decimal fraction of a second, whatever its number of digits
 	{
 		std::vector<std::pair<std::string, int64_t>> fractions = {
-			{ "181132303235303533313134333030302e355a",       1748701800500000 }, // 20250531143000.5Z
-			{ "181232303235303533313134333030302e31325a",     1748701800120000 }, // 20250531143000.12Z
-			{ "181432303235303533313134333030302e313233345a", 1748701800123000 }, // 20250531143000.1234Z
+			{ "181132303235303533313134333030302e355a",       1'748'701'800'500'000 }, // 20250531143000.5Z
+			{ "181232303235303533313134333030302e31325a",     1'748'701'800'120'000 }, // 20250531143000.12Z
+			{ "181432303235303533313134333030302e313233345a", 1'748'701'800'123'000 }, // 20250531143000.1234Z
 		};
 
 		for (const auto& fraction : fractions)
@@ -840,14 +840,14 @@ PTF_TEST_CASE(Asn1EncodingTest)
 
 	// Integer 3 bytes
 	{
-		pcpp::Asn1IntegerRecord record(100000);
+		pcpp::Asn1IntegerRecord record(100'000);
 
 		PTF_ASSERT_EQUAL(record.getTagClass(), pcpp::Asn1TagClass::Universal, enumclass);
 		PTF_ASSERT_FALSE(record.isConstructed());
 		PTF_ASSERT_EQUAL(record.getUniversalTagType(), pcpp::Asn1UniversalTagType::Integer, enumclass);
 		PTF_ASSERT_EQUAL(record.getTotalLength(), 5);
 		PTF_ASSERT_EQUAL(record.getValueLength(), 3);
-		PTF_ASSERT_EQUAL(record.getIntValue<uint32_t>(), 100000);
+		PTF_ASSERT_EQUAL(record.getIntValue<uint32_t>(), 100'000);
 
 		uint8_t data[20];
 		auto dataLen = pcpp::hexStringToByteArray("02030186a0", data, 20);
@@ -859,14 +859,14 @@ PTF_TEST_CASE(Asn1EncodingTest)
 
 	// Integer 4 bytes
 	{
-		pcpp::Asn1IntegerRecord record(100000000);
+		pcpp::Asn1IntegerRecord record(100'000'000);
 
 		PTF_ASSERT_EQUAL(record.getTagClass(), pcpp::Asn1TagClass::Universal, enumclass);
 		PTF_ASSERT_FALSE(record.isConstructed());
 		PTF_ASSERT_EQUAL(record.getUniversalTagType(), pcpp::Asn1UniversalTagType::Integer, enumclass);
 		PTF_ASSERT_EQUAL(record.getTotalLength(), 6);
 		PTF_ASSERT_EQUAL(record.getValueLength(), 4);
-		PTF_ASSERT_EQUAL(record.getIntValue<uint32_t>(), 100000000);
+		PTF_ASSERT_EQUAL(record.getIntValue<uint32_t>(), 100'000'000);
 
 		uint8_t data[20];
 		auto dataLen = pcpp::hexStringToByteArray("020405f5e100", data, 20);

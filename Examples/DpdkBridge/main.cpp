@@ -140,7 +140,7 @@ struct DpdkBridgeArgs
  */
 void onApplicationInterrupted(void* cookie)
 {
-	DpdkBridgeArgs* args = (DpdkBridgeArgs*)cookie;
+	DpdkBridgeArgs* args = reinterpret_cast<DpdkBridgeArgs*>(cookie);
 
 	std::cout << std::endl << std::endl << "Application stopped" << std::endl;
 

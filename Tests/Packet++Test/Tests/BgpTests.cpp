@@ -451,8 +451,8 @@ PTF_TEST_CASE(BgpLayerCreationTest)
 	ip4Layer.getIPv4Header()->fragmentOffset = 0x40;
 
 	pcpp::TcpLayer tcpLayer(20576, 179);
-	tcpLayer.getTcpHeader()->sequenceNumber = htobe32(3136152551);
-	tcpLayer.getTcpHeader()->ackNumber = htobe32(4120889265);
+	tcpLayer.getTcpHeader()->sequenceNumber = htobe32(3'136'152'551);
+	tcpLayer.getTcpHeader()->ackNumber = htobe32(4'120'889'265);
 	tcpLayer.getTcpHeader()->windowSize = htobe16(16306);
 	tcpLayer.getTcpHeader()->pshFlag = 1;
 	tcpLayer.getTcpHeader()->ackFlag = 1;

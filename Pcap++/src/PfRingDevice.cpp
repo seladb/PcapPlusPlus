@@ -48,7 +48,7 @@ namespace pcpp
 
 	PfRingDevice::~PfRingDevice()
 	{
-		close();
+		PfRingDevice::close();
 	}
 
 	bool PfRingDevice::open()

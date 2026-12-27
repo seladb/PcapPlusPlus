@@ -197,7 +197,7 @@ PTF_TEST_CASE(TestKniDevice)
 	}
 
 	PTF_ASSERT_TRUE(device->open());
-	PTF_ASSERT_TRUE(device->startRequestHandlerThread(0, 150000000));
+	PTF_ASSERT_TRUE(device->startRequestHandlerThread(0, 150'000'000));
 	std::this_thread::sleep_for(2s);  // Wait for thread to start
 	if (pcpp::KniDeviceList::isCallbackSupported(pcpp::KniDeviceList::CALLBACK_PROMISC))
 	{
@@ -339,7 +339,7 @@ PTF_TEST_CASE(TestKniDeviceSendReceive)
 	PTF_ASSERT_NOT_NULL(device);
 	PTF_ASSERT_TRUE(device->isInitialized());
 	PTF_ASSERT_TRUE(device->open());
-	PTF_ASSERT_TRUE(device->startRequestHandlerThread(0, 250000000));
+	PTF_ASSERT_TRUE(device->startRequestHandlerThread(0, 250'000'000));
 	KniDeviceTeardown devTeardown(device);
 
 	std::this_thread::sleep_for(1s);  // Wait for thread to start
