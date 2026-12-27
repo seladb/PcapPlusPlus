@@ -1471,8 +1471,7 @@ namespace pcpp
 		const size_t newPayloadLen = FIXED_LEN - DOIP_HEADER_LEN + msg.size();
 		const size_t currentPayloadLen = m_DataLen - PREVIOUS_MSG_OFFSET;
 
-		ptrdiff_t layerExtensionLen =
-		    static_cast<ptrdiff_t>(msg.size()) - static_cast<ptrdiff_t>(currentPayloadLen);
+		ptrdiff_t layerExtensionLen = static_cast<ptrdiff_t>(msg.size()) - static_cast<ptrdiff_t>(currentPayloadLen);
 		if (layerExtensionLen > 0)
 		{
 			if (!extendLayer(PREVIOUS_MSG_OFFSET + currentPayloadLen, layerExtensionLen))
