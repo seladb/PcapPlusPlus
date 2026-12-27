@@ -802,15 +802,14 @@ PTF_TEST_CASE(DoIpDiagMessCreation)
 	// packet buffer is pre-allocated and full, and leaves the layer unchanged
 	{
 		uint8_t buffer[16] = {};
-		pcpp::DoIpDiagnosticMessage preallocatedMessage(0x2030, 0x4040,
-		                                               std::vector<uint8_t>{ 0x01, 0x02, 0x03, 0x04 });
+		pcpp::DoIpDiagnosticMessage preallocatedMessage(0x2030, 0x4040, std::vector<uint8_t>{ 0x01, 0x02, 0x03, 0x04 });
 		pcpp::Packet preallocatedPacket(buffer, sizeof(buffer));
 		PTF_ASSERT_TRUE(preallocatedPacket.addLayer(&preallocatedMessage));
 		size_t dataLenBefore = preallocatedMessage.getDataLen();
 		size_t diagnosticDataSizeBefore = preallocatedMessage.getDiagnosticData().size();
 		SuppressLogs suppressLogs;
-		PTF_ASSERT_RAISES(preallocatedMessage.setDiagnosticData(std::vector<uint8_t>(64, 0xab)),
-		                  std::runtime_error, "Could not extend the DoIp layer to fit the diagnostic data");
+		PTF_ASSERT_RAISES(preallocatedMessage.setDiagnosticData(std::vector<uint8_t>(64, 0xab)), std::runtime_error,
+		                  "Could not extend the DoIp layer to fit the diagnostic data");
 		PTF_ASSERT_EQUAL(preallocatedMessage.getDataLen(), dataLenBefore);
 		PTF_ASSERT_EQUAL(preallocatedMessage.getDiagnosticData().size(), diagnosticDataSizeBefore);
 	}
