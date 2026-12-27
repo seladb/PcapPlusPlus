@@ -54,10 +54,10 @@ namespace pcpp
 			return reinterpret_cast<udphdr*>(m_Data);
 		}
 
-		/// @return UDP source port
+		/// @brief Returns the UDP source port
 		uint16_t getSrcPort() const;
 
-		/// @return UDP destination port
+		/// @brief Returns the UDP destination port
 		uint16_t getDstPort() const;
 
 		/// Calculate the checksum from header and data and possibly write the result to @ref udphdr#headerChecksum
@@ -78,7 +78,7 @@ namespace pcpp
 		/// SipRequestLayer, SipResponseLayer, RadiusLayer. Otherwise sets PayloadLayer
 		void parseNextLayer() override;
 
-		/// @return Size of @ref udphdr
+		/// @brief Returns the size of @ref udphdr
 		size_t getHeaderLen() const override
 		{
 			return sizeof(udphdr);
