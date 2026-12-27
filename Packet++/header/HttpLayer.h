@@ -677,8 +677,8 @@ namespace pcpp
 		/// HttpRequestLayer data failed. True otherwise
 		bool setMethod(HttpRequestLayer::HttpMethod newMethod);
 
-		/// @brief Returns a copied version of the URI (notice changing the return value won't change the actual data of the
-		/// packet)
+		/// @brief Returns a copied version of the URI (notice changing the return value won't change the actual data of
+		/// the packet)
 		std::string getUri() const;
 
 		/// Set the URI
