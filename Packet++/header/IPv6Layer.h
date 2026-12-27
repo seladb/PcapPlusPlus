@@ -149,7 +149,8 @@ namespace pcpp
 		/// Remove all IPv6 extensions in this layer
 		void removeAllExtensions();
 
-		/// @brief Returns true if this packet is an IPv6 fragment, meaning if it has an IPv6FragmentationHeader extension
+		/// @brief Returns true if this packet is an IPv6 fragment, meaning if it has an IPv6FragmentationHeader
+		/// extension
 		bool isFragment() const;
 
 		/// The static method makes validation of input data
