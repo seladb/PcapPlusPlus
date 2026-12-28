@@ -299,7 +299,7 @@ PcapPlusPlus actualmente admite el análisis, la edición y la creación de paqu
 
 ## Soporte para DPDK y PF_RING
 
-[The Data Plane Development Kit (DPDK)](https://www.dpdk.org/) es un conjunto de bibliotecas de plano de datos y controladores de controladores de interfaz de red para el procesamiento rápido de paquetes.
+[The Data Plane Development Kit (DPDK)](https://www.dpdk.org/) es un conjunto de bibliotecas de plano de datos y controladores (drivers) para tarjetas de interfaz de red (NIC) para el procesamiento rápido de paquetes.
 
 [PF_RING™](https://www.ntop.org/products/packet-capture/pf_ring/) es un nuevo tipo de socket de red que mejora drásticamente la velocidad de captura de paquetes.
 
