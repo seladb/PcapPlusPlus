@@ -1,5 +1,6 @@
 #define LOG_MODULE PacketLogModuleIPv6Layer
 
+#include <algorithm>
 #include <stdexcept>
 #include "IPv6Layer.h"
 #include "IPv4Layer.h"
@@ -35,7 +36,8 @@ namespace pcpp
 
 		parseExtensions();
 
-		size_t totalLen = be16toh(getIPv6Header()->payloadLength) + getHeaderLen();
+		// the payload length already includes the extension headers (RFC 8200 section 3)
+		size_t totalLen = (std::max)(sizeof(ip6_hdr) + be16toh(getIPv6Header()->payloadLength), getHeaderLen());
 		if (totalLen < m_DataLen)
 			m_DataLen = totalLen;
 	}
