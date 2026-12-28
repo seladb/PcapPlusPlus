@@ -11,6 +11,7 @@
 #include <vector>
 #include <limits>
 #include <cstdint>
+#include <type_traits>
 
 namespace pcpp
 {
@@ -175,53 +176,29 @@ namespace pcpp
 
 	namespace
 	{
-		Packet const& derefPacketOrRawPacket(Packet const& p)
+		// Helper functions to dereference pointers or return references as-is, depending on the type.
+		// SFINAE used to force `T*` input to use the `T const*` overload, instead of dereferencing as a `T* const&`.
+		template <typename T, typename std::enable_if_t<!std::is_pointer<T>::value, bool> = true>
+		T const& deref(T const& p)
 		{
 			return p;
 		}
 
-		Packet const& derefPacketOrRawPacket(Packet const* p)
+		template <typename T> T const& deref(T const* p)
 		{
 			if (p == nullptr)
-				throw std::invalid_argument("Packet pointer is null");
+				throw std::invalid_argument("Pointer is null");
 			return *p;
 		}
 
-		RawPacket const& derefPacketOrRawPacket(RawPacket const& p)
+		RawPacket const& toRawPacket(RawPacket const& p)
 		{
 			return p;
 		}
 
-		RawPacket const& derefPacketOrRawPacket(RawPacket const* p)
-		{
-			if (p == nullptr)
-				throw std::invalid_argument("RawPacket pointer is null");
-			return *p;
-		}
-
-		RawPacket const& derefRawPacket(RawPacket const& p)
-		{
-			return p;
-		}
-
-		RawPacket const& derefRawPacket(RawPacket const* p)
-		{
-			if (p == nullptr)
-				throw std::invalid_argument("RawPacket pointer is null");
-			return *p;
-		}
-
-		RawPacket const& derefRawPacket(Packet const& p)
+		RawPacket const& toRawPacket(Packet const& p)
 		{
 			return *p.getRawPacketReadOnly();
-		}
-
-		RawPacket const& derefRawPacket(Packet const* p)
-		{
-			if (p == nullptr)
-				throw std::invalid_argument("Packet pointer is null");
-
-			return *p->getRawPacketReadOnly();
 		}
 	}  // namespace
 
@@ -287,7 +264,7 @@ namespace pcpp
 				// If MTU checks are enabled, check if the packet payload length exceeds the device MTU.
 				// If it does, skip this packet and continue to the next one.
 				size_t payloadLength = 0;
-				if (checkMTU && !isPayloadWithinMtu(derefPacketOrRawPacket(*it), true, &payloadLength))
+				if (checkMTU && !isPayloadWithinMtu(deref(*it), true, &payloadLength))
 				{
 					PCPP_LOG_ERROR("Packet payload length [" << payloadLength << " bytes] exceeds device MTU ["
 					                                         << deviceMtu << " bytes]. Packet will be skipped.");
@@ -298,7 +275,7 @@ namespace pcpp
 				}
 
 				// Check if adding this packet would exceed the maximum data buffer size for the send queue.
-				int packetLength = derefRawPacket(*it).getRawDataLen();
+				int packetLength = toRawPacket(deref(*it)).getRawDataLen();
 				PCPP_ASSERT(packetLength >= 0, "Packet length is negative");
 				size_t packetLengthSZ = static_cast<size_t>(packetLength);
 
@@ -336,7 +313,7 @@ namespace pcpp
 				size_t i = 0;
 				for (auto batchIt = microBatch.startIt; i < microBatch.size; ++i, ++batchIt)
 				{
-					if (sendQueue.pushPacket(derefRawPacket(*batchIt)) == -1)
+					if (sendQueue.pushPacket(toRawPacket(deref(*batchIt))) == -1)
 					{
 						// This should not happen!
 						// We already checked the size of the micro-batch against the maximum size of the send queue.
@@ -373,7 +350,7 @@ namespace pcpp
 				     ++mbIt, ++microBatchPacketsSent)
 				{
 					transmittedOffset +=
-					    sizeof(pcap_pkthdr) + static_cast<size_t>(derefRawPacket(*mbIt).getRawDataLen());
+					    sizeof(pcap_pkthdr) + static_cast<size_t>(toRawPacket(deref(*mbIt)).getRawDataLen());
 					if (transmittedOffset > bytesTransmitted)
 						break;  // Stop counting packets if the total size exceeds the number of bytes transmitted.
 				}
