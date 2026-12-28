@@ -314,6 +314,15 @@ namespace pcpp
 				PCPP_ASSERT(packetLength >= 0, "Packet length is negative");
 				size_t packetLengthSZ = static_cast<size_t>(packetLength);
 
+				// If the packet length is 0, skip this packet and continue to the next one.
+				// Currently this also generates a breakpoint in microbatch generation.
+				if (packetLengthSZ == 0)
+				{
+					PCPP_LOG_WARN("Packet length is 0 bytes. Packet will be skipped.");
+					++it;
+					break;
+				}
+
 				// Check if adding this packet would exceed the maximum data buffer size for the send queue.
 				if (!microBatch.canAppendPacket(packetLengthSZ))
 				{
