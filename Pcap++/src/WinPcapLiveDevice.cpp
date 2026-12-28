@@ -70,6 +70,11 @@ namespace pcpp
 		class PcapSendQueue
 		{
 		public:
+			/// @brief Creates an empty send queue. Requires call to @ref resize(std::uint32_t newSize) to allocate the queue.
+			PcapSendQueue() = default;
+
+			/// @brief Creates a send queue with the specified buffer.
+			/// @param maxBuffer The number of bytes the send queue can hold.
 			explicit PcapSendQueue(std::uint32_t maxBuffer) : m_Queue(pcap_sendqueue_alloc(maxBuffer))
 			{
 				if (m_Queue == nullptr)
@@ -80,6 +85,11 @@ namespace pcpp
 
 			int pushPacket(RawPacket const& packet)
 			{
+				if (m_Queue == nullptr)
+				{
+					throw std::runtime_error("Send queue is not initialized");
+				}
+
 				pcap_pkthdr header;
 				header.caplen = packet.getRawDataLen();
 				header.len = packet.getRawDataLen();
@@ -93,17 +103,41 @@ namespace pcpp
 			/// @return The number of bytes transmitted.
 			size_t transmit(pcap_t* handle)
 			{
+				if (m_Queue == nullptr)
+				{
+					throw std::runtime_error("Send queue is not initialized");
+				}
 				return pcap_sendqueue_transmit(handle, m_Queue.get(), 0);
 			}
 
 			size_t maxSizeBytes() const
 			{
-				return m_Queue->maxlen;
+				return m_Queue ? m_Queue->maxlen : 0;
 			}
 
 			size_t sizeBytes() const
 			{
-				return m_Queue->len;
+				return m_Queue ? m_Queue->len : 0;
+			}
+
+			/// @brief Resizes the send queue to the specified size. Basic exception guarantee only.
+			/// @param newSize The new size of the send queue in bytes.
+			void resize(std::uint32_t newSize)
+			{
+				if (m_Queue && m_Queue->maxlen >= newSize)
+				{
+					// No need to resize if the current queue is already large enough.
+					// Just cleanup the queue metadata and reset the length to 0 for reuse.
+					m_Queue->len = 0;
+					return;
+				}
+
+				m_Queue.reset();  // Free the existing queue before allocating a new one
+				m_Queue.reset(pcap_sendqueue_alloc(newSize));
+				if (m_Queue == nullptr)
+				{
+					throw std::runtime_error("Failed to allocate pcap send queue");
+				}
 			}
 
 		private:
@@ -253,6 +287,7 @@ namespace pcpp
 			}
 		};
 
+		PcapSendQueue sendQueue;
 		const size_t deviceMtu = static_cast<size_t>(getMtu());
 		auto it = first;
 		while (it != last)
@@ -301,12 +336,22 @@ namespace pcpp
 			// - Or, it == last, meaning all packets have been processed and added to the micro batch.
 
 			// Push the micro-batch to the send queue.
-			// TODO: Cache the send queue across micro-batches.
 			const uint64_t microBatchBufferSize = microBatch.getTotalSizeBytes();
 			PCPP_ASSERT(microBatchBufferSize <= maxMicroBatchBufferSize,
 			            "Micro-batch size exceeds maximum micro-batch buffer size");
 
-			PcapSendQueue sendQueue(static_cast<uint32_t>(microBatchBufferSize));
+			try
+			{
+				sendQueue.resize(static_cast<uint32_t>(microBatchBufferSize));
+			}
+			catch (const std::runtime_error& e)
+			{
+				PCPP_LOG_ERROR("Failed to allocate send queue of size "
+				               << microBatchBufferSize
+				               << ". Sending of remaining packets will be aborted. Error: " << e.what());
+				break;
+			}
+
 			PCPP_LOG_DEBUG("Allocated send queue of size " << sendQueue.maxSizeBytes());
 			{
 				bool queueFillFailed = false;
