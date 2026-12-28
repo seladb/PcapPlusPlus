@@ -484,8 +484,9 @@ if(PCAPPP_PACKAGE)
 
   # Let dpkg-shlibdeps derive the runtime's libpcap dependency from the linked .so files.
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_SHLIBDEPS ON)
-  # The devel package builds against libpcap headers; the examples are linked against the static
-  # libraries so dpkg-shlibdeps derives their libpcap dependency from the example binaries.
+  # The devel package builds against libpcap headers. The examples are linked against the static
+  # libraries (so they don't need the runtime package), and dpkg-shlibdeps derives their libpcap
+  # dependency from the example binaries.
   set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libpcap-dev")
   set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "libpcap-devel")
   set(CPACK_DEBIAN_EXAMPLES_PACKAGE_SHLIBDEPS ON)
