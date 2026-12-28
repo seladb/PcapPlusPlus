@@ -246,4 +246,36 @@ PTF_TEST_CASE(PPPoEDiscoveryLayerCreateTest)
 
 	PTF_ASSERT_EQUAL(pppoedLayer.getHeaderLen(), sizeof(pcpp::pppoe_header));
 	PTF_ASSERT_EQUAL(pppoedLayer.getPPPoEHeader()->payloadLength, 0);
+
+	// the payload length is kept in network byte order, so adding or removing a tag has to carry between its two bytes
+	pcpp::PPPoEDiscoveryLayer longTagsLayer(1, 1, pcpp::PPPoELayer::PPPOE_CODE_PADI, 0);
+	std::vector<uint8_t> cookie(200, 0xaa);
+	std::vector<uint8_t> hostUniq(100, 0xbb);
+	PTF_ASSERT_FALSE(
+	    longTagsLayer
+	        .addTag(pcpp::PPPoEDiscoveryLayer::PPPoETagBuilder(pcpp::PPPoEDiscoveryLayer::PPPOE_TAG_AC_COOKIE,
+	                                                           cookie.data(), static_cast<uint8_t>(cookie.size())))
+	        .isNull());
+	PTF_ASSERT_EQUAL(be16toh(longTagsLayer.getPPPoEHeader()->payloadLength), 204);
+	PTF_ASSERT_FALSE(
+	    longTagsLayer
+	        .addTag(pcpp::PPPoEDiscoveryLayer::PPPoETagBuilder(pcpp::PPPoEDiscoveryLayer::PPPOE_TAG_HOST_UNIQ,
+	                                                           hostUniq.data(), static_cast<uint8_t>(hostUniq.size())))
+	        .isNull());
+	PTF_ASSERT_EQUAL(be16toh(longTagsLayer.getPPPoEHeader()->payloadLength), 308);
+	PTF_ASSERT_EQUAL(longTagsLayer.getHeaderLen(), longTagsLayer.getDataLen());
+
+	// this tag has to go after the existing ones and not in the middle of them
+	PTF_ASSERT_FALSE(
+	    longTagsLayer.addTag(pcpp::PPPoEDiscoveryLayer::PPPoETagBuilder(pcpp::PPPoEDiscoveryLayer::PPPOE_TAG_SVC_NAME))
+	        .isNull());
+	PTF_ASSERT_EQUAL(be16toh(longTagsLayer.getPPPoEHeader()->payloadLength), 312);
+	auto cookieTag = longTagsLayer.getFirstTag();
+	PTF_ASSERT_EQUAL(cookieTag.getType(), pcpp::PPPoEDiscoveryLayer::PPPOE_TAG_AC_COOKIE, enum);
+	PTF_ASSERT_EQUAL(cookieTag.getDataSize(), cookie.size());
+	PTF_ASSERT_BUF_COMPARE(cookieTag.getValue(), cookie.data(), cookie.size());
+
+	PTF_ASSERT_TRUE(longTagsLayer.removeTag(pcpp::PPPoEDiscoveryLayer::PPPOE_TAG_HOST_UNIQ));
+	PTF_ASSERT_EQUAL(be16toh(longTagsLayer.getPPPoEHeader()->payloadLength), 208);
+	PTF_ASSERT_EQUAL(longTagsLayer.getHeaderLen(), longTagsLayer.getDataLen());
 }  // PPPoEDiscoveryLayerCreateTest
