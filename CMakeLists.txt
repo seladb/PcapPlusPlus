@@ -460,7 +460,7 @@ if(PCAPPP_PACKAGE)
 
   set(CPACK_PACKAGE_NAME "pcapplusplus")
   set(CPACK_PACKAGE_VERSION "${PCAPPP_VERSION}")
-  set(CPACK_PACKAGE_MAINTAINER "seladb pcapplusplus@gmail.com")
+  set(CPACK_PACKAGE_MAINTAINER "seladb <pcapplusplus@gmail.com>")
   set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${CPACK_PACKAGE_MAINTAINER}")
   set(
     CPACK_PACKAGE_DESCRIPTION_SUMMARY
@@ -484,12 +484,11 @@ if(PCAPPP_PACKAGE)
 
   # Let dpkg-shlibdeps derive the runtime's libpcap dependency from the linked .so files.
   set(CPACK_DEBIAN_RUNTIME_PACKAGE_SHLIBDEPS ON)
-  # The devel package builds against libpcap headers; the examples package needs the runtime libraries.
+  # The devel package builds against libpcap headers; the examples are linked against the static
+  # libraries so dpkg-shlibdeps derives their libpcap dependency from the example binaries.
   set(CPACK_DEBIAN_DEVEL_PACKAGE_DEPENDS "libpcap-dev")
   set(CPACK_RPM_DEVEL_PACKAGE_REQUIRES "libpcap-devel")
-  set(_PCAPPP_RUNTIME_PACKAGE_NAME "${CPACK_PACKAGE_NAME}-runtime")
-  set(CPACK_DEBIAN_EXAMPLES_PACKAGE_DEPENDS "${_PCAPPP_RUNTIME_PACKAGE_NAME} (= ${CPACK_PACKAGE_VERSION})")
-  set(CPACK_RPM_EXAMPLES_PACKAGE_REQUIRES "${_PCAPPP_RUNTIME_PACKAGE_NAME} = ${CPACK_PACKAGE_VERSION}")
+  set(CPACK_DEBIAN_EXAMPLES_PACKAGE_SHLIBDEPS ON)
 
   # Default output a .tar.gz containing all components in a single archive (static builds only)
   if(NOT BUILD_SHARED_LIBS)
@@ -581,6 +580,16 @@ if(PCAPPP_PACKAGE)
     set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
     set(CPACK_RESOURCE_FILE_README "${_PCAPPP_PACKAGE_README_OUTFILE}")
   endif()
+
+  # Install the license and release README into each component's own doc directory so that
+  # DEB/RPM/TGZ packages all include them without file conflicts between components.
+  foreach(_comp runtime devel examples)
+    install(
+      FILES "${CMAKE_SOURCE_DIR}/LICENSE" "${_PCAPPP_PACKAGE_README_OUTFILE}"
+      DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/pcapplusplus-${_comp}"
+      COMPONENT ${_comp}
+    )
+  endforeach()
 
   # used in CPackAdditionalInstall.cmake
   set(CPACK_ADDITIONAL_INSTALL_RESOURCES "${CPACK_RESOURCE_FILE_LICENSE}" "${CPACK_RESOURCE_FILE_README}")
