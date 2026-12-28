@@ -535,7 +535,7 @@ namespace pcpp
 		/// Calculate the IGMP checksum
 		void computeCalculateFields() override;
 
-		/// @brief Returns the message size in bytes which include the size of the basic header + the size of the group 
+		/// @brief Returns the message size in bytes which include the size of the basic header + the size of the group
 		/// record list
 		size_t getHeaderLen() const override
 		{
