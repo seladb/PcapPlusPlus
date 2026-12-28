@@ -590,6 +590,16 @@ PTF_TEST_CASE(IcmpCreationTest)
 	PTF_ASSERT_EQUAL(routerAdvLayer.getHeaderLen(), 32);
 	PTF_ASSERT_EQUAL(routerAdvPacket.getRawPacket()->getRawDataLen(), resource6.size() - 18);
 
+	// Address mask request and reply creation with a non-zero mask
+	pcpp::IPv4Address mask("255.255.240.0");
+	pcpp::IcmpLayer maskRequestLayer;
+	auto* maskRequest = maskRequestLayer.setAddressMaskRequestData(1, 2, mask);
+	PTF_ASSERT_NOT_NULL(maskRequest);
+	PTF_ASSERT_EQUAL(pcpp::IPv4Address(maskRequest->addressMask), mask);
+	pcpp::IcmpLayer maskReplyLayer;
+	auto* maskReply = maskReplyLayer.setAddressMaskReplyData(1, 2, mask);
+	PTF_ASSERT_NOT_NULL(maskReply);
+	PTF_ASSERT_EQUAL(pcpp::IPv4Address(maskReply->addressMask), mask);
 }  // IcmpCreationTest
 
 PTF_TEST_CASE(IcmpEditTest)

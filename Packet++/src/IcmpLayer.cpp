@@ -512,7 +512,7 @@ namespace pcpp
 		header->code = 0;
 		header->id = htobe16(id);
 		header->sequence = htobe16(sequence);
-		header->addressMask = htobe32(mask.toInt());
+		header->addressMask = mask.toInt();
 
 		return header;
 	}
