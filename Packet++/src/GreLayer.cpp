@@ -100,7 +100,7 @@ namespace pcpp
 
 	void GreLayer::computeCalculateFieldsInner()
 	{
-		gre_basic_header* header = (gre_basic_header*)m_Data;
+		gre_basic_header* header = reinterpret_cast<gre_basic_header*>(m_Data);
 		if (m_NextLayer != nullptr)
 		{
 			switch (m_NextLayer->getProtocol())
@@ -131,7 +131,7 @@ namespace pcpp
 
 	bool GreLayer::getSequenceNumber(uint32_t& seqNumber) const
 	{
-		gre_basic_header* header = (gre_basic_header*)m_Data;
+		gre_basic_header* header = reinterpret_cast<gre_basic_header*>(m_Data);
 
 		if (header->sequenceNumBit == 0)
 			return false;
@@ -146,7 +146,7 @@ namespace pcpp
 
 	bool GreLayer::setSequenceNumber(uint32_t seqNumber)
 	{
-		gre_basic_header* header = (gre_basic_header*)m_Data;
+		gre_basic_header* header = reinterpret_cast<gre_basic_header*>(m_Data);
 
 		bool needToExtendLayer = false;
 
@@ -163,7 +163,7 @@ namespace pcpp
 			return false;
 		}
 
-		header = (gre_basic_header*)m_Data;
+		header = reinterpret_cast<gre_basic_header*>(m_Data);
 		header->sequenceNumBit = 1;
 		hostToNet<uint32_t>(seqNumber, m_Data + offset);
 
@@ -172,7 +172,7 @@ namespace pcpp
 
 	bool GreLayer::unsetSequenceNumber()
 	{
-		gre_basic_header* header = (gre_basic_header*)m_Data;
+		gre_basic_header* header = reinterpret_cast<gre_basic_header*>(m_Data);
 
 		if (header->sequenceNumBit == 0)
 		{
@@ -189,7 +189,7 @@ namespace pcpp
 			return false;
 		}
 
-		header = (gre_basic_header*)m_Data;
+		header = reinterpret_cast<gre_basic_header*>(m_Data);
 		header->sequenceNumBit = 0;
 		return true;
 	}
@@ -200,7 +200,7 @@ namespace pcpp
 		if (m_DataLen <= headerLen)
 			return;
 
-		gre_basic_header* header = (gre_basic_header*)m_Data;
+		gre_basic_header* header = reinterpret_cast<gre_basic_header*>(m_Data);
 		uint8_t* payload = m_Data + headerLen;
 		size_t payloadLen = m_DataLen - headerLen;
 
@@ -447,7 +447,7 @@ namespace pcpp
 			return false;
 		}
 
-		header = (gre_basic_header*)m_Data;
+		header = reinterpret_cast<gre_basic_header*>(m_Data);
 		header->keyBit = 0;
 		return true;
 	}

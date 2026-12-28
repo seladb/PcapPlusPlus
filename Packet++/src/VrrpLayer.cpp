@@ -50,7 +50,7 @@ namespace pcpp
 			return UnknownProtocol;
 		}
 
-		auto* vrrpPacketCommon = (vrrp_header*)data;
+		auto* vrrpPacketCommon = reinterpret_cast<vrrp_header*>(data);
 		uint8_t version = vrrpPacketCommon->version;
 		switch (version)
 		{

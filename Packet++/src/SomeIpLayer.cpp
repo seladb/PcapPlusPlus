@@ -58,7 +58,7 @@ namespace pcpp
 		if (data[12] != SOMEIP_PROTOCOL_VERSION)
 			return new PayloadLayer(data, dataLen, prevLayer, packet);
 
-		someiphdr* hdr = (someiphdr*)data;
+		someiphdr* hdr = reinterpret_cast<someiphdr*>(data);
 
 		switch (static_cast<MsgType>(hdr->msgType & ~(uint8_t)MsgType::TP_REQUEST))
 		{

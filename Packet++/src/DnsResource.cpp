@@ -16,7 +16,7 @@ namespace pcpp
 	    : m_DnsLayer(dnsLayer), m_OffsetInLayer(offsetInLayer), m_NextResource(nullptr), m_ExternalRawData(nullptr)
 	{
 		char decodedName[4096];
-		m_NameLength = decodeName((const char*)getRawData(), decodedName);
+		m_NameLength = decodeName(reinterpret_cast<const char*>(getRawData()), decodedName);
 		if (m_NameLength > 0)
 			m_DecodedName = decodedName;
 	}
@@ -59,7 +59,7 @@ namespace pcpp
 		char* resultPtr = result;
 		resultPtr[0] = 0;
 
-		size_t curOffsetInLayer = (uint8_t*)encodedName - m_DnsLayer->m_Data;
+		size_t curOffsetInLayer = reinterpret_cast<const uint8_t*>(encodedName) - m_DnsLayer->m_Data;
 		if (curOffsetInLayer + 1 > m_DnsLayer->m_DataLen)
 			return encodedNameLength;
 
@@ -90,7 +90,8 @@ namespace pcpp
 				char tempResult[4096];
 				memset(tempResult, 0, sizeof(tempResult));
 				int i = 0;
-				decodeName((const char*)(m_DnsLayer->m_Data + offsetInLayer), tempResult, iteration + 1);
+				decodeName(reinterpret_cast<const char*>(m_DnsLayer->m_Data + offsetInLayer), tempResult,
+				           iteration + 1);
 				while (tempResult[i] != 0 && decodedNameLength < 255)
 				{
 					resultPtr[0] = tempResult[i++];
@@ -132,7 +133,7 @@ namespace pcpp
 				encodedName += wordLength + 1;
 				encodedNameLength += wordLength + 1;
 
-				curOffsetInLayer = (uint8_t*)encodedName - m_DnsLayer->m_Data;
+				curOffsetInLayer = reinterpret_cast<const uint8_t*>(encodedName) - m_DnsLayer->m_Data;
 				if (curOffsetInLayer + 1 > m_DnsLayer->m_DataLen)
 				{
 					// add the last '\0' to the decoded string

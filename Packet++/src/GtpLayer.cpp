@@ -103,7 +103,7 @@ namespace pcpp
 			return 0;
 		}
 
-		uint8_t res = *(uint8_t*)(m_Data + sizeof(uint8_t) + getContentLength());
+		uint8_t res = *reinterpret_cast<uint8_t*>(m_Data + sizeof(uint8_t) + getContentLength());
 
 		return res;
 	}

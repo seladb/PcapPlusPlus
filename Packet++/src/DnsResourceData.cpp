@@ -53,7 +53,7 @@ namespace pcpp
 		if (dataPtr && dataLen > 0)
 		{
 			char tempResult[4096];
-			decodeName((const char*)dataPtr, tempResult, dnsResource);
+			decodeName(reinterpret_cast<const char*>(dataPtr), tempResult, dnsResource);
 			m_Data = tempResult;
 		}
 		else
@@ -115,7 +115,7 @@ namespace pcpp
 		{
 			uint16_t preference = netToHost<uint16_t>(dataPtr);
 			char tempMX[4096];
-			decodeName((const char*)(dataPtr + sizeof(preference)), tempMX, dnsResource);
+			decodeName(reinterpret_cast<const char*>(dataPtr + sizeof(preference)), tempMX, dnsResource);
 			m_Data.preference = preference;
 			m_Data.mailExchange = tempMX;
 		}
