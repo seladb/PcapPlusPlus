@@ -228,6 +228,10 @@ PTF_TEST_CASE(Igmpv3ParsingTest)
 		PTF_ASSERT_NOT_NULL(truncatedReportLayer);
 		PTF_ASSERT_EQUAL(truncatedReportLayer->getGroupRecordCount(), 1);
 		PTF_ASSERT_NULL(truncatedReportLayer->getFirstGroupRecord());
+
+		SuppressLogs suppressLogs;
+		PTF_ASSERT_FALSE(truncatedReportLayer->removeGroupRecordAtIndex(0));
+		PTF_ASSERT_EQUAL(truncatedReportLayer->getGroupRecordCount(), 1);
 	}
 }  // Igmpv3ParsingTest
 

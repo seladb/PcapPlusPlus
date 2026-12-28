@@ -474,6 +474,13 @@ namespace pcpp
 			curRecord = getNextGroupRecord(curRecord);
 		}
 
+		// the header may declare more group records than the layer actually holds
+		if (curRecord == nullptr)
+		{
+			PCPP_LOG_ERROR("Cannot remove group record at index " << index << ", cannot find it in the layer");
+			return false;
+		}
+
 		if (!shortenLayer((int)offset, curRecord->getRecordLen()))
 		{
 			PCPP_LOG_ERROR("Cannot remove group record at index " << index << ", cannot shorted layer");

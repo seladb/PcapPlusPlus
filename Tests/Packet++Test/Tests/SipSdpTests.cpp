@@ -760,6 +760,28 @@ PTF_TEST_CASE(SipResponseLayerEditTest)
 	                 enum);
 	PTF_ASSERT_EQUAL(secondSipRespLayer->getFieldCount(), sipRespLayer->getFieldCount());
 	PTF_ASSERT_BUF_COMPARE(secondSipRespLayer->getData(), sipRespLayer->getData(), secondSipRespLayer->getHeaderLen());
+
+	// First line truncated right after the status code ("SIP/2.0 200 ") and in the middle of the status string
+	const size_t sipOffset = 42;  // Ethernet + IPv4 + UDP
+	for (const std::string firstLine : { "SIP/2.0 200 ", "SIP/2.0 200 O" })
+	{
+		auto truncatedBuffer = pcpp_tests::loadHexResourceToVector("PacketExamples/sip_resp1.dat");
+		truncatedBuffer.resize(sipOffset);
+		truncatedBuffer.insert(truncatedBuffer.end(), firstLine.begin(), firstLine.end());
+
+		auto truncatedRawPacket = pcpp_tests::utils::PacketFactory().createFromBufferNonOwning(truncatedBuffer);
+		pcpp::Packet truncatedPacket(truncatedRawPacket.get());
+
+		auto truncatedLayer = truncatedPacket.getLayerOfType<pcpp::SipResponseLayer>();
+		PTF_ASSERT_NOT_NULL(truncatedLayer);
+		PTF_ASSERT_EQUAL(truncatedLayer->getFirstLine()->getStatusCode(), pcpp::SipResponseLayer::Sip200OK, enum);
+		PTF_ASSERT_EQUAL(truncatedLayer->getFirstLine()->getStatusCodeString(), firstLine.substr(12));
+
+		PTF_ASSERT_TRUE(truncatedLayer->getFirstLine()->setStatusCode(pcpp::SipResponseLayer::Sip404NotFound));
+		PTF_ASSERT_EQUAL(truncatedLayer->getFirstLine()->getStatusCodeString(), "Not Found");
+		PTF_ASSERT_EQUAL(std::string(reinterpret_cast<char*>(truncatedLayer->getData()), truncatedLayer->getDataLen()),
+		                 "SIP/2.0 404 Not Found");
+	}
 }  // SipResponseLayerEditTest
 
 PTF_TEST_CASE(SdpLayerParsingTest)

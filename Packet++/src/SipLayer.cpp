@@ -1022,11 +1022,17 @@ namespace pcpp
 		const int statusStringOffset = 12;
 		if (m_StatusCode != SipResponseLayer::SipStatusCodeUnknown)
 		{
-			int statusStringEndOffset = m_FirstLineEndOffset - 2;
-			if ((*(m_SipResponse->m_Data + statusStringEndOffset)) != '\r')
-				statusStringEndOffset++;
-			result.assign(reinterpret_cast<char*>(m_SipResponse->m_Data + statusStringOffset),
-			              statusStringEndOffset - statusStringOffset);
+			// a truncated first line may have no line ending, or end right after the status code
+			int statusStringEndOffset = m_FirstLineEndOffset;
+			if (statusStringEndOffset > statusStringOffset && m_SipResponse->m_Data[statusStringEndOffset - 1] == '\n')
+				statusStringEndOffset--;
+			if (statusStringEndOffset > statusStringOffset && m_SipResponse->m_Data[statusStringEndOffset - 1] == '\r')
+				statusStringEndOffset--;
+			if (statusStringEndOffset > statusStringOffset)
+			{
+				result.assign(reinterpret_cast<char*>(m_SipResponse->m_Data + statusStringOffset),
+				              statusStringEndOffset - statusStringOffset);
+			}
 		}
 
 		// else first line is illegal, return empty string
