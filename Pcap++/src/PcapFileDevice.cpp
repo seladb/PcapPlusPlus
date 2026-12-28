@@ -1352,7 +1352,7 @@ namespace pcpp
 		if (!comment.empty())
 		{
 			pktHeader.comment = const_cast<char*>(comment.c_str());
-			pktHeader.comment_length = static_cast<uint16_t>(std::min(comment.size(), static_cast<size_t>(UINT16_MAX)));
+			pktHeader.comment_length = static_cast<uint16_t>((std::min)(comment.size(), static_cast<size_t>(UINT16_MAX)));
 		}
 		else
 		{
