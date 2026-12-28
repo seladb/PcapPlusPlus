@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iostream>
 #include <Packet.h>
 #include <IPv4Layer.h>
 #include <TelnetLayer.h>
@@ -19,6 +20,8 @@
 #include <GreLayer.h>
 #include <GtpLayer.h>
 #include <SomeIpSdLayer.h>
+#include <ArpLayer.h>
+#include <TelnetLayer.h>
 
 // Call some pcpp::Packet methods that are not invoked from general virtual methods
 // as `pcpp::Packet::toString` or `pcpp::Packet::computeCalculateFields` to trigger possible crashes.
