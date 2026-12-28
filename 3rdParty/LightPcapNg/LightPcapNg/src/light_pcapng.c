@@ -35,7 +35,10 @@
 
 static struct _light_option *__parse_options(uint32_t **memory, const int32_t max_len)
 {
-   if (max_len <= 0) {
+   // PCPP patch
+   // The option header (code + length) is read below before anything else bounds it,
+   // so require those 4 bytes to be inside the block, not just a non-empty remainder.
+   if (max_len < (int32_t)(2 * sizeof(uint16_t))) {
       return NULL;
    }
    else {
@@ -308,7 +311,8 @@ static size_t __parse_mem_copy(struct _light_pcapng **iter, const uint32_t *memo
       // here any block that is smaller than the mandatory framing or claims more bytes
       // than are left in the buffer. This runs before the block is allocated and linked,
       // so a rejected block leaves no half-initialised entry in the list.
-      if (block_total_length < __min_block_length(block_type) || block_total_length > remaining)
+      if (block_total_length % 4 != 0 || block_total_length < __min_block_length(block_type) ||
+          block_total_length > remaining)
       {
          break;
       }
@@ -402,8 +406,15 @@ void light_read_record(light_file fd, light_pcapng *record)
       return;
    }
 
-   //rules for file say this must be on 32bit boundary
-   assert((current->block_total_length % 4) == 0);
+   // PCPP patch
+   // Rules for the file say this must be on a 32 bit boundary, and the block body is walked
+   // a 32 bit word at a time. assert() is compiled out in release builds, so reject the block.
+   if ((current->block_total_length % 4) != 0)
+   {
+      free(current);
+      current = NULL;
+      return;
+   }
 
    //Pull out the block contents from the file
    const uint32_t bytesToRead = current->block_total_length - 2 * sizeof(blockSize) - sizeof(blockType);
