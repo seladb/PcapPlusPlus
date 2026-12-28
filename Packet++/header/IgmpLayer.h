@@ -86,13 +86,13 @@ namespace pcpp
 		/// A vector of n IP unicast addresses, where n is the value in this record's Number of Sources field
 		uint8_t sourceAddresses[];
 
-		/// @return The multicast address in igmpv3_group_record#multicastAddress as IPv4Address instance
+		/// @brief Returns the multicast address in igmpv3_group_record#multicastAddress as an IPv4Address instance
 		IPv4Address getMulticastAddress() const
 		{
 			return multicastAddress;
 		}
 
-		/// @return The number of source addresses in this group record
+		/// @brief Returns the number of source addresses in this group record
 		uint16_t getSourceAddressCount() const;
 
 		/// Get the source address at a certain index
@@ -101,7 +101,7 @@ namespace pcpp
 		/// addresses in this group record the value if IPv4Address#Zero is returned
 		IPv4Address getSourceAddressAtIndex(int index) const;
 
-		/// @return The total size in bytes of the group record
+		/// @brief Returns the total size in bytes of the group record
 		size_t getRecordLen() const;
 	};
 #pragma pack(pop)
@@ -168,7 +168,7 @@ namespace pcpp
 			return reinterpret_cast<igmp_header*>(m_Data);
 		}
 
-		/// @return The IPv4 multicast address stored igmp_header#groupAddress
+		/// @brief Returns the IPv4 multicast address stored in igmp_header#groupAddress
 		IPv4Address getGroupAddress() const
 		{
 			return getIgmpHeader()->groupAddress;
@@ -178,8 +178,8 @@ namespace pcpp
 		/// @param[in] groupAddr The IPv4 address to set
 		void setGroupAddress(const IPv4Address& groupAddr);
 
-		/// @return IGMP type set in igmp_header#type as ::IgmpType enum. Notice that if igmp_header#type contains a
-		/// value that doesn't appear in the ::IgmpType enum, ::IgmpType_Unknown will be returned
+		/// @brief Returns the IGMP type set in igmp_header#type as ::IgmpType enum. Notice that if igmp_header#type
+		/// contains a value that doesn't appear in the ::IgmpType enum, ::IgmpType_Unknown will be returned
 		IgmpType getType() const;
 
 		/// Set IGMP type (will be written to igmp_header#type field)
@@ -200,7 +200,7 @@ namespace pcpp
 		void parseNextLayer() override
 		{}
 
-		/// @return Size of IGMP header = 8B
+		/// @brief Returns the size of the IGMP header = 8B
 		size_t getHeaderLen() const override
 		{
 			return sizeof(igmp_header);
@@ -221,7 +221,7 @@ namespace pcpp
 			/// @brief The highest field ID used by IgmpLayer
 			static constexpr uint16_t MaxID = Layer::SerializedFields::MaxID + 5;
 
-			/// @return All field descriptors for IgmpLayer
+			/// @brief Returns all field descriptors for IgmpLayer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = Layer::SerializedFields::all();
@@ -367,7 +367,7 @@ namespace pcpp
 			return reinterpret_cast<igmpv3_query_header*>(m_Data);
 		}
 
-		/// @return The number of source addresses in this message (as extracted from the
+		/// @brief Returns the number of source addresses in this message (as extracted from the
 		/// igmpv3_query_header#numOfSources field)
 		uint16_t getSourceAddressCount() const;
 
@@ -409,7 +409,7 @@ namespace pcpp
 		/// Calculate the IGMP checksum
 		void computeCalculateFields() override;
 
-		/// @return The message size in bytes which include the size of the basic header + the size of the source
+		/// @brief Returns the message size in bytes which include the size of the basic header + the size of the source
 		/// address list
 		size_t getHeaderLen() const override;
 
@@ -427,7 +427,7 @@ namespace pcpp
 		/// IgmpLayer::SerializedFields.
 		struct SerializedFields : IgmpLayer::SerializedFields
 		{
-			/// @return All field descriptors for IgmpV3QueryLayer
+			/// @brief Returns all field descriptors for IgmpV3QueryLayer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = IgmpLayer::SerializedFields::all();
@@ -488,12 +488,12 @@ namespace pcpp
 			return reinterpret_cast<igmpv3_report_header*>(m_Data);
 		}
 
-		/// @return The number of group records in this message (as extracted from the
+		/// @brief Returns the number of group records in this message (as extracted from the
 		/// igmpv3_report_header#numOfGroupRecords field)
 		uint16_t getGroupRecordCount() const;
 
-		/// @return A pointer to the first group record or nullptr if no group records exist. Notice the return value is
-		/// a pointer to the real data, so changes in the return value will affect the packet data
+		/// @brief Returns a pointer to the first group record or nullptr if no group records exist. Notice the return
+		/// value is a pointer to the real data, so changes in the return value will affect the packet data
 		igmpv3_group_record* getFirstGroupRecord() const;
 
 		/// Get the group record that comes next to a given group record. If "groupRecord" is nullptr then nullptr will
@@ -544,8 +544,8 @@ namespace pcpp
 		/// Calculate the IGMP checksum
 		void computeCalculateFields() override;
 
-		/// @return The message size in bytes which include the size of the basic header + the size of the group record
-		/// list
+		/// @brief Returns the message size in bytes which include the size of the basic header + the size of the group
+		/// record list
 		size_t getHeaderLen() const override
 		{
 			return m_DataLen;
@@ -565,7 +565,7 @@ namespace pcpp
 		/// IgmpLayer::SerializedFields.
 		struct SerializedFields : IgmpLayer::SerializedFields
 		{
-			/// @return All field descriptors for IgmpV3ReportLayer
+			/// @brief Returns all field descriptors for IgmpV3ReportLayer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = Layer::SerializedFields::all();
@@ -580,7 +580,7 @@ namespace pcpp
 			{
 				using ObjectFieldDescriptor::ObjectFieldDescriptor;
 
-				/// @return All field descriptors for one group record
+				/// @brief Returns all field descriptors for one group record
 				static std::vector<FieldDescriptor> all()
 				{
 					return { RecordType, AuxDataLen, MulticastAddress, Sources };
