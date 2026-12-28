@@ -295,7 +295,7 @@ PcapPlusPlus actualmente admite el análisis, la edición y la creación de paqu
 59. SSH - solo análisis (sin capacidad de edición)
 60. Telnet - solo análisis (sin capacidad de edición)
 61. Certificados X509 - solo análisis (sin capacidad de edición)
-62. Generic payload
+62. Carga útil genérica
 
 ## Soporte para DPDK y PF_RING
 
