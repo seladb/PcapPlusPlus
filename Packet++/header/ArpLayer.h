@@ -195,49 +195,43 @@ namespace pcpp
 
 		~ArpLayer() override = default;
 
-		/// Get a pointer to the ARP header.
-		/// @return A pointer to the @ref arphdr
+		/// @brief Returns a pointer the underlying ARP header structure @ref arphdr.
 		inline const arphdr* getArpHeader() const
 		{
 			return reinterpret_cast<const arphdr*>(m_Data);
 		}
 
-		/// Get a pointer to the ARP header. Notice this points directly to the data, so every change will change the
-		/// actual packet data
-		/// @return A pointer to the @ref arphdr
+		/// @brief Returns a pointer the underlying ARP header structure @ref arphdr.
+		/// @remarks The returned pointer points directly to the underlying data. Changes to it will be reflected in the
+		/// actual packet data.
 		inline arphdr* getArpHeader()
 		{
 			return const_cast<arphdr*>(static_cast<const ArpLayer&>(*this).getArpHeader());
 		}
 
-		/// Get the ARP opcode
-		/// @return The ARP opcode
+		/// @brief Returns the ARP opcode (message type) of this layer.
 		/// @remarks The opcode may not be one of the values in @ref ArpOpcode
 		ArpOpcode getOpcode() const;
 
-		/// Get the sender hardware address (SHA) in the form of MacAddress
-		/// @return A MacAddress containing the sender hardware address (SHA)
+		/// @brief Returns the sender hardware address (SHA) in the form of MacAddress.
 		inline MacAddress getSenderMacAddress() const
 		{
 			return MacAddress(getArpHeader()->senderMacAddr);
 		}
 
-		/// Get the target hardware address (THA) in the form of MacAddress
-		/// @return A MacAddress containing the target hardware address (THA)
+		/// @brief Returns the target hardware address (THA) in the form of MacAddress.
 		inline MacAddress getTargetMacAddress() const
 		{
 			return MacAddress(getArpHeader()->targetMacAddr);
 		}
 
-		/// Get the sender protocol address (SPA) in the form of IPv4Address
-		/// @return An IPv4Address containing the sender protocol address (SPA)
+		/// @brief Returns the sender protocol address (SPA) in the form of IPv4Address.
 		inline IPv4Address getSenderIpAddr() const
 		{
 			return getArpHeader()->senderIpAddr;
 		}
 
-		/// Get the target protocol address (TPA) in the form of IPv4Address
-		/// @return An IPv4Address containing the target protocol address (TPA)
+		/// @brief Returns the target protocol address (TPA) in the form of IPv4Address.
 		inline IPv4Address getTargetIpAddr() const
 		{
 			return getArpHeader()->targetIpAddr;
@@ -249,7 +243,7 @@ namespace pcpp
 		void parseNextLayer() override
 		{}
 
-		/// @return The size of @ref arphdr
+		/// @brief Returns the size of @ref arphdr.
 		size_t getHeaderLen() const override
 		{
 			return sizeof(arphdr);
@@ -279,7 +273,7 @@ namespace pcpp
 			return OsiModelNetworkLayer;
 		}
 
-		/// A static method that validates the input data
+		/// @brief A static method that validates the input data
 		/// @param[in] data The pointer to the beginning of a byte stream of an ARP layer
 		/// @param[in] dataLen The length of the byte stream
 		/// @return True if the data is valid and can represent an ARP layer
