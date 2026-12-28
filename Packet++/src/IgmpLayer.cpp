@@ -341,7 +341,14 @@ namespace pcpp
 			return nullptr;
 
 		uint8_t* curGroupPtr = m_Data + sizeof(igmpv3_report_header);
-		return reinterpret_cast<igmpv3_group_record*>(curGroupPtr);
+		auto* groupRecord = reinterpret_cast<igmpv3_group_record*>(curGroupPtr);
+
+		// the source addresses the record declares must be inside the layer as well, otherwise
+		// getSourceAddressAtIndex() reads them from past the end of the data
+		if (sizeof(igmpv3_report_header) + groupRecord->getRecordLen() > getHeaderLen())
+			return nullptr;
+
+		return groupRecord;
 	}
 
 	igmpv3_group_record* IgmpV3ReportLayer::getNextGroupRecord(igmpv3_group_record* groupRecord) const
@@ -359,7 +366,15 @@ namespace pcpp
 			return nullptr;
 		}
 
-		return reinterpret_cast<igmpv3_group_record*>(m_Data + nextOffset);
+		auto* nextGroupRecord = reinterpret_cast<igmpv3_group_record*>(m_Data + nextOffset);
+
+		// the same holds for the source addresses the next record declares
+		if (nextOffset + nextGroupRecord->getRecordLen() > getHeaderLen())
+		{
+			return nullptr;
+		}
+
+		return nextGroupRecord;
 	}
 
 	void IgmpV3ReportLayer::computeCalculateFields()
