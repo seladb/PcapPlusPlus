@@ -1,8 +1,10 @@
-#define LOG_MODULE PcapLogModuleRemoteDevice
+#ifdef PCPP_HAS_PCAP_REMOTE_SUPPORT
 
-#include "PcapRemoteDevice.h"
-#include "Logger.h"
-#include "pcap.h"
+#	define LOG_MODULE PcapLogModuleRemoteDevice
+
+#	include "PcapRemoteDevice.h"
+#	include "Logger.h"
+#	include "pcap.h"
 
 namespace pcpp
 {
@@ -110,3 +112,5 @@ namespace pcpp
 	}
 
 }  // namespace pcpp
+
+#endif  // PCPP_HAS_PCAP_REMOTE_SUPPORT

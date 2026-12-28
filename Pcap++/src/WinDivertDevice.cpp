@@ -1,15 +1,16 @@
-#include "WinDivertDevice.h"
-#include "Logger.h"
-#include "Packet.h"
-#include "windivert.h"
-#include "IPv4Layer.h"
-#include "IPv6Layer.h"
-#include "EndianPortable.h"
-#include <iostream>
-#include <windows.h>
-#include <iphlpapi.h>
-#include <winsock2.h>
-#include <chrono>
+#ifdef USE_WINDIVERT
+#	include "WinDivertDevice.h"
+#	include "Logger.h"
+#	include "Packet.h"
+#	include "windivert.h"
+#	include "IPv4Layer.h"
+#	include "IPv6Layer.h"
+#	include "EndianPortable.h"
+#	include <iostream>
+#	include <windows.h>
+#	include <iphlpapi.h>
+#	include <winsock2.h>
+#	include <chrono>
 
 namespace pcpp
 {
@@ -664,7 +665,7 @@ namespace pcpp
 		auto now = std::chrono::system_clock::now();
 		auto duration = now.time_since_epoch();
 		auto nanoSecs = std::chrono::duration_cast<std::chrono::nanoseconds>(duration).count();
-		timespec ts = { nanoSecs / 1'000'000'000, nanoSecs % 1'000'000'000 };
+		timespec ts = { nanoSecs / 1'000'000'000, static_cast<long>(nanoSecs % 1'000'000'000) };
 
 		return { linkType, packetLength, ts };
 	}
@@ -712,3 +713,4 @@ namespace pcpp
 		return message;
 	}
 }  // namespace pcpp
+#endif  // USE_WINDIVERT
