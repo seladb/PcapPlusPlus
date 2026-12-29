@@ -477,10 +477,12 @@ namespace pcpp
 		}
 
 		// version3Len can claim more MSTI messages than the layer holds, and getMstiConfMessages() hands out the
-		// messages as a plain array, so bound the count by the messages that are actually there
+		// messages as a plain array, so bound the count by the messages that are actually there and by the 64
+		// messages an MSTP BPDU can carry, which keeps the result inside uint8_t
+		constexpr size_t maxMstiMessages = 64;
 		const size_t declaredCount = (version3Len - fixedVersion3Len) / sizeof(msti_conf_msg);
 		const size_t availableCount = (m_DataLen - sizeof(mstp_conf_bpdu)) / sizeof(msti_conf_msg);
-		return static_cast<uint8_t>((std::min)(declaredCount, availableCount));
+		return static_cast<uint8_t>((std::min)({ declaredCount, availableCount, maxMstiMessages }));
 	}
 
 	msti_conf_msg* MultipleStpLayer::getMstiConfMessages() const
