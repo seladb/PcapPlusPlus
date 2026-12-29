@@ -5,6 +5,7 @@
 #include "IPLayer.h"
 #include "PacketUtils.h"
 #include "Logger.h"
+#include <algorithm>
 #include <sstream>
 #include <vector>
 #include "EndianPortable.h"
@@ -537,6 +538,7 @@ namespace pcpp
 		OutOfOrderProcessingGuard guard(m_ProcessingOutOfOrder);
 
 		bool foundSomething = false;
+		bool fragmentsSorted = false;
 
 		auto& curSideData = tcpReassemblyData->twoSides[sideIndex];
 
@@ -547,6 +549,22 @@ namespace pcpp
 
 			do
 			{
+				// Once a fragment has matched, the remaining fragments are likely to become usable in
+				// sequence order. Sorting a large list here avoids rescanning it from the beginning after
+				// every match, which is quadratic for fragments that arrived in reverse order. The sort is
+				// stable so fragments with the same sequence keep their arrival order, and offsets are
+				// relative to the current sequence so ordering also works across sequence wraparound.
+				if (foundSomething && !fragmentsSorted && curSideData.tcpFragmentList.size() > 64)
+				{
+					uint32_t currentSequence = curSideData.sequence;
+					std::stable_sort(curSideData.tcpFragmentList.begin(), curSideData.tcpFragmentList.end(),
+					                 [currentSequence](const TcpFragment* lhs, const TcpFragment* rhs) {
+						                 return static_cast<int32_t>(lhs->sequence - currentSequence) <
+						                        static_cast<int32_t>(rhs->sequence - currentSequence);
+					                 });
+					fragmentsSorted = true;
+				}
+
 				auto tcpFragIter = curSideData.tcpFragmentList.begin();
 				foundSomething = false;
 

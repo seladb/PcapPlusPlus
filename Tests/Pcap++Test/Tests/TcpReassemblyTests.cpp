@@ -8,6 +8,7 @@
 #include "EndianPortable.h"
 #include "SystemUtils.h"
 #include "TcpReassembly.h"
+#include "EthLayer.h"
 #include "IPv4Layer.h"
 #include "TcpLayer.h"
 #include "PayloadLayer.h"
@@ -558,6 +559,47 @@ PTF_TEST_CASE(TestTcpReassemblyOutOfOrder)
 
 	PTF_ASSERT_EQUAL(expectedReassemblyData, stats.begin()->second.reassembledData);
 }  // TestTcpReassemblyOutOfOrder
+
+PTF_TEST_CASE(TestTcpReassemblyManyReverseOrderFragments)
+{
+	// Regression test for the large out-of-order fragment list path: more than 64 one-byte
+	// fragments arrive in reverse sequence order and must still be delivered exactly in order
+	// once the missing byte arrives.
+	const int numFragments = 256;
+	std::string expectedData = "AB";
+	for (int i = 1; i <= numFragments; i++)
+		expectedData.push_back(static_cast<char>('a' + (i % 26)));
+
+	TcpReassemblyMultipleConnStats tcpReassemblyResults;
+	pcpp::TcpReassembly tcpReassembly(tcpReassemblyMsgReadyCallback, &tcpReassemblyResults);
+
+	auto sendPacket = [&tcpReassembly](uint32_t sequence, uint8_t payloadByte) {
+		pcpp::EthLayer ethLayer(pcpp::MacAddress("00:11:22:33:44:55"), pcpp::MacAddress("66:77:88:99:aa:bb"),
+		                        PCPP_ETHERTYPE_IP);
+		pcpp::IPv4Layer ipLayer(pcpp::IPv4Address("10.0.0.1"), pcpp::IPv4Address("10.0.0.2"));
+		pcpp::TcpLayer tcpLayer(12345, 80);
+		tcpLayer.getTcpHeader()->sequenceNumber = htobe32(sequence);
+		pcpp::PayloadLayer payloadLayer(&payloadByte, 1);
+
+		pcpp::Packet packet;
+		packet.addLayer(&ethLayer);
+		packet.addLayer(&ipLayer);
+		packet.addLayer(&tcpLayer);
+		packet.addLayer(&payloadLayer);
+		packet.computeCalculateFields();
+		tcpReassembly.reassemblePacket(packet);
+	};
+
+	sendPacket(1000, 'A');
+	for (int i = numFragments; i >= 1; i--)
+		sendPacket(1001 + i, static_cast<uint8_t>('a' + (i % 26)));
+	sendPacket(1001, 'B');
+
+	TcpReassemblyMultipleConnStats::Stats& stats = tcpReassemblyResults.stats;
+	PTF_ASSERT_EQUAL(stats.size(), 1);
+	PTF_ASSERT_EQUAL(stats.begin()->second.reassembledData, expectedData);
+	PTF_ASSERT_EQUAL(stats.begin()->second.totalMissingBytes, 0);
+}  // TestTcpReassemblyManyReverseOrderFragments
 
 PTF_TEST_CASE(TestTcpReassemblyOOOWithManualClose)
 {
