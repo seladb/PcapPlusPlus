@@ -73,16 +73,6 @@ namespace pcpp
 			/// @brief Creates an empty send queue. Requires call to @ref resize(std::uint32_t newSize) to allocate the queue.
 			PcapSendQueue() = default;
 
-			/// @brief Creates a send queue with the specified buffer.
-			/// @param maxBuffer The number of bytes the send queue can hold.
-			explicit PcapSendQueue(std::uint32_t maxBuffer) : m_Queue(pcap_sendqueue_alloc(maxBuffer))
-			{
-				if (m_Queue == nullptr)
-				{
-					throw std::runtime_error("Failed to allocate pcap send queue");
-				}
-			}
-
 			int pushPacket(RawPacket const& packet)
 			{
 				if (m_Queue == nullptr)
