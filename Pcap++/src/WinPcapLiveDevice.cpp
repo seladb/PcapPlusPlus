@@ -70,7 +70,8 @@ namespace pcpp
 		class PcapSendQueue
 		{
 		public:
-			/// @brief Creates an empty send queue. Requires call to @ref resize(std::uint32_t newSize) to allocate the queue.
+			/// @brief Creates an empty send queue. Requires call to @ref resize(std::uint32_t newSize) to allocate the
+			/// queue.
 			PcapSendQueue() = default;
 
 			int pushPacket(RawPacket const& packet)
@@ -337,7 +338,7 @@ namespace pcpp
 			if (microBatch.size == 0)
 			{
 				// No packets were added to the micro-batch.
-				// This can happen if the first packet in the micro-batch generated a breakpoint 
+				// This can happen if the first packet in the micro-batch generated a breakpoint
 				// (e.g., null pointer, zero-length packet, or MTU size violation).
 				continue;
 			}
