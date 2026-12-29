@@ -286,6 +286,18 @@ namespace pcpp
 
 			for (; it != last; ++it)
 			{
+				try
+				{
+					deref(*it);  // Check if the pointer is null (if applicable)
+				}
+				catch (const std::invalid_argument&)
+				{
+					PCPP_LOG_WARN("Encountered null pointer in packet array. Packet will be skipped.");
+					// Generates a breakpoint in microbatch generation, and skips the null packet.
+					++it;
+					break;
+				}
+
 				// If MTU checks are enabled, check if the packet payload length exceeds the device MTU.
 				// If it does, skip this packet and continue to the next one.
 				size_t payloadLength = 0;

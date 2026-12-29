@@ -905,18 +905,29 @@ PTF_TEST_CASE(TestSendPackets)
 
 		PTF_ASSERT_EQUAL(liveDev->sendPackets(rawPacketPtrVec), expectedPacketCount);
 
-		std::vector<pcpp::RawPacket> rawPacketVec;
-		rawPacketVec.reserve(rawPacketPtrVec.size());
-		std::transform(rawPacketPtrVec.begin(), rawPacketPtrVec.end(), std::back_inserter(rawPacketVec),
-		               [](const auto& rawPacketPtr) { return *rawPacketPtr; });
-		PTF_ASSERT_EQUAL(liveDev->sendPackets(rawPacketVec.data(), expectedPacketCount), expectedPacketCount);
-
-		pcpp::PointerVector<pcpp::Packet> packetPtrVec;
-		for (const auto& rawPacket : rawPacketPtrVec)
 		{
-			packetPtrVec.pushBack(new pcpp::Packet(rawPacket));
+			std::vector<pcpp::RawPacket> rawPacketVec;
+			rawPacketVec.reserve(rawPacketPtrVec.size());
+			std::transform(rawPacketPtrVec.begin(), rawPacketPtrVec.end(), std::back_inserter(rawPacketVec),
+			               [](const auto& rawPacketPtr) { return *rawPacketPtr; });
+			PTF_ASSERT_EQUAL(liveDev->sendPackets(rawPacketVec.data(), expectedPacketCount), expectedPacketCount);
 		}
-		PTF_ASSERT_EQUAL(liveDev->sendPackets(packetPtrVec.data(), expectedPacketCount), expectedPacketCount);
+
+		{
+			pcpp::PointerVector<pcpp::Packet> packetPtrVec;
+			for (const auto& rawPacket : rawPacketPtrVec)
+			{
+				packetPtrVec.pushBack(new pcpp::Packet(rawPacket));
+			}
+			PTF_ASSERT_EQUAL(liveDev->sendPackets(packetPtrVec.data(), expectedPacketCount), expectedPacketCount);
+		}
+
+		// TODO: Fix crash on PcapLiveDevice due to nullptr-dereference.
+		if (useSendQueue)
+		{
+			std::vector<pcpp::Packet*> packetPtrVec{ nullptr, nullptr };
+			PTF_ASSERT_EQUAL(liveDev->sendPackets(packetPtrVec.data(), packetPtrVec.size()), 0);
+		}
 	}
 #else
 	PTF_SKIP_TEST("pcap not configured");
