@@ -153,7 +153,7 @@ namespace pcpp
 		if (!m_UseSendQueue || arrLength == 1)
 			return PcapLiveDevice::sendPackets(rawPacketsArr, arrLength, checkMtu);
 
-		return sendPacketBatchSQ(rawPacketsArr, rawPacketsArr + arrLength, checkMtu);
+		return static_cast<int>(sendPacketBatchSQ(rawPacketsArr, rawPacketsArr + arrLength, checkMtu));
 	}
 
 	int WinPcapLiveDevice::sendPackets(Packet** packetsArr, int arrLength, bool checkMtu)
@@ -173,7 +173,7 @@ namespace pcpp
 		if (!m_UseSendQueue || arrLength == 1)
 			return PcapLiveDevice::sendPackets(packetsArr, arrLength, checkMtu);
 
-		return sendPacketBatchSQ(packetsArr, packetsArr + arrLength, checkMtu);
+		return static_cast<int>(sendPacketBatchSQ(packetsArr, packetsArr + arrLength, checkMtu));
 	}
 
 	int WinPcapLiveDevice::sendPackets(const RawPacketVector& rawPackets, bool checkMtu)
