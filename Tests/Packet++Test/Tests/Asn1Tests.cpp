@@ -1420,7 +1420,9 @@ PTF_TEST_CASE(Asn1ObjectIdentifierTest)
 		                         std::vector<uint8_t>({ 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b }));
 	}
 
-	// OID component that overflows uint32_t
+	// OID component that overflows uint32_t: the second component
+	// encodes a value larger than 2^32 - 1 and must be rejected
+	// instead of wrapping around to a small component.
 	{
 		uint8_t data[20];
 		auto dataLen = pcpp::hexStringToByteArray("2a9080808005", data, 20);
@@ -1428,7 +1430,8 @@ PTF_TEST_CASE(Asn1ObjectIdentifierTest)
 		                  "Malformed OID: component out of uint32_t range");
 	}
 
-	// First subidentifier larger than one byte (2.999)
+	// First subidentifier larger than one byte (2.999), which
+	// must round-trip through base-128 encoding.
 	{
 		pcpp::Asn1ObjectIdentifier oid("2.999");
 		auto encoded = oid.toBytes();
@@ -1437,7 +1440,9 @@ PTF_TEST_CASE(Asn1ObjectIdentifierTest)
 		PTF_ASSERT_EQUAL(decoded.toString(), "2.999");
 	}
 
-	// Indefinite length is not supported
+	// Indefinite length is not supported: 0x80 after the tag
+	// must be rejected instead of being treated as length 0
+	// followed by the content and end-of-content octets.
 	{
 		uint8_t data[20];
 		auto dataLen = pcpp::hexStringToByteArray("308002012a0000", data, 20);
