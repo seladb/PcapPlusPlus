@@ -172,7 +172,7 @@ namespace pcpp
 
 	std::string SomeIpSdConfigurationOption::getConfigurationString() const
 	{
-		return std::string((char*)getDataPtr() + sizeof(someipsdhdroptionsbase),
+		return std::string(reinterpret_cast<const char*>(getDataPtr()) + sizeof(someipsdhdroptionsbase),
 		                   be16toh(getSomeIpSdOptionHeader()->length) - 1);
 	}
 

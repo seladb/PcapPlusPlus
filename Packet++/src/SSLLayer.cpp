@@ -214,7 +214,7 @@ namespace pcpp
 		if (dataLen < sizeof(ssl_tls_record_layer))
 			return false;
 
-		ssl_tls_record_layer* recordLayer = (ssl_tls_record_layer*)data;
+		ssl_tls_record_layer* recordLayer = reinterpret_cast<ssl_tls_record_layer*>(data);
 
 		// there is no SSL message with length 0
 		if (recordLayer->length == 0)
@@ -240,7 +240,7 @@ namespace pcpp
 			return nullptr;
 		}
 
-		ssl_tls_record_layer* recordLayer = (ssl_tls_record_layer*)data;
+		ssl_tls_record_layer* recordLayer = reinterpret_cast<ssl_tls_record_layer*>(data);
 		switch (recordLayer->recordType)
 		{
 		case SSL_HANDSHAKE:

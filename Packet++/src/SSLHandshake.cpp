@@ -2480,7 +2480,7 @@ namespace pcpp
 		if (messageLen < minMessageSize)
 			return;
 
-		uint8_t certificateTypesCount = *(uint8_t*)(data + sizeof(ssl_tls_handshake_layer));
+		uint8_t certificateTypesCount = *reinterpret_cast<uint8_t*>(data + sizeof(ssl_tls_handshake_layer));
 
 		if (certificateTypesCount > messageLen - minMessageSize)
 			certificateTypesCount = messageLen - minMessageSize;
@@ -2488,7 +2488,7 @@ namespace pcpp
 		uint8_t* pos = data + sizeof(ssl_tls_handshake_layer) + sizeof(uint8_t);
 		for (uint8_t i = 0; i < certificateTypesCount; i++)
 		{
-			uint8_t certType = *(uint8_t*)(pos + i);
+			uint8_t certType = *reinterpret_cast<uint8_t*>(pos + i);
 			if (certType == 0 || (certType > 6 && certType < 20) || (certType > 20 && certType < 64) || certType > 64)
 				m_ClientCertificateTypes.push_back(SSL_CCT_UNKNOWN);
 			else
