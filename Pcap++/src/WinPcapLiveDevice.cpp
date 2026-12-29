@@ -337,13 +337,15 @@ namespace pcpp
 			if (microBatch.size == 0)
 			{
 				// No packets were added to the micro-batch.
-				// This can happen if the first packet in the micro-batch exceeds MTU.
+				// This can happen if the first packet in the micro-batch generated a breakpoint 
+				// (e.g., null pointer, zero-length packet, or MTU size violation).
 				continue;
 			}
 
 			// After the loop, it points to the next packet that either:
 			// - Will exceed the maximum data buffer size for the send queue.
-			// - Or, if MTU checks are enabled, the packet after a packet that exceeds the device MTU.
+			// - Or, the packet after a packet that generated a breakpoint
+			//   (e.g., null pointer, zero-length packet, or MTU size violation).
 			// - Or, it == last, meaning all packets have been processed and added to the micro batch.
 
 			// Push the micro-batch to the send queue.
