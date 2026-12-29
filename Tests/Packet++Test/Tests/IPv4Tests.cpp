@@ -352,6 +352,32 @@ PTF_TEST_CASE(IPv4OptionsParsingTest)
 	PTF_ASSERT_TRUE(ipLayer->getOption(pcpp::IPV4OPT_RecordRoute).isNull());
 }  // Ipv4OptionsParsingTest
 
+PTF_TEST_CASE(IPv4OptionShortValueTest)
+{
+	// A timestamp option and a record route option whose values are too short to hold a single 4 byte entry.
+	// The record route option is also the last one in the header, so reading an entry out of it runs past the
+	// end of the packet
+	auto rawPacket1 = createPacketFromHexResource("PacketExamples/IPv4OptionShortValue.dat");
+	pcpp::Packet ipOpt(rawPacket1.get());
+
+	pcpp::IPv4Layer* ipLayer = ipOpt.getLayerOfType<pcpp::IPv4Layer>();
+	PTF_ASSERT_NOT_NULL(ipLayer);
+	PTF_ASSERT_EQUAL(ipLayer->getHeaderLen(), 32);
+	PTF_ASSERT_EQUAL(ipLayer->getOptionCount(), 5);
+
+	pcpp::IPv4Option opt = ipLayer->getOption(pcpp::IPV4OPT_Timestamp);
+	PTF_ASSERT_FALSE(opt.isNull());
+	PTF_ASSERT_EQUAL(opt.getDataSize(), 3);
+	pcpp::IPv4TimestampOptionValue tsValue = opt.getTimestampOptionValue();
+	PTF_ASSERT_EQUAL(tsValue.timestamps.size(), 0);
+	PTF_ASSERT_EQUAL(tsValue.ipAddresses.size(), 0);
+
+	opt = ipLayer->getOption(pcpp::IPV4OPT_RecordRoute);
+	PTF_ASSERT_FALSE(opt.isNull());
+	PTF_ASSERT_EQUAL(opt.getDataSize(), 2);
+	PTF_ASSERT_EQUAL(opt.getValueAsIpList().size(), 0);
+}  // IPv4OptionShortValueTest
+
 PTF_TEST_CASE(IPv4OptionsEditTest)
 {
 	auto rawPacket1 = createPacketFromHexResource("PacketExamples/IPv4-NoOptions1.dat");

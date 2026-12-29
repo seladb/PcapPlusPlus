@@ -258,6 +258,13 @@ PTF_TEST_CASE(DhcpEditTest)
 	pcpp::IPv4Address newSubnet("255.255.255.0");
 	opt.setValueIpAddr(newSubnet);
 
+	// a value offset that leaves less than the value size inside the option is rejected instead of writing
+	// past the end of the option value
+	PTF_ASSERT_EQUAL(opt.getDataSize(), 4);
+	PTF_ASSERT_FALSE(opt.setValue<uint32_t>(newSubnet.toInt(), 4));
+	opt.setValueString("abcd", 8);
+	PTF_ASSERT_EQUAL(opt.getValueAsIpAddr(), newSubnet);
+
 	PTF_ASSERT_TRUE(dhcpLayer->setMessageType(pcpp::DHCP_ACK));
 
 	pcpp::IPv4Address newRouter("192.168.2.1");
