@@ -141,6 +141,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(IPv4PacketParsing, "ipv4");
 	PTF_RUN_TEST(IPv4FragmentationTest, "ipv4");
 	PTF_RUN_TEST(IPv4OptionsParsingTest, "ipv4");
+	PTF_RUN_TEST(IPv4OptionsMalformedTest, "ipv4");
 	PTF_RUN_TEST(IPv4OptionsEditTest, "ipv4");
 	PTF_RUN_TEST(IPv4UdpChecksum, "ipv4");
 	PTF_RUN_TEST(IPv4ComputeFieldsInvalidIhl, "ipv4");

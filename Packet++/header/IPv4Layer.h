@@ -229,7 +229,7 @@ namespace pcpp
 
 			uint8_t valueOffset = static_cast<uint8_t>(1);
 
-			while (static_cast<size_t>(valueOffset) < dataSize)
+			while (static_cast<size_t>(valueOffset) + sizeof(uint32_t) <= dataSize)
 			{
 				uint32_t curValue;
 				memcpy(&curValue, m_Data->recordValue + valueOffset, sizeof(uint32_t));
@@ -266,12 +266,13 @@ namespace pcpp
 			if (dataSize < 2)
 				return res;
 
-			res.type = static_cast<IPv4TimestampOptionValue::TimestampType>(m_Data->recordValue[1]);
+			// The high 4 bits of this byte are the overflow counter, the low 4 bits are the flag (the value type)
+			res.type = static_cast<IPv4TimestampOptionValue::TimestampType>(m_Data->recordValue[1] & 0x0F);
 
 			uint8_t valueOffset = static_cast<uint8_t>(2);
 			bool readIPAddr = (res.type == IPv4TimestampOptionValue::TimestampAndIP);
 
-			while (static_cast<size_t>(valueOffset) < dataSize)
+			while (static_cast<size_t>(valueOffset) + sizeof(uint32_t) <= dataSize)
 			{
 				uint32_t curValue;
 				memcpy(&curValue, m_Data->recordValue + valueOffset, sizeof(uint32_t));
