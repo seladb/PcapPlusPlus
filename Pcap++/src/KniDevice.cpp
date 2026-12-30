@@ -35,7 +35,7 @@
 #	define MAX_BURST_SIZE 64
 #endif
 
-#define CPP_VLA(TYPE, SIZE) (TYPE*)__builtin_alloca(sizeof(TYPE) * SIZE)
+#define CPP_VLA(TYPE, SIZE) static_cast<TYPE*>(__builtin_alloca(sizeof(TYPE) * SIZE))
 
 namespace pcpp
 {
@@ -265,7 +265,7 @@ namespace pcpp
 			PCPP_LOG_DEBUG("Last known MAC address for device '" << m_DeviceInfo.name << "' is returned");
 			return m_DeviceInfo.mac;
 		}
-		return m_DeviceInfo.mac = MacAddress((uint8_t*)req.ifr_hwaddr.sa_data);
+		return m_DeviceInfo.mac = MacAddress(reinterpret_cast<uint8_t*>(req.ifr_hwaddr.sa_data));
 	}
 
 	uint16_t KniDevice::getMtu(KniInfoState state)
@@ -329,7 +329,7 @@ namespace pcpp
 		struct ifreq req;
 		std::memset(&req, 0, sizeof(req));
 		req.ifr_hwaddr.sa_family = ARPHRD_ETHER;
-		mac.copyTo((uint8_t*)req.ifr_hwaddr.sa_data);
+		mac.copyTo(reinterpret_cast<uint8_t*>(req.ifr_hwaddr.sa_data));
 		if (!m_DeviceInfo.soc.makeRequest(m_DeviceInfo.name.c_str(), SIOCSIFHWADDR, &req))
 		{
 			PCPP_LOG_ERROR("DPDK KNI failed to set MAC address");
@@ -402,7 +402,7 @@ namespace pcpp
 
 	void KniDevice::KniRequests::runRequests(void* devicePointer, std::atomic<bool>& stopThread)
 	{
-		KniDevice* device = (KniDevice*)devicePointer;
+		KniDevice* device = static_cast<KniDevice*>(devicePointer);
 		struct timespec sleepTime;
 		sleepTime.tv_sec = device->m_Requests.sleepS;
 		sleepTime.tv_nsec = device->m_Requests.sleepNs;
@@ -623,7 +623,7 @@ namespace pcpp
 			}
 			else
 			{
-				rawPacket = (MBufRawPacket*)raw_pkt;
+				rawPacket = static_cast<MBufRawPacket*>(raw_pkt);
 			}
 			mBufRawPacketArr[i] = rawPacket;
 			mBufArray[i] = rawPacket->getMBuf();
@@ -781,7 +781,7 @@ namespace pcpp
 
 	void KniDevice::KniCapturing::runCapture(void* devicePointer, std::atomic<bool>& stopThread)
 	{
-		KniDevice* device = (KniDevice*)devicePointer;
+		KniDevice* device = static_cast<KniDevice*>(devicePointer);
 		OnKniPacketArriveCallback callback = device->m_Capturing.callback;
 		void* userCookie = device->m_Capturing.userCookie;
 		struct rte_mbuf* mBufArray[MAX_BURST_SIZE];
