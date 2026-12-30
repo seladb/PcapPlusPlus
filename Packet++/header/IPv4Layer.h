@@ -227,9 +227,9 @@ namespace pcpp
 			if (dataSize < 2)
 				return res;
 
-			uint8_t valueOffset = static_cast<uint8_t>(1);
+			size_t valueOffset = 1;
 
-			while (static_cast<size_t>(valueOffset) < dataSize)
+			while (valueOffset + sizeof(uint32_t) <= dataSize)
 			{
 				uint32_t curValue;
 				memcpy(&curValue, m_Data->recordValue + valueOffset, sizeof(uint32_t));
@@ -238,7 +238,7 @@ namespace pcpp
 
 				res.push_back(IPv4Address(curValue));
 
-				valueOffset += static_cast<uint8_t>(4);
+				valueOffset += sizeof(uint32_t);
 			}
 
 			return res;
@@ -268,10 +268,10 @@ namespace pcpp
 
 			res.type = static_cast<IPv4TimestampOptionValue::TimestampType>(m_Data->recordValue[1]);
 
-			uint8_t valueOffset = static_cast<uint8_t>(2);
+			size_t valueOffset = 2;
 			bool readIPAddr = (res.type == IPv4TimestampOptionValue::TimestampAndIP);
 
-			while (static_cast<size_t>(valueOffset) < dataSize)
+			while (valueOffset + sizeof(uint32_t) <= dataSize)
 			{
 				uint32_t curValue;
 				memcpy(&curValue, m_Data->recordValue + valueOffset, sizeof(uint32_t));
@@ -286,7 +286,7 @@ namespace pcpp
 				if (res.type == IPv4TimestampOptionValue::TimestampAndIP)
 					readIPAddr = !readIPAddr;
 
-				valueOffset += static_cast<uint8_t>(4);
+				valueOffset += sizeof(uint32_t);
 			}
 
 			return res;

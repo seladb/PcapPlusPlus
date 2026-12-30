@@ -435,8 +435,11 @@ namespace pcpp
 		/// bytes then use this method like this: setValueString("string", 14)
 		void setValueString(const std::string& stringValue, int valueOffset = 0)
 		{
+			if (m_Data == nullptr || valueOffset < 0 || getDataSize() < static_cast<size_t>(valueOffset))
+				return;
+
 			// calculate the maximum length of the destination buffer
-			size_t len = static_cast<size_t>(m_Data->recordLen) - static_cast<size_t>(valueOffset);
+			size_t len = getDataSize() - static_cast<size_t>(valueOffset);
 
 			// use the length of input string if a buffer is large enough for whole string
 			if (stringValue.length() < len)

@@ -184,13 +184,14 @@ namespace pcpp
 		/// @param[in] valueOffset An optional parameter that specifies where to start setting the record data (default
 		/// set to 0). For example: if record data is 20 bytes long and you only need to set the 4 last bytes as integer
 		/// then use this method like this: setValue<int>(num, 16)
-		/// @return True if value was set successfully or false if the size of T is larger than the record data size
+		/// @return True if value was set successfully or false if the value doesn't fit into the record data at the
+		/// given offset
 		template <typename T> bool setValue(T newValue, int valueOffset = 0)
 		{
 			static_assert(std::is_trivially_copyable<T>::value && !std::is_pointer<T>::value,
 			              "TLVRecord::setValue<T>() requires T to be a non-pointer, trivially copyable type");
 
-			if (getDataSize() < sizeof(T))
+			if (valueOffset < 0 || getDataSize() < sizeof(T) + static_cast<size_t>(valueOffset))
 			{
 				return false;
 			}
