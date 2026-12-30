@@ -141,7 +141,7 @@ namespace pcpp
 		{
 			timeval time;
 			gettimeofday(&time, nullptr);
-			rawPacket.setRawData((const uint8_t*)buffer, bufferLen, true, time, LINKTYPE_DLT_RAW1);
+			rawPacket.setRawData(reinterpret_cast<uint8_t*>(buffer), bufferLen, true, time, LINKTYPE_DLT_RAW1);
 			return RecvSuccess;
 		}
 
@@ -204,7 +204,7 @@ namespace pcpp
 		{
 			timeval time;
 			gettimeofday(&time, nullptr);
-			rawPacket.setRawData((const uint8_t*)buffer, bufferLen, true, time, LINKTYPE_ETHERNET);
+			rawPacket.setRawData(reinterpret_cast<uint8_t*>(buffer), bufferLen, true, time, LINKTYPE_ETHERNET);
 			return RecvSuccess;
 		}
 
@@ -474,7 +474,7 @@ namespace pcpp
 			{
 				if (curAddr->ifa_addr->sa_family == AF_INET)
 				{
-					struct sockaddr_in* sockAddr = (struct sockaddr_in*)(curAddr->ifa_addr);
+					struct sockaddr_in* sockAddr = reinterpret_cast<struct sockaddr_in*>(curAddr->ifa_addr);
 					char addrAsCharArr[32];
 					inet_ntop(curAddr->ifa_addr->sa_family, (void*)&(sockAddr->sin_addr), addrAsCharArr,
 					          sizeof(addrAsCharArr));
@@ -486,7 +486,7 @@ namespace pcpp
 				}
 				else if (curAddr->ifa_addr->sa_family == AF_INET6)
 				{
-					struct sockaddr_in6* sockAddr = (struct sockaddr_in6*)(curAddr->ifa_addr);
+					struct sockaddr_in6* sockAddr = reinterpret_cast<struct sockaddr_in6*>(curAddr->ifa_addr);
 					char addrAsCharArr[40];
 					inet_ntop(curAddr->ifa_addr->sa_family, (void*)&(sockAddr->sin6_addr), addrAsCharArr,
 					          sizeof(addrAsCharArr));

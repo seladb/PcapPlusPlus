@@ -2,6 +2,7 @@
 
 #include "SomeIpSdLayer.h"
 #include "EndianPortable.h"
+#include "SystemUtils.h"
 #include <algorithm>
 #include <memory>
 #include <sstream>
@@ -82,9 +83,7 @@ namespace pcpp
 	IPv4Address SomeIpSdIPv4Option::getIpAddress() const
 	{
 		someipsdhdroptionsipv4* hdr = reinterpret_cast<someipsdhdroptionsipv4*>(getDataPtr());
-		IPv4Address ipAddr(hdr->ipv4Address);
-
-		return ipAddr;
+		return IPv4Address(hdr->ipv4Address);
 	}
 
 	uint16_t SomeIpSdIPv4Option::getPort() const
@@ -137,9 +136,7 @@ namespace pcpp
 	IPv6Address SomeIpSdIPv6Option::getIpAddress() const
 	{
 		someipsdhdroptionsipv6* hdr = reinterpret_cast<someipsdhdroptionsipv6*>(getDataPtr());
-		IPv6Address ipAddr(hdr->ipv6Address);
-
-		return ipAddr;
+		return IPv6Address(hdr->ipv6Address);
 	}
 
 	uint16_t SomeIpSdIPv6Option::getPort() const
@@ -175,7 +172,7 @@ namespace pcpp
 
 	std::string SomeIpSdConfigurationOption::getConfigurationString() const
 	{
-		return std::string((char*)getDataPtr() + sizeof(someipsdhdroptionsbase),
+		return std::string(reinterpret_cast<const char*>(getDataPtr()) + sizeof(someipsdhdroptionsbase),
 		                   be16toh(getSomeIpSdOptionHeader()->length) - 1);
 	}
 
@@ -859,8 +856,7 @@ namespace pcpp
 			if (len + sizeof(uint16_t) + 3 * sizeof(uint8_t) > lenOptions)
 				return false;
 
-			uint32_t lenOption =
-			    be16toh(*(reinterpret_cast<uint16_t const*>(data + offsetOption + len))) + 3 * sizeof(uint8_t);
+			uint32_t lenOption = netToHost<uint16_t>(data + offsetOption + len) + 3 * sizeof(uint8_t);
 			len += lenOption;
 			if (len > lenOptions)  // the last one must be equal to lenOptions
 				return false;
@@ -877,7 +873,7 @@ namespace pcpp
 		uint32_t i = 0;
 		while (i < m_NumOptions)
 		{
-			uint32_t lenOption = be16toh(*(reinterpret_cast<uint16_t*>(m_Data + offsetOption))) + 3 * sizeof(uint8_t);
+			uint32_t lenOption = netToHost<uint16_t>(m_Data + offsetOption) + 3 * sizeof(uint8_t);
 
 			if (option.getLength() == lenOption)
 			{
@@ -1016,7 +1012,7 @@ namespace pcpp
 
 	size_t SomeIpSdLayer::getLenEntries(const uint8_t* data)
 	{
-		return be32toh(*(reinterpret_cast<const uint32_t*>(data + sizeof(someipsdhdr))));
+		return netToHost<uint32_t>(data + sizeof(someipsdhdr));
 	}
 
 	size_t SomeIpSdLayer::getLenOptions() const
@@ -1026,18 +1022,16 @@ namespace pcpp
 
 	size_t SomeIpSdLayer::getLenOptions(const uint8_t* data)
 	{
-		return be32toh(
-		    *(reinterpret_cast<const uint32_t*>(data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries(data))));
+		return netToHost<uint32_t>(data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries(data));
 	}
 
 	void SomeIpSdLayer::setLenEntries(uint32_t length)
 	{
-		*(reinterpret_cast<uint32_t*>(m_Data + sizeof(someipsdhdr))) = htobe32(length);
+		hostToNet<uint32_t>(length, m_Data + sizeof(someipsdhdr));
 	}
 
 	void SomeIpSdLayer::setLenOptions(uint32_t length)
 	{
-		*(reinterpret_cast<uint32_t*>(m_Data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries())) =
-		    htobe32(length);
+		hostToNet<uint32_t>(length, m_Data + sizeof(someipsdhdr) + sizeof(uint32_t) + getLenEntries());
 	}
 }  // namespace pcpp

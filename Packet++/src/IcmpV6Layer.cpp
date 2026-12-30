@@ -19,7 +19,7 @@ namespace pcpp
 		if (dataLen < sizeof(icmpv6hdr))
 			return new PayloadLayer(data, dataLen, prevLayer, packet);
 
-		icmpv6hdr* hdr = (icmpv6hdr*)data;
+		icmpv6hdr* hdr = reinterpret_cast<icmpv6hdr*>(data);
 		ICMPv6MessageType messageType = static_cast<ICMPv6MessageType>(hdr->type);
 
 		switch (messageType)
@@ -49,7 +49,7 @@ namespace pcpp
 		allocData(sizeof(icmpv6hdr) + dataLen);
 		m_Protocol = ICMPv6;
 
-		icmpv6hdr* hdr = (icmpv6hdr*)m_Data;
+		icmpv6hdr* hdr = reinterpret_cast<icmpv6hdr*>(m_Data);
 		hdr->type = static_cast<uint8_t>(msgType);
 		hdr->code = code;
 
