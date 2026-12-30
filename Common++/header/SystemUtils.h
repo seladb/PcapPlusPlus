@@ -3,6 +3,8 @@
 #include "DeprecationUtils.h"
 
 #include <cstdint>
+#include <cstring>
+#include <type_traits>
 #include <string>
 #include <vector>
 #include <ctime>
@@ -205,6 +207,35 @@ namespace pcpp
 	/// @param[in] net Value in network byte order
 	/// @return Value in host byte order
 	uint32_t netToHost32(uint32_t net);
+
+	/// Writes an integer in network byte order. The buffer may be unaligned.
+	/// @tparam T Either uint16_t or uint32_t
+	/// @param[in] host Value in host byte order
+	/// @param[out] buffer Destination with at least sizeof(T) writable bytes
+	template <typename T> inline void hostToNet(T host, uint8_t* buffer)
+	{
+		static_assert(std::is_same<T, uint16_t>::value || std::is_same<T, uint32_t>::value,
+		              "T must be uint16_t or uint32_t");
+
+		const T net = sizeof(T) == sizeof(uint16_t) ? static_cast<T>(hostToNet16(static_cast<uint16_t>(host)))
+		                                            : static_cast<T>(hostToNet32(static_cast<uint32_t>(host)));
+		std::memcpy(buffer, &net, sizeof(net));
+	}
+
+	/// Reads an integer in network byte order. The buffer may be unaligned.
+	/// @tparam T Either uint16_t or uint32_t
+	/// @param[in] buffer Source with at least sizeof(T) readable bytes
+	/// @return The value in host byte order
+	template <typename T> inline T netToHost(const uint8_t* buffer)
+	{
+		static_assert(std::is_same<T, uint16_t>::value || std::is_same<T, uint32_t>::value,
+		              "T must be uint16_t or uint32_t");
+
+		T net;
+		std::memcpy(&net, buffer, sizeof(net));
+		return sizeof(T) == sizeof(uint16_t) ? static_cast<T>(netToHost16(static_cast<uint16_t>(net)))
+		                                     : static_cast<T>(netToHost32(static_cast<uint32_t>(net)));
+	}
 
 	/// @class AppName
 	/// This class extracts the application name from the current running executable and stores it for usage of the

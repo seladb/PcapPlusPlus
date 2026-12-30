@@ -50,7 +50,7 @@ namespace pcpp
 			return UnknownProtocol;
 		}
 
-		auto* vrrpPacketCommon = (vrrp_header*)data;
+		auto* vrrpPacketCommon = reinterpret_cast<vrrp_header*>(data);
 		uint8_t version = vrrpPacketCommon->version;
 		switch (version)
 		{
@@ -349,7 +349,7 @@ namespace pcpp
 	{
 		if (getAddressType() == IPAddress::IPv4AddressType)
 		{
-			return IPv4Address(*reinterpret_cast<const uint32_t*>(data));
+			return IPv4Address(data);
 		}
 
 		return IPv6Address(data);

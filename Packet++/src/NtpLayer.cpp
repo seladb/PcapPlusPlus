@@ -474,7 +474,7 @@ namespace pcpp
 			if (m_DataLen < (sizeof(ntp_header) + sizeof(ntp_v3_auth)))
 				return 0;
 
-			ntp_v3_auth* header = (ntp_v3_auth*)(m_Data + sizeof(ntp_header));
+			ntp_v3_auth* header = reinterpret_cast<ntp_v3_auth*>(m_Data + sizeof(ntp_header));
 			return header->keyID;
 		}
 		case 4:
@@ -482,12 +482,14 @@ namespace pcpp
 			// TODO: Add support for extension fields
 			if (m_DataLen == (sizeof(ntp_header) + sizeof(ntp_v4_auth_md5)))
 			{
-				ntp_v4_auth_md5* header = (ntp_v4_auth_md5*)(m_Data + m_DataLen - sizeof(ntp_v4_auth_md5));
+				ntp_v4_auth_md5* header =
+				    reinterpret_cast<ntp_v4_auth_md5*>(m_Data + m_DataLen - sizeof(ntp_v4_auth_md5));
 				return header->keyID;
 			}
 			if (m_DataLen == (sizeof(ntp_header) + sizeof(ntp_v4_auth_sha1)))
 			{
-				ntp_v4_auth_sha1* header = (ntp_v4_auth_sha1*)(m_Data + m_DataLen - sizeof(ntp_v4_auth_sha1));
+				ntp_v4_auth_sha1* header =
+				    reinterpret_cast<ntp_v4_auth_sha1*>(m_Data + m_DataLen - sizeof(ntp_v4_auth_sha1));
 				return header->keyID;
 			}
 
@@ -511,19 +513,21 @@ namespace pcpp
 			if (m_DataLen < (sizeof(ntp_header) + sizeof(ntp_v3_auth)))
 				return std::string();
 
-			ntp_v3_auth* header = (ntp_v3_auth*)(m_Data + sizeof(ntp_header));
+			ntp_v3_auth* header = reinterpret_cast<ntp_v3_auth*>(m_Data + sizeof(ntp_header));
 			return byteArrayToHexString(header->dgst, 8);
 		}
 		case 4:
 		{
 			if (m_DataLen == (sizeof(ntp_header) + sizeof(ntp_v4_auth_md5)))
 			{
-				ntp_v4_auth_md5* header = (ntp_v4_auth_md5*)(m_Data + m_DataLen - sizeof(ntp_v4_auth_md5));
+				ntp_v4_auth_md5* header =
+				    reinterpret_cast<ntp_v4_auth_md5*>(m_Data + m_DataLen - sizeof(ntp_v4_auth_md5));
 				return byteArrayToHexString(header->dgst, 16);
 			}
 			if (m_DataLen == (sizeof(ntp_header) + sizeof(ntp_v4_auth_sha1)))
 			{
-				ntp_v4_auth_sha1* header = (ntp_v4_auth_sha1*)(m_Data + m_DataLen - sizeof(ntp_v4_auth_sha1));
+				ntp_v4_auth_sha1* header =
+				    reinterpret_cast<ntp_v4_auth_sha1*>(m_Data + m_DataLen - sizeof(ntp_v4_auth_sha1));
 				return byteArrayToHexString(header->dgst, 20);
 			}
 
