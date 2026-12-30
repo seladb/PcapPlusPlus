@@ -100,7 +100,7 @@ int incSleepMultiThread(int maxSleepTime, DpdkPacketData packetData[], int total
 void dpdkPacketsArrive(pcpp::MBufRawPacket* packets, uint32_t numOfPackets, uint8_t threadId, pcpp::DpdkDevice* device,
                        void* userCookie)
 {
-	DpdkPacketData* data = (DpdkPacketData*)userCookie;
+	DpdkPacketData* data = static_cast<DpdkPacketData*>(userCookie);
 
 	data->ThreadId = threadId;
 	data->PacketCount += numOfPackets;
@@ -128,7 +128,7 @@ void dpdkPacketsArrive(pcpp::MBufRawPacket* packets, uint32_t numOfPackets, uint
 void dpdkPacketsArriveMultiThread(pcpp::MBufRawPacket* packets, uint32_t numOfPackets, uint8_t threadId,
                                   pcpp::DpdkDevice* device, void* userCookie)
 {
-	DpdkPacketData* data = (DpdkPacketData*)userCookie;
+	DpdkPacketData* data = static_cast<DpdkPacketData*>(userCookie);
 
 	data[threadId].ThreadId = threadId;
 	data[threadId].PacketCount += numOfPackets;

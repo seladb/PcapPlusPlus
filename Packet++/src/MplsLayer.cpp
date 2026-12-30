@@ -113,7 +113,7 @@ namespace pcpp
 			return;
 		}
 
-		uint8_t nextNibble = (*((uint8_t*)(m_Data + headerLen)) & 0xF0) >> 4;
+		uint8_t nextNibble = (*(m_Data + headerLen) & 0xF0) >> 4;
 		switch (nextNibble)
 		{
 		case 4:

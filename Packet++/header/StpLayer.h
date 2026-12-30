@@ -831,13 +831,10 @@ namespace pcpp
 			getMstpHeader()->remainId = value;
 		}
 
-		/// Returns the total number of MSTI configuration messages
+		/// Returns the total number of MSTI configuration messages. The count comes from the version3 length
+		/// field and is bounded by the MSTI messages the layer actually holds
 		/// @return Number of MSTI configuration messages. Can be between 0 and 64.
-		uint8_t getNumberOfMSTIConfMessages() const
-		{
-			return (getVersion3Len() - (sizeof(mstp_conf_bpdu) - sizeof(rstp_conf_bpdu) - sizeof(uint16_t))) /
-			       sizeof(msti_conf_msg);
-		}
+		uint8_t getNumberOfMSTIConfMessages() const;
 
 		/// Returns a reference to MSTI configuration messages. An MSTP packet can contain between 0 to 64 MSTI
 		/// messages. The number of messages can be obtained by using getNumberOfMSTIConfMessages()

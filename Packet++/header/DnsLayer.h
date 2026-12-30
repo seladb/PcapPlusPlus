@@ -127,7 +127,7 @@ namespace pcpp
 		/// @return The first matching DNS query or nullptr if no queries were found
 		DnsQuery* getQuery(const std::string& name, bool exactMatch) const;
 
-		/// @return The first DNS query in the packet or nullptr if packet doesn't contain any queries
+		/// @brief Returns the first DNS query in the packet or nullptr if packet doesn't contain any queries
 		DnsQuery* getFirstQuery() const;
 
 		/// Get the DNS query following a certain query
@@ -136,7 +136,7 @@ namespace pcpp
 		/// nullptr will be returned
 		DnsQuery* getNextQuery(DnsQuery* query) const;
 
-		/// @return The number of DNS queries in the packet
+		/// @brief Returns the number of DNS queries in the packet
 		size_t getQueryCount() const;
 
 		/// Add a new DNS query to the layer
@@ -175,7 +175,7 @@ namespace pcpp
 		/// @return The first matching DNS answer or nullptr if no answers were found
 		DnsResource* getAnswer(const std::string& name, bool exactMatch) const;
 
-		/// @return The first DNS answer in the packet or nullptr if packet doesn't contain any answers
+		/// @brief Returns the first DNS answer in the packet or nullptr if packet doesn't contain any answers
 		DnsResource* getFirstAnswer() const;
 
 		/// Get the DNS answer following a certain answer
@@ -184,7 +184,7 @@ namespace pcpp
 		/// packet nullptr will be returned
 		DnsResource* getNextAnswer(DnsResource* answer) const;
 
-		/// @return The number of DNS answers in the packet
+		/// @brief Returns the number of DNS answers in the packet
 		size_t getAnswerCount() const;
 
 		/// Add a new DNS answer to the layer
@@ -228,7 +228,7 @@ namespace pcpp
 		/// @return The first matching DNS authority or nullptr if no authorities were found
 		DnsResource* getAuthority(const std::string& name, bool exactMatch) const;
 
-		/// @return The first DNS authority in the packet or nullptr if packet doesn't contain any authorities
+		/// @brief Returns the first DNS authority in the packet or nullptr if packet doesn't contain any authorities
 		DnsResource* getFirstAuthority() const;
 
 		/// Get the DNS authority following a certain authority
@@ -237,7 +237,7 @@ namespace pcpp
 		/// authority in the packet nullptr will be returned
 		DnsResource* getNextAuthority(DnsResource* authority) const;
 
-		/// @return The number of DNS authorities in the packet
+		/// @brief Returns the number of DNS authorities in the packet
 		size_t getAuthorityCount() const;
 
 		/// Add a new DNS authority to the layer
@@ -282,8 +282,8 @@ namespace pcpp
 		/// @return The first matching DNS additional record or nullptr if no additional records were found
 		DnsResource* getAdditionalRecord(const std::string& name, bool exactMatch) const;
 
-		/// @return The first DNS additional record in the packet or nullptr if packet doesn't contain any additional
-		/// records
+		/// @brief Returns the first DNS additional record in the packet or nullptr if packet doesn't contain any
+		/// additional records
 		DnsResource* getFirstAdditionalRecord() const;
 
 		/// Get the DNS additional record following a certain additional record
@@ -292,7 +292,7 @@ namespace pcpp
 		/// 'additionalRecord' is the last additional record in the packet nullptr will be returned
 		DnsResource* getNextAdditionalRecord(DnsResource* additionalRecord) const;
 
-		/// @return The number of DNS additional records in the packet
+		/// @brief Returns the number of DNS additional records in the packet
 		size_t getAdditionalRecordCount() const;
 
 		/// Add a new DNS additional record to the layer
@@ -353,8 +353,8 @@ namespace pcpp
 		void parseNextLayer() override
 		{}
 
-		/// @return The size of the DNS data in the packet including he DNS header and size of all queries, answers,
-		/// authorities and additional records
+		/// @brief Returns the size of the DNS data in the packet including the DNS header and size of all queries,
+		/// answers, authorities and additional records
 		size_t getHeaderLen() const override
 		{
 			return m_DataLen;
@@ -388,7 +388,7 @@ namespace pcpp
 		/// Fields written by DnsLayer's serializeLayer(), in addition to Layer::SerializedFields.
 		struct SerializedFields : Layer::SerializedFields
 		{
-			/// @return All field descriptors for DnsLayer
+			/// @brief Returns all field descriptors for DnsLayer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = Layer::SerializedFields::all();
@@ -407,7 +407,7 @@ namespace pcpp
 			{
 				using ObjectFieldDescriptor::ObjectFieldDescriptor;
 
-				/// @return All field descriptors for one query
+				/// @brief Returns all field descriptors for one query
 				static std::vector<FieldDescriptor> all()
 				{
 					return { Name, Type, TypeName, Class };
@@ -433,7 +433,7 @@ namespace pcpp
 			{
 				using ObjectFieldDescriptor::ObjectFieldDescriptor;
 
-				/// @return All field descriptors for one resource record
+				/// @brief Returns all field descriptors for one resource record
 				static std::vector<FieldDescriptor> all()
 				{
 					return { Name, Type, TypeName, Class, Ttl, DataLength, Data };
@@ -580,7 +580,8 @@ namespace pcpp
 		DnsOverTcpLayer(const DnsOverTcpLayer& other) : DnsLayer(other)
 		{}
 
-		/// @return The value of the TCP message length as described in https://tools.ietf.org/html/rfc7766#section-8
+		/// @brief Returns the value of the TCP message length as described in
+		/// https://tools.ietf.org/html/rfc7766#section-8
 		uint16_t getTcpMessageLength();
 
 		/// Set the TCP message length value as described in https://tools.ietf.org/html/rfc7766#section-8
@@ -597,7 +598,7 @@ namespace pcpp
 		struct SerializedFields : DnsLayer::SerializedFields
 		{
 			// cppcheck-suppress duplInheritedMember
-			/// @return All field descriptors for DnsOverTcpLayer
+			/// @brief Returns all field descriptors for DnsOverTcpLayer
 			static std::vector<FieldDescriptor> all()
 			{
 				auto result = DnsLayer::SerializedFields::all();

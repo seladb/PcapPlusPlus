@@ -109,7 +109,7 @@ static size_t getPayloadLen(pcpp::RawPacket& rawPacket)
 
 static void tcpReassemblyMsgReadyCallback(int8_t sideIndex, const pcpp::TcpStreamData& tcpData, void* userCookie)
 {
-	TcpReassemblyMultipleConnStats::Stats& stats = ((TcpReassemblyMultipleConnStats*)userCookie)->stats;
+	TcpReassemblyMultipleConnStats::Stats& stats = static_cast<TcpReassemblyMultipleConnStats*>(userCookie)->stats;
 
 	TcpReassemblyMultipleConnStats::Stats::iterator iter = stats.find(tcpData.getConnectionData().flowKey);
 	if (iter == stats.end())
@@ -126,9 +126,10 @@ static void tcpReassemblyMsgReadyCallback(int8_t sideIndex, const pcpp::TcpStrea
 		iter->second.curSide = sideIndex;
 	}
 
-	((TcpReassemblyMultipleConnStats*)userCookie)->timestamps.push_back(tcpData.getTimeStamp());
+	static_cast<TcpReassemblyMultipleConnStats*>(userCookie)->timestamps.push_back(tcpData.getTimeStamp());
 	iter->second.numOfDataPackets++;
-	iter->second.reassembledData += std::string((char*)tcpData.getData(), tcpData.getDataLength());
+	iter->second.reassembledData +=
+	    std::string(reinterpret_cast<const char*>(tcpData.getData()), tcpData.getDataLength());
 }
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -157,7 +158,8 @@ static void tcpReassemblyManuallyCloseConnMsgReadyCallback(int8_t sideIndex, con
 
 	static_cast<TcpReassemblyMultipleConnStats*>(userCookie)->timestamps.push_back(tcpData.getTimeStamp());
 	iter->second.numOfDataPackets++;
-	iter->second.reassembledData += std::string((char*)tcpData.getData(), tcpData.getDataLength());
+	iter->second.reassembledData +=
+	    std::string(reinterpret_cast<const char*>(tcpData.getData()), tcpData.getDataLength());
 
 	// if numOfDataPackets hits 10, close the connection manually
 	if (iter->second.numOfDataPackets >= 10)
@@ -174,7 +176,7 @@ static void tcpReassemblyManuallyCloseConnMsgReadyCallback(int8_t sideIndex, con
 
 static void tcpReassemblyConnectionStartCallback(const pcpp::ConnectionData& connectionData, void* userCookie)
 {
-	TcpReassemblyMultipleConnStats::Stats& stats = ((TcpReassemblyMultipleConnStats*)userCookie)->stats;
+	TcpReassemblyMultipleConnStats::Stats& stats = static_cast<TcpReassemblyMultipleConnStats*>(userCookie)->stats;
 
 	TcpReassemblyMultipleConnStats::Stats::iterator iter = stats.find(connectionData.flowKey);
 	if (iter == stats.end())
@@ -184,7 +186,7 @@ static void tcpReassemblyConnectionStartCallback(const pcpp::ConnectionData& con
 	}
 
 	TcpReassemblyMultipleConnStats::FlowKeysList& flowKeys =
-	    ((TcpReassemblyMultipleConnStats*)userCookie)->flowKeysList;
+	    static_cast<TcpReassemblyMultipleConnStats*>(userCookie)->flowKeysList;
 	if (std::find(flowKeys.begin(), flowKeys.end(), connectionData.flowKey) == flowKeys.end())
 		flowKeys.push_back(connectionData.flowKey);
 
@@ -199,7 +201,7 @@ static void tcpReassemblyConnectionStartCallback(const pcpp::ConnectionData& con
 static void tcpReassemblyConnectionEndCallback(const pcpp::ConnectionData& connectionData,
                                                pcpp::TcpReassembly::ConnectionEndReason reason, void* userCookie)
 {
-	TcpReassemblyMultipleConnStats::Stats& stats = ((TcpReassemblyMultipleConnStats*)userCookie)->stats;
+	TcpReassemblyMultipleConnStats::Stats& stats = static_cast<TcpReassemblyMultipleConnStats*>(userCookie)->stats;
 
 	TcpReassemblyMultipleConnStats::Stats::iterator iter = stats.find(connectionData.flowKey);
 	if (iter == stats.end())
@@ -209,7 +211,7 @@ static void tcpReassemblyConnectionEndCallback(const pcpp::ConnectionData& conne
 	}
 
 	TcpReassemblyMultipleConnStats::FlowKeysList& flowKeys =
-	    ((TcpReassemblyMultipleConnStats*)userCookie)->flowKeysList;
+	    static_cast<TcpReassemblyMultipleConnStats*>(userCookie)->flowKeysList;
 	if (std::find(flowKeys.begin(), flowKeys.end(), connectionData.flowKey) == flowKeys.end())
 		flowKeys.push_back(connectionData.flowKey);
 

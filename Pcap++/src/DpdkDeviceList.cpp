@@ -145,7 +145,7 @@ namespace pcpp
 
 		optind = 1;
 		// init the EAL
-		int ret = rte_eal_init(initDpdkArgc, (char**)initDpdkArgvBuffer);
+		int ret = rte_eal_init(initDpdkArgc, initDpdkArgvBuffer);
 		if (ret < 0)
 		{
 			PCPP_LOG_ERROR("failed to init the DPDK EAL");
@@ -338,7 +338,7 @@ namespace pcpp
 
 	int DpdkDeviceList::dpdkWorkerThreadStart(void* ptr)
 	{
-		DpdkWorkerThread* workerThread = (DpdkWorkerThread*)ptr;
+		DpdkWorkerThread* workerThread = static_cast<DpdkWorkerThread*>(ptr);
 		workerThread->run(rte_lcore_id());
 		return 0;
 	}
