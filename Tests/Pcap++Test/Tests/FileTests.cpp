@@ -1147,6 +1147,33 @@ PTF_TEST_CASE(TestPcapNgFilePrecision)
 	readerDev.close();
 }  // TestPcapNgFilePrecision
 
+PTF_TEST_CASE(TestPcapNgFileSectionLength)
+{
+	// Section Length is the 8 bytes at offset 16 of the Section Header Block. The writer doesn't know the length
+	// in advance, so it must stay -1 (not specified), also when metadata options are added to the header
+	const std::array<uint8_t, 8> unspecifiedLength = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
+
+	for (bool withMetadata : { false, true })
+	{
+		pcpp::PcapNgFileWriterDevice writerDev(EXAMPLE_PCAPNG_SECTION_LENGTH_PATH);
+		if (withMetadata)
+		{
+			PTF_ASSERT_TRUE(writerDev.open("Linux", "x86", "app", "comment"));
+		}
+		else
+		{
+			PTF_ASSERT_TRUE(writerDev.open());
+		}
+		writerDev.close();
+
+		std::ifstream file(EXAMPLE_PCAPNG_SECTION_LENGTH_PATH, std::ios::binary);
+		std::array<char, 24> header = {};
+		PTF_ASSERT_TRUE(static_cast<bool>(file.read(header.data(), header.size())));
+		PTF_ASSERT_BUF_COMPARE(reinterpret_cast<const uint8_t*>(header.data()) + 16, unspecifiedLength.data(),
+		                       unspecifiedLength.size());
+	}
+}  // TestPcapNgFileSectionLength
+
 PTF_TEST_CASE(TestPcapNgSimplePacketBlockOverlongLength)
 {
 	pcpp::PcapNgFileReaderDevice readerDev("PcapExamples/SpbOverlongOriginalLength.pcapng");

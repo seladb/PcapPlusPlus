@@ -46,6 +46,7 @@ PTF_TEST_CASE(TestPcapFileReadLinkTypeIPv6);
 PTF_TEST_CASE(TestPcapFileReadLinkTypeIPv4);
 PTF_TEST_CASE(TestSolarisSnoopFileRead);
 PTF_TEST_CASE(TestPcapNgFilePrecision);
+PTF_TEST_CASE(TestPcapNgFileSectionLength);
 PTF_TEST_CASE(TestPcapNgSimplePacketBlockOverlongLength);
 PTF_TEST_CASE(TestPcapNgShortBlockLength);
 PTF_TEST_CASE(TestPcapNgUnknownLinkType);
