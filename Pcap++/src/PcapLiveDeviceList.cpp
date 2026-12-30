@@ -220,7 +220,7 @@ namespace pcpp
 				continue;
 
 			uint8_t buf[20];
-			char* serverAddressCString = (char*)buf;
+			char* serverAddressCString = reinterpret_cast<char*>(buf);
 			CFStringGetCString(serverAddress, serverAddressCString, 20, kCFStringEncodingUTF8);
 			try
 			{
