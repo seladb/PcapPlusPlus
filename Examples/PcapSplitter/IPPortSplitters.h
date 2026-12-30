@@ -24,7 +24,7 @@ public:
 	 * be an existing flow or a new flow). When opening new flows it uses a virtual abstract method that should be
 	 * Implemented by inherited classes to determine to which file number the flow will be written to
 	 */
-	int getFileNumber(const pcpp::Packet& packet, std::vector<int>& filesToClose)
+	int getFileNumber(const pcpp::Packet& packet, std::vector<int>& filesToClose) override
 	{
 		// if it's not a TCP or UDP packet, put it in file #0
 		if (!packet.isPacketOfType(pcpp::TCP) && !packet.isPacketOfType(pcpp::UDP))
@@ -102,7 +102,7 @@ public:
 	/**
 	 * Re-implement Splitter's getFileName() method, this time with the IP/port value
 	 */
-	std::string getFileName(const pcpp::Packet& packet, const std::string& outputPcapBasePath, int fileNumber)
+	std::string getFileName(const pcpp::Packet& packet, const std::string& outputPcapBasePath, int fileNumber) override
 	{
 		// first set the base string as the outputPcapBasePath
 		std::string result = outputPcapBasePath;
@@ -260,7 +260,7 @@ protected:
 	 * Implementation of the abstract method of IPPortSplitter. This method returns the client IP for a certain flow
 	 * by the logic written at the description of this class
 	 */
-	uint32_t getValue(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort)
+	uint32_t getValue(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort) override
 	{
 		switch (packetType)
 		{
@@ -284,7 +284,8 @@ protected:
 		}
 	}
 
-	std::string getValueString(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort)
+	std::string getValueString(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort,
+	                           uint16_t dstPort) override
 	{
 		std::string prefix = "client-ip-";
 
@@ -336,7 +337,7 @@ protected:
 	 * Implementation of the abstract method of IPPortSplitter. This method returns the server IP for a certain flow
 	 * by the logic written at the description of this class
 	 */
-	uint32_t getValue(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort)
+	uint32_t getValue(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort) override
 	{
 		switch (packetType)
 		{
@@ -360,7 +361,8 @@ protected:
 		}
 	}
 
-	std::string getValueString(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort)
+	std::string getValueString(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort,
+	                           uint16_t dstPort) override
 	{
 		std::string prefix = "server-ip-";
 
@@ -413,7 +415,7 @@ protected:
 	 * Implementation of the abstract method of IPPortSplitter. This method returns the server port for a certain flow
 	 * by the logic written at the description of this class
 	 */
-	uint32_t getValue(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort)
+	uint32_t getValue(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort) override
 	{
 		switch (packetType)
 		{
@@ -434,7 +436,8 @@ protected:
 		}
 	}
 
-	std::string getValueString(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort)
+	std::string getValueString(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort,
+	                           uint16_t dstPort) override
 	{
 		std::string prefix = "server-port-";
 
@@ -492,7 +495,7 @@ protected:
 	 * Implementation of the abstract method of IPPortSplitter. This method returns the client port for a certain flow
 	 * by the logic written at the description of this class
 	 */
-	uint32_t getValue(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort)
+	uint32_t getValue(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort) override
 	{
 		switch (packetType)
 		{
@@ -513,7 +516,8 @@ protected:
 		}
 	}
 
-	std::string getValueString(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort, uint16_t dstPort)
+	std::string getValueString(const pcpp::Packet& packet, PacketType packetType, uint16_t srcPort,
+	                           uint16_t dstPort) override
 	{
 		std::string prefix = "client-port-";
 

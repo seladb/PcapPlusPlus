@@ -96,24 +96,38 @@ size_t __get_option_total_size(const struct _light_option *option)
 
 uint32_t *__get_option_size(const struct _light_option *option, size_t *size)
 {
+	*size = 0;
 	if (option == NULL) {
-		*size = 0;
 		return NULL;
+	}
+	if (option->option_length > 0) {
+		DCHECK_NULLP(option->data, return NULL);
 	}
 
 	size_t next_size;
 	uint32_t *next_option = __get_option_size(option->next_option, &next_size);
+	if (option->next_option != NULL && next_option == NULL) {
+		return NULL;
+	}
+
 	uint32_t *current_mem;
 	size_t current_size = 0;
 
 	PADD32(option->option_length, &current_size);
 
 	current_mem = calloc(sizeof(uint32_t) + current_size + next_size, 1);
+	if (current_mem == NULL) {
+		free(next_option);
+		return NULL;
+	}
 	current_mem[0] = option->custom_option_code | ((uint32_t)option->option_length << 16);
-	if (current_size > 0)
+	if (current_size > 0) {
 		memcpy(&current_mem[1], option->data, current_size);
-	if (next_size > 0)
+	}
+
+	if (next_size > 0) {
 		memcpy(&current_mem[1 + current_size / 4], next_option, next_size);
+	}
 
 	current_size += sizeof(option->custom_option_code) + sizeof(option->option_length) + next_size;
 	*size = current_size;
