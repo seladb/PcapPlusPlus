@@ -465,7 +465,7 @@ jobs:
         run: |
           export PACKAGE_DIR=$(ls | grep pcapplusplus)
           echo "PACKAGE_DIR=$PACKAGE_DIR" >> $GITHUB_ENV
-          tar cvf "${PACKAGE_DIR}.tar.gz" "${PACKAGE_DIR}"
+          tar czvf "${PACKAGE_DIR}.tar.gz" "${PACKAGE_DIR}"
 
       - name: Generate artifact attestation
         if: github.ref_type == 'tag'
