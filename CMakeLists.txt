@@ -153,6 +153,7 @@ option(PCAPPP_BUILD_TESTS "Build Tests" ${PCAPPP_MAIN_PROJECT})
 option(PCAPPP_BUILD_COVERAGE "Generate Coverage Report" OFF)
 option(PCAPPP_BUILD_FUZZERS "Build Fuzzers binaries" OFF)
 option(PCAPPP_BUILD_REPRODUCIBLE "Build a reproducible version" OFF)
+option(PCAPPP_BOUNDS_CHECKS "Check accesses to C++ standard library containers at run time" ON)
 
 option(BUILD_SHARED_LIBS "Build using shared libraries" OFF)
 
@@ -313,6 +314,13 @@ endif()
 
 if(PCAPPP_TARGET_COMPILER_CLANG OR PCAPPP_TARGET_COMPILER_GCC OR PCAPPP_TARGET_COMPILER_INTEL)
   add_compile_options(-Wall)
+endif()
+
+# Bounds checks of the C++ standard library which are meant for release builds: an out-of-range access to a std::vector or
+# a std::string stops the program instead of reading or writing other memory. Each library ignores the macros of the
+# others.
+if(PCAPPP_BOUNDS_CHECKS)
+  add_compile_definitions(_GLIBCXX_ASSERTIONS _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST _MSVC_STL_HARDENING=1)
 endif()
 
 if(PCAPPP_BUILD_REPRODUCIBLE)

@@ -88,6 +88,7 @@ Build outputs:
 | `-DPCAPPP_USE_WINDIVERT=ON/OFF`   | `OFF`   | Enable WinDivert support                             |
 | `-DPCAPPP_BUILD_PCAPPP=ON/OFF`    | `ON`    | Build Pcap++ (turn off for Packet++ & Common++ only) |
 | `-DLIGHT_PCAPNG_ZSTD=ON/OFF`      | `OFF`   | Enable Zstd PCAPNG compression                       |
+| `-DPCAPPP_BOUNDS_CHECKS=ON/OFF`   | `ON`    | Bounds checks of standard library containers         |
 
 ### Windows (Visual Studio 2019/2022)
 
