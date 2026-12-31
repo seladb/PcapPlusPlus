@@ -1169,6 +1169,8 @@ namespace pcpp
 
 		/// @brief Sets the synchronization status.
 		/// @param[in] sync enum DoIpSyncStatus representing the synchronization status to set.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void setSyncStatus(DoIpSyncStatus sync);
 
 		/// @brief Checks whether the sync status is present.
@@ -1176,6 +1178,8 @@ namespace pcpp
 		bool hasSyncStatus() const;
 
 		/// @brief Clears the optional sync status field.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void clearSyncStatus();
 
 		/// @brief Returns a human-readable summary of the message.
@@ -1328,6 +1332,8 @@ namespace pcpp
 
 		/// @brief Sets the reserved OEM bytes.
 		/// @param[in] reservedOem The reserved OEM bytes to set.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void setReservedOem(const std::array<uint8_t, DOIP_RESERVED_OEM_LEN>& reservedOem);
 
 		/// @brief Checks if OEM reserved bytes are present.
@@ -1335,6 +1341,8 @@ namespace pcpp
 		bool hasReservedOem() const;
 
 		/// @brief Clears the OEM reserved bytes.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void clearReservedOem();
 
 		/// @brief Returns a human-readable summary of the message.
@@ -1476,6 +1484,8 @@ namespace pcpp
 
 		/// @brief Sets the reserved OEM bytes.
 		/// @param[in] reservedOem The reserved OEM bytes to set.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void setReservedOem(const std::array<uint8_t, DOIP_RESERVED_OEM_LEN>& reservedOem);
 
 		/// @brief Checks if OEM reserved bytes are present.
@@ -1483,6 +1493,8 @@ namespace pcpp
 		bool hasReservedOem() const;
 
 		/// @brief Clears the OEM reserved bytes.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void clearReservedOem();
 
 		/// @brief Returns a human-readable summary of the message.
@@ -1789,6 +1801,8 @@ namespace pcpp
 
 		/// @brief Sets the maximum data size field.
 		/// @param[in] data uint32_t representing the max data size.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void setMaxDataSize(uint32_t data);
 
 		/// @brief Checks if the optional max data size is present.
@@ -1796,6 +1810,8 @@ namespace pcpp
 		bool hasMaxDataSize() const;
 
 		/// @brief Clears the optional max data size field.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void clearMaxDataSize();
 
 		/// @brief Returns a human-readable summary of the message.
@@ -2105,6 +2121,8 @@ namespace pcpp
 
 		/// @brief Set the diagnostic data payload.
 		/// @param[in] data A vector containing the diagnostic data bytes to be stored.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void setDiagnosticData(const std::vector<uint8_t>& data);
 
 		/// @brief Get the diagnostic data payload.
@@ -2166,9 +2184,13 @@ namespace pcpp
 
 		/// @brief Sets the previous echoed diagnostic message.
 		/// @param[in] msg A vector containing the previously echoed diagnostic message.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void setPreviousMessage(const std::vector<uint8_t>& msg);
 
 		/// @brief Clears the previously stored diagnostic message.
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void clearPreviousMessage();
 
 		/// @brief Checks if data length is valid.

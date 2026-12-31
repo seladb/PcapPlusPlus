@@ -613,6 +613,8 @@ namespace pcpp
 		/// Adds a given entry to the layer and returns the index of the entry
 		/// @param[in] entry Pointer to the entry that shall be added to the layer
 		/// @return uint32_t Returns the index of the entry starting with 0
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		uint32_t addEntry(const SomeIpSdEntry& entry);
 
 		/// Adds an option to an entry that has already been added to the layer by using addEntry(). The option
@@ -621,6 +623,8 @@ namespace pcpp
 		/// @param[in] indexEntry Index of the entry where the option shall be added. First Entry has index 0
 		/// @param[in] option Pointer to the option that shall be added
 		/// @return True if the option could be assigned to the entry and was copied into the layer, false otherwise
+		/// @throw std::runtime_error if the layer could not be extended to fit the new option, for example
+		/// when the packet buffer is pre-allocated and full
 		bool addOptionTo(uint32_t indexEntry, const SomeIpSdOption& option);
 
 		/// Does nothing for this layer
@@ -783,6 +787,8 @@ namespace pcpp
 
 		static bool countOptions(uint32_t& count, const uint8_t* data);
 		uint32_t findOption(const SomeIpSdOption& option);
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void addOption(const SomeIpSdOption& option);
 		bool addOptionIndex(uint32_t indexEntry, uint32_t indexOffset);
 		OptionPtr parseOption(SomeIpSdOption::OptionType type, size_t offset, size_t remainingLength) const;

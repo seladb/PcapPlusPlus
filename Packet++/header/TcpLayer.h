@@ -636,7 +636,7 @@ namespace pcpp
 			return m_Data + sizeof(tcphdr);
 		}
 		TcpOption addTcpOptionAt(const TcpOptionBuilder& optionBuilder, int offset);
-		void adjustTcpOptionTrailer(size_t totalOptSize);
+		bool adjustTcpOptionTrailer(size_t totalOptSize);
 		void copyLayerData(const TcpLayer& other);
 	};
 
