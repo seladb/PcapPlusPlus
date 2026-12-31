@@ -444,7 +444,7 @@ PTF_TEST_CASE(QuicV1MalformedPacketsTest)
 		PTF_ASSERT_EQUAL(vnLayer->getDestinationConnectionIdAsString(), "");
 		PTF_ASSERT_EQUAL(vnLayer->getSourceConnectionIdAsString(), "");
 		PTF_ASSERT_EQUAL(vnLayer->getSupportedVersions().size(), 0);
-}
+	}
 
 	// Retry packet truncated before the 16-byte integrity tag
 	{
