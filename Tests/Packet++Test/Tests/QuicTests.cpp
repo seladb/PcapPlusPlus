@@ -443,9 +443,8 @@ PTF_TEST_CASE(QuicV1MalformedPacketsTest)
 		PTF_ASSERT_NOT_NULL(vnLayer);
 		PTF_ASSERT_EQUAL(vnLayer->getDestinationConnectionIdAsString(), "");
 		PTF_ASSERT_EQUAL(vnLayer->getSourceConnectionIdAsString(), "");
-		std::vector<uint32_t> expectedVersions = {};
-		PTF_ASSERT_VECTORS_EQUAL(vnLayer->getSupportedVersions(), expectedVersions);
-	}
+		PTF_ASSERT_EQUAL(vnLayer->getSupportedVersions().size(), 0);
+}
 
 	// Retry packet truncated before the 16-byte integrity tag
 	{
