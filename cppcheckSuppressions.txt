@@ -14,5 +14,8 @@ useStlAlgorithm:Packet++/src/Asn1Codec.cpp
 useStlAlgorithm:Examples/*
 noExplicitConstructor:Pcap++/header/PcapFileDevice.h
 
-unknownMacro:Tests/*
 cstyleCast:Examples/PcapSearch/dirent-for-Visual-Studio/*
+duplicateExpression:Tests/*
+unreadVariable:Tests/*
+constVariable:Tests/*
+unsignedLessThanZero:Tests/*

@@ -81,7 +81,7 @@ public:
 
 private:
 	bool lastLogValid = false;
-	LogInfo lastLog;
+	LogInfo lastLog = {};
 	std::mutex logPrinterMutex;
 };
 
@@ -96,7 +96,7 @@ public:
 
 	std::vector<ThreadLogCounter> counters;
 
-	MultiThreadLogCounter(size_t numThreads)
+	explicit MultiThreadLogCounter(size_t numThreads)
 	{
 		counters.resize(numThreads);
 	}
