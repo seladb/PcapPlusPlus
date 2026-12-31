@@ -21,10 +21,6 @@ permissions:
 jobs:
   linux:
     runs-on: ${{ matrix.runner }}
-    permissions:
-      contents: write
-      attestations: write
-      id-token: write
     container: seladb/${{ matrix.image }}
     strategy:
       matrix:
@@ -159,27 +155,21 @@ jobs:
           dnf install -y ./"$BUILD_DIR"/*examples*.rpm
           rpm -ql pcapplusplus-examples | grep -Fq '/bin/'
 
-      - name: Generate artifact attestation
+      - name: Upload release files
         if: github.ref_type == 'tag'
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          subject-path: "${{ env.BUILD_DIR }}/*.tar.gz,${{ env.BUILD_DIR }}/*.deb,${{ env.BUILD_DIR }}/*.rpm,${{ env.SHARED_BUILD_DIR }}/*.deb,${{ env.SHARED_BUILD_DIR }}/*.rpm"
-
-      - name: Upload binaries to release
-        if: github.ref_type == 'tag'
-        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
-        with:
-          draft: true
-          allowUpdates: true
-          updateOnlyUnreleased: true
-          artifacts: "${{ env.BUILD_DIR }}/*.tar.gz,${{ env.BUILD_DIR }}/*.deb,${{ env.BUILD_DIR }}/*.rpm,${{ env.SHARED_BUILD_DIR }}/*.deb,${{ env.SHARED_BUILD_DIR }}/*.rpm"
+          name: release-linux-${{ matrix.image }}
+          path: |
+            ${{ env.BUILD_DIR }}/*.tar.gz
+            ${{ env.BUILD_DIR }}/*.deb
+            ${{ env.BUILD_DIR }}/*.rpm
+            ${{ env.SHARED_BUILD_DIR }}/*.deb
+            ${{ env.SHARED_BUILD_DIR }}/*.rpm
+          if-no-files-found: error
 
   freebsd:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      attestations: write
-      id-token: write
     strategy:
       matrix:
         version: ["15.1", "14.1"]
@@ -201,27 +191,17 @@ jobs:
             cmake --build "$BUILD_DIR" -j 4
             cmake --build "$BUILD_DIR" --target package
 
-      - name: Generate artifact attestation
+      - name: Upload release files
         if: github.ref_type == 'tag'
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          subject-path: "${{ env.BUILD_DIR }}/*.tar.gz"
-
-      - name: Upload binaries to release
-        if: github.ref_type == 'tag'
-        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
-        with:
-          draft: true
-          allowUpdates: true
-          updateOnlyUnreleased: true
-          artifacts: "${{ env.BUILD_DIR }}/*.tar.gz"
+          name: release-freebsd-${{ matrix.version }}
+          path: |
+            ${{ env.BUILD_DIR }}/*.tar.gz
+          if-no-files-found: error
 
   macos:
     runs-on: ${{ matrix.os-version }}
-    permissions:
-      contents: write
-      attestations: write
-      id-token: write
     strategy:
       matrix:
         include:
@@ -256,27 +236,18 @@ jobs:
       - name: Package
         run: cmake --build "$BUILD_DIR" --target package
 
-      - name: Generate artifact attestation
+      - name: Upload release files
         if: github.ref_type == 'tag'
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          subject-path: "${{ env.BUILD_DIR }}/*.tar.gz,${{ env.BUILD_DIR }}/*.pkg"
-
-      - name: Upload binaries to release
-        if: github.ref_type == 'tag'
-        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
-        with:
-          draft: true
-          allowUpdates: true
-          updateOnlyUnreleased: true
-          artifacts: "${{ env.BUILD_DIR }}/*.tar.gz,${{ env.BUILD_DIR }}/*.pkg"
+          name: release-${{ matrix.os-version }}-${{ matrix.arch }}
+          path: |
+            ${{ env.BUILD_DIR }}/*.tar.gz
+            ${{ env.BUILD_DIR }}/*.pkg
+          if-no-files-found: error
 
   mingw-w64:
     runs-on: windows-latest
-    permissions:
-      contents: write
-      attestations: write
-      id-token: write
     strategy:
       matrix:
         include:
@@ -326,20 +297,14 @@ jobs:
         shell: msys2 {0}
         run: cmake --build "$BUILD_DIR" --target package
 
-      - name: Generate artifact attestation
+      - name: Upload release files
         if: github.ref_type == 'tag'
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          subject-path: "${{ env.BUILD_DIR }}/*.zip"
-
-      - name: Upload binaries to release
-        if: github.ref_type == 'tag'
-        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
-        with:
-          draft: true
-          allowUpdates: true
-          updateOnlyUnreleased: true
-          artifacts: "${{ env.BUILD_DIR }}/*.zip"
+          name: release-mingw-${{ matrix.env }}
+          path: |
+            ${{ env.BUILD_DIR }}/*.zip
+          if-no-files-found: error
 
   visual-studio:
     strategy:
@@ -349,10 +314,6 @@ jobs:
         configuration: [ Debug, Release ]
 
     runs-on: ${{ matrix.os }}
-    permissions:
-      contents: write
-      attestations: write
-      id-token: write
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -376,20 +337,14 @@ jobs:
       - name: Package
         run: cmake --build "$env:BUILD_DIR" --config ${{ matrix.configuration }} --target package
 
-      - name: Generate artifact attestation
+      - name: Upload release files
         if: github.ref_type == 'tag'
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          subject-path: "${{ env.BUILD_DIR }}/*.zip"
-
-      - name: Upload binaries to release
-        if: github.ref_type == 'tag'
-        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
-        with:
-          draft: true
-          allowUpdates: true
-          updateOnlyUnreleased: true
-          artifacts: "${{ env.BUILD_DIR }}/*.zip"
+          name: release-vs-${{ matrix.arch }}-${{ matrix.configuration }}
+          path: |
+            ${{ env.BUILD_DIR }}/*.zip
+          if-no-files-found: error
 
   android-build:
     strategy:
@@ -450,10 +405,6 @@ jobs:
   android-package:
     needs: android-build
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      attestations: write
-      id-token: write
 
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -465,19 +416,69 @@ jobs:
         run: |
           export PACKAGE_DIR=$(ls | grep pcapplusplus)
           echo "PACKAGE_DIR=$PACKAGE_DIR" >> $GITHUB_ENV
-          tar cvf "${PACKAGE_DIR}.tar.gz" "${PACKAGE_DIR}"
+          tar czvf "${PACKAGE_DIR}.tar.gz" "${PACKAGE_DIR}"
+
+      - name: Upload release files
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-android
+          path: |
+            ${{ env.PACKAGE_DIR }}.tar.gz
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [linux, freebsd, macos, mingw-w64, visual-studio, android-package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          path: artifacts
+
+      - name: Collect files and reject duplicate names
+        run: |
+          set -euo pipefail
+          mkdir release
+          find artifacts -type f -print0 | while IFS= read -r -d '' file; do
+            dest="release/$(basename "$file")"
+            if [ -e "$dest" ]; then
+              echo "::error::Duplicate asset name: $dest"
+              exit 1
+            fi
+            mv "$file" "$dest"
+          done
 
       - name: Generate artifact attestation
-        if: github.ref_type == 'tag'
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: "${{ env.PACKAGE_DIR }}.tar.gz"
+          subject-path: release/*
 
-      - name: Upload binaries to release
-        if: github.ref_type == 'tag'
+      # The attestation also goes on the release itself, so it can be checked offline, and so
+      # OpenSSF Scorecard's Signed-Releases check, which only looks at release assets, finds it.
+      # Each bundle wraps an in-toto statement (SLSA build provenance) in a DSSE envelope; the
+      # .intoto.jsonl suffix is the convention that check recognizes.
+      - name: Add provenance to release files
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          base="release/pcapplusplus-${GITHUB_REF_NAME#v}-provenance"
+          cp "$BUNDLE" "$base.sigstore.json"
+          jq -c .dsseEnvelope "$BUNDLE" > "$base.intoto.jsonl"
+
+      - name: Upload to release
         uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
           draft: true
           allowUpdates: true
           updateOnlyUnreleased: true
-          artifacts: "${{ env.PACKAGE_DIR }}.tar.gz"
+          artifacts: release/*
