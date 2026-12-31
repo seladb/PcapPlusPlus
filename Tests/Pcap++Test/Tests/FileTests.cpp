@@ -1202,6 +1202,17 @@ PTF_TEST_CASE(TestPcapNgShortBlockLength)
 	}
 }  // TestPcapNgShortBlockLength
 
+PTF_TEST_CASE(TestPcapNgMisalignedBlockLength)
+{
+	// block_total_length isn't a multiple of 4, so the block body doesn't end where the block
+	// walker, which steps a 32 bit word at a time, expects it to
+	pcpp::PcapNgFileReaderDevice readerDev("PcapExamples/PcapNgMisalignedBlockLength.pcapng");
+	pcpp::RawPacket rawPacket;
+	PTF_ASSERT_TRUE(readerDev.open());
+	PTF_ASSERT_FALSE(readerDev.getNextPacket(rawPacket));
+	readerDev.close();
+}  // TestPcapNgMisalignedBlockLength
+
 PTF_TEST_CASE(TestPcapNgUnknownLinkType)
 {
 	pcpp::PcapNgFileReaderDevice readerDev("PcapExamples/UnknownLinkType.pcapng");
