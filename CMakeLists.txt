@@ -592,17 +592,20 @@ if(PCAPPP_PACKAGE)
     set(CPACK_RESOURCE_FILE_README "${_PCAPPP_PACKAGE_README_OUTFILE}")
   endif()
 
-  # Install the license and release README into each component's own doc directory so that
-  # DEB/RPM/TGZ packages all include them without file conflicts between components.
-  foreach(_comp runtime devel examples)
-    install(
-      FILES "${CMAKE_SOURCE_DIR}/LICENSE" "${_PCAPPP_PACKAGE_README_OUTFILE}"
-      DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/pcapplusplus-${_comp}"
-      COMPONENT ${_comp}
-    )
-  endforeach()
+  # DEB/RPM packages don't include the files added by CPackAdditionalInstall.cmake, so install the license and
+  # release README into a separate doc directory per component to avoid file conflicts between the packages.
+  if(CPACK_GENERATOR MATCHES "DEB|RPM")
+    foreach(_comp runtime devel examples)
+      install(
+        FILES "${CMAKE_SOURCE_DIR}/LICENSE" "${_PCAPPP_PACKAGE_README_OUTFILE}"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/pcapplusplus-${_comp}"
+        COMPONENT ${_comp}
+      )
+    endforeach()
+  endif()
 
   # used in CPackAdditionalInstall.cmake
+  set(CPACK_ADDITIONAL_INSTALL_RESOURCES "${CPACK_RESOURCE_FILE_LICENSE}" "${CPACK_RESOURCE_FILE_README}")
   set(
     CPACK_ADDITIONAL_EXAMPLE_APP
     "${CMAKE_SOURCE_DIR}/Examples/ExampleApp/1_packet.pcap"
