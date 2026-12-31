@@ -6,12 +6,52 @@
 #include "HttpLayer.h"
 #include "PcapFileDevice.h"
 #include "EndianPortable.h"
+#include <memory>
 
 static void ipReassemblyOnFragmentsClean(const pcpp::IPReassembly::PacketKey* key, void* userCookie)
 {
 	pcpp::PointerVector<pcpp::IPReassembly::PacketKey>* packetsRemoved =
 	    (pcpp::PointerVector<pcpp::IPReassembly::PacketKey>*)userCookie;
 	packetsRemoved->pushBack(key->clone());
+}
+
+// create a raw IP packet (without a link layer) that holds one fragment of a UDP datagram
+static pcpp::RawPacket createFragment(bool isIPv6, size_t offset, size_t payloadLen, bool lastFragment)
+{
+	const size_t ipHeaderLen =
+	    isIPv6 ? sizeof(pcpp::ip6_hdr) + sizeof(pcpp::IPv6FragmentationHeader::ipv6_frag_header) : sizeof(pcpp::iphdr);
+	auto data = new uint8_t[ipHeaderLen + payloadLen]();
+
+	if (isIPv6)
+	{
+		auto ipHeader = reinterpret_cast<pcpp::ip6_hdr*>(data);
+		ipHeader->ipVersion = 6;
+		ipHeader->payloadLength = htobe16(ipHeaderLen - sizeof(pcpp::ip6_hdr) + payloadLen);
+		ipHeader->nextHeader = pcpp::PACKETPP_IPPROTO_FRAGMENT;
+		ipHeader->ipSrc[15] = 1;
+		ipHeader->ipDst[15] = 2;
+
+		uint8_t* fragHeader = data + sizeof(pcpp::ip6_hdr);
+		fragHeader[0] = pcpp::PACKETPP_IPPROTO_UDP;
+		fragHeader[2] = static_cast<uint8_t>(offset >> 8);
+		fragHeader[3] = static_cast<uint8_t>((offset & 0xf8) | (lastFragment ? 0 : 1));
+		fragHeader[7] = 1;
+	}
+	else
+	{
+		auto ipHeader = reinterpret_cast<pcpp::iphdr*>(data);
+		ipHeader->ipVersion = 4;
+		ipHeader->internetHeaderLength = 5;
+		ipHeader->totalLength = htobe16(ipHeaderLen + payloadLen);
+		ipHeader->ipId = htobe16(1);
+		ipHeader->fragmentOffset = htobe16((offset / 8) | (lastFragment ? 0 : 0x2000));
+		ipHeader->protocol = pcpp::PACKETPP_IPPROTO_UDP;
+		ipHeader->ipSrc = htobe32(0x0a000001);
+		ipHeader->ipDst = htobe32(0x0a000002);
+	}
+
+	return pcpp::RawPacket(data, static_cast<int>(ipHeaderLen + payloadLen), timeval{ 1, 0 }, true,
+	                       isIPv6 ? pcpp::LINKTYPE_IPV6 : pcpp::LINKTYPE_IPV4);
 }
 
 PTF_TEST_CASE(TestIPFragmentationSanity)
@@ -1098,3 +1138,103 @@ PTF_TEST_CASE(TestIPv4MalformedFragment)
 	reassembler.processPacket(&frag1, status);
 	PTF_ASSERT_EQUAL(status, pcpp::IPReassembly::MALFORMED_FRAGMENT);
 }  // TestIPv4MalformedFragment
+
+PTF_TEST_CASE(TestIPFragIPv6PayloadLength)
+{
+	for (size_t payloadLen : { 1000, 1232, 1488, 2000, 65528, 65535 })
+	{
+		pcpp::IPReassembly ipReassembly;
+		pcpp::IPReassembly::ReassemblyStatus status;
+
+		auto rawFrag1 = createFragment(true, 0, 512, false);
+		auto rawFrag2 = createFragment(true, 512, payloadLen - 512, true);
+		pcpp::Packet frag1(&rawFrag1);
+		pcpp::Packet frag2(&rawFrag2);
+
+		PTF_ASSERT_NULL(ipReassembly.processPacket(&frag1, status));
+		PTF_ASSERT_EQUAL(status, pcpp::IPReassembly::FIRST_FRAGMENT, enum);
+
+		std::unique_ptr<pcpp::Packet> result(ipReassembly.processPacket(&frag2, status));
+		PTF_ASSERT_EQUAL(status, pcpp::IPReassembly::REASSEMBLED, enum);
+		PTF_ASSERT_NOT_NULL(result.get());
+
+		auto ipLayer = result->getLayerOfType<pcpp::IPv6Layer>();
+		PTF_ASSERT_NOT_NULL(ipLayer);
+		PTF_ASSERT_EQUAL(be16toh(ipLayer->getIPv6Header()->payloadLength), payloadLen);
+		PTF_ASSERT_EQUAL(ipLayer->getLayerPayloadSize(), payloadLen);
+		PTF_ASSERT_FALSE(ipLayer->isFragment());
+	}
+
+	// the same applies to a packet which isn't fully reassembled yet
+	pcpp::IPReassembly ipReassembly;
+	pcpp::IPReassembly::ReassemblyStatus status;
+	auto rawFrag = createFragment(true, 0, 1232, false);
+	pcpp::Packet frag(&rawFrag);
+	ipReassembly.processPacket(&frag, status);
+
+	auto fragLayer = frag.getLayerOfType<pcpp::IPv6Layer>();
+	pcpp::IPReassembly::IPv6PacketKey key(1, fragLayer->getSrcIPv6Address(), fragLayer->getDstIPv6Address());
+	std::unique_ptr<pcpp::Packet> partialPacket(ipReassembly.getCurrentPacket(key));
+	PTF_ASSERT_NOT_NULL(partialPacket.get());
+	PTF_ASSERT_EQUAL(partialPacket->getLayerOfType<pcpp::IPv6Layer>()->getLayerPayloadSize(), 1232);
+}  // TestIPFragIPv6PayloadLength
+
+PTF_TEST_CASE(TestIPFragIPv6SingleFragment)
+{
+	pcpp::IPReassembly ipReassembly;
+	pcpp::IPReassembly::ReassemblyStatus status;
+
+	// start reassembling a packet with the same addresses and fragment ID
+	auto rawFrag1 = createFragment(true, 0, 512, false);
+	pcpp::Packet frag1(&rawFrag1);
+	PTF_ASSERT_NULL(ipReassembly.processPacket(&frag1, status));
+	PTF_ASSERT_EQUAL(ipReassembly.getCurrentCapacity(), 1);
+
+	auto rawSingleFrag = createFragment(true, 0, 200, true);
+	pcpp::Packet singleFrag(&rawSingleFrag);
+	std::unique_ptr<pcpp::Packet> result(ipReassembly.processPacket(&singleFrag, status));
+	PTF_ASSERT_EQUAL(status, pcpp::IPReassembly::REASSEMBLED, enum);
+	PTF_ASSERT_NOT_NULL(result.get());
+	PTF_ASSERT_EQUAL(result->getLayerOfType<pcpp::IPv6Layer>()->getLayerPayloadSize(), 200);
+	PTF_ASSERT_FALSE(result->getLayerOfType<pcpp::IPv6Layer>()->isFragment());
+
+	// the other packet isn't affected
+	PTF_ASSERT_EQUAL(ipReassembly.getCurrentCapacity(), 1);
+	auto rawFrag2 = createFragment(true, 512, 100, true);
+	pcpp::Packet frag2(&rawFrag2);
+	result.reset(ipReassembly.processPacket(&frag2, status));
+	PTF_ASSERT_EQUAL(status, pcpp::IPReassembly::REASSEMBLED, enum);
+	PTF_ASSERT_EQUAL(result->getLayerOfType<pcpp::IPv6Layer>()->getLayerPayloadSize(), 612);
+}  // TestIPFragIPv6SingleFragment
+
+PTF_TEST_CASE(TestIPFragMaxPacketSize)
+{
+	for (bool isIPv6 : { false, true })
+	{
+		pcpp::IPReassembly ipReassembly;
+		pcpp::IPReassembly::ReassemblyStatus status;
+		const size_t maxPayloadLen = isIPv6 ? 65535 : 65515;
+
+		for (size_t offset = 0; offset < 64512; offset += 1024)
+		{
+			auto rawFrag = createFragment(isIPv6, offset, 1024, false);
+			pcpp::Packet frag(&rawFrag);
+			PTF_ASSERT_NULL(ipReassembly.processPacket(&frag, status));
+		}
+
+		// a fragment that ends one byte beyond the maximum is rejected
+		const size_t lastOffset = 64512;
+		auto rawBadFrag = createFragment(isIPv6, lastOffset, maxPayloadLen - lastOffset + 1, false);
+		pcpp::Packet badFrag(&rawBadFrag);
+		PTF_ASSERT_TRUE(ipReassembly.processPacket(&badFrag, status) == &badFrag);
+		PTF_ASSERT_EQUAL(status, pcpp::IPReassembly::MALFORMED_FRAGMENT, enum);
+
+		// a fragment that ends exactly at the maximum completes the packet
+		auto rawLastFrag = createFragment(isIPv6, lastOffset, maxPayloadLen - lastOffset, true);
+		pcpp::Packet lastFrag(&rawLastFrag);
+		std::unique_ptr<pcpp::Packet> result(ipReassembly.processPacket(&lastFrag, status));
+		PTF_ASSERT_EQUAL(status, pcpp::IPReassembly::REASSEMBLED, enum);
+		PTF_ASSERT_NOT_NULL(result.get());
+		PTF_ASSERT_EQUAL(result->getFirstLayer()->getLayerPayloadSize(), maxPayloadLen);
+	}
+}  // TestIPFragMaxPacketSize

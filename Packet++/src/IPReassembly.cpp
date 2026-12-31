@@ -6,6 +6,7 @@
 #include "PacketUtils.h"
 #include "Logger.h"
 #include "EndianPortable.h"
+#include <limits>
 
 namespace pcpp
 {
@@ -58,6 +59,8 @@ namespace pcpp
 		virtual uint8_t* getIPLayerPayload() = 0;
 		virtual size_t getIPLayerPayloadSize() = 0;
 		virtual bool isHeaderTruncated() = 0;
+		// the largest payload a reassembled packet can carry
+		virtual size_t getMaxPayloadSize() = 0;
 
 		virtual ~IPFragmentWrapper()
 		{}
@@ -137,6 +140,12 @@ namespace pcpp
 		{
 			// IPv4Layer::getHeaderLen() is capped by the layer data length, so look at the IHL field itself
 			return static_cast<size_t>(m_IPLayer->getIPv4Header()->internetHeaderLength) * 4 > m_IPLayer->getDataLen();
+		}
+
+		size_t getMaxPayloadSize() override
+		{
+			// the IPv4 total length field includes the header
+			return std::numeric_limits<uint16_t>::max() - m_IPLayer->getHeaderLen();
 		}
 
 	private:
@@ -230,10 +239,65 @@ namespace pcpp
 			return m_IPLayer->getHeaderLen() > m_IPLayer->getDataLen();
 		}
 
+		size_t getMaxPayloadSize() override
+		{
+			return std::numeric_limits<uint16_t>::max();
+		}
+
 	private:
 		IPv6Layer* m_IPLayer;
 		IPv6FragmentationHeader* m_FragHeader;
 	};
+
+	// copy the packet from its beginning to the end of the IP layer payload, without data beyond it such as packet
+	// trailer
+	static RawPacket* copyFragment(const RawPacket* fragment, IPFragmentWrapper* fragWrapper)
+	{
+		auto rawDataLen =
+		    fragWrapper->getIPLayerPayload() - fragment->getRawData() + fragWrapper->getIPLayerPayloadSize();
+		auto rawData = new uint8_t[rawDataLen];
+		memcpy(rawData, fragment->getRawData(), rawDataLen);
+
+		return new RawPacket(rawData, rawDataLen, fragment->getPacketTimeStamp(), true, fragment->getLinkLayerType());
+	}
+
+	// remove the IPv6 extensions, including the fragment header, and set the length of the reassembled payload
+	static void fixIPv6Header(RawPacket* rawPacket, uint16_t payloadLen)
+	{
+		Packet tempPacket(rawPacket, IPv6);
+		IPv6Layer* ipLayer = tempPacket.getLayerOfType<IPv6Layer>();
+		ipLayer->removeAllExtensions();
+		ipLayer->getIPv6Header()->payloadLength = htobe16(payloadLen);
+	}
+
+	// turn reassembled data into a packet that isn't a fragment. The returned packet owns the raw packet
+	static Packet* createReassembledPacket(RawPacket* rawPacket, ProtocolType ipProtocol, uint16_t payloadLen,
+	                                       ProtocolType parseUntil, OsiModelLayer parseUntilLayer)
+	{
+		if (ipProtocol == IPv4)
+		{
+			// fix IP length field
+			Packet tempPacket(rawPacket, IPv4);
+			IPv4Layer* ipLayer = tempPacket.getLayerOfType<IPv4Layer>();
+			ipLayer->getIPv4Header()->totalLength = htobe16(payloadLen + ipLayer->getHeaderLen());
+			ipLayer->getIPv4Header()->fragmentOffset = 0;
+		}
+		else
+		{
+			fixIPv6Header(rawPacket, payloadLen);
+		}
+
+		// create a new Packet object with the reassembled data as its RawPacket
+		Packet* reassembledPacket = new Packet(rawPacket, true, parseUntil, parseUntilLayer);
+
+		// re-calculate all IP fields
+		if (ipProtocol == IPv4)
+			reassembledPacket->getLayerOfType<IPv4Layer>()->computeCalculateFields();
+		else
+			reassembledPacket->getLayerOfType<IPv6Layer>()->computeCalculateFields();
+
+		return reassembledPacket;
+	}
 
 	uint32_t IPReassembly::IPv4PacketKey::getHashValue() const
 	{
@@ -325,6 +389,24 @@ namespace pcpp
 			status = MALFORMED_FRAGMENT;
 			return fragment;
 		}
+
+		if (fragWrapper->getFragmentOffset() + fragWrapper->getIPLayerPayloadSize() > fragWrapper->getMaxPayloadSize())
+		{
+			PCPP_LOG_DEBUG("Fragment ends beyond the maximum size of an IP packet");
+			status = MALFORMED_FRAGMENT;
+			return fragment;
+		}
+
+		// an IPv6 packet can have a fragment header although it consists of a single fragment. RFC 6946 requires to
+		// process it independently of other fragments with the same addresses and fragment ID
+		if (fragWrapper->isFirstFragment() && fragWrapper->isLastFragment())
+		{
+			PCPP_LOG_DEBUG("Got a packet that consists of a single fragment");
+			status = REASSEMBLED;
+			return createReassembledPacket(copyFragment(fragment->getRawPacket(), fragWrapper), IPv6,
+			                               fragWrapper->getIPLayerPayloadSize(), parseUntil, parseUntilLayer);
+		}
+
 		// create a hash from source IP, destination IP and IP/fragment ID
 		uint32_t hash = fragWrapper->hashPacket();
 
@@ -366,16 +448,7 @@ namespace pcpp
 
 				// create the reassembled packet and copy the fragment data to it
 
-				// copy only data from the beginning of the fragment to the end of IP layer payload.
-				// Don't copy data beyond it such as packet trailer
-				auto fragmentRawPacket = fragment->getRawPacket();
-				auto rawDataLen = fragWrapper->getIPLayerPayload() - fragmentRawPacket->getRawData() +
-				                  fragWrapper->getIPLayerPayloadSize();
-				auto rawData = new uint8_t[rawDataLen];
-				memcpy(rawData, fragmentRawPacket->getRawData(), rawDataLen);
-
-				fragData->data = new RawPacket(rawData, rawDataLen, fragmentRawPacket->getPacketTimeStamp(), true,
-				                               fragmentRawPacket->getLinkLayerType());
+				fragData->data = copyFragment(fragment->getRawPacket(), fragWrapper);
 				fragData->currentOffset = fragWrapper->getIPLayerPayloadSize();
 				status = FIRST_FRAGMENT;
 
@@ -467,40 +540,8 @@ namespace pcpp
 			                            << "] Reassembly process completed, allocating a packet and returning it");
 			fragData->deleteData = false;
 
-			// fix IP length field
-			if (fragData->packetKey->getProtocolType() == IPv4)
-			{
-				Packet tempPacket(fragData->data, IPv4);
-				IPv4Layer* ipLayer = tempPacket.getLayerOfType<IPv4Layer>();
-				iphdr* iphdr = ipLayer->getIPv4Header();
-				iphdr->totalLength = htobe16(fragData->currentOffset + ipLayer->getHeaderLen());
-				iphdr->fragmentOffset = 0;
-			}
-			else
-			{
-				Packet tempPacket(fragData->data, IPv6);
-				IPv6Layer* ipLayer = tempPacket.getLayerOfType<IPv6Layer>();
-				tempPacket.getLayerOfType<IPv6Layer>()->getIPv6Header()->payloadLength =
-				    fragData->currentOffset + ipLayer->getHeaderLen();
-			}
-
-			// create a new Packet object with the reassembled data as its RawPacket
-			Packet* reassembledPacket = new Packet(fragData->data, true, parseUntil, parseUntilLayer);
-
-			if (fragData->packetKey->getProtocolType() == IPv4)
-			{
-				// re-calculate all IPv4 fields
-				reassembledPacket->getLayerOfType<IPv4Layer>()->computeCalculateFields();
-			}
-			else
-			{
-				// remove fragment extension
-				IPv6Layer* ipLayer = reassembledPacket->getLayerOfType<IPv6Layer>();
-				ipLayer->removeAllExtensions();
-
-				// re-calculate all IPv4 fields
-				ipLayer->computeCalculateFields();
-			}
+			Packet* reassembledPacket = createReassembledPacket(fragData->data, fragData->packetKey->getProtocolType(),
+			                                                    fragData->currentOffset, parseUntil, parseUntilLayer);
 
 			PCPP_LOG_DEBUG("[FragID=0x" << std::hex << fragWrapper->getFragmentId()
 			                            << "] Deleting fragment data from map");
@@ -560,10 +601,7 @@ namespace pcpp
 				}
 				else
 				{
-					Packet tempPacket(partialRawPacket, IPv6);
-					IPv6Layer* ipLayer = tempPacket.getLayerOfType<IPv6Layer>();
-					tempPacket.getLayerOfType<IPv6Layer>()->getIPv6Header()->payloadLength =
-					    fragData->currentOffset + +ipLayer->getHeaderLen();
+					fixIPv6Header(partialRawPacket, fragData->currentOffset);
 				}
 
 				// create a packet object wrapping the RawPacket we've just created
@@ -578,9 +616,7 @@ namespace pcpp
 				}
 				else  // key.getProtocolType() == IPv6
 				{
-					IPv6Layer* ipLayer = partialDataPacket->getLayerOfType<IPv6Layer>();
-					ipLayer->removeAllExtensions();
-					ipLayer->computeCalculateFields();
+					partialDataPacket->getLayerOfType<IPv6Layer>()->computeCalculateFields();
 				}
 
 				return partialDataPacket;
