@@ -534,6 +534,23 @@ PTF_TEST_CASE(IPv4OptionsEditTest)
 	PTF_ASSERT_EQUAL(ipOpt7.getRawPacketReadOnly()->getRawDataLen(), 42);
 	ipLayer = ipOpt7.getLayerOfType<pcpp::IPv4Layer>();
 	PTF_ASSERT_EQUAL(ipLayer->getOptionCount(), 0);
+
+	// Adding a 1-byte option to a pre-allocated packet with room for the option
+	// but not for the trailer bytes fails and rolls the layer back unchanged
+	{
+		uint8_t buffer[21] = {};
+		pcpp::IPv4Layer preallocatedIpLayer(pcpp::IPv4Address("1.1.1.1"), pcpp::IPv4Address("2.2.2.2"));
+		pcpp::Packet preallocatedPacket(buffer, sizeof(buffer));
+		PTF_ASSERT_TRUE(preallocatedPacket.addLayer(&preallocatedIpLayer));
+		PTF_ASSERT_EQUAL(preallocatedIpLayer.getHeaderLen(), 20);
+		SuppressLogs suppressLogs;
+		PTF_ASSERT_TRUE(preallocatedIpLayer
+		                    .addOption(pcpp::IPv4OptionBuilder(pcpp::IPV4OPT_EndOfOptionsList, nullptr, 0))
+		                    .isNull());
+		PTF_ASSERT_EQUAL(preallocatedIpLayer.getHeaderLen(), 20);
+		PTF_ASSERT_EQUAL(preallocatedIpLayer.getOptionCount(), 0);
+		PTF_ASSERT_EQUAL(preallocatedPacket.getRawPacket()->getRawDataLen(), 20);
+	}
 }  // Ipv4OptionsEditTest
 
 PTF_TEST_CASE(IPv4UdpChecksum)
