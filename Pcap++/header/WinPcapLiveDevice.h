@@ -2,6 +2,7 @@
 
 /// @file
 
+#include <iterator>
 #include "PcapLiveDevice.h"
 
 /// @namespace pcpp
@@ -37,8 +38,26 @@ namespace pcpp
 			return WinPcapDevice;
 		}
 
-		using PcapLiveDevice::sendPackets;
-		virtual int sendPackets(RawPacket* rawPacketsArr, int arrLength);
+		/// @brief Enable or disable the usage of WinPcap/Npcap send queue for sending packets.
+		///
+		/// WinPcap/Npcap support sending a batch of packets in one call to the kernel.
+		/// This can reduce the overhead of syscalls between the application and the kernel driver.
+		///
+		/// If this setting is enabled, WinPcapLiveDevice leverages this API during sendPackets() calls to send packets
+		/// in batches. If this setting is disabled, each packet is sent individually, via standard libpcap sendpacket
+		/// calls.
+		///
+		/// @param enable True to enable the send queue, false to disable it.
+		void enableSendQueue(bool enable)
+		{
+			m_UseSendQueue = enable;
+		}
+
+		/// @brief Check if send queue usage is enabled or not.
+		bool isSendQueueEnabled() const
+		{
+			return m_UseSendQueue;
+		}
 
 		/// WinPcap/Npcap have a feature (that doesn't exist in libpcap) to change the minimum amount of data in the
 		/// kernel buffer that causes a read from the application to return (unless the timeout expires). Please see
@@ -55,9 +74,20 @@ namespace pcpp
 			return m_MinAmountOfDataToCopyFromKernelToApplication;
 		}
 
+		int sendPackets(RawPacket* rawPacketsArr, int arrLength, bool checkMtu = false) override;
+		int sendPackets(Packet** packetsArr, int arrLength, bool checkMtu = true) override;
+		int sendPackets(const RawPacketVector& rawPackets, bool checkMtu = false) override;
+
 		WinPcapLiveDevice* clone() const override;
 
 	protected:
 		void prepareCapture(bool asyncCapture, bool captureStats) override;
+
+	private:
+		bool m_UseSendQueue = true;
+
+		/// @brief Send a batch of packets using the WinPcap/Npcap send queue API.
+		template <typename It, typename T = typename std::iterator_traits<It>::value_type>
+		size_t sendPacketBatchSQ(It first, It last, bool checkMTU);
 	};
 }  // namespace pcpp
