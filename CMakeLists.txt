@@ -385,6 +385,16 @@ if(PCAPPP_INSTALL)
       # Add System and CoreFoundation libs on MacOS
       set(PCAPPP_PKGCONFIG_EXTRA_LIBS "-framework SystemConfiguration -framework CoreFoundation")
     endif()
+    # Compute paths relative to the pkgconfig directory so the installed .pc file works
+    # regardless of the install prefix used by CPack (e.g. /usr for DEB/RPM) and libdir
+    # (e.g. lib64 on RHEL/Fedora).
+    file(RELATIVE_PATH PCAPPP_PKGCONFIG_REL_PREFIX "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig" "${CMAKE_INSTALL_PREFIX}")
+    file(
+      RELATIVE_PATH
+      PCAPPP_PKGCONFIG_REL_INCLUDEDIR
+      "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig"
+      "${CMAKE_INSTALL_FULL_INCLUDEDIR}"
+    )
     configure_file(
       "${CMAKE_CURRENT_SOURCE_DIR}/cmake/PcapPlusPlus.pc.in"
       "${CMAKE_CURRENT_BINARY_DIR}/PcapPlusPlus.pc"
@@ -593,7 +603,6 @@ if(PCAPPP_PACKAGE)
   endforeach()
 
   # used in CPackAdditionalInstall.cmake
-  set(CPACK_ADDITIONAL_INSTALL_RESOURCES "${CPACK_RESOURCE_FILE_LICENSE}" "${CPACK_RESOURCE_FILE_README}")
   set(
     CPACK_ADDITIONAL_EXAMPLE_APP
     "${CMAKE_SOURCE_DIR}/Examples/ExampleApp/1_packet.pcap"

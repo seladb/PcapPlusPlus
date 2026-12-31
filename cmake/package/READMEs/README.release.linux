@@ -25,15 +25,13 @@ Using PcapPlusPlus in your project:
  - If your application uses CMake, you can add `PcapPlusPlus_ROOT=<PACKAGE_DIR>` when running CMake, for example:
    `cmake -S . -B build -DPcapPlusPlus_ROOT=<PACKAGE_DIR>`
  - If your application uses Makefiles, you can use pkg-config with `PcapPlusPlus.pc`:
-   1. Edit `PcapPlusPlus.pc` and replace `prefix` with the package path, for example:
-      `prefix="<PACKAGE_DIR>"`
-   2. Use pkg-config in your Makefile, for example:
+   1. Use pkg-config in your Makefile, for example:
       ```
       all:
          g++ `pkg-config --cflags PcapPlusPlus` -c -o main.o main.cpp
          g++ -o MyApp main.o `pkg-config --libs PcapPlusPlus`
       ```
-   3. When running `make` remember to set pkg-config path so it can find `PcapPlusPlus.pc`, for example:
+   2. When running `make` remember to set pkg-config path so it can find `PcapPlusPlus.pc`, for example:
       `PKG_CONFIG_PATH=<PACKAGE_DIR>/lib/pkgconfig make`
 
 

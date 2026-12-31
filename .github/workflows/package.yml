@@ -39,6 +39,7 @@ jobs:
             image: ubuntu2604-icpx
             config-zstd: OFF
             additional-flags: -DCMAKE_C_COMPILER=icx -DCMAKE_CXX_COMPILER=icpx
+            cxx-compiler: icpx
           - runner: ubuntu-latest
             image: ubuntu2404
             config-zstd: OFF
@@ -69,14 +70,15 @@ jobs:
           . /opt/intel/oneapi/setvars.sh
           printenv >> $GITHUB_ENV
 
-      - name: Install rpm-build
+      - name: Install rpm-build and pkg-config
         if: startsWith(matrix.image, 'rhel') || startsWith(matrix.image, 'fedora')
-        run: dnf install -y rpm-build
+        run: dnf install -y rpm-build pkgconf-pkg-config
 
-      # CPackDeb needs the file utility when CPACK_DEBIAN_PACKAGE_SHLIBDEPS is enabled.
-      - name: Install file utility
+      # CPackDeb needs the file utility when CPACK_DEBIAN_PACKAGE_SHLIBDEPS is enabled,
+      # and the smoke test needs pkg-config to verify PcapPlusPlus.pc.
+      - name: Install file utility and pkg-config
         if: startsWith(matrix.image, 'ubuntu') || startsWith(matrix.image, 'debian')
-        run: apt-get update && apt-get install -y file
+        run: apt-get update && apt-get install -y file pkg-config
 
       - name: Debug Cmake
         run: cmake --system-information
@@ -95,7 +97,7 @@ jobs:
       # Alpine only ships the TGZ archive, so it has no DEB/RPM runtime package to build.
       - name: Configure PcapPlusPlus (shared)
         if: matrix.image != 'alpine320'
-        run: cmake -DPCAPPP_PACKAGE=ON -DBUILD_SHARED_LIBS=ON -DLIGHT_PCAPNG_ZSTD=${{ matrix.config-zstd }} ${{ matrix.additional-flags }} -S . -B "$SHARED_BUILD_DIR"
+        run: cmake -DPCAPPP_PACKAGE=ON -DBUILD_SHARED_LIBS=ON -DPCAPPP_BUILD_EXAMPLES=OFF -DPCAPPP_BUILD_TESTS=OFF -DLIGHT_PCAPNG_ZSTD=${{ matrix.config-zstd }} ${{ matrix.additional-flags }} -S . -B "$SHARED_BUILD_DIR"
 
       - name: Build PcapPlusPlus (shared)
         if: matrix.image != 'alpine320'
@@ -123,6 +125,10 @@ jobs:
           cmake -S Tests/PackageSmokeTest -B package-smoke-build ${{ matrix.additional-flags }}
           cmake --build package-smoke-build -j
           ./package-smoke-build/PackageSmokeTest
+          # Verify PcapPlusPlus.pc resolves the actual install prefix and libdir.
+          pkg-config --cflags --libs PcapPlusPlus
+          "${{ matrix.cxx-compiler || 'c++' }}" -std=c++14 Tests/PackageSmokeTest/main.cpp $(pkg-config --cflags --libs PcapPlusPlus) -o pkgconfig-smoke
+          ./pkgconfig-smoke
           # Now install the examples package and check its contents.
           apt-get install -y ./"$BUILD_DIR"/*examples*.deb
           dpkg -L pcapplusplus-examples | grep -Fq '/bin/'
@@ -145,6 +151,10 @@ jobs:
           cmake -S Tests/PackageSmokeTest -B package-smoke-build ${{ matrix.additional-flags }}
           cmake --build package-smoke-build -j
           ./package-smoke-build/PackageSmokeTest
+          # Verify PcapPlusPlus.pc resolves the actual install prefix and libdir.
+          pkg-config --cflags --libs PcapPlusPlus
+          "${{ matrix.cxx-compiler || 'c++' }}" -std=c++14 Tests/PackageSmokeTest/main.cpp $(pkg-config --cflags --libs PcapPlusPlus) -o pkgconfig-smoke
+          ./pkgconfig-smoke
           # Now install the examples package and check its contents.
           dnf install -y ./"$BUILD_DIR"/*examples*.rpm
           rpm -ql pcapplusplus-examples | grep -Fq '/bin/'
