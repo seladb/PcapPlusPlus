@@ -243,6 +243,12 @@ namespace pcpp
 			m_UriOffset = SipMethodEnumToString[m_Method].length() + 1;
 
 		parseVersion();
+		if (m_VersionOffset < 0)
+		{
+			m_IsComplete = false;
+			m_FirstLineEndOffset = m_SipRequest->getDataLen();
+			return;
+		}
 
 		char* endOfFirstLine;
 		if ((endOfFirstLine =
