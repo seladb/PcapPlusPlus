@@ -230,6 +230,11 @@ light_pcapng_t *light_pcapng_open_read(const char* file_path, light_boolean read
 	return pcapng;
 }
 
+static uint16_t __clamp_option_length(size_t length)
+{
+	return length > UINT16_MAX ? UINT16_MAX : (uint16_t)length;
+}
+
 light_pcapng_t *light_pcapng_open_write(const char* file_path, light_pcapng_file_info *file_info, int compression_level)
 {
 	DCHECK_NULLP(file_info, return NULL);
@@ -253,25 +258,25 @@ light_pcapng_t *light_pcapng_open_write(const char* file_path, light_pcapng_file
 
 	if (file_info->file_comment_size > 0)
 	{
-		light_option new_opt = light_create_option(LIGHT_OPTION_COMMENT, file_info->file_comment_size, file_info->file_comment);
+		light_option new_opt = light_create_option(LIGHT_OPTION_COMMENT, __clamp_option_length(file_info->file_comment_size), file_info->file_comment);
 		light_add_option(blocks_to_write, blocks_to_write, new_opt, LIGHT_FALSE);
 	}
 
 	if (file_info->hardware_desc_size > 0)
 	{
-		light_option new_opt = light_create_option(LIGHT_OPTION_SHB_HARDWARE, file_info->hardware_desc_size, file_info->hardware_desc);
+		light_option new_opt = light_create_option(LIGHT_OPTION_SHB_HARDWARE, __clamp_option_length(file_info->hardware_desc_size), file_info->hardware_desc);
 		light_add_option(blocks_to_write, blocks_to_write, new_opt, LIGHT_FALSE);
 	}
 
 	if (file_info->os_desc_size > 0)
 	{
-		light_option new_opt = light_create_option(LIGHT_OPTION_SHB_OS, file_info->os_desc_size, file_info->os_desc);
+		light_option new_opt = light_create_option(LIGHT_OPTION_SHB_OS, __clamp_option_length(file_info->os_desc_size), file_info->os_desc);
 		light_add_option(blocks_to_write, blocks_to_write, new_opt, LIGHT_FALSE);
 	}
 
 	if (file_info->user_app_desc_size > 0)
 	{
-		light_option new_opt = light_create_option(LIGHT_OPTION_SHB_USERAPPL, file_info->user_app_desc_size, file_info->user_app_desc);
+		light_option new_opt = light_create_option(LIGHT_OPTION_SHB_USERAPPL, __clamp_option_length(file_info->user_app_desc_size), file_info->user_app_desc);
 		light_add_option(blocks_to_write, blocks_to_write, new_opt, LIGHT_FALSE);
 	}
 
