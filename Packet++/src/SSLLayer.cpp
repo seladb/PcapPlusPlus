@@ -349,6 +349,14 @@ namespace pcpp
 		}
 	}
 
+	void SSLHandshakeLayer::onDataMoved(const uint8_t* oldData, uint8_t* newData)
+	{
+		for (auto* message : m_MessageList)
+		{
+			message->onDataMoved(oldData, newData);
+		}
+	}
+
 	SSLHandshakeMessage* SSLHandshakeLayer::getHandshakeMessageAt(int index) const
 	{
 		if (index < 0 || index >= (int)(m_MessageList.size()))

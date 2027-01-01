@@ -201,6 +201,8 @@ namespace pcpp
 	/// Represents a PostgreSQL message (base class)
 	class PostgresMessage
 	{
+		friend class PostgresLayer;
+
 	public:
 		virtual ~PostgresMessage() = default;
 
@@ -849,6 +851,7 @@ namespace pcpp
 
 	protected:
 		void serializeLayer(ObjectScope& serializer) const override;
+		void onDataMoved(const uint8_t* oldData, uint8_t* newData) override;
 
 	private:
 		PostgresMessageOrigin m_MessageOrigin;

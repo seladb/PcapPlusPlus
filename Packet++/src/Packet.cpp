@@ -311,7 +311,7 @@ namespace pcpp
 		for (Layer* curLayer = m_FirstLayer; curLayer != nullptr; curLayer = curLayer->getNextLayer())
 		{
 			PCPP_LOG_DEBUG("Setting new data pointer to layer '" << typeid(curLayer).name() << "'");
-			curLayer->m_Data = const_cast<uint8_t*>(dataPtr);
+			curLayer->moveData(const_cast<uint8_t*>(dataPtr));
 			dataPtr += curLayer->getHeaderLen();
 		}
 	}
@@ -399,7 +399,7 @@ namespace pcpp
 		for (Layer* curLayer = m_FirstLayer; curLayer != nullptr; curLayer = curLayer->getNextLayer())
 		{
 			// set data ptr to layer
-			curLayer->m_Data = const_cast<uint8_t*>(dataPtr);
+			curLayer->moveData(const_cast<uint8_t*>(dataPtr));
 
 			// there is an assumption here that the packet trailer, if exists, corresponds to the L2 (data link) layers.
 			// so if there is a packet trailer and this layer is L2 (data link), set its data length to contain the
@@ -560,7 +560,7 @@ namespace pcpp
 		while (curLayer != nullptr)
 		{
 			// set data ptr to layer
-			curLayer->m_Data = const_cast<uint8_t*>(dataPtr);
+			curLayer->moveData(const_cast<uint8_t*>(dataPtr));
 
 			// there is an assumption here that the packet trailer, if exists, corresponds to the L2 (data link) layers.
 			// so if there is a packet trailer and this layer is L2 (data link), set its data length to contain the
@@ -589,7 +589,7 @@ namespace pcpp
 		else
 		{
 			layer->m_AllocationInfo.detach();
-			layer->m_Data = layerOldData.release();
+			layer->moveData(layerOldData.release());
 			layer->m_DataLen = layerOldDataSize;
 		}
 
@@ -695,7 +695,7 @@ namespace pcpp
 			}
 
 			// set the data ptr
-			curLayer->m_Data = const_cast<uint8_t*>(dataPtr);
+			curLayer->moveData(const_cast<uint8_t*>(dataPtr));
 
 			// set a flag if arrived to the layer being extended
 			if (curLayer->getPrevLayer() == layer)
@@ -751,7 +751,7 @@ namespace pcpp
 			}
 
 			// set the data ptr
-			curLayer->m_Data = const_cast<uint8_t*>(dataPtr);
+			curLayer->moveData(const_cast<uint8_t*>(dataPtr));
 
 			// set a flag if arrived to the layer being shortened
 			if (curLayer->getPrevLayer() == layer)

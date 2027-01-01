@@ -3,6 +3,7 @@
 #include "Packet.h"
 #include "PostgresLayer.h"
 #include "Serializers.h"
+#include "TcpLayer.h"
 
 #include <algorithm>
 #include <sstream>
@@ -1606,3 +1607,42 @@ PTF_TEST_CASE(PostgresInvalidDataTest)
 		PTF_ASSERT_EQUAL(layer->toString(), "PostgreSQL Frontend Layer, 1 message(s)");
 	}
 }
+
+PTF_TEST_CASE(PostgresEditPacketTest)
+{
+	pcpp_tests::utils::PacketFactory factory(pcpp::LINKTYPE_ETHERNET);
+
+	auto rawPacket = createPacketFromHexResource("PacketExamples/postgres_backend_messages.dat", factory);
+	pcpp::Packet packet(rawPacket.get());
+
+	auto* tcpLayer = packet.getLayerOfType<pcpp::TcpLayer>();
+	PTF_ASSERT_NOT_NULL(tcpLayer);
+	auto* layer = packet.getLayerOfType<pcpp::PostgresLayer>();
+	PTF_ASSERT_NOT_NULL(layer);
+
+	auto serializeToJson = [](const pcpp::Layer& layer) {
+		std::ostringstream output;
+		pcpp::JsonSerializer serializer(output);
+		layer.serialize(serializer);
+		return output.str();
+	};
+
+	const auto& messages = layer->getPostgresMessages();
+	PTF_ASSERT_GREATER_THAN(messages.size(), 0);
+	const auto* message = messages.at(0);
+	const auto expectedPayload = message->getRawPayload();
+	const auto expectedJson = serializeToJson(*layer);
+
+	// Reallocates the packet data
+	PTF_ASSERT_TRUE(
+	    tcpLayer->addTcpOption(pcpp::TcpOptionBuilder(pcpp::TcpOptionEnumType::Mss, static_cast<uint16_t>(1460)))
+	        .isNotNull());
+	PTF_ASSERT_TRUE(layer->getPostgresMessages().at(0) == message);
+	PTF_ASSERT_TRUE(message->getRawPayload() == expectedPayload);
+	PTF_ASSERT_EQUAL(serializeToJson(*layer), expectedJson);
+
+	// Moves the data inside the same buffer
+	PTF_ASSERT_TRUE(tcpLayer->removeAllTcpOptions());
+	PTF_ASSERT_TRUE(message->getRawPayload() == expectedPayload);
+	PTF_ASSERT_EQUAL(serializeToJson(*layer), expectedJson);
+}  // PostgresEditPacketTest

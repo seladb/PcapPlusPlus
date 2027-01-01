@@ -1,9 +1,11 @@
 #include "../TestDefinition.h"
 #include "../Utils/TestUtils.h"
 #include "EndianPortable.h"
+#include "EthLayer.h"
 #include "Packet.h"
 #include "S7CommLayer.h"
 #include "SystemUtils.h"
+#include "VlanLayer.h"
 #include <sstream>
 
 using pcpp_tests::utils::createPacketFromHexResource;
@@ -133,3 +135,29 @@ PTF_TEST_CASE(S7CommLayerCreationTest)
 	PTF_ASSERT_EQUAL(newS7commLayer2.getHeaderLen(), 82);
 	PTF_ASSERT_EQUAL(newS7commLayer2.toString(), "S7Comm Layer, Ack-Data");
 }  // S7CommLayerCreationTest
+
+PTF_TEST_CASE(S7CommEditPacketTest)
+{
+	auto rawPacket = createPacketFromHexResource("PacketExamples/S7comm.dat");
+	pcpp::Packet packet(rawPacket.get());
+
+	auto* ethLayer = packet.getLayerOfType<pcpp::EthLayer>();
+	PTF_ASSERT_NOT_NULL(ethLayer);
+	auto* s7CommLayer = packet.getLayerOfType<pcpp::S7CommLayer>();
+	PTF_ASSERT_NOT_NULL(s7CommLayer);
+
+	const auto* parameter = s7CommLayer->getParameter();
+	const uint8_t expectedParameterData[] = { 0, 1, 18, 8, 18, 132, 1, 1, 0, 0, 0, 0 };
+	PTF_ASSERT_EQUAL(parameter->getDataLength(), 12);
+	PTF_ASSERT_BUF_COMPARE(parameter->getData(), expectedParameterData, 12);
+
+	// Reallocates the packet data
+	pcpp::VlanLayer vlanLayer(1, false, 1, PCPP_ETHERTYPE_IP);
+	PTF_ASSERT_TRUE(packet.insertLayer(ethLayer, &vlanLayer));
+	PTF_ASSERT_TRUE(s7CommLayer->getParameter() == parameter);
+	PTF_ASSERT_BUF_COMPARE(parameter->getData(), expectedParameterData, 12);
+
+	// Moves the data inside the same buffer
+	PTF_ASSERT_TRUE(packet.removeLayer(pcpp::VLAN));
+	PTF_ASSERT_BUF_COMPARE(parameter->getData(), expectedParameterData, 12);
+}  // S7CommEditPacketTest

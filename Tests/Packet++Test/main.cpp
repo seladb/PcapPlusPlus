@@ -277,6 +277,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(TLSCipherSuiteTest, "ssl");
 	PTF_RUN_TEST(ClientHelloTLSFingerprintTest, "ssl");
 	PTF_RUN_TEST(ServerHelloTLSFingerprintTest, "ssl");
+	PTF_RUN_TEST(SSLHandshakeEditPacketTest, "ssl");
 
 	PTF_RUN_TEST(SllPacketParsingTest, "sll");
 	PTF_RUN_TEST(SllPacketCreationTest, "sll");
@@ -412,6 +413,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(S7CommLayerParsingTest, "s7comm");
 	PTF_RUN_TEST(S7CommLayerCreationTest, "s7comm");
 	PTF_RUN_TEST(S7CommLayerMalformedTest, "s7comm");
+	PTF_RUN_TEST(S7CommEditPacketTest, "s7comm");
 
 	PTF_RUN_TEST(SmtpParsingTests, "smtp");
 	PTF_RUN_TEST(SmtpCreationTests, "smtp");
@@ -423,6 +425,7 @@ int main(int argc, char* argv[])
 
 	PTF_RUN_TEST(LdapParsingTest, "ldap");
 	PTF_RUN_TEST(LdapCreationTest, "ldap");
+	PTF_RUN_TEST(LdapAddLayerToPacketTest, "ldap");
 
 	PTF_RUN_TEST(WireGuardHandshakeInitParsingTest, "wg");
 	PTF_RUN_TEST(WireGuardHandshakeRespParsingTest, "wg");
@@ -464,10 +467,12 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(PostgresLayerParsingTest, "postgres");
 	PTF_RUN_TEST(PostgresMessageParsingTest, "postgres");
 	PTF_RUN_TEST(PostgresInvalidDataTest, "postgres");
+	PTF_RUN_TEST(PostgresEditPacketTest, "postgres");
 
 	PTF_RUN_TEST(MySqlLayerParsingTest, "mysql");
 	PTF_RUN_TEST(MySqlMessageParsingTest, "mysql");
 	PTF_RUN_TEST(MySqlInvalidDataTest, "mysql");
+	PTF_RUN_TEST(MySqlEditPacketTest, "mysql");
 
 	PTF_RUN_TEST(QuicV1ParsingTest, "quic");
 	PTF_RUN_TEST(QuicV1MalformedPacketsTest, "quic");

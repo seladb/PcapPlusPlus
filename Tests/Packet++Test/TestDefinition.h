@@ -206,6 +206,7 @@ PTF_TEST_CASE(TLS1_3ParsingTest);
 PTF_TEST_CASE(TLSCipherSuiteTest);
 PTF_TEST_CASE(ClientHelloTLSFingerprintTest);
 PTF_TEST_CASE(ServerHelloTLSFingerprintTest);
+PTF_TEST_CASE(SSLHandshakeEditPacketTest);
 
 // Implemented in IgmpTests.cpp
 PTF_TEST_CASE(IgmpParsingTest);
@@ -337,6 +338,7 @@ PTF_TEST_CASE(CotpLayerTest);
 PTF_TEST_CASE(S7CommLayerParsingTest);
 PTF_TEST_CASE(S7CommLayerCreationTest);
 PTF_TEST_CASE(S7CommLayerMalformedTest);
+PTF_TEST_CASE(S7CommEditPacketTest);
 
 // Implemented in SmtpTests.cpp
 PTF_TEST_CASE(SmtpParsingTests);
@@ -351,6 +353,7 @@ PTF_TEST_CASE(Asn1ObjectIdentifierTest);
 // Implemented in LdapTests.cpp
 PTF_TEST_CASE(LdapParsingTest);
 PTF_TEST_CASE(LdapCreationTest);
+PTF_TEST_CASE(LdapAddLayerToPacketTest);
 
 // Implemented in WireGuardTests.cpp
 PTF_TEST_CASE(WireGuardHandshakeInitParsingTest);
@@ -401,11 +404,13 @@ PTF_TEST_CASE(CryptoKeyInvalidDataTest);
 PTF_TEST_CASE(PostgresLayerParsingTest);
 PTF_TEST_CASE(PostgresMessageParsingTest);
 PTF_TEST_CASE(PostgresInvalidDataTest);
+PTF_TEST_CASE(PostgresEditPacketTest);
 
 // Implemented in MySqlTests.cpp
 PTF_TEST_CASE(MySqlLayerParsingTest);
 PTF_TEST_CASE(MySqlMessageParsingTest);
 PTF_TEST_CASE(MySqlInvalidDataTest);
+PTF_TEST_CASE(MySqlEditPacketTest);
 
 // Implemented in QuicTests.cpp
 PTF_TEST_CASE(QuicV1ParsingTest);

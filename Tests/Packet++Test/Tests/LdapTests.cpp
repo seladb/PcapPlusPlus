@@ -1,5 +1,6 @@
 #include "../TestDefinition.h"
 #include "../Utils/TestUtils.h"
+#include "EthLayer.h"
 #include "Packet.h"
 #include "SystemUtils.h"
 #include "LdapLayer.h"
@@ -964,3 +965,18 @@ PTF_TEST_CASE(LdapCreationTest)
 		                       expectedCompareResponseLayer->getDataLen());
 	}
 }  // LdapCreationTest
+
+PTF_TEST_CASE(LdapAddLayerToPacketTest)
+{
+	pcpp::LdapUnbindRequestLayer ldapLayer(27);
+
+	// Adding the layer to a packet moves its data to the packet and frees the original buffer
+	pcpp::EthLayer ethLayer(pcpp::MacAddress("00:00:00:00:00:01"), pcpp::MacAddress("00:00:00:00:00:02"));
+	pcpp::Packet packet;
+	PTF_ASSERT_TRUE(packet.addLayer(&ethLayer));
+	PTF_ASSERT_TRUE(packet.addLayer(&ldapLayer));
+
+	PTF_ASSERT_EQUAL(ldapLayer.getMessageID(), 27);
+	PTF_ASSERT_EQUAL(ldapLayer.getLdapOperationType(), pcpp::LdapOperationType::UnbindRequest, enum);
+	PTF_ASSERT_EQUAL(ldapLayer.toString(), "LDAP Layer, UnbindRequest");
+}  // LdapAddLayerToPacketTest

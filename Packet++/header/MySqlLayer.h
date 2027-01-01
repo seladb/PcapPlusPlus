@@ -171,6 +171,8 @@ namespace pcpp
 	/// Represents a MySQL message (base class)
 	class MySqlMessage
 	{
+		friend class MySqlLayer;
+
 	public:
 		virtual ~MySqlMessage() = default;
 
@@ -480,6 +482,7 @@ namespace pcpp
 
 	protected:
 		void serializeLayer(ObjectScope& serializer) const override;
+		void onDataMoved(const uint8_t* oldData, uint8_t* newData) override;
 
 	private:
 		MySqlMessageOrigin m_MessageOrigin;
