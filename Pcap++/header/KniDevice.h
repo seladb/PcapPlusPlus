@@ -518,11 +518,11 @@ namespace pcpp
 		/// Takes appropriate actions for opening KNI device.
 		/// @return true if the device was opened successfully, false if device is already opened,
 		/// or KNI device configuration and startup failed
-		bool open();
+		bool open() override;
 		/// @brief Close the KNI device.
 		/// When device is closed it's not possible to work with it.
 		/// Stops asynchronous packet capture if it is running.
-		void close();
+		void close() override;
 
 		bool isOpened() const override
 		{

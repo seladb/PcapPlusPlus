@@ -83,13 +83,13 @@ namespace pcpp
 		/// @return A pointer to the parsed WireGuardLayer, or nullptr if parsing fails
 		static WireGuardLayer* parseWireGuardLayer(uint8_t* data, size_t dataLen, Layer* prevLayer, Packet* packet);
 
-		/// @return String representation of the message type.
+		/// @brief Returns a string representation of the message type.
 		std::string getMessageTypeAsString() const;
 
-		/// @return The message type as an unsigned 32-bit integer.
+		/// @brief Returns the message type as an unsigned 32-bit integer.
 		uint8_t getMessageType() const;
 
-		/// @return The reserved field as a 32-bit integer.
+		/// @brief Returns the reserved field as a 32-bit integer.
 		uint32_t getReserved() const;
 
 		/// @param reserved The reserved field to set as a An array containing the 3-byte.
@@ -99,7 +99,7 @@ namespace pcpp
 		void parseNextLayer() override
 		{}
 
-		/// @return Size of the header in bytes.
+		/// @brief Returns the size of the header in bytes.
 		size_t getHeaderLen() const override;
 
 		/// No fields to compute or update, so this method is left empty.
@@ -110,17 +110,45 @@ namespace pcpp
 		/// @return String representation of the WireGuard layer
 		std::string toString() const override;
 
-		/// @return OSI model layer corresponding to the Network layer
+		/// @brief Returns the OSI model layer corresponding to the Network layer
 		OsiModelLayer getOsiModelLayer() const override
 		{
 			return OsiModelNetworkLayer;
 		}
 
-		/// @return The message type as a WireGuardMessageType enum value.
+		/// @brief Returns the message type as a WireGuardMessageType enum value.
 		virtual WireGuardMessageType getWireGuardMessageType() const
 		{
 			return WireGuardMessageType::Unknown;
 		}
+
+		/// @struct SerializedFields
+		/// Fields written by WireGuardLayer's serializeLayer(), in addition to
+		/// Layer::SerializedFields.
+		struct SerializedFields : Layer::SerializedFields
+		{
+			/// @brief Returns all field descriptors for WireGuardLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = Layer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ MessageType, MessageTypeName };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Field descriptor for the raw message type value, written as a number.
+			static const FieldDescriptor MessageType;
+
+			/// @brief Field descriptor for the message type name, written as a string.
+			static const FieldDescriptor MessageTypeName;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by WireGuardLayer
+			static constexpr uint16_t MaxID = Layer::SerializedFields::MaxID + 2;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 
 	/// @class WireGuardHandshakeInitiationLayer
@@ -184,22 +212,22 @@ namespace pcpp
 		                                  const uint8_t encryptedTimestamp[28], const uint8_t mac1[16],
 		                                  const uint8_t mac2[16]);
 
-		/// @return The sender index as a 32-bit integer.
+		/// @brief Returns the sender index as a 32-bit integer.
 		uint32_t getSenderIndex() const;
 
-		/// @return An array containing the initiator's ephemeral public key.
+		/// @brief Returns an array containing the initiator's ephemeral public key.
 		std::array<uint8_t, 32> getInitiatorEphemeral() const;
 
-		/// @return An array containing the encrypted initiator's static key.
+		/// @brief Returns an array containing the encrypted initiator's static key.
 		std::array<uint8_t, 48> getEncryptedInitiatorStatic() const;
 
-		/// @return An array containing the encrypted timestamp.
+		/// @brief Returns an array containing the encrypted timestamp.
 		std::array<uint8_t, 28> getEncryptedTimestamp() const;
 
-		/// @return An array containing the MAC1 field.
+		/// @brief Returns an array containing the MAC1 field.
 		std::array<uint8_t, 16> getMac1() const;
 
-		/// @return An array containing the MAC2 field.
+		/// @brief Returns an array containing the MAC2 field.
 		std::array<uint8_t, 16> getMac2() const;
 
 		/// @param senderIndex A 32-bit integer representing the sender index.
@@ -222,11 +250,51 @@ namespace pcpp
 
 		// implement abstract methods
 
-		/// @return WireGuardMessageType enum value indicating HandshakeInitiation.
+		/// @brief Returns the WireGuardMessageType enum value indicating HandshakeInitiation.
 		WireGuardMessageType getWireGuardMessageType() const override
 		{
 			return WireGuardMessageType::HandshakeInitiation;
 		}
+
+		/// @struct SerializedFields
+		/// Fields written by WireGuardHandshakeInitiationLayer's serializeLayer(), in addition to
+		/// WireGuardLayer::SerializedFields.
+		struct SerializedFields : WireGuardLayer::SerializedFields
+		{
+			/// @brief Returns all field descriptors for WireGuardHandshakeInitiationLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = WireGuardLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{
+					SenderIndex, InitiatorEphemeral, EncryptedInitiatorStatic, EncryptedTimestamp, Mac1, Mac2
+				};
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Field descriptor for the sender index, written as a hex value.
+			static const FieldDescriptor SenderIndex;
+
+			/// @brief Field descriptor for the 32-byte initiator ephemeral public key, written as a hex string with no
+			/// separators.
+			static const FieldDescriptor InitiatorEphemeral;
+
+			/// @brief Field descriptor for the 48-byte encrypted initiator static key, written as a hex string with no
+			/// separators.
+			static const FieldDescriptor EncryptedInitiatorStatic;
+
+			/// @brief Field descriptor for the 28-byte encrypted timestamp, written as a hex string with no separators.
+			static const FieldDescriptor EncryptedTimestamp;
+
+			/// @brief Field descriptor for the 16-byte MAC1, written as a hex string with no separators.
+			static const FieldDescriptor Mac1;
+
+			/// @brief Field descriptor for the 16-byte MAC2, written as a hex string with no separators.
+			static const FieldDescriptor Mac2;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 
 	/// @class WireGuardHandshakeResponseLayer
@@ -290,22 +358,22 @@ namespace pcpp
 		                                const uint8_t responderEphemeral[32], const uint8_t encryptedEmpty[16],
 		                                const uint8_t mac1[16], const uint8_t mac2[16]);
 
-		/// @return The sender index as a 32-bit unsigned integer.
+		/// @brief Returns the sender index as a 32-bit unsigned integer.
 		uint32_t getSenderIndex() const;
 
-		/// @return The receiver index as a 32-bit unsigned integer.
+		/// @brief Returns the receiver index as a 32-bit unsigned integer.
 		uint32_t getReceiverIndex() const;
 
-		/// @return The responder's ephemeral public key as an array of 32 bytes.
+		/// @brief Returns the responder's ephemeral public key as an array of 32 bytes.
 		std::array<uint8_t, 32> getResponderEphemeral() const;
 
-		/// @return The encrypted empty field as an array of 16 bytes.
+		/// @brief Returns the encrypted empty field as an array of 16 bytes.
 		std::array<uint8_t, 16> getEncryptedEmpty() const;
 
-		/// @return The MAC1 field as an array of 16 bytes.
+		/// @brief Returns the MAC1 field as an array of 16 bytes.
 		std::array<uint8_t, 16> getMac1() const;
 
-		/// @return The MAC2 field as an array of 16 bytes.
+		/// @brief Returns the MAC2 field as an array of 16 bytes.
 		std::array<uint8_t, 16> getMac2() const;
 
 		/// @param senderIndex A 32-bit unsigned integer representing the sender index.
@@ -328,11 +396,50 @@ namespace pcpp
 
 		// implement abstract methods
 
-		/// @return The message type as a WireGuardMessageType enum value.
+		/// @brief Returns the message type as a WireGuardMessageType enum value.
 		WireGuardMessageType getWireGuardMessageType() const override
 		{
 			return WireGuardMessageType::HandshakeResponse;
 		}
+
+		/// @struct SerializedFields
+		/// Fields written by WireGuardHandshakeResponseLayer's serializeLayer(), in addition to
+		/// WireGuardLayer::SerializedFields.
+		struct SerializedFields : WireGuardLayer::SerializedFields
+		{
+			/// @brief Returns all field descriptors for WireGuardHandshakeResponseLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = WireGuardLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ SenderIndex,    ReceiverIndex, ResponderEphemeral,
+					                                          EncryptedEmpty, Mac1,          Mac2 };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Field descriptor for the sender index, written as a hex value.
+			static const FieldDescriptor SenderIndex;
+
+			/// @brief Field descriptor for the receiver index, written as a hex value.
+			static const FieldDescriptor ReceiverIndex;
+
+			/// @brief Field descriptor for the 32-byte responder ephemeral public key, written as a hex string with no
+			/// separators.
+			static const FieldDescriptor ResponderEphemeral;
+
+			/// @brief Field descriptor for the 16-byte encrypted empty field, written as a hex string with no
+			/// separators.
+			static const FieldDescriptor EncryptedEmpty;
+
+			/// @brief Field descriptor for the 16-byte MAC1, written as a hex string with no separators.
+			static const FieldDescriptor Mac1;
+
+			/// @brief Field descriptor for the 16-byte MAC2, written as a hex string with no separators.
+			static const FieldDescriptor Mac2;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 
 	/// @class WireGuardCookieReplyLayer
@@ -384,13 +491,13 @@ namespace pcpp
 		/// @param[in] encryptedCookie The encrypted cookie
 		WireGuardCookieReplyLayer(uint32_t receiverIndex, const uint8_t nonce[24], const uint8_t encryptedCookie[32]);
 
-		/// @return The receiver index as a 32-bit unsigned integer.
+		/// @brief Returns the receiver index as a 32-bit unsigned integer.
 		uint32_t getReceiverIndex() const;
 
-		/// @return The nonce field as an array of 24 bytes.
+		/// @brief Returns the nonce field as an array of 24 bytes.
 		std::array<uint8_t, 24> getNonce() const;
 
-		/// @return The encrypted cookie as an array of 32 bytes.
+		/// @brief Returns the encrypted cookie as an array of 32 bytes.
 		std::array<uint8_t, 32> getEncryptedCookie() const;
 
 		/// @param receiverIndex A 32-bit unsigned integer representing the receiver index.
@@ -404,11 +511,38 @@ namespace pcpp
 
 		// implement abstract methods
 
-		/// @return The message type as a WireGuardMessageType enum value.
+		/// @brief Returns the message type as a WireGuardMessageType enum value.
 		WireGuardMessageType getWireGuardMessageType() const override
 		{
 			return WireGuardMessageType::CookieReply;
 		}
+
+		/// @struct SerializedFields
+		/// Fields written by WireGuardCookieReplyLayer's serializeLayer(), in addition to
+		/// WireGuardLayer::SerializedFields.
+		struct SerializedFields : WireGuardLayer::SerializedFields
+		{
+			/// @brief Returns all field descriptors for WireGuardCookieReplyLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = WireGuardLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ ReceiverIndex, Nonce, EncryptedCookie };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Field descriptor for the receiver index, written as a hex value.
+			static const FieldDescriptor ReceiverIndex;
+
+			/// @brief Field descriptor for the 24-byte nonce, written as a hex string with no separators.
+			static const FieldDescriptor Nonce;
+
+			/// @brief Field descriptor for the 32-byte encrypted cookie, written as a hex string with no separators.
+			static const FieldDescriptor EncryptedCookie;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 
 	/// @class WireGuardTransportDataLayer
@@ -462,13 +596,13 @@ namespace pcpp
 		WireGuardTransportDataLayer(uint32_t receiverIndex, uint64_t counter, const uint8_t* encryptedData,
 		                            size_t encryptedDataLen);
 
-		/// @return The receiver index as a 32-bit unsigned integer.
+		/// @brief Returns the receiver index as a 32-bit unsigned integer.
 		uint32_t getReceiverIndex() const;
 
-		/// @return The counter field as a 64-bit unsigned integer.
+		/// @brief Returns the counter field as a 64-bit unsigned integer.
 		uint64_t getCounter() const;
 
-		/// @return A pointer to the encrypted data field.
+		/// @brief Returns a pointer to the encrypted data field.
 		const uint8_t* getEncryptedData() const;
 
 		/// @param receiverIndex A 32-bit unsigned integer representing the receiver index.
@@ -484,10 +618,34 @@ namespace pcpp
 
 		// implement abstract methods
 
-		/// @return The message type as a WireGuardMessageType enum value.
+		/// @brief Returns the message type as a WireGuardMessageType enum value.
 		WireGuardMessageType getWireGuardMessageType() const override
 		{
 			return WireGuardMessageType::TransportData;
 		}
+
+		/// @struct SerializedFields
+		/// Fields written by WireGuardTransportDataLayer's serializeLayer(), in addition to
+		/// WireGuardLayer::SerializedFields.
+		struct SerializedFields : WireGuardLayer::SerializedFields
+		{
+			/// @brief Returns all field descriptors for WireGuardTransportDataLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = WireGuardLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ ReceiverIndex, Counter };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Field descriptor for the receiver index, written as a hex value.
+			static const FieldDescriptor ReceiverIndex;
+
+			/// @brief Field descriptor for the counter (nonce), written as a number.
+			static const FieldDescriptor Counter;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 }  // namespace pcpp

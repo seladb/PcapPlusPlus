@@ -5,6 +5,7 @@
 #include "Packet.h"
 #include "EndianPortable.h"
 #include "GeneralUtils.h"
+#include "SystemUtils.h"
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
@@ -62,11 +63,15 @@ namespace pcpp
 			           ? new BgpUpdateMessageLayer(data, dataLen, prevLayer, packet)
 			           : nullptr;
 		case 3:  // NOTIFICATION
-			return new BgpNotificationMessageLayer(data, dataLen, prevLayer, packet);
+			return messageLen >= sizeof(BgpNotificationMessageLayer::bgp_notification_message)
+			           ? new BgpNotificationMessageLayer(data, dataLen, prevLayer, packet)
+			           : nullptr;
 		case 4:  // KEEPALIVE
 			return new BgpKeepaliveMessageLayer(data, dataLen, prevLayer, packet);
 		case 5:  // ROUTE-REFRESH
-			return new BgpRouteRefreshMessageLayer(data, dataLen, prevLayer, packet);
+			return messageLen >= sizeof(BgpRouteRefreshMessageLayer::bgp_route_refresh_message)
+			           ? new BgpRouteRefreshMessageLayer(data, dataLen, prevLayer, packet)
+			           : nullptr;
 		default:
 			return nullptr;
 		}
@@ -181,6 +186,13 @@ namespace pcpp
 		return Layer::shortenLayer(offsetInLayer, numOfBytesToShorten);
 	}
 
+	const FieldDescriptor BgpLayer::SerializedFields::MessageType{ Layer::SerializedFields::MaxID + 1, "messageType" };
+
+	void BgpLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		serializer.writeField(SerializedFields::MessageType, getMessageTypeAsString());
+	}
+
 	// ~~~~~~~~~~~~~~~~~~~~
 	// BgpOpenMessageLayer
 	// ~~~~~~~~~~~~~~~~~~~~
@@ -280,16 +292,16 @@ namespace pcpp
 		msgHdr->bgpId = newBgpId.toInt();
 	}
 
-	void BgpOpenMessageLayer::getOptionalParameters(std::vector<optional_parameter>& optionalParameters)
+	void BgpOpenMessageLayer::getOptionalParameters(std::vector<optional_parameter>& optionalParameters) const
 	{
 		size_t headerLen = getHeaderLen();
-		bgp_open_message* msgHdr = getOpenMsgHeader();
+		const bgp_open_message* msgHdr = getOpenMsgHeader();
 
 		// Parentheses around std::min avoid clashes with platform min macros (for example on Windows)
 		size_t optionalParamsLen =
 		    (std::min)(static_cast<size_t>(msgHdr->optionalParameterLength), headerLen - sizeof(bgp_open_message));
 
-		uint8_t* dataPtr = m_Data + sizeof(bgp_open_message);
+		const uint8_t* dataPtr = m_Data + sizeof(bgp_open_message);
 		size_t byteCount = 0;
 		while (byteCount < optionalParamsLen)
 		{
@@ -325,10 +337,10 @@ namespace pcpp
 		}
 	}
 
-	size_t BgpOpenMessageLayer::getOptionalParametersLength()
+	size_t BgpOpenMessageLayer::getOptionalParametersLength() const
 	{
 		size_t headerLen = getHeaderLen();
-		bgp_open_message* msgHdr = getOpenMsgHeader();
+		const bgp_open_message* msgHdr = getOpenMsgHeader();
 		auto optParamLen = static_cast<size_t>(msgHdr->optionalParameterLength);
 
 		constexpr size_t bgpOpenMsgHeaderSize = sizeof(bgp_open_message);
@@ -387,7 +399,10 @@ namespace pcpp
 		}
 
 		getOpenMsgHeader()->optionalParameterLength = static_cast<uint8_t>(newOptionalParamsDataLen);
-		getOpenMsgHeader()->length = htobe16(sizeof(bgp_open_message) + newOptionalParamsDataLen);
+		// Adjust the message length by the size difference rather than recomputing it from the optional parameters
+		// length, so that any bytes in the message beyond the optional parameters stay accounted for
+		getOpenMsgHeader()->length =
+		    htobe16(be16toh(getOpenMsgHeader()->length) + newOptionalParamsDataLen - curOptionalParamsDataLen);
 
 		return true;
 	}
@@ -395,6 +410,47 @@ namespace pcpp
 	bool BgpOpenMessageLayer::clearOptionalParameters()
 	{
 		return setOptionalParameters(std::vector<optional_parameter>());
+	}
+
+	const FieldDescriptor BgpOpenMessageLayer::SerializedFields::Version{ BgpLayer::SerializedFields::MaxID + 1,
+		                                                                  "version" };
+	const FieldDescriptor BgpOpenMessageLayer::SerializedFields::MyAutonomousSystem{
+		BgpLayer::SerializedFields::MaxID + 2, "myAutonomousSystem"
+	};
+	const FieldDescriptor BgpOpenMessageLayer::SerializedFields::HoldTime{ BgpLayer::SerializedFields::MaxID + 3,
+		                                                                   "holdTime" };
+	const FieldDescriptor BgpOpenMessageLayer::SerializedFields::BgpId{ BgpLayer::SerializedFields::MaxID + 4,
+		                                                                "bgpId" };
+	const FieldDescriptor BgpOpenMessageLayer::SerializedFields::OptionalParameters{
+		BgpLayer::SerializedFields::MaxID + 5, "optionalParameters"
+	};
+	const BgpOpenMessageLayer::SerializedFields::OptionalParameterObject
+	    BgpOpenMessageLayer::SerializedFields::OptionalParameter{ 0, "optionalParameter" };
+
+	const FieldDescriptor BgpOpenMessageLayer::SerializedFields::OptionalParameterObject::Type{ 0, "type" };
+	const FieldDescriptor BgpOpenMessageLayer::SerializedFields::OptionalParameterObject::Length{ 1, "length" };
+
+	void BgpOpenMessageLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		BgpLayer::serializeLayer(serializer);
+
+		auto* header = getOpenMsgHeader();
+		serializer.writeField(SerializedFields::Version, header->version);
+		serializer.writeField(SerializedFields::MyAutonomousSystem, be16toh(header->myAutonomousSystem));
+		serializer.writeField(SerializedFields::HoldTime, be16toh(header->holdTime));
+		serializer.writeField(SerializedFields::BgpId, getBgpId().toString());
+
+		std::vector<optional_parameter> optionalParameters;
+		getOptionalParameters(optionalParameters);
+		auto optionalParametersArray = serializer.writeArray(SerializedFields::OptionalParameters);
+		for (const auto& optionalParameter : optionalParameters)
+		{
+			auto optionalParameterObject = optionalParametersArray.writeObject(SerializedFields::OptionalParameter);
+			optionalParameterObject.writeField(BgpOpenMessageLayer::SerializedFields::OptionalParameterObject::Type,
+			                                   optionalParameter.type);
+			optionalParameterObject.writeField(BgpOpenMessageLayer::SerializedFields::OptionalParameterObject::Length,
+			                                   optionalParameter.length);
+		}
 	}
 
 	// ~~~~~~~~~~~~~~~~~~~~~
@@ -456,44 +512,38 @@ namespace pcpp
 		m_Protocol = BGP;
 	}
 
-	void BgpUpdateMessageLayer::parsePrefixAndIPData(uint8_t* dataPtr, size_t dataLen,
-	                                                 std::vector<prefix_and_ip>& result)
+	void BgpUpdateMessageLayer::parsePrefixAndIPData(const uint8_t* dataPtr, size_t dataLen,
+	                                                 std::vector<prefix_and_ip>& result) const
 	{
 		size_t byteCount = 0;
 		while (byteCount < dataLen)
 		{
+			size_t remaining = dataLen - byteCount;
+
 			prefix_and_ip wr;
 			wr.prefix = dataPtr[0];
-			size_t curByteCount = 1;
-			if (wr.prefix == 32)
+			size_t curByteCount = sizeof(prefix_and_ip::prefix);
+			if (wr.prefix == 32 || wr.prefix == 24 || wr.prefix == 16 || wr.prefix == 8)
 			{
-				uint8_t octets[4] = { dataPtr[1], dataPtr[2], dataPtr[3], dataPtr[4] };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 4;
-			}
-			else if (wr.prefix == 24)
-			{
-				uint8_t octets[4] = { dataPtr[1], dataPtr[2], dataPtr[3], 0 };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 3;
-			}
-			else if (wr.prefix == 16)
-			{
-				uint8_t octets[4] = { dataPtr[1], dataPtr[2], 0, 0 };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 2;
-			}
-			else if (wr.prefix == 8)
-			{
-				uint8_t octets[4] = { dataPtr[1], 0, 0, 0 };
-				wr.ipAddr = IPv4Address(octets);
-				curByteCount += 1;
+				// the prefix octet is followed by prefix / 8 address octets
+				curByteCount += wr.prefix / 8;
 			}
 			else
 			{
 				PCPP_LOG_DEBUG("Illegal prefix value " << (int)wr.prefix);
 				break;  // illegal value
 			}
+
+			if (curByteCount > remaining)
+			{
+				PCPP_LOG_DEBUG("Prefix " << static_cast<int>(wr.prefix) << " needs " << curByteCount
+				                         << " bytes but only " << remaining << " are left");
+				break;
+			}
+
+			uint8_t octets[4] = { 0 };
+			memcpy(octets, dataPtr + sizeof(prefix_and_ip::prefix), curByteCount - sizeof(prefix_and_ip::prefix));
+			wr.ipAddr = IPv4Address(octets);
 
 			result.push_back(wr);
 			dataPtr += curByteCount;
@@ -609,7 +659,7 @@ namespace pcpp
 		size_t minLen = sizeof(bgp_common_header) + sizeof(uint16_t);
 		if (headerLen >= minLen)
 		{
-			uint16_t res = be16toh(*(uint16_t*)(m_Data + sizeof(bgp_common_header)));
+			uint16_t res = netToHost<uint16_t>(m_Data + sizeof(bgp_common_header));
 			if ((size_t)res > headerLen - minLen)
 			{
 				return headerLen - minLen;
@@ -621,7 +671,7 @@ namespace pcpp
 		return 0;
 	}
 
-	void BgpUpdateMessageLayer::getWithdrawnRoutes(std::vector<prefix_and_ip>& withdrawnRoutes)
+	void BgpUpdateMessageLayer::getWithdrawnRoutes(std::vector<prefix_and_ip>& withdrawnRoutes) const
 	{
 		size_t withdrawnRouteLen = getWithdrawnRoutesLength();
 		if (withdrawnRouteLen == 0)
@@ -629,7 +679,7 @@ namespace pcpp
 			return;
 		}
 
-		uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + sizeof(uint16_t);
+		const uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + sizeof(uint16_t);
 		parsePrefixAndIPData(dataPtr, withdrawnRouteLen, withdrawnRoutes);
 	}
 
@@ -646,7 +696,7 @@ namespace pcpp
 				return 0;  // Invalid access, return 0
 			}
 			uint16_t res =
-			    be16toh(*(uint16_t*)(m_Data + sizeof(bgp_common_header) + sizeof(uint16_t) + withdrawnRouteLen));
+			    netToHost<uint16_t>(m_Data + sizeof(bgp_common_header) + sizeof(uint16_t) + withdrawnRouteLen);
 			if ((size_t)res > headerLen - minLen - withdrawnRouteLen)
 			{
 				return headerLen - minLen - withdrawnRouteLen;
@@ -711,7 +761,7 @@ namespace pcpp
 		return setWithdrawnRoutes(std::vector<prefix_and_ip>());
 	}
 
-	void BgpUpdateMessageLayer::getPathAttributes(std::vector<path_attribute>& pathAttributes)
+	void BgpUpdateMessageLayer::getPathAttributes(std::vector<path_attribute>& pathAttributes) const
 	{
 		size_t pathAttrLen = getPathAttributesLength();
 		if (pathAttrLen == 0)
@@ -719,19 +769,34 @@ namespace pcpp
 			return;
 		}
 
-		uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + getWithdrawnRoutesLength();
+		const uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + getWithdrawnRoutesLength();
+		constexpr size_t pathAttrHdrSize =
+		    sizeof(path_attribute::flags) + sizeof(path_attribute::type) + sizeof(path_attribute::length);
 		size_t byteCount = 0;
 		while (byteCount < pathAttrLen)
 		{
+			size_t remaining = pathAttrLen - byteCount;
+			if (remaining < pathAttrHdrSize)
+			{
+				PCPP_LOG_ERROR("Truncated path attribute header");
+				break;
+			}
+
 			path_attribute pa;
 			pa.flags = dataPtr[0];
 			pa.type = dataPtr[1];
 			pa.length = dataPtr[2];
-			size_t curByteCount = 3 + pa.length;
+			size_t curByteCount = pathAttrHdrSize + pa.length;
+			if (curByteCount > remaining)
+			{
+				PCPP_LOG_ERROR("Path attribute length is out of bounds: " << static_cast<int>(pa.length));
+				break;
+			}
+
 			if (pa.length > 0)
 			{
 				size_t dataLenToCopy = (pa.length <= 32 ? pa.length : 32);
-				memcpy(pa.data, dataPtr + 3, dataLenToCopy);
+				memcpy(pa.data, dataPtr + pathAttrHdrSize, dataLenToCopy);
 			}
 
 			pathAttributes.push_back(pa);
@@ -816,7 +881,7 @@ namespace pcpp
 		return 0;
 	}
 
-	void BgpUpdateMessageLayer::getNetworkLayerReachabilityInfo(std::vector<prefix_and_ip>& nlri)
+	void BgpUpdateMessageLayer::getNetworkLayerReachabilityInfo(std::vector<prefix_and_ip>& nlri) const
 	{
 		size_t nlriSize = getNetworkLayerReachabilityInfoLength();
 		if (nlriSize == 0)
@@ -824,8 +889,8 @@ namespace pcpp
 			return;
 		}
 
-		uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + getWithdrawnRoutesLength() +
-		                   getPathAttributesLength();
+		const uint8_t* dataPtr = m_Data + sizeof(bgp_common_header) + 2 * sizeof(uint16_t) +
+		                         getWithdrawnRoutesLength() + getPathAttributesLength();
 		parsePrefixAndIPData(dataPtr, nlriSize, nlri);
 	}
 
@@ -834,11 +899,11 @@ namespace pcpp
 		if (dataSize < sizeof(bgp_common_header) + 2 * sizeof(uint16_t))
 			return false;
 
-		uint16_t withdrLen = be16toh(*(uint16_t*)(data + sizeof(bgp_common_header)));
+		uint16_t withdrLen = netToHost<uint16_t>(data + sizeof(bgp_common_header));
 		if (dataSize < sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + withdrLen)
 			return false;
 
-		uint16_t attrLen = be16toh(*(uint16_t*)(data + sizeof(bgp_common_header) + sizeof(uint16_t) + withdrLen));
+		uint16_t attrLen = netToHost<uint16_t>(data + sizeof(bgp_common_header) + sizeof(uint16_t) + withdrLen);
 		if (dataSize < sizeof(bgp_common_header) + 2 * sizeof(uint16_t) + withdrLen + attrLen)
 			return false;
 
@@ -891,6 +956,80 @@ namespace pcpp
 		return setNetworkLayerReachabilityInfo(std::vector<prefix_and_ip>());
 	}
 
+	const FieldDescriptor BgpUpdateMessageLayer::SerializedFields::WithdrawnRoutes{
+		BgpLayer::SerializedFields::MaxID + 1, "withdrawnRoutes"
+	};
+	const FieldDescriptor BgpUpdateMessageLayer::SerializedFields::PathAttributes{
+		BgpLayer::SerializedFields::MaxID + 2, "pathAttributes"
+	};
+	const FieldDescriptor BgpUpdateMessageLayer::SerializedFields::NetworkLayerReachabilityInfo{
+		BgpLayer::SerializedFields::MaxID + 3, "networkLayerReachabilityInfo"
+	};
+
+	const BgpUpdateMessageLayer::SerializedFields::PrefixAndIpObject
+	    BgpUpdateMessageLayer::SerializedFields::WithdrawnRoute{ 0, "withdrawnRoute" };
+	const BgpUpdateMessageLayer::SerializedFields::PathAttributeObject
+	    BgpUpdateMessageLayer::SerializedFields::PathAttribute{ 0, "pathAttribute" };
+	const BgpUpdateMessageLayer::SerializedFields::PrefixAndIpObject BgpUpdateMessageLayer::SerializedFields::Nlri{
+		0, "nlri"
+	};
+
+	const FieldDescriptor BgpUpdateMessageLayer::SerializedFields::PrefixAndIpObject::Prefix{ 0, "prefix" };
+	const FieldDescriptor BgpUpdateMessageLayer::SerializedFields::PrefixAndIpObject::IpAddr{ 1, "ipAddr" };
+
+	const FieldDescriptor BgpUpdateMessageLayer::SerializedFields::PathAttributeObject::Flags{ 0, "flags" };
+	const FieldDescriptor BgpUpdateMessageLayer::SerializedFields::PathAttributeObject::Type{ 1, "type" };
+	const FieldDescriptor BgpUpdateMessageLayer::SerializedFields::PathAttributeObject::Length{ 2, "length" };
+
+	void BgpUpdateMessageLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		BgpLayer::serializeLayer(serializer);
+
+		{
+			std::vector<prefix_and_ip> withdrawnRoutes;
+			getWithdrawnRoutes(withdrawnRoutes);
+			auto withdrawnRoutesArray = serializer.writeArray(SerializedFields::WithdrawnRoutes);
+			for (const auto& withdrawnRoute : withdrawnRoutes)
+			{
+				auto withdrawnRouteObject = withdrawnRoutesArray.writeObject(SerializedFields::WithdrawnRoute);
+				withdrawnRouteObject.writeField(BgpUpdateMessageLayer::SerializedFields::PrefixAndIpObject::Prefix,
+				                                withdrawnRoute.prefix);
+				withdrawnRouteObject.writeField(BgpUpdateMessageLayer::SerializedFields::PrefixAndIpObject::IpAddr,
+				                                withdrawnRoute.ipAddr.toString());
+			}
+		}
+
+		{
+			std::vector<path_attribute> pathAttributes;
+			getPathAttributes(pathAttributes);
+			auto pathAttributesArray = serializer.writeArray(SerializedFields::PathAttributes);
+			for (const auto& pathAttribute : pathAttributes)
+			{
+				auto pathAttributeObject = pathAttributesArray.writeObject(SerializedFields::PathAttribute);
+				pathAttributeObject.writeField(BgpUpdateMessageLayer::SerializedFields::PathAttributeObject::Flags,
+				                               pathAttribute.flags);
+				pathAttributeObject.writeField(BgpUpdateMessageLayer::SerializedFields::PathAttributeObject::Type,
+				                               pathAttribute.type);
+				pathAttributeObject.writeField(BgpUpdateMessageLayer::SerializedFields::PathAttributeObject::Length,
+				                               pathAttribute.length);
+			}
+		}
+
+		{
+			std::vector<prefix_and_ip> nlri;
+			getNetworkLayerReachabilityInfo(nlri);
+			auto nlriArray = serializer.writeArray(SerializedFields::NetworkLayerReachabilityInfo);
+			for (const auto& nlriItem : nlri)
+			{
+				auto nlriObject = nlriArray.writeObject(SerializedFields::Nlri);
+				nlriObject.writeField(BgpUpdateMessageLayer::SerializedFields::PrefixAndIpObject::Prefix,
+				                      nlriItem.prefix);
+				nlriObject.writeField(BgpUpdateMessageLayer::SerializedFields::PrefixAndIpObject::IpAddr,
+				                      nlriItem.ipAddr.toString());
+			}
+		}
+	}
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	// BgpNotificationMessageLayer
 	// ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -918,17 +1057,21 @@ namespace pcpp
 	void BgpNotificationMessageLayer::initMessageData(uint8_t errorCode, uint8_t errorSubCode,
 	                                                  const uint8_t* notificationData, size_t notificationDataLen)
 	{
-		size_t headerLen = sizeof(bgp_notification_message);
-		if (notificationData != nullptr && notificationDataLen > 0)
+		if (notificationData == nullptr)
 		{
-			headerLen += notificationDataLen;
+			notificationDataLen = 0;
 		}
+
+		size_t headerLen = sizeof(bgp_notification_message) + notificationDataLen;
 		allocData(headerLen);
 		setBgpFields(headerLen);
 		bgp_notification_message* msgHdr = getNotificationMsgHeader();
 		msgHdr->errorCode = errorCode;
 		msgHdr->errorSubCode = errorSubCode;
-		memcpy(m_Data + sizeof(bgp_notification_message), notificationData, notificationDataLen);
+		if (notificationDataLen > 0)
+		{
+			memcpy(m_Data + sizeof(bgp_notification_message), notificationData, notificationDataLen);
+		}
 		m_Protocol = BGP;
 	}
 
@@ -943,7 +1086,7 @@ namespace pcpp
 		return 0;
 	}
 
-	uint8_t* BgpNotificationMessageLayer::getNotificationData() const
+	const uint8_t* BgpNotificationMessageLayer::getNotificationData() const
 	{
 		if (getNotificationDataLen() > 0)
 		{
@@ -953,9 +1096,14 @@ namespace pcpp
 		return nullptr;
 	}
 
+	uint8_t* BgpNotificationMessageLayer::getNotificationData()
+	{
+		return const_cast<uint8_t*>(static_cast<const BgpNotificationMessageLayer&>(*this).getNotificationData());
+	}
+
 	std::string BgpNotificationMessageLayer::getNotificationDataAsHexString() const
 	{
-		uint8_t* notificationData = getNotificationData();
+		const uint8_t* notificationData = getNotificationData();
 		if (notificationData == nullptr)
 		{
 			return "";
@@ -1026,6 +1174,22 @@ namespace pcpp
 		return setNotificationData(newNotificationData, newNotificationDataLen);
 	}
 
+	const FieldDescriptor BgpNotificationMessageLayer::SerializedFields::ErrorCode{
+		BgpLayer::SerializedFields::MaxID + 1, "errorCode"
+	};
+	const FieldDescriptor BgpNotificationMessageLayer::SerializedFields::ErrorSubCode{
+		BgpLayer::SerializedFields::MaxID + 2, "errorSubCode"
+	};
+
+	void BgpNotificationMessageLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		BgpLayer::serializeLayer(serializer);
+
+		auto* header = getNotificationMsgHeader();
+		serializer.writeField(SerializedFields::ErrorCode, header->errorCode);
+		serializer.writeField(SerializedFields::ErrorSubCode, header->errorSubCode);
+	}
+
 	// ~~~~~~~~~~~~~~~~~~~~~~~~
 	// BgpKeepaliveMessageLayer
 	// ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1051,6 +1215,20 @@ namespace pcpp
 		msgHdr->afi = htobe16(afi);
 		msgHdr->safi = safi;
 		m_Protocol = BGP;
+	}
+
+	const FieldDescriptor BgpRouteRefreshMessageLayer::SerializedFields::Afi{ BgpLayer::SerializedFields::MaxID + 1,
+		                                                                      "afi" };
+	const FieldDescriptor BgpRouteRefreshMessageLayer::SerializedFields::Safi{ BgpLayer::SerializedFields::MaxID + 2,
+		                                                                       "safi" };
+
+	void BgpRouteRefreshMessageLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		BgpLayer::serializeLayer(serializer);
+
+		auto* header = getRouteRefreshHeader();
+		serializer.writeField(SerializedFields::Afi, be16toh(header->afi));
+		serializer.writeField(SerializedFields::Safi, header->safi);
 	}
 
 }  // namespace pcpp

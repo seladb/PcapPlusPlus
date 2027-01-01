@@ -66,6 +66,10 @@
 #	define LIBPCAP_OPEN_LIVE_TIMEOUT -1
 #endif
 
+// Fallback used on Linux/Windows (where LIBPCAP_OPEN_LIVE_TIMEOUT is -1) when immediate mode is disabled and
+// packetBufferTimeoutMs isn't set, since libpcap's timeout behavior is unpredictable without immediate mode
+static const int NON_IMMEDIATE_MODE_DEFAULT_TIMEOUT = 10;
+
 static const char* NFLOG_IFACE = "nflog";
 static const int DEFAULT_SNAPLEN = 9000;
 
@@ -353,11 +357,13 @@ namespace pcpp
 
 	namespace
 	{
+		using namespace std::chrono_literals;
+
 		struct StatisticsUpdateContext
 		{
 			OnStatsUpdateCallback cbOnStatsUpdate;
 			void* cbOnStatsUpdateUserCookie = nullptr;
-			std::chrono::milliseconds updateInterval = std::chrono::seconds(1);
+			std::chrono::milliseconds updateInterval = 1s;
 		};
 
 		void statsThreadMain(std::atomic<bool>& stopFlag, internal::PcapHandle const& pcapDescriptor,
@@ -371,7 +377,7 @@ namespace pcpp
 
 			PCPP_LOG_DEBUG("Begin periodic statistics update procedure");
 
-			constexpr auto maxWakeupInterval = std::chrono::milliseconds(500);
+			constexpr auto maxWakeupInterval = 500ms;
 			const auto wakeupInterval = std::min(context.updateInterval, maxWakeupInterval);
 
 			auto nextActionTime = std::chrono::steady_clock::now();
@@ -659,7 +665,16 @@ namespace pcpp
 			throw std::runtime_error("Cannot set promiscuous mode, error was: " + std::string(pcap.getLastError()));
 		}
 
-		int timeout = (config.packetBufferTimeoutMs <= 0 ? LIBPCAP_OPEN_LIVE_TIMEOUT : config.packetBufferTimeoutMs);
+		bool useBufferedMode = config.bufferingMode == BufferingMode::Buffered;
+
+		int timeout = config.packetBufferTimeoutMs;
+		if (timeout <= 0)
+		{
+			// FreeBSD/macOS already have a positive LIBPCAP_OPEN_LIVE_TIMEOUT for the pcap_breakloop() workaround
+			bool useNonImmediateModeDefault = useBufferedMode && LIBPCAP_OPEN_LIVE_TIMEOUT <= 0;
+			// cppcheck-suppress knownConditionTrueFalse
+			timeout = useNonImmediateModeDefault ? NON_IMMEDIATE_MODE_DEFAULT_TIMEOUT : LIBPCAP_OPEN_LIVE_TIMEOUT;
+		}
 		ret = pcap_set_timeout(pcap.get(), timeout);
 		if (ret != 0)
 		{
@@ -676,10 +691,13 @@ namespace pcpp
 		}
 
 #ifdef HAS_PCAP_IMMEDIATE_MODE
-		ret = pcap_set_immediate_mode(pcap.get(), 1);
-		if (ret != 0)
+		if (!useBufferedMode)
 		{
-			throw std::runtime_error("Cannot set immediate mode, error was: " + std::string(pcap.getLastError()));
+			ret = pcap_set_immediate_mode(pcap.get(), 1);
+			if (ret != 0)
+			{
+				throw std::runtime_error("Cannot set immediate mode, error was: " + std::string(pcap.getLastError()));
+			}
 		}
 #endif
 
@@ -803,7 +821,7 @@ namespace pcpp
 		{
 #if !defined(_WIN32)
 			m_UsePoll = true;
-			m_PcapSelectableFd = pcap_get_selectable_fd(m_PcapSendDescriptor);
+			m_PcapSelectableFd = pcap_get_selectable_fd(m_PcapDescriptor.get());
 #else
 			PCPP_LOG_ERROR("Windows doesn't support poll(), ignoring the `usePoll` parameter");
 #endif
@@ -1157,6 +1175,7 @@ namespace pcpp
 		}
 	}
 
+	// cppcheck-suppress constParameter
 	bool PcapLiveDevice::matchPacketWithFilter(GeneralFilter& filter, RawPacket* rawPacket)
 	{
 		if (rawPacket == nullptr)

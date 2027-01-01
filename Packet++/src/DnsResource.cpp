@@ -2,7 +2,11 @@
 
 #include "DnsResource.h"
 #include "Logger.h"
+#include "SystemUtils.h"
+#include <cstring>
+#include <limits>
 #include <sstream>
+#include <vector>
 #include "EndianPortable.h"
 
 namespace pcpp
@@ -12,7 +16,7 @@ namespace pcpp
 	    : m_DnsLayer(dnsLayer), m_OffsetInLayer(offsetInLayer), m_NextResource(nullptr), m_ExternalRawData(nullptr)
 	{
 		char decodedName[4096];
-		m_NameLength = decodeName((const char*)getRawData(), decodedName);
+		m_NameLength = decodeName(reinterpret_cast<const char*>(getRawData()), decodedName);
 		if (m_NameLength > 0)
 			m_DecodedName = decodedName;
 	}
@@ -55,7 +59,7 @@ namespace pcpp
 		char* resultPtr = result;
 		resultPtr[0] = 0;
 
-		size_t curOffsetInLayer = (uint8_t*)encodedName - m_DnsLayer->m_Data;
+		size_t curOffsetInLayer = reinterpret_cast<const uint8_t*>(encodedName) - m_DnsLayer->m_Data;
 		if (curOffsetInLayer + 1 > m_DnsLayer->m_DataLen)
 			return encodedNameLength;
 
@@ -86,7 +90,8 @@ namespace pcpp
 				char tempResult[4096];
 				memset(tempResult, 0, sizeof(tempResult));
 				int i = 0;
-				decodeName((const char*)(m_DnsLayer->m_Data + offsetInLayer), tempResult, iteration + 1);
+				decodeName(reinterpret_cast<const char*>(m_DnsLayer->m_Data + offsetInLayer), tempResult,
+				           iteration + 1);
 				while (tempResult[i] != 0 && decodedNameLength < 255)
 				{
 					resultPtr[0] = tempResult[i++];
@@ -128,7 +133,7 @@ namespace pcpp
 				encodedName += wordLength + 1;
 				encodedNameLength += wordLength + 1;
 
-				curOffsetInLayer = (uint8_t*)encodedName - m_DnsLayer->m_Data;
+				curOffsetInLayer = reinterpret_cast<const uint8_t*>(encodedName) - m_DnsLayer->m_Data;
 				if (curOffsetInLayer + 1 > m_DnsLayer->m_DataLen)
 				{
 					// add the last '\0' to the decoded string
@@ -196,8 +201,7 @@ namespace pcpp
 
 	DnsType IDnsResource::getDnsType() const
 	{
-		uint16_t dnsType = *reinterpret_cast<uint16_t*>(getRawData() + m_NameLength);
-		return static_cast<DnsType>(be16toh(dnsType));
+		return static_cast<DnsType>(netToHost<uint16_t>(getRawData() + m_NameLength));
 	}
 
 	void IDnsResource::setDnsType(DnsType newType)
@@ -208,8 +212,7 @@ namespace pcpp
 
 	DnsClass IDnsResource::getDnsClass() const
 	{
-		uint16_t dnsClass = *reinterpret_cast<uint16_t*>(getRawData() + m_NameLength + sizeof(uint16_t));
-		return static_cast<DnsClass>(be16toh(dnsClass));
+		return static_cast<DnsClass>(netToHost<uint16_t>(getRawData() + m_NameLength + sizeof(uint16_t)));
 	}
 
 	void IDnsResource::setDnsClass(DnsClass newClass)
@@ -220,9 +223,11 @@ namespace pcpp
 
 	bool IDnsResource::setName(const std::string& newName)
 	{
-		char encodedName[4096];
+		// the encoded name can't be longer than the decoded one plus a length byte for each label and the
+		// terminating zero byte
+		std::vector<char> encodedName(newName.size() + 2);
 		size_t encodedNameLen = 0;
-		encodeName(newName, encodedName, encodedNameLen);
+		encodeName(newName, encodedName.data(), encodedNameLen);
 		if (m_DnsLayer != nullptr)
 		{
 			if (encodedNameLen > m_NameLength)
@@ -251,7 +256,7 @@ namespace pcpp
 			delete[] tempData;
 		}
 
-		memcpy(getRawData(), encodedName, encodedNameLen);
+		memcpy(getRawData(), encodedName.data(), encodedNameLen);
 		m_NameLength = encodedNameLen;
 		m_DecodedName = newName;
 
@@ -268,8 +273,7 @@ namespace pcpp
 
 	uint32_t DnsResource::getTTL() const
 	{
-		uint32_t ttl = *reinterpret_cast<uint32_t*>(getRawData() + m_NameLength + 2 * sizeof(uint16_t));
-		return be32toh(ttl);
+		return netToHost<uint32_t>(getRawData() + m_NameLength + 2 * sizeof(uint16_t));
 	}
 
 	void DnsResource::setTTL(uint32_t newTTL)
@@ -290,8 +294,7 @@ namespace pcpp
 			return 0;
 		}
 
-		uint16_t dataLength = *reinterpret_cast<uint16_t*>(getRawData() + sizeToRead);
-		return be16toh(dataLength);
+		return netToHost<uint16_t>(getRawData() + sizeToRead);
 	}
 
 	DnsResourceDataPtr DnsResource::getData() const
@@ -340,10 +343,6 @@ namespace pcpp
 
 	bool DnsResource::setData(IDnsResourceData* data)
 	{
-		// convert data to byte array according to the DNS type
-		size_t dataLength = 0;
-		uint8_t dataAsByteArr[4096];
-
 		if (data == nullptr)
 		{
 			PCPP_LOG_ERROR("Given data is nullptr");
@@ -402,10 +401,21 @@ namespace pcpp
 		}
 		}
 
-		// convert the IDnsResourceData to byte array
-		if (!data->toByteArr(dataAsByteArr, dataLength, this))
+		// convert the IDnsResourceData to a byte array
+		std::vector<uint8_t> dataAsByteArr = data->toBytes(this);
+		if (dataAsByteArr.empty())
 		{
 			PCPP_LOG_ERROR("Cannot convert DNS resource data to byte array, data is probably invalid");
+			return false;
+		}
+
+		size_t dataLength = dataAsByteArr.size();
+
+		// DNS RR data length is encoded in a 16-bit field. Parentheses around max avoid a clash with the
+		// Windows max macro
+		if (dataLength > (std::numeric_limits<uint16_t>::max)())
+		{
+			PCPP_LOG_ERROR("DNS resource data is too large: " << dataLength);
 			return false;
 		}
 
@@ -434,7 +444,7 @@ namespace pcpp
 		}
 
 		// write data to resource
-		memcpy(getRawData() + dataOffset, dataAsByteArr, dataLength);
+		memcpy(getRawData() + dataOffset, dataAsByteArr.data(), dataLength);
 		// update data length in resource
 		dataLength = htobe16((uint16_t)dataLength);
 		memcpy(getRawData() + dataLengthOffset, &dataLength, sizeof(uint16_t));
@@ -444,8 +454,7 @@ namespace pcpp
 
 	uint16_t DnsResource::getCustomDnsClass() const
 	{
-		uint16_t value = *reinterpret_cast<uint16_t*>(getRawData() + m_NameLength + sizeof(uint16_t));
-		return be16toh(value);
+		return netToHost<uint16_t>(getRawData() + m_NameLength + sizeof(uint16_t));
 	}
 
 	void DnsResource::setCustomDnsClass(uint16_t customValue)

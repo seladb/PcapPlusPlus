@@ -18,11 +18,19 @@ PTF_TEST_CASE(TruncatedArpAndVlanPayloadTest);
 PTF_TEST_CASE(MplsLayerTest);
 PTF_TEST_CASE(VxlanParsingAndCreationTest);
 
+// Implemented in GeneveTests.cpp
+PTF_TEST_CASE(GeneveParsingTest);
+PTF_TEST_CASE(GeneveCreationTest);
+PTF_TEST_CASE(GeneveEditTest);
+PTF_TEST_CASE(GeneveDataValidationTest);
+PTF_TEST_CASE(GeneveOptionTraversalTest);
+
 // Implemented in IPv4Tests.cpp
 PTF_TEST_CASE(IPv4PacketCreation);
 PTF_TEST_CASE(IPv4PacketParsing);
 PTF_TEST_CASE(IPv4FragmentationTest);
 PTF_TEST_CASE(IPv4OptionsParsingTest);
+PTF_TEST_CASE(IPv4OptionsMalformedTest);
 PTF_TEST_CASE(IPv4OptionsEditTest);
 PTF_TEST_CASE(IPv4UdpChecksum);
 PTF_TEST_CASE(IPv4ComputeFieldsInvalidIhl);
@@ -61,6 +69,7 @@ PTF_TEST_CASE(RawPacketTimeStampSetterTest);
 PTF_TEST_CASE(ParsePartialPacketTest);
 PTF_TEST_CASE(PacketTrailerTest);
 PTF_TEST_CASE(ResizeLayerTest);
+PTF_TEST_CASE(PayloadLayerNullDataTest);
 PTF_TEST_CASE(PrintPacketAndLayersTest);
 PTF_TEST_CASE(ProtocolFamilyMembershipTest);
 PTF_TEST_CASE(PacketParseLayerLimitTest);
@@ -98,6 +107,7 @@ PTF_TEST_CASE(DnsLayerAddResourceOutOfOrderTest);
 PTF_TEST_CASE(DnsOverTcpParsingTest);
 PTF_TEST_CASE(DnsOverTcpCreationTest);
 PTF_TEST_CASE(DnsLayerAddDnsKeyTest);
+PTF_TEST_CASE(DnsNXDomainTest);
 
 // Implemented in DoIpTests.cpp
 PTF_TEST_CASE(DoIpRoutActReqParsing);
@@ -153,6 +163,17 @@ PTF_TEST_CASE(Sll2PacketCreationTest);
 
 // Implemented in NflogTests.cpp
 PTF_TEST_CASE(NflogPacketParsingTest);
+PTF_TEST_CASE(NflogPacketEditTest);
+PTF_TEST_CASE(NflogPacketPayloadTlvBoundaryTest);
+
+// Implemented in BluetoothHciTests.cpp
+PTF_TEST_CASE(BluetoothHciEventInquiryCompleteTest);
+PTF_TEST_CASE(BluetoothHciEventGenericTest);
+PTF_TEST_CASE(BluetoothHciEventInvalidDataTest);
+PTF_TEST_CASE(BluetoothHciPacketTypeTest);
+PTF_TEST_CASE(BluetoothHciEventCreationTest);
+PTF_TEST_CASE(BluetoothHciEventEditTest);
+PTF_TEST_CASE(BluetoothHciEventEdgeCasesTest);
 
 // Implemented in GreTests.cpp
 PTF_TEST_CASE(GreParsingTest);
@@ -202,6 +223,7 @@ PTF_TEST_CASE(SipRequestLayerCreationTest);
 PTF_TEST_CASE(SipRequestLayerEditTest);
 PTF_TEST_CASE(SipResponseParseStatusCodeTest);
 PTF_TEST_CASE(SipResponseParseVersionCodeTest);
+PTF_TEST_CASE(SipResponseParseFirstLineTest);
 PTF_TEST_CASE(SipResponseLayerParsingTest);
 PTF_TEST_CASE(SipResponseLayerCreationTest);
 PTF_TEST_CASE(SipResponseLayerEditTest);
@@ -228,6 +250,8 @@ PTF_TEST_CASE(BgpLayerParsingTest);
 PTF_TEST_CASE(BgpLayerCreationTest);
 PTF_TEST_CASE(BgpLayerEditTest);
 PTF_TEST_CASE(BgpOpenMalformedOptionalParamsTest);
+PTF_TEST_CASE(BgpMessageTooShortTest);
+PTF_TEST_CASE(BgpUpdateTruncatedRecordsTest);
 
 // Implemented in SSHTests.cpp
 PTF_TEST_CASE(SSHParsingTest);
@@ -238,6 +262,8 @@ PTF_TEST_CASE(IPSecParsingTest);
 
 // Implemented in DhcpV6Tests.cpp
 PTF_TEST_CASE(DhcpV6ParsingTest);
+PTF_TEST_CASE(DhcpV6RelayMessageParsingTest);
+PTF_TEST_CASE(DhcpV6RelayMessageCreationTest);
 PTF_TEST_CASE(DhcpV6CreationTest);
 PTF_TEST_CASE(DhcpV6EditTest);
 

@@ -19,13 +19,15 @@ namespace pcpp
 		if (dataLen < sizeof(icmpv6hdr))
 			return new PayloadLayer(data, dataLen, prevLayer, packet);
 
-		icmpv6hdr* hdr = (icmpv6hdr*)data;
+		icmpv6hdr* hdr = reinterpret_cast<icmpv6hdr*>(data);
 		ICMPv6MessageType messageType = static_cast<ICMPv6MessageType>(hdr->type);
 
 		switch (messageType)
 		{
 		case ICMPv6MessageType::ICMPv6_ECHO_REQUEST:
 		case ICMPv6MessageType::ICMPv6_ECHO_REPLY:
+			if (dataLen < sizeof(icmpv6_echo_hdr))
+				return new IcmpV6Layer(data, dataLen, prevLayer, packet);
 			return new ICMPv6EchoLayer(data, dataLen, prevLayer, packet);
 		case ICMPv6MessageType::ICMPv6_NEIGHBOR_SOLICITATION:
 			if (!NDPNeighborSolicitationLayer::isDataValid(data, dataLen))
@@ -47,7 +49,7 @@ namespace pcpp
 		allocData(sizeof(icmpv6hdr) + dataLen);
 		m_Protocol = ICMPv6;
 
-		icmpv6hdr* hdr = (icmpv6hdr*)m_Data;
+		icmpv6hdr* hdr = reinterpret_cast<icmpv6hdr*>(m_Data);
 		hdr->type = static_cast<uint8_t>(msgType);
 		hdr->code = code;
 
@@ -89,9 +91,10 @@ namespace pcpp
 		{
 			auto prevLayerAsIPv6 = static_cast<IPv6Layer*>(m_PrevLayer);
 
-			ScalarBuffer<uint16_t> vec[2];
+			constexpr size_t vecSize = 2;
+			ScalarBuffer<const uint16_t> vec[vecSize];
 
-			vec[0].buffer = (uint16_t*)m_Data;
+			vec[0].buffer = reinterpret_cast<const uint16_t*>(m_Data);
 			vec[0].len = m_DataLen;
 
 			const unsigned int pseudoHeaderLen = 40;
@@ -107,7 +110,7 @@ namespace pcpp
 			vec[1].len = pseudoHeaderLen;
 
 			// Calculate and write checksum
-			getIcmpv6Header()->checksum = htobe16(computeChecksum(vec, 2));
+			getIcmpv6Header()->checksum = htobe16(computeChecksum(vec, vecSize));
 		}
 	}
 

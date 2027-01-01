@@ -105,7 +105,7 @@ namespace pcpp
 
 		m_OwnsRawData = takeOwnership;
 		m_FrameLength = (frameLength == -1) ? rawDataLen : frameLength;
-		m_RawData = (uint8_t*)pRawData;
+		m_RawData = const_cast<uint8_t*>(pRawData);
 		m_RawDataLen = rawDataLen;
 		m_TimeStamp = timestamp;
 		m_RawPacketSet = true;
@@ -132,7 +132,7 @@ namespace pcpp
 
 	void RawPacket::appendData(const uint8_t* dataToAppend, size_t dataToAppendLen)
 	{
-		memcpy((uint8_t*)m_RawData + m_RawDataLen, dataToAppend, dataToAppendLen);
+		memcpy(reinterpret_cast<uint8_t*>(m_RawData) + m_RawDataLen, dataToAppend, dataToAppendLen);
 		m_RawDataLen += dataToAppendLen;
 		m_FrameLength = m_RawDataLen;
 	}
@@ -148,12 +148,13 @@ namespace pcpp
 		// memmove copies data as if there was an intermediate buffer in between - so it allows for copying processes on
 		// overlapping src/dest ptrs if insertData is called with atIndex == m_RawDataLen, then no data is being moved.
 		// The data of the raw packet is still extended by dataToInsertLen
-		memmove((uint8_t*)m_RawData + atIndex + dataToInsertLen, (uint8_t*)m_RawData + atIndex, m_RawDataLen - atIndex);
+		memmove(reinterpret_cast<uint8_t*>(m_RawData) + atIndex + dataToInsertLen,
+		        reinterpret_cast<uint8_t*>(m_RawData) + atIndex, m_RawDataLen - atIndex);
 
 		if (dataToInsert != nullptr)
 		{
 			// insert data
-			memcpy((uint8_t*)m_RawData + atIndex, dataToInsert, dataToInsertLen);
+			memcpy(reinterpret_cast<uint8_t*>(m_RawData) + atIndex, dataToInsert, dataToInsertLen);
 		}
 
 		m_RawDataLen += dataToInsertLen;
@@ -174,7 +175,10 @@ namespace pcpp
 
 		uint8_t* newBuffer = new uint8_t[newBufferLength];
 		memset(newBuffer, 0, newBufferLength);
-		memcpy(newBuffer, m_RawData, m_RawDataLen);
+		if (m_RawDataLen > 0)
+		{
+			memcpy(newBuffer, m_RawData, m_RawDataLen);
+		}
 		if (m_OwnsRawData)
 			delete[] m_RawData;
 
@@ -202,7 +206,8 @@ namespace pcpp
 		if (static_cast<size_t>(atIndex) + numOfBytesToRemove != static_cast<size_t>(m_RawDataLen))
 			// memmove copies data as if there was an intermediate buffer in between - so it allows for copying
 			// processes on overlapping src/dest ptrs
-			memmove((uint8_t*)m_RawData + atIndex, (uint8_t*)m_RawData + atIndex + numOfBytesToRemove,
+			memmove(reinterpret_cast<uint8_t*>(m_RawData) + atIndex,
+			        reinterpret_cast<uint8_t*>(m_RawData) + atIndex + numOfBytesToRemove,
 			        m_RawDataLen - (atIndex + numOfBytesToRemove));
 
 		m_RawDataLen -= numOfBytesToRemove;

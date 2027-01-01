@@ -315,7 +315,7 @@ private:
 			{
 				throw std::runtime_error("Unable to open file " + outputFileName);
 			}
-			derFile.write(reinterpret_cast<const char*>(der.data()), der.size());
+			derFile.write(reinterpret_cast<char*>(der.data()), der.size());
 			derFile.close();
 		}
 	}

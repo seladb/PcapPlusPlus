@@ -407,8 +407,8 @@ namespace pcpp
 
 		for (uint8_t i = 0; i < numOfTxQueuesToInit; i++)
 		{
-			m_TxBuffers[i] = (rte_eth_dev_tx_buffer*)rte_zmalloc_socket(
-			    "tx_buffer", RTE_ETH_TX_BUFFER_SIZE(MAX_BURST_SIZE), 0, m_DeviceSocketId);
+			m_TxBuffers[i] = static_cast<rte_eth_dev_tx_buffer*>(
+			    rte_zmalloc_socket("tx_buffer", RTE_ETH_TX_BUFFER_SIZE(MAX_BURST_SIZE), 0, m_DeviceSocketId));
 
 			if (m_TxBuffers[i] == nullptr)
 			{
@@ -752,7 +752,7 @@ namespace pcpp
 
 	int DpdkDevice::dpdkCaptureThreadMain(void* ptr)
 	{
-		DpdkDevice* pThis = (DpdkDevice*)ptr;
+		DpdkDevice* pThis = static_cast<DpdkDevice*>(ptr);
 		struct rte_mbuf* mBufArray[MAX_BURST_SIZE];
 
 		if (pThis == nullptr)
@@ -841,6 +841,7 @@ namespace pcpp
 		return false;
 	}
 
+	// cppcheck-suppress passedByValue
 	bool DpdkDevice::setFilter(std::string filterAsString)
 	{
 		// TODO: I think DPDK supports filters
@@ -1013,31 +1014,33 @@ namespace pcpp
 
 	static rte_mbuf* getNextPacketFromMBufRawPacketArray(void* packetStorage, int index)
 	{
-		MBufRawPacket** packetsArr = (MBufRawPacket**)packetStorage;
+		MBufRawPacket** packetsArr = static_cast<MBufRawPacket**>(packetStorage);
 		return packetsArr[index]->getMBuf();
 	}
 
 	static rte_mbuf* getNextPacketFromMBufArray(void* packetStorage, int index)
 	{
-		rte_mbuf** mbufArr = (rte_mbuf**)packetStorage;
+		rte_mbuf** mbufArr = static_cast<rte_mbuf**>(packetStorage);
 		return mbufArr[index];
 	}
 
 	static rte_mbuf* getNextPacketFromMBufRawPacketVec(void* packetStorage, int index)
 	{
-		MBufRawPacketVector* packetVec = (MBufRawPacketVector*)packetStorage;
+		MBufRawPacketVector* packetVec = static_cast<MBufRawPacketVector*>(packetStorage);
 		return packetVec->at(index)->getMBuf();
 	}
 
 	static rte_mbuf* getNextPacketFromMBufRawPacket(void* packetStorage, int index)
 	{
-		MBufRawPacket* mbufRawPacket = (MBufRawPacket*)packetStorage;
+		MBufRawPacket* mbufRawPacket = static_cast<MBufRawPacket*>(packetStorage);
 		return mbufRawPacket->getMBuf();
 	}
 
 	uint16_t DpdkDevice::sendPacketsInner(uint16_t txQueueId, void* packetStorage, PacketIterator iter, int arrLength,
 	                                      bool useTxBuffer)
 	{
+		using namespace std::chrono_literals;
+
 		if (unlikely(!m_DeviceOpened))
 		{
 			PCPP_LOG_ERROR("Device '" << m_DeviceName << "' not opened!");
@@ -1081,7 +1084,7 @@ namespace pcpp
 					{
 						PCPP_LOG_DEBUG(
 						    "Since NIC couldn't send all packet in this iteration, waiting for 0.2 second for H/W descriptors to get free");
-						std::this_thread::sleep_for(std::chrono::microseconds(200000));
+						std::this_thread::sleep_for(200ms);
 						lastSleep = packetsSent;
 					}
 				}
@@ -1105,8 +1108,8 @@ namespace pcpp
 	uint16_t DpdkDevice::sendPackets(MBufRawPacket** rawPacketsArr, uint16_t arrLength, uint16_t txQueueId,
 	                                 bool useTxBuffer)
 	{
-		uint16_t packetsSent = sendPacketsInner(txQueueId, (void*)rawPacketsArr, getNextPacketFromMBufRawPacketArray,
-		                                        arrLength, useTxBuffer);
+		uint16_t packetsSent = sendPacketsInner(txQueueId, static_cast<void*>(rawPacketsArr),
+		                                        getNextPacketFromMBufRawPacketArray, arrLength, useTxBuffer);
 
 		bool needToFreeMbuf = false;
 		int applyForMBufs = arrLength;
@@ -1149,15 +1152,15 @@ namespace pcpp
 			}
 			else
 			{
-				rawPacket = (MBufRawPacket*)packetsArr[i]->getRawPacketReadOnly();
+				rawPacket = static_cast<MBufRawPacket*>(packetsArr[i]->getRawPacket());
 			}
 
 			mBufArr[i] = rawPacket->getMBuf();
 			mBufRawPacketArr[i] = rawPacket;
 		}
 
-		uint16_t packetsSent =
-		    sendPacketsInner(txQueueId, (void*)mBufArr.data(), getNextPacketFromMBufArray, arrLength, useTxBuffer);
+		uint16_t packetsSent = sendPacketsInner(txQueueId, static_cast<void*>(mBufArr.data()),
+		                                        getNextPacketFromMBufArray, arrLength, useTxBuffer);
 
 		bool needToFreeMbuf = (!useTxBuffer && (packetsSent != arrLength));
 		for (int index = 0; index < arrLength; index++)
@@ -1198,8 +1201,8 @@ namespace pcpp
 			mBufArr[mBufIndex++] = rawPacket->getMBuf();
 		}
 
-		uint16_t packetsSent =
-		    sendPacketsInner(txQueueId, (void*)mBufArr.data(), getNextPacketFromMBufArray, vecSize, useTxBuffer);
+		uint16_t packetsSent = sendPacketsInner(txQueueId, static_cast<void*>(mBufArr.data()),
+		                                        getNextPacketFromMBufArray, vecSize, useTxBuffer);
 
 		bool needToFreeMbuf = (!useTxBuffer && (packetsSent != vecSize));
 		for (size_t index = 0; index < rawPacketsVec.size(); index++)
@@ -1227,10 +1230,10 @@ namespace pcpp
 		auto rawPacketType = internal::getRawPacketImplementationType(rawPacket);
 		if (rawPacketType == internal::RawPacketImplType::DpdkMBuf)
 		{
-			bool packetSent = (sendPacketsInner(txQueueId, (MBufRawPacket*)&rawPacket, getNextPacketFromMBufRawPacket,
-			                                    1, useTxBuffer) == 1);
+			bool packetSent = (sendPacketsInner(txQueueId, static_cast<MBufRawPacket*>(&rawPacket),
+			                                    getNextPacketFromMBufRawPacket, 1, useTxBuffer) == 1);
 			bool needToFreeMbuf = (!useTxBuffer && !packetSent);
-			((MBufRawPacket*)&rawPacket)->setFreeMbuf(needToFreeMbuf);
+			static_cast<MBufRawPacket*>(&rawPacket)->setFreeMbuf(needToFreeMbuf);
 			return packetSent;
 		}
 
@@ -1255,6 +1258,7 @@ namespace pcpp
 		return packetSent;
 	}
 
+	// cppcheck-suppress constParameter
 	bool DpdkDevice::sendPacket(Packet& packet, uint16_t txQueueId, bool useTxBuffer)
 	{
 		return sendPacket(*(packet.getRawPacket()), txQueueId);

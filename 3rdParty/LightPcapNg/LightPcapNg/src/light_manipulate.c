@@ -118,7 +118,10 @@ int light_add_option(light_pcapng section, light_pcapng pcapng, light_option opt
 
 	if (__is_section_header(section) == 1) {
 		struct _light_section_header *shb = (struct _light_section_header *)section->block_body;
-		shb->section_length += option_size;
+		// PCPP patch: UINT64_MAX (-1) means "length not specified", keep it as is
+		if (shb->section_length != UINT64_MAX) {
+			shb->section_length += option_size;
+		}
 	}
 	else if (section != NULL) {
 		PCAPNG_WARNING("PCAPNG block is not section header!");
@@ -152,7 +155,10 @@ int light_update_option(light_pcapng section, light_pcapng pcapng, light_option 
 
 		if (__is_section_header(section) == 1) {
 			struct _light_section_header *shb = (struct _light_section_header *)section->block_body;
-			shb->section_length += data_size_diff;
+			// PCPP patch: UINT64_MAX (-1) means "length not specified", keep it as is
+			if (shb->section_length != UINT64_MAX) {
+				shb->section_length += data_size_diff;
+			}
 		}
 		else {
 			PCAPNG_WARNING("PCAPNG block is not section header!");

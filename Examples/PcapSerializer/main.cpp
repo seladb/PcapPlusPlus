@@ -119,17 +119,17 @@ std::unique_ptr<pcpp::ISerializer> createSerializer(std::string format, std::ost
 
 	if (format == "json")
 	{
-		return std::unique_ptr<pcpp::ISerializer>(new pcpp::JsonSerializer(out));
+		return std::make_unique<pcpp::JsonSerializer>(out);
 	}
 
 	if (format == "yaml" || format == "yml")
 	{
-		return std::unique_ptr<pcpp::ISerializer>(new pcpp::YamlSerializer(out));
+		return std::make_unique<pcpp::YamlSerializer>(out);
 	}
 
 	if (format == "xml")
 	{
-		return std::unique_ptr<pcpp::ISerializer>(new pcpp::XmlSerializer(out));
+		return std::make_unique<pcpp::XmlSerializer>(out);
 	}
 
 	return nullptr;
@@ -218,6 +218,8 @@ void onApplicationInterrupted(void* cookie)
 int serializeFromLiveTraffic(const std::string& interfaceNameOrIP, const std::string& filter, int packetCount,
                              pcpp::ISerializer& serializer, bool printStatus)
 {
+	using namespace std::chrono_literals;
+
 	auto* dev = pcpp::PcapLiveDeviceList::getInstance().getDeviceByIpOrName(interfaceNameOrIP);
 	if (dev == nullptr)
 	{
@@ -262,7 +264,7 @@ int serializeFromLiveTraffic(const std::string& interfaceNameOrIP, const std::st
 
 		while (!data.shouldStop)
 		{
-			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+			std::this_thread::sleep_for(100ms);
 		}
 
 		dev->stopCapture();

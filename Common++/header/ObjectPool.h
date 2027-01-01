@@ -29,7 +29,7 @@ namespace pcpp
 			constexpr static std::size_t INFINITE_POOL_SIZE = std::numeric_limits<std::size_t>::max();
 #pragma pop_macro("max")
 
-			/// A constructor for this class that creates a pool of objects
+			/// @brief Creates a DynamicObjectPool with the specified maximum pool size and initial preallocation.
 			/// @param[in] maxPoolSize The maximum number of objects in the pool
 			/// @param[in] initialSize The number of objects to preallocate in the pool
 			explicit DynamicObjectPool(std::size_t maxPoolSize = DEFAULT_POOL_SIZE, std::size_t initialSize = 0)
@@ -52,7 +52,7 @@ namespace pcpp
 			DynamicObjectPool& operator=(const DynamicObjectPool&) = delete;
 			DynamicObjectPool& operator=(DynamicObjectPool&&) = delete;
 
-			/// A destructor for this class that deletes all objects in the pool
+			/// @brief Destroys the DynamicObjectPool and frees all objects currently held by the pool.
 			~DynamicObjectPool()
 			{
 				clear();

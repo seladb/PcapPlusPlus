@@ -63,7 +63,7 @@ PTF_TEST_CASE(IPSecParsingTest)
 	espLayer = ipsec3Packet.getLayerOfType<pcpp::ESPLayer>();
 	PTF_ASSERT_NOT_NULL(espLayer);
 	PTF_ASSERT_EQUAL(espLayer->getSPI(), 0x49507636);
-	PTF_ASSERT_EQUAL(espLayer->getSequenceNumber(), 541414224);
+	PTF_ASSERT_EQUAL(espLayer->getSequenceNumber(), 541'414'224);
 	{
 		std::ostringstream oss;
 		pcpp::JsonSerializer serializer(oss);

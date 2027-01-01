@@ -38,25 +38,17 @@ namespace pcpp
 		}
 	}  // namespace
 
-	PfRingDevice::PfRingDevice(const char* deviceName) : m_MacAddress(MacAddress::Zero)
+	PfRingDevice::PfRingDevice(const char* deviceName)
+	    : m_DeviceName(deviceName), m_InterfaceIndex(-1), m_MacAddress(MacAddress::Zero), m_DeviceMTU(0),
+	      m_StopThread(true), m_OnPacketsArriveCallback(nullptr), m_OnPacketsArriveUserCookie(nullptr),
+	      m_ReentrantMode(false), m_HwClockEnabled(false), m_IsFilterCurrentlySet(false)
 	{
-		m_DeviceOpened = false;
-		m_DeviceName = std::string(deviceName);
-		m_InterfaceIndex = -1;
-		m_StopThread = true;
-		m_OnPacketsArriveCallback = nullptr;
-		m_OnPacketsArriveUserCookie = nullptr;
-		m_ReentrantMode = false;
-		m_HwClockEnabled = false;
-		m_DeviceMTU = 0;
-		m_IsFilterCurrentlySet = false;
-
 		m_PfRingDescriptors.reserve(MAX_NUM_RX_CHANNELS);
 	}
 
 	PfRingDevice::~PfRingDevice()
 	{
-		close();
+		PfRingDevice::close();
 	}
 
 	bool PfRingDevice::open()
@@ -388,7 +380,7 @@ namespace pcpp
 	{
 		for (pfring* rxChannel : m_PfRingDescriptors)
 		{
-			int res = pfring_set_bpf_filter(rxChannel, (char*)filterAsString.c_str());
+			int res = pfring_set_bpf_filter(rxChannel, filterAsString.c_str());
 			if (res < 0)
 			{
 				if (res == PF_RING_ERROR_NOT_SUPPORTED)
@@ -813,6 +805,8 @@ namespace pcpp
 
 	bool PfRingDevice::sendData(const uint8_t* packetData, int packetDataLength, bool flushTxQueues)
 	{
+		using namespace std::chrono_literals;
+
 		if (!m_DeviceOpened)
 		{
 			PCPP_LOG_ERROR("Device is not opened. Cannot send packets");
@@ -830,8 +824,9 @@ namespace pcpp
 			if (packetDataLength > m_DeviceMTU)
 				packetDataLength = m_DeviceMTU;
 
-			// if the device is opened, m_PfRingDescriptors[0] will always be set and enables
-			res = pfring_send(m_PfRingDescriptors[0], (char*)packetData, packetDataLength, flushTxAsUint);
+			// if the device is opened, m_PfRingDescriptors[0] will always be set and enabled
+			res = pfring_send(m_PfRingDescriptors[0], const_cast<char*>(reinterpret_cast<const char*>(packetData)),
+			                  packetDataLength, flushTxAsUint);
 
 			// res == -1 means it's an error coming from "sendto" which is the Linux API PF_RING is using to send
 			// packets errno == ENOBUFS means write buffer is full. PF_RING driver expects the userspace to handle this
@@ -842,8 +837,8 @@ namespace pcpp
 				PCPP_LOG_DEBUG(
 				    "Try #"
 				    << tries
-				    << ": Got ENOBUFS (write buffer full) error while sending packet. Sleeping 20 usec and trying again");
-				std::this_thread::sleep_for(std::chrono::microseconds(2000));
+				    << ": Got ENOBUFS (write buffer full) error while sending packet. Sleeping 2 msec and trying again");
+				std::this_thread::sleep_for(2ms);
 			}
 			else
 				break;

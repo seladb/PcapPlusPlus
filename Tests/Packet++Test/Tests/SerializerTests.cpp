@@ -2,6 +2,7 @@
 #include "Serializers.h"
 #include <limits>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 PTF_TEST_CASE(JsonSerializerTest)
@@ -38,16 +39,27 @@ PTF_TEST_CASE(JsonSerializerTest)
 		PTF_ASSERT_EQUAL(oss.str(), R"({"name":"value"})");
 	}
 
-	// String VALUE escaping: '"', '\\', '\n' and '\t' are backslash-escaped;
-	// every other character passes through unchanged.
+	// String VALUE escaping: '"', '\\', '\n', '\t', '\r', '\b' and '\f' are backslash-escaped.
 	{
 		std::ostringstream oss;
 		pcpp::JsonSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te"));
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te\rf\bg\fh"));
 		}
-		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"a\"b\\c\nd\te"})");
+		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"a\"b\\c\nd\te\rf\bg\fh"})");
+	}
+
+	// The remaining C0 control characters have no literal form inside a JSON
+	// string (RFC 8259 section 7), so they are written as \u00XX, NUL included.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("\0\x01\x1f", 3));
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"\u0000\u0001\u001f"})");
 	}
 
 	// Field NAME escaping: writeKey() runs the name through the same
@@ -213,7 +225,7 @@ PTF_TEST_CASE(JsonSerializerTest)
 			obj.writeField(pcpp::FieldDescriptor{ 2, "zero" }, static_cast<uint64_t>(0));
 			obj.writeField(pcpp::FieldDescriptor{ 3, "small" }, static_cast<uint32_t>(65535));
 			obj.writeField(pcpp::FieldDescriptor{ 4, "maxSafe" },
-			               9007199254740991ULL);  // 2^53 - 1
+			               9'007'199'254'740'991ULL);  // 2^53 - 1
 		}
 		PTF_ASSERT_EQUAL(oss.str(), R"({"zero":0,"small":65535,"maxSafe":9007199254740991})");
 	}
@@ -226,7 +238,7 @@ PTF_TEST_CASE(JsonSerializerTest)
 		pcpp::JsonSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "justOver" }, 9007199254740992ULL);  // 2^53
+			obj.writeField(pcpp::FieldDescriptor{ 2, "justOver" }, 9'007'199'254'740'992ULL);  // 2^53
 			obj.writeField(pcpp::FieldDescriptor{ 3, "max" }, std::numeric_limits<uint64_t>::max());
 		}
 		PTF_ASSERT_EQUAL(oss.str(), R"({"justOver":"9007199254740992","max":"18446744073709551615"})");
@@ -284,6 +296,78 @@ PTF_TEST_CASE(JsonSerializerTest)
 		PTF_ASSERT_EQUAL(oss.str(), R"({"zero":"0x0","byte":"0xff","big":"0xdeadbeef"})");
 	}
 
+	// Safe field writes skip throwing getters, record diagnostics, and continue with later fields.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(false);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "broken" },
+			                  []() -> std::string { throw std::runtime_error("bad getter"); });
+			obj.tryWriteField(pcpp::FieldDescriptor{ 3, "kept" }, [] { return std::string("value"); });
+			PTF_ASSERT_EQUAL(obj.isStrictSerialization(), false);
+			PTF_ASSERT_EQUAL(obj.getSerializationIssues().size(), 1);
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"kept":"value"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "broken");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "bad getter");
+	}
+
+	// Strict safe writes rethrow getter exceptions without recording them.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			auto writeBrokenField = [&] {
+				obj.tryWriteField(pcpp::FieldDescriptor{ 2, "broken" },
+				                  []() -> std::string { throw std::runtime_error("strict failure"); });
+			};
+			PTF_ASSERT_RAISES(writeBrokenField(), std::runtime_error, "strict failure");
+		}
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 0);
+	}
+
+	// Safe writes also accept a lambda that calls a member getter
+	{
+		struct Holder
+		{
+			std::string getValue() const
+			{
+				return "member value";
+			}
+		};
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			Holder holder;
+			obj.tryWriteField(pcpp::FieldDescriptor{ 2, "value" }, [&] { return holder.getValue(); });
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"value":"member value"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 0);
+	}
+
+	// Safe hex writes skip throwing getters and record diagnostics
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss);
+		serializer.setStrictSerialization(false);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.tryWriteHexField(pcpp::FieldDescriptor{ 2, "brokenHex" },
+			                     []() -> uint32_t { throw std::runtime_error("bad hex getter"); });
+			obj.tryWriteHexField(pcpp::FieldDescriptor{ 3, "keptHex" },
+			                     [] { return static_cast<uint32_t>(0xdeadbeef); });
+		}
+		PTF_ASSERT_EQUAL(oss.str(), R"({"keptHex":"0xdeadbeef"})");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().size(), 1);
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).context, "brokenHex");
+		PTF_ASSERT_EQUAL(serializer.getSerializationIssues().at(0).message, "bad hex getter");
+	}
+
 	// Multiple root elements are not allowed
 	{
 		std::ostringstream oss;
@@ -306,6 +390,110 @@ PTF_TEST_CASE(JsonSerializerTest)
 			PTF_ASSERT_RAISES(serializer.writeObject(pcpp::FieldDescriptor{ 1, "anotherRoot" }), std::logic_error,
 			                  "Only one root value may be written per instance");
 		}
+	}
+
+	// Different levels of indentation are supported.
+	// If indent is negative, the output is minified (no newlines or spaces).
+	{
+		for (int indent = -4; indent < 0; ++indent)
+		{
+			std::ostringstream oss;
+			pcpp::JsonSerializer serializer(oss, indent);
+			{
+				auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+				obj.writeField(pcpp::FieldDescriptor{ 2, "name" }, std::string("value"));
+				auto arr = obj.writeArray(pcpp::FieldDescriptor{ 3, "list" });
+				arr.writeField(pcpp::FieldDescriptor{ 4, "ignored" }, 1);
+				arr.writeField(pcpp::FieldDescriptor{ 5, "ignored" }, 2);
+			}
+			PTF_ASSERT_EQUAL(oss.str(), R"({"name":"value","list":[1,2]})");
+		}
+	}
+	// If indent is non-negative, the output is pretty-printed with the specified number of spaces per level.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss, 2);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.writeField(pcpp::FieldDescriptor{ 2, "name" }, std::string("value"));
+			auto arr = obj.writeArray(pcpp::FieldDescriptor{ 3, "list" });
+			arr.writeField(pcpp::FieldDescriptor{ 4, "ignored" }, 1);
+			arr.writeField(pcpp::FieldDescriptor{ 5, "ignored" }, 2);
+		}
+		PTF_ASSERT_EQUAL(oss.str(), "{\n  \"name\": \"value\",\n  \"list\": [\n    1,\n    2\n  ]\n}");
+	}
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss, 0);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.writeField(pcpp::FieldDescriptor{ 2, "name" }, std::string("value"));
+			auto obj2 = obj.writeObject(pcpp::FieldDescriptor{ 3, "nested" });
+			obj2.writeField(pcpp::FieldDescriptor{ 4, "inner" }, std::string("data"));
+		}
+		PTF_ASSERT_EQUAL(oss.str(), "{\n\"name\": \"value\",\n\"nested\": {\n\"inner\": \"data\"\n}\n}");
+	}
+
+	// An empty array or object should be pretty printed without new-lines.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss, 2);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.writeArray(pcpp::FieldDescriptor{ 2, "emptyArray" });
+			obj.writeObject(pcpp::FieldDescriptor{ 3, "emptyObject" });
+		}
+		PTF_ASSERT_EQUAL(oss.str(), "{\n  \"emptyArray\": [],\n  \"emptyObject\": {}\n}");
+	}
+
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss, 2);
+		{
+			auto arr = serializer.writeArray(pcpp::FieldDescriptor{ 1, "root" });
+			arr.writeArray(pcpp::FieldDescriptor{ 2, "emptyArray" });
+			arr.writeObject(pcpp::FieldDescriptor{ 3, "emptyObject" });
+		}
+		PTF_ASSERT_EQUAL(oss.str(), "[\n  [],\n  {}\n]");
+	}
+
+	// Depth 4 sample with indent 2
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss, 2);  // Single space to conserve horizontal space.
+		{
+			auto objd1 = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			auto objd2 = objd1.writeObject(pcpp::FieldDescriptor{ 2, "level2" });
+			auto objd3 = objd2.writeObject(pcpp::FieldDescriptor{ 3, "level3" });
+			auto objd4 = objd3.writeObject(pcpp::FieldDescriptor{ 4, "level4" });
+			objd4.writeField(pcpp::FieldDescriptor{ 5, "value" }, 42);
+		}
+
+		PTF_ASSERT_EQUAL(
+		    oss.str(),
+		    "{\n  \"level2\": {\n    \"level3\": {\n      \"level4\": {\n        \"value\": 42\n      }\n    }\n  }\n}");
+	}
+
+	// Combined sample with nested and empty arrays/objects.
+	{
+		std::ostringstream oss;
+		pcpp::JsonSerializer serializer(oss, 1);  // Single space to conserve horizontal space.
+		{
+			// Use an array as the root to test root array serialization.
+			auto root = serializer.writeArray(pcpp::FieldDescriptor{ 1, "root" });
+			root.writeObject(pcpp::FieldDescriptor{ 2, "fooObject" });
+			root.writeArray(pcpp::FieldDescriptor{ 3, "fooArray" });
+			root.writeObject(pcpp::FieldDescriptor{ 4, "barObject" })
+			    .writeField(pcpp::FieldDescriptor{ 5, "values" }, 42);
+
+			{
+				auto arr = root.writeArray(pcpp::FieldDescriptor{ 6, "barArray" });
+				arr.writeField(pcpp::FieldDescriptor{ 7, "ignored" }, 1);
+				arr.writeField(pcpp::FieldDescriptor{ 7, "ignored" }, 2);
+				arr.writeField(pcpp::FieldDescriptor{ 7, "ignored" }, 3);
+			}
+		}
+		PTF_ASSERT_EQUAL(oss.str(), "[\n {},\n [],\n {\n  \"values\": 42\n },\n [\n  1,\n  2,\n  3\n ]\n]");
 	}
 }  // JsonSerializerTest
 
@@ -348,9 +536,21 @@ PTF_TEST_CASE(YamlSerializerTest)
 		pcpp::YamlSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te"));
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("a\"b\\c\nd\te\rf\bg\fh"));
 		}
-		PTF_ASSERT_EQUAL(oss.str(), "value: \"a\\\"b\\\\c\\nd\\te\"");
+		PTF_ASSERT_EQUAL(oss.str(), "value: \"a\\\"b\\\\c\\nd\\te\\rf\\bg\\fh\"");
+	}
+
+	// The remaining C0 control characters can't appear raw in a double-quoted YAML
+	// scalar either, so they are written as \u00XX, NUL included.
+	{
+		std::ostringstream oss;
+		pcpp::YamlSerializer serializer(oss);
+		{
+			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
+			obj.writeField(pcpp::FieldDescriptor{ 2, "value" }, std::string("\0\x01\x1f", 3));
+		}
+		PTF_ASSERT_EQUAL(oss.str(), "value: \"\\u0000\\u0001\\u001f\"");
 	}
 
 	// Strings that could otherwise be interpreted as YAML scalars remain
@@ -439,7 +639,7 @@ PTF_TEST_CASE(YamlSerializerTest)
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
 			obj.writeField(pcpp::FieldDescriptor{ 2, "zero" }, static_cast<uint64_t>(0));
 			obj.writeField(pcpp::FieldDescriptor{ 3, "small" }, static_cast<uint32_t>(65535));
-			obj.writeField(pcpp::FieldDescriptor{ 4, "maxSafe" }, 9007199254740991ULL);
+			obj.writeField(pcpp::FieldDescriptor{ 4, "maxSafe" }, 9'007'199'254'740'991ULL);
 		}
 		PTF_ASSERT_EQUAL(oss.str(), "zero: 0\n"
 		                            "small: 65535\n"
@@ -452,7 +652,7 @@ PTF_TEST_CASE(YamlSerializerTest)
 		pcpp::YamlSerializer serializer(oss);
 		{
 			auto obj = serializer.writeObject(pcpp::FieldDescriptor{ 1, "root" });
-			obj.writeField(pcpp::FieldDescriptor{ 2, "justOver" }, 9007199254740992ULL);
+			obj.writeField(pcpp::FieldDescriptor{ 2, "justOver" }, 9'007'199'254'740'992ULL);
 			obj.writeField(pcpp::FieldDescriptor{ 3, "max" }, std::numeric_limits<uint64_t>::max());
 		}
 		PTF_ASSERT_EQUAL(oss.str(), "justOver: \"9007199254740992\"\n"

@@ -57,6 +57,27 @@ namespace pcpp
 		return TextBasedProtocolMessage::insertField(prevField, newField);
 	}
 
+	const FieldDescriptor HttpMessage::SerializedFields::HeaderComplete{ Layer::SerializedFields::MaxID + 4,
+		                                                                 "headerComplete" };
+	const FieldDescriptor HttpMessage::SerializedFields::HeaderFields{ Layer::SerializedFields::MaxID + 5,
+		                                                               "headerFields" };
+	const HttpMessage::SerializedFields::HeaderFieldObject HttpHeaderFieldObject{ 0, "headerField" };
+	const FieldDescriptor HttpMessage::SerializedFields::HeaderFieldObject::Name{ 0, "name" };
+	const FieldDescriptor HttpMessage::SerializedFields::HeaderFieldObject::Value{ 1, "value" };
+
+	void HttpMessage::serializeHeader(ObjectScope& serializer) const
+	{
+		serializer.writeField(SerializedFields::HeaderComplete, isHeaderComplete());
+		auto headerFields = serializer.writeArray(SerializedFields::HeaderFields);
+		for (HeaderField* field = getFirstField(); field != nullptr && !field->isEndOfHeader();
+		     field = getNextField(field))
+		{
+			auto fieldObject = headerFields.writeObject(HttpHeaderFieldObject);
+			fieldObject.writeField(SerializedFields::HeaderFieldObject::Name, field->getFieldName());
+			fieldObject.writeField(SerializedFields::HeaderFieldObject::Value, field->getFieldValue());
+		}
+	}
+
 	// -------- Class HttpRequestLayer -----------------
 
 	HttpRequestLayer::HttpRequestLayer(uint8_t* data, size_t dataLen, Layer* prevLayer, Packet* packet)
@@ -170,7 +191,7 @@ namespace pcpp
 	// clang-format on
 	HttpRequestFirstLine::HttpRequestFirstLine(HttpRequestLayer* httpRequest) : m_HttpRequest(httpRequest)
 	{
-		m_Method = parseMethod((char*)m_HttpRequest->m_Data, m_HttpRequest->getDataLen());
+		m_Method = parseMethod(reinterpret_cast<char*>(m_HttpRequest->m_Data), m_HttpRequest->getDataLen());
 		if (m_Method == HttpRequestLayer::HttpMethodUnknown)
 		{
 			m_UriOffset = -1;
@@ -195,10 +216,11 @@ namespace pcpp
 		}
 
 		char* endOfFirstLine;
-		if ((endOfFirstLine = (char*)memchr((char*)(m_HttpRequest->m_Data + m_VersionOffset), '\n',
-		                                    m_HttpRequest->m_DataLen - (size_t)m_VersionOffset)) != nullptr)
+		if ((endOfFirstLine = static_cast<char*>(
+		         memchr(reinterpret_cast<char*>(m_HttpRequest->m_Data + m_VersionOffset), '\n',
+		                m_HttpRequest->m_DataLen - static_cast<size_t>(m_VersionOffset)))) != nullptr)
 		{
-			m_FirstLineEndOffset = endOfFirstLine - (char*)m_HttpRequest->m_Data + 1;
+			m_FirstLineEndOffset = endOfFirstLine - reinterpret_cast<char*>(m_HttpRequest->m_Data) + 1;
 			m_IsComplete = true;
 		}
 		else
@@ -291,7 +313,7 @@ namespace pcpp
 
 	void HttpRequestFirstLine::parseVersion()
 	{
-		char* data = (char*)(m_HttpRequest->m_Data + m_UriOffset);
+		char* data = reinterpret_cast<char*>(m_HttpRequest->m_Data + m_UriOffset);
 		char* verPos = cross_platform_memmem(data, m_HttpRequest->getDataLen() - m_UriOffset, " HTTP/", 6);
 		if (verPos == nullptr)
 		{
@@ -301,7 +323,7 @@ namespace pcpp
 		}
 
 		// verify packet doesn't end before the version, meaning still left place for " HTTP/x.y" (9 chars)
-		std::ptrdiff_t actualLen = verPos + 9 - (char*)m_HttpRequest->m_Data;
+		std::ptrdiff_t actualLen = verPos + 9 - reinterpret_cast<char*>(m_HttpRequest->m_Data);
 		if (static_cast<size_t>(actualLen) > m_HttpRequest->getDataLen())
 		{
 			m_Version = HttpVersionUnknown;
@@ -321,7 +343,7 @@ namespace pcpp
 			m_Version = versionAsEnum->second;
 		}
 
-		m_VersionOffset = verPos - (char*)m_HttpRequest->m_Data;
+		m_VersionOffset = verPos - reinterpret_cast<char*>(m_HttpRequest->m_Data);
 	}
 
 	bool HttpRequestFirstLine::setMethod(HttpRequestLayer::HttpMethod newMethod)
@@ -367,7 +389,8 @@ namespace pcpp
 	{
 		std::string result;
 		if (m_UriOffset != -1 && m_VersionOffset != -1)
-			result.assign((const char*)m_HttpRequest->m_Data + m_UriOffset, m_VersionOffset - 6 - m_UriOffset);
+			result.assign(reinterpret_cast<const char*>(m_HttpRequest->m_Data) + m_UriOffset,
+			              m_VersionOffset - 6 - m_UriOffset);
 
 		// else first line is illegal, return empty string
 
@@ -418,10 +441,29 @@ namespace pcpp
 		if (newVersion == HttpVersionUnknown)
 			return;
 
-		char* verPos = (char*)(m_HttpRequest->m_Data + m_VersionOffset);
+		char* verPos = reinterpret_cast<char*>(m_HttpRequest->m_Data + m_VersionOffset);
 		memcpy(verPos, VersionEnumToString[newVersion].c_str(), 3);
 
 		m_Version = newVersion;
+	}
+
+	const FieldDescriptor HttpRequestLayer::SerializedFields::Method{ Layer::SerializedFields::MaxID + 1, "method" };
+	const FieldDescriptor HttpRequestLayer::SerializedFields::Uri{ Layer::SerializedFields::MaxID + 2, "uri" };
+	const FieldDescriptor HttpRequestLayer::SerializedFields::Version{ Layer::SerializedFields::MaxID + 3, "version" };
+
+	static std::string httpVersionToString(HttpVersion version)
+	{
+		return version == HttpVersionUnknown ? "Unknown" : "HTTP/" + VersionEnumToString[version];
+	}
+
+	void HttpRequestLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		const auto method = m_FirstLine->getMethod();
+		serializer.writeField(SerializedFields::Method,
+		                      method == HttpMethodUnknown ? std::string("Unknown") : MethodEnumToString[method]);
+		serializer.writeField(SerializedFields::Uri, m_FirstLine->getUri());
+		serializer.writeField(SerializedFields::Version, httpVersionToString(m_FirstLine->getVersion()));
+		serializeHeader(serializer);
 	}
 
 	// -------- Class HttpResponseLayer -----------------
@@ -773,6 +815,21 @@ namespace pcpp
 		return result;
 	}
 
+	const FieldDescriptor HttpResponseLayer::SerializedFields::Version{ Layer::SerializedFields::MaxID + 1, "version" };
+	const FieldDescriptor HttpResponseLayer::SerializedFields::StatusCode{ Layer::SerializedFields::MaxID + 2,
+		                                                                   "statusCode" };
+	const FieldDescriptor HttpResponseLayer::SerializedFields::StatusCodeDescription{
+		Layer::SerializedFields::MaxID + 3, "statusCodeDescription"
+	};
+
+	void HttpResponseLayer::serializeLayer(ObjectScope& serializer) const
+	{
+		serializer.writeField(SerializedFields::Version, httpVersionToString(m_FirstLine->getVersion()));
+		serializer.writeField(SerializedFields::StatusCode, m_FirstLine->getStatusCodeAsInt());
+		serializer.writeField(SerializedFields::StatusCodeDescription, m_FirstLine->getStatusCodeString());
+		serializeHeader(serializer);
+	}
+
 	// -------- Class HttpResponseFirstLine -----------------
 
 	int HttpResponseFirstLine::getStatusCodeAsInt() const
@@ -852,7 +909,7 @@ namespace pcpp
 		if (newVersion == HttpVersionUnknown)
 			return;
 
-		char* verPos = (char*)(m_HttpResponse->m_Data + 5);
+		char* verPos = reinterpret_cast<char*>(m_HttpResponse->m_Data + 5);
 		memcpy(verPos, VersionEnumToString[newVersion].c_str(), 3);
 
 		m_Version = newVersion;
@@ -907,21 +964,22 @@ namespace pcpp
 
 	HttpResponseFirstLine::HttpResponseFirstLine(HttpResponseLayer* httpResponse) : m_HttpResponse(httpResponse)
 	{
-		m_Version = parseVersion((char*)m_HttpResponse->m_Data, m_HttpResponse->getDataLen());
+		m_Version = parseVersion(reinterpret_cast<char*>(m_HttpResponse->m_Data), m_HttpResponse->getDataLen());
 		if (m_Version == HttpVersionUnknown)
 		{
 			m_StatusCode = HttpResponseStatusCode::HttpStatusCodeUnknown;
 		}
 		else
 		{
-			m_StatusCode = parseStatusCode((char*)m_HttpResponse->m_Data, m_HttpResponse->getDataLen());
+			m_StatusCode =
+			    parseStatusCode(reinterpret_cast<char*>(m_HttpResponse->m_Data), m_HttpResponse->getDataLen());
 		}
 
 		char* endOfFirstLine;
-		if ((endOfFirstLine = (char*)memchr((char*)(m_HttpResponse->m_Data), '\n', m_HttpResponse->m_DataLen)) !=
+		if ((endOfFirstLine = static_cast<char*>(memchr(m_HttpResponse->m_Data, '\n', m_HttpResponse->m_DataLen))) !=
 		    nullptr)
 		{
-			m_FirstLineEndOffset = endOfFirstLine - (char*)m_HttpResponse->m_Data + 1;
+			m_FirstLineEndOffset = endOfFirstLine - reinterpret_cast<char*>(m_HttpResponse->m_Data) + 1;
 			m_IsComplete = true;
 		}
 		else

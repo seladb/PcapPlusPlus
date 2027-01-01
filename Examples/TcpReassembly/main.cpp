@@ -23,6 +23,7 @@
  */
 
 #include <unordered_map>
+#include <chrono>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -428,7 +429,7 @@ static void tcpReassemblyMsgReadyCallback(const int8_t sideIndex, const pcpp::Tc
 	flow->second.bytesFromSide[sideIndex] += (int)tcpData.getDataLength();
 
 	// write the new data to the file
-	flow->second.fileStreams[side]->write((char*)tcpData.getData(), tcpData.getDataLength());
+	flow->second.fileStreams[side]->write(reinterpret_cast<const char*>(tcpData.getData()), tcpData.getDataLength());
 }
 
 /**
@@ -499,7 +500,7 @@ static void tcpReassemblyConnectionEndCallback(const pcpp::ConnectionData& conne
  */
 static void onApplicationInterrupted(void* cookie)
 {
-	bool* shouldStop = (bool*)cookie;
+	bool* shouldStop = reinterpret_cast<bool*>(cookie);
 	*shouldStop = true;
 }
 
@@ -560,6 +561,8 @@ void doTcpReassemblyOnPcapFile(const std::string& fileName, pcpp::TcpReassembly&
 void doTcpReassemblyOnLiveTraffic(pcpp::PcapLiveDevice* dev, pcpp::TcpReassembly& tcpReassembly,
                                   const std::string& bpfFilter = "")
 {
+	using namespace std::chrono_literals;
+
 	// try to open device
 	if (!dev->open())
 		EXIT_WITH_ERROR("Cannot open interface");
@@ -582,7 +585,7 @@ void doTcpReassemblyOnLiveTraffic(pcpp::PcapLiveDevice* dev, pcpp::TcpReassembly
 
 	// run in an endless loop until the user presses ctrl+c
 	while (!shouldStop)
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		std::this_thread::sleep_for(1s);
 
 	// stop capturing and close the live device
 	dev->stopCapture();

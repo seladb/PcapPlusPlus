@@ -92,6 +92,21 @@ static struct _light_option *__parse_options(uint32_t **memory, const int32_t ma
    }
 }
 
+// PCPP patch (GH #2390): smallest block_total_length that still holds the fixed fields
+// parse_by_block_type() reads for this block type (12 bytes of framing + fixed body).
+static uint32_t __min_block_length(uint32_t block_type)
+{
+   switch (block_type)
+   {
+      case LIGHT_SECTION_HEADER_BLOCK: return 12 + 16;
+      case LIGHT_INTERFACE_BLOCK: return 12 + 8;
+      case LIGHT_ENHANCED_PACKET_BLOCK: return 12 + 20;
+      case LIGHT_SIMPLE_PACKET_BLOCK: return 12 + 4;
+      case LIGHT_CUSTOM_DATA_BLOCK: return 12 + 12;
+      default: return 12;
+   }
+}
+
 /// <summary>
 /// Provided with a block pointer with populated type and length, this will actually parse out the body and options
 /// </summary>
@@ -293,7 +308,7 @@ static size_t __parse_mem_copy(struct _light_pcapng **iter, const uint32_t *memo
       // here any block that is smaller than the mandatory framing or claims more bytes
       // than are left in the buffer. This runs before the block is allocated and linked,
       // so a rejected block leaves no half-initialised entry in the list.
-      if (block_total_length < 12 || block_total_length > remaining)
+      if (block_total_length < __min_block_length(block_type) || block_total_length > remaining)
       {
          break;
       }
@@ -379,7 +394,8 @@ void light_read_record(light_file fd, light_pcapng *record)
 
    //Get block size
    bytesRead = light_read(fd, &current->block_total_length, sizeof(blockSize));
-   if (bytesRead != sizeof(blockSize) || (bytesRead == EOF && feof(fd->file)))
+   if (bytesRead != sizeof(blockSize) || (bytesRead == EOF && feof(fd->file)) ||
+       current->block_total_length < __min_block_length(blockType))
    {
       free(current);
       current = NULL;
@@ -522,12 +538,19 @@ uint32_t *light_pcapng_to_memory(const light_pcapng pcapng, size_t *size)
       size_t body_length = iterator->block_total_length - 2 * sizeof(iterator->block_total_length) - sizeof(iterator->block_type);
       size_t option_length;
       uint32_t *option_mem = __get_option_size(iterator->options, &option_length);
+      if (iterator->options != NULL && option_mem == NULL) {
+         free(block_mem);
+         *size = 0;
+         return NULL;
+      }
       body_length -= option_length;
 
       block_offset[0] = iterator->block_type;
       block_offset[1] = iterator->block_total_length;
       memcpy(&block_offset[2], iterator->block_body, body_length);
-      memcpy(&block_offset[2 + body_length / 4], option_mem, option_length);
+      if (option_length > 0) {
+         memcpy(&block_offset[2 + body_length / 4], option_mem, option_length);
+      }
       block_offset[iterator->block_total_length / 4 - 1] = iterator->block_total_length;
 
       DCHECK_ASSERT(iterator->block_total_length, body_length + option_length + 3 * sizeof(uint32_t), light_stop);
@@ -555,19 +578,43 @@ size_t light_pcapng_to_file_stream(const light_pcapng pcapng, light_file file)
       {
          //TODO this block of memory could be kept with the file and re-used as the reconstruction buffer
          //Until the output file is actually closed
-         block_mem = realloc(block_mem, iterator->block_total_length);
+         uint32_t *new_block_mem = realloc(block_mem, iterator->block_total_length);
+         if (new_block_mem == NULL)
+         {
+            free(block_mem);
+            return 0;
+         }
+         block_mem = new_block_mem;
          block_size = iterator->block_total_length;
       }
       DCHECK_NULLP(block_mem, return 0);
       size_t body_length = iterator->block_total_length - 2 * sizeof(iterator->block_total_length) - sizeof(iterator->block_type);
       size_t option_length;
       uint32_t *option_mem = __get_option_size(iterator->options, &option_length);
+      if (iterator->options != NULL && option_mem == NULL)
+      {
+         free(block_mem);
+         return 0;
+      }
       body_length -= option_length;
 
       block_mem[0] = iterator->block_type;
       block_mem[1] = iterator->block_total_length;
-      memcpy(&block_mem[2], iterator->block_body, body_length);
-      memcpy(&block_mem[2 + body_length / 4], option_mem, option_length);
+      if (body_length > 0)
+      {
+         if (iterator->block_body == NULL)
+         {
+            free(option_mem);
+            free(block_mem);
+            return 0;
+         }
+         memcpy(&block_mem[2], iterator->block_body, body_length);
+      }
+
+      if (option_length > 0)
+      {
+         memcpy(&block_mem[2 + body_length / 4], option_mem, option_length);
+      }
       block_mem[iterator->block_total_length / 4 - 1] = iterator->block_total_length;
 
       DCHECK_ASSERT(iterator->block_total_length, body_length + option_length + 3 * sizeof(uint32_t), light_stop);
@@ -601,7 +648,7 @@ int light_pcapng_validate(light_pcapng p0, uint32_t *p1)
       light_pcapng next_block = iterator0->next_block;
       iterator0->next_block = NULL; // This might be quite intrusive.
       uint32_t *mem = light_pcapng_to_memory(iterator0, &size);
-      if (memcmp(mem, iterator1, size) != 0) {
+      if (mem == NULL || memcmp(mem, iterator1, size) != 0) {
          iterator0->next_block = next_block;
          free(mem);
          fprintf(stderr, "Block contents mismatch!\n");

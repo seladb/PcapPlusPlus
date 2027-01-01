@@ -46,7 +46,10 @@ PTF_TEST_CASE(TestPcapFileReadLinkTypeIPv6);
 PTF_TEST_CASE(TestPcapFileReadLinkTypeIPv4);
 PTF_TEST_CASE(TestSolarisSnoopFileRead);
 PTF_TEST_CASE(TestPcapNgFilePrecision);
+PTF_TEST_CASE(TestPcapNgFileSectionLength);
 PTF_TEST_CASE(TestPcapNgSimplePacketBlockOverlongLength);
+PTF_TEST_CASE(TestPcapNgShortBlockLength);
+PTF_TEST_CASE(TestPcapNgUnknownLinkType);
 PTF_TEST_CASE(TestPcapFileWriterDeviceDestructor);
 PTF_TEST_CASE(PcapFileSerializeTest);
 
@@ -73,6 +76,8 @@ PTF_TEST_CASE(TestPcapFiltersLive);
 PTF_TEST_CASE(TestPcapFilters_General_BPFStr);
 PTF_TEST_CASE(TestPcapFiltersOffline);
 PTF_TEST_CASE(TestPcapFilters_LinkLayer);
+PTF_TEST_CASE(TestPcapFilters_CompositeFilter);
+PTF_TEST_CASE(TestPcapFilters_NotFilter);
 
 // Implemented in PacketParsingTests.cpp
 PTF_TEST_CASE(TestHttpRequestParsing);
@@ -99,6 +104,7 @@ PTF_TEST_CASE(TestTcpReassemblyDisableOOOCleanup);
 PTF_TEST_CASE(TestTcpReassemblyTimeStamps);
 PTF_TEST_CASE(TestTcpReassemblyFinReset);
 PTF_TEST_CASE(TestTcpReassemblyHighPrecision);
+PTF_TEST_CASE(TestTcpReassemblyRetranFillsGap);
 
 // Implemented in IPFragmentationTests.cpp
 PTF_TEST_CASE(TestIPFragmentationSanity);

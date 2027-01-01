@@ -4,8 +4,10 @@
 #include "GeneralUtils.h"
 #include "SystemUtils.h"
 #include "Packet.h"
+#include "PayloadLayer.h"
 #include "StpLayer.h"
 #include <sstream>
+#include <vector>
 
 using pcpp_tests::utils::createPacketFromHexResource;
 
@@ -21,7 +23,13 @@ PTF_TEST_CASE(StpConfigurationParsingTests)
 
 	pcpp::StpConfigurationBPDULayer* stpConfLayer = stpPacket.getLayerOfType<pcpp::StpConfigurationBPDULayer>();
 	PTF_ASSERT_NOT_NULL(stpConfLayer);
-	PTF_ASSERT_NOT_NULL(stpConfLayer->getNextLayer());
+	auto* stpConfNextLayer = dynamic_cast<pcpp::PayloadLayer*>(stpConfLayer->getNextLayer());
+	PTF_ASSERT_NOT_NULL(stpConfNextLayer);
+	PTF_ASSERT_EQUAL(static_cast<const void*>(stpConfNextLayer->getData()),
+	                 static_cast<const void*>(stpConfLayer->getLayerPayload()));
+	PTF_ASSERT_EQUAL(stpConfNextLayer->getDataLen(), 8);
+	const uint8_t expectedConfPadding[8] = { 0 };
+	PTF_ASSERT_BUF_COMPARE(stpConfNextLayer->getData(), expectedConfPadding, sizeof(expectedConfPadding));
 
 	// Stp Configuration Layer Tests
 	PTF_ASSERT_EQUAL(stpConfLayer->getProtoId(), 0x0);
@@ -154,7 +162,13 @@ PTF_TEST_CASE(StpTopologyChangeParsingTests)
 
 	pcpp::StpTopologyChangeBPDULayer* stpTopologyLayer = stpPacket.getLayerOfType<pcpp::StpTopologyChangeBPDULayer>();
 	PTF_ASSERT_NOT_NULL(stpTopologyLayer);
-	PTF_ASSERT_NOT_NULL(stpTopologyLayer->getNextLayer());
+	auto* stpTcnNextLayer = dynamic_cast<pcpp::PayloadLayer*>(stpTopologyLayer->getNextLayer());
+	PTF_ASSERT_NOT_NULL(stpTcnNextLayer);
+	PTF_ASSERT_EQUAL(static_cast<const void*>(stpTcnNextLayer->getData()),
+	                 static_cast<const void*>(stpTopologyLayer->getLayerPayload()));
+	PTF_ASSERT_EQUAL(stpTcnNextLayer->getDataLen(), 39);
+	const uint8_t expectedTcnPadding[39] = { 0 };
+	PTF_ASSERT_BUF_COMPARE(stpTcnNextLayer->getData(), expectedTcnPadding, sizeof(expectedTcnPadding));
 
 	// Stp Topology Change Layer Tests
 	PTF_ASSERT_EQUAL(stpTopologyLayer->getProtoId(), 0x0);
@@ -270,6 +284,25 @@ PTF_TEST_CASE(RapidStpParsingTests)
 		    R"("bridgeId":{"priority":32768,"systemIdExtension":1,"systemId":"00:0b:fd:86:0f:00"},"portId":32769,)"
 		    R"("messageAge":1,"maximumAge":20,"transmissionInterval":2,"forwardDelay":15,"version1Length":0})");
 	}
+
+	// Verify trailing payload after RSTP header starts past the RSTP header
+	{
+		const uint8_t trailingBytes[] = { 0xde, 0xad, 0xbe, 0xef };
+		std::vector<uint8_t> extendedBuf(rawPacket1->getRawData(),
+		                                 rawPacket1->getRawData() + rawPacket1->getRawDataLen());
+		extendedBuf.insert(extendedBuf.end(), trailingBytes, trailingBytes + sizeof(trailingBytes));
+		pcpp::RawPacket extendedRawPacket(extendedBuf.data(), static_cast<int>(extendedBuf.size()), time, false);
+		pcpp::Packet extendedPacket(&extendedRawPacket);
+
+		auto* rapidLayer = extendedPacket.getLayerOfType<pcpp::RapidStpLayer>();
+		PTF_ASSERT_NOT_NULL(rapidLayer);
+		auto* nextLayer = dynamic_cast<pcpp::PayloadLayer*>(rapidLayer->getNextLayer());
+		PTF_ASSERT_NOT_NULL(nextLayer);
+		PTF_ASSERT_EQUAL(static_cast<const void*>(nextLayer->getData()),
+		                 static_cast<const void*>(rapidLayer->getLayerPayload()));
+		PTF_ASSERT_EQUAL(nextLayer->getDataLen(), sizeof(trailingBytes));
+		PTF_ASSERT_BUF_COMPARE(nextLayer->getData(), trailingBytes, sizeof(trailingBytes));
+	}
 }  // RapidStpParsingTests
 
 PTF_TEST_CASE(RapidStpCreationTests)
@@ -374,7 +407,7 @@ PTF_TEST_CASE(MultipleStpParsingTests)
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getMstConfigurationFormatSelector(), 0x0);
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getMstConfigurationName(), std::string());
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getMstConfigRevision(), 0x0);
-	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTIrpc(), 200000);
+	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTIrpc(), 200'000);
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTBridgeId(), 0x8000001aa197d180);
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTBridgePriority(), 32768);
 	PTF_ASSERT_EQUAL(stpMultipleLayer->getCISTBridgeSystemIDExtension(), 0);
@@ -388,7 +421,7 @@ PTF_TEST_CASE(MultipleStpParsingTests)
 
 	PTF_ASSERT_EQUAL(ptrExtension->flags, 0x7c);
 	PTF_ASSERT_EQUAL(ptrExtension->regionalRootId, be64toh(0x8005000c305dd100));
-	PTF_ASSERT_EQUAL(ptrExtension->pathCost, be32toh(200000));
+	PTF_ASSERT_EQUAL(ptrExtension->pathCost, be32toh(200'000));
 	PTF_ASSERT_EQUAL(ptrExtension->bridgePriority, 8 << 4);
 	PTF_ASSERT_EQUAL(ptrExtension->portPriority, 8 << 4);
 	PTF_ASSERT_EQUAL(ptrExtension->remainingHops, 19);
@@ -461,6 +494,16 @@ PTF_TEST_CASE(MultipleStpParsingTests)
 		layerWithoutConfig->serialize(serializer);
 		PTF_ASSERT_CONTAINS(output.str(), "\"configName\":\"" + std::string(32, 'A') + "\"");
 	}
+
+	// This layer is exactly sizeof(mstp_conf_bpdu) long, so it holds no MSTI configuration messages
+	// regardless of what version3Len says
+	PTF_ASSERT_EQUAL(layerWithoutConfig->getDataLen(), sizeof(pcpp::mstp_conf_bpdu));
+	layerWithoutConfig->setVersion3Len(0);
+	PTF_ASSERT_EQUAL(layerWithoutConfig->getNumberOfMSTIConfMessages(), 0);
+	PTF_ASSERT_NULL(layerWithoutConfig->getMstiConfMessages());
+	layerWithoutConfig->setVersion3Len(64 + 64 * 16);  // 64 MSTI messages that aren't in the packet
+	PTF_ASSERT_EQUAL(layerWithoutConfig->getNumberOfMSTIConfMessages(), 0);
+	PTF_ASSERT_NULL(layerWithoutConfig->getMstiConfMessages());
 }  // MultipleStpParsingTests
 
 PTF_TEST_CASE(MultipleStpCreationTests)
@@ -496,7 +539,7 @@ PTF_TEST_CASE(MultipleStpCreationTests)
 	stpMultipleLayer.setMstConfigurationFormatSelector(0x0);
 	stpMultipleLayer.setMstConfigurationName(std::string("Test Message"));
 	stpMultipleLayer.setMstConfigRevision(0x0);
-	stpMultipleLayer.setCISTIrpc(200000);
+	stpMultipleLayer.setCISTIrpc(200'000);
 	stpMultipleLayer.setCISTBridgeId(0x8000001aa197d180);
 	stpMultipleLayer.setRemainingHopCount(19);
 
@@ -530,7 +573,7 @@ PTF_TEST_CASE(MultipleStpEditTests)
 	stpMultipleLayerOrig->setMstConfigurationFormatSelector(0x3);
 	stpMultipleLayerOrig->setMstConfigurationName("Test String");
 	stpMultipleLayerOrig->setMstConfigRevision(0x11);
-	stpMultipleLayerOrig->setCISTIrpc(212345);
+	stpMultipleLayerOrig->setCISTIrpc(212'345);
 	stpMultipleLayerOrig->setCISTBridgeId(0x7000003bb79180d1);
 	stpMultipleLayerOrig->setRemainingHopCount(17);
 

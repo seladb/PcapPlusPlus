@@ -28,35 +28,64 @@ namespace pcpp
 			return oss.str();
 		}
 
-		// Backslash-escapes a string for embedding in a double-quoted JSON
-		// or YAML scalar — both formats use the same escape set for the
-		// characters we care about here. Shared by JsonSerializer and
-		// YamlSerializer.
-		std::string escapeQuotedString(const std::string& s)
+		/// @brief Formatting view that prints a string as an escaped quoted string.
+		///
+		/// Backslash-escapes a string for embedding in a double-quoted JSON or YAML scalar.
+		/// Shared by JsonSerializer and YamlSerializer.
+		struct EscapedQuotedString
 		{
-			std::ostringstream oss;
-			for (char c : s)
+			explicit EscapedQuotedString(std::string const& s) : str(s)
+			{}
+
+			std::string const& str;
+
+			friend std::ostream& operator<<(std::ostream& os, EscapedQuotedString const& eqs)
 			{
-				switch (c)
+				for (char c : eqs.str)
 				{
-				case '"':
-					oss << "\\\"";
-					break;
-				case '\\':
-					oss << "\\\\";
-					break;
-				case '\n':
-					oss << "\\n";
-					break;
-				case '\t':
-					oss << "\\t";
-					break;
-				default:
-					oss << c;
+					switch (c)
+					{
+					case '"':
+						os << "\\\"";
+						break;
+					case '\\':
+						os << "\\\\";
+						break;
+					case '\n':
+						os << "\\n";
+						break;
+					case '\t':
+						os << "\\t";
+						break;
+					case '\r':
+						os << "\\r";
+						break;
+					case '\b':
+						os << "\\b";
+						break;
+					case '\f':
+						os << "\\f";
+						break;
+					default:
+						// A raw C0 control character can't appear literally inside a
+						// double-quoted scalar: JSON forbids it (RFC 8259 section 7) and in
+						// YAML a raw CR or LF ends the line. The ones with a short escape are
+						// handled above, the rest take the \u00XX form both formats accept.
+						if (static_cast<unsigned char>(c) < 0x20)
+						{
+							static const char hexDigits[] = "0123456789abcdef";
+							const unsigned char charCode = static_cast<unsigned char>(c);
+							os << "\\u00" << hexDigits[charCode >> 4] << hexDigits[charCode & 0x0F];
+						}
+						else
+						{
+							os << c;
+						}
+					}
 				}
+				return os;
 			}
-			return oss.str();
-		}
+		};
 	}  // namespace
 
 	// ============================================================
@@ -76,6 +105,21 @@ namespace pcpp
 		}
 
 		m_RootWritten = true;
+	}
+
+	const std::vector<SerializationIssue>& ISerializer::getSerializationIssues() const
+	{
+		return m_RootSerializer->m_SerializationIssues;
+	}
+
+	void ISerializer::clearSerializationIssues()
+	{
+		m_RootSerializer->m_SerializationIssues.clear();
+	}
+
+	void ISerializer::recordSerializationIssue(const std::string& context, const std::string& message)
+	{
+		m_RootSerializer->m_SerializationIssues.push_back(SerializationIssue{ context, message });
 	}
 
 	ArrayScope ISerializer::writeArray(const FieldDescriptor& field)
@@ -181,11 +225,12 @@ namespace pcpp
 	// JsonSerializer
 	// ============================================================
 
-	JsonSerializer::JsonSerializer(std::ostream& out) : m_Out(out)
+	JsonSerializer::JsonSerializer(std::ostream& out, int indent) : m_Out(out), m_IndentPerLevel(indent)
 	{}
 
 	void JsonSerializer::startObject(const FieldDescriptor& field)
 	{
+		prepareNext();
 		writeKey(field.name);
 		m_Out << '{';
 		m_ContextStack.push_back(Context::Object);
@@ -194,13 +239,20 @@ namespace pcpp
 
 	void JsonSerializer::endObject()
 	{
-		m_Out << '}';
+		bool hasContent = !m_FirstAtLevel.back();
 		m_ContextStack.pop_back();
 		m_FirstAtLevel.pop_back();
+		// If no content was written, an object should be written as {} on a single line.
+		if (hasContent)
+		{
+			writeNewlineAndIndent();
+		}
+		m_Out << '}';
 	}
 
 	void JsonSerializer::startArray(const FieldDescriptor& field)
 	{
+		prepareNext();
 		writeKey(field.name);
 		m_Out << '[';
 		m_ContextStack.push_back(Context::Array);
@@ -209,25 +261,34 @@ namespace pcpp
 
 	void JsonSerializer::endArray()
 	{
-		m_Out << ']';
+		bool hasContent = !m_FirstAtLevel.back();
 		m_ContextStack.pop_back();
 		m_FirstAtLevel.pop_back();
+		// If no content was written, an array should be written as [] on a single line.
+		if (hasContent)
+		{
+			writeNewlineAndIndent();
+		}
+		m_Out << ']';
 	}
 
 	void JsonSerializer::writeField(const FieldDescriptor& field, const std::string& value)
 	{
+		prepareNext();
 		writeKey(field.name);
-		m_Out << '"' << escapeQuotedString(value) << '"';
+		m_Out << '"' << EscapedQuotedString(value) << '"';
 	}
 
 	void JsonSerializer::writeField(const FieldDescriptor& field, int64_t value)
 	{
+		prepareNext();
 		writeKey(field.name);
 		m_Out << value;
 	}
 
 	void JsonSerializer::writeField(const FieldDescriptor& field, uint64_t value)
 	{
+		prepareNext();
 		writeKey(field.name);
 		// Only quote when the value could actually lose precision in a
 		// JS-based JSON parser — not unconditionally for every uint64_t
@@ -241,24 +302,28 @@ namespace pcpp
 
 	void JsonSerializer::writeField(const FieldDescriptor& field, double value)
 	{
+		prepareNext();
 		writeKey(field.name);
 		m_Out << value;
 	}
 
 	void JsonSerializer::writeField(const FieldDescriptor& field, bool value)
 	{
+		prepareNext();
 		writeKey(field.name);
 		m_Out << (value ? "true" : "false");
 	}
 
 	void JsonSerializer::writeNullField(const FieldDescriptor& field)
 	{
+		prepareNext();
 		writeKey(field.name);
 		m_Out << "null";
 	}
 
 	void JsonSerializer::writeHexField(const FieldDescriptor& field, uint64_t value)
 	{
+		prepareNext();
 		writeKey(field.name);
 		m_Out << '"' << hexNumToString(value) << '"';
 	}
@@ -274,12 +339,29 @@ namespace pcpp
 
 	void JsonSerializer::writeKey(const std::string& name)
 	{
-		writeSeparatorIfNeeded();
 		if (m_ContextStack.empty())
 			return;
 		if (m_ContextStack.back() == Context::Array)
 			return;
-		m_Out << '"' << escapeQuotedString(name) << "\":";
+		m_Out << '"' << EscapedQuotedString(name) << "\":";
+
+		// Write a space after the colon if we're not minifying, for readability.
+		if (m_IndentPerLevel >= 0)
+			m_Out << ' ';
+	}
+
+	void JsonSerializer::writeNewlineAndIndent()
+	{
+		// Negative indent means minified JSON.
+		if (m_IndentPerLevel < 0)
+			return;
+
+		m_Out << '\n';
+		if (m_IndentPerLevel > 0)
+		{
+			for (size_t i = 0; i < m_ContextStack.size() * m_IndentPerLevel; ++i)
+				m_Out << ' ';
+		}
 	}
 
 	// ============================================================
@@ -379,7 +461,7 @@ namespace pcpp
 	void YamlSerializer::writeField(const FieldDescriptor& field, const std::string& value)
 	{
 		writeFieldPrefix(field.name);
-		m_Out << '"' << escapeQuotedString(value) << '"';
+		m_Out << '"' << EscapedQuotedString(value) << '"';
 	}
 
 	void YamlSerializer::writeField(const FieldDescriptor& field, int64_t value)

@@ -8,6 +8,7 @@
 #include "IPv6Layer.h"
 #include "PayloadLayer.h"
 #include "EndianPortable.h"
+#include "SystemUtils.h"
 
 namespace pcpp
 {
@@ -102,7 +103,7 @@ namespace pcpp
 			return 0;
 		}
 
-		uint8_t res = *(uint8_t*)(m_Data + sizeof(uint8_t) + getContentLength());
+		uint8_t res = *reinterpret_cast<uint8_t*>(m_Data + sizeof(uint8_t) + getContentLength());
 
 		return res;
 	}
@@ -239,7 +240,8 @@ namespace pcpp
 			return false;
 		}
 
-		// if all flags are unset then create the GTP extra header
+		// E, S, and PN are flags in the first byte of the fixed GTPv1 header.
+		// If any is set, all four optional bytes are present. Each flag tells whether its field is meaningful.
 		if (header->npduNumberFlag == 0 && header->sequenceNumberFlag == 0 && header->extensionHeaderFlag == 0)
 		{
 			if (!extendLayer(sizeof(gtpv1_header), sizeof(gtpv1_header_extra)))
@@ -248,6 +250,8 @@ namespace pcpp
 				return false;
 			}
 			header = getHeader();
+			// Count the optional header only when it is added. Reusing it writes into existing bytes.
+			header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(gtpv1_header_extra));
 		}
 
 		// get the extra header
@@ -261,9 +265,6 @@ namespace pcpp
 		// set seq number
 		header->sequenceNumberFlag = 1;
 		headerExtra->sequenceNumber = htobe16(seqNumber);
-
-		// extend GTP length
-		header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(gtpv1_header_extra));
 
 		return true;
 	}
@@ -291,7 +292,8 @@ namespace pcpp
 			return false;
 		}
 
-		// if all flags are unset then create the GTP extra header
+		// E, S, and PN are flags in the first byte of the fixed GTPv1 header.
+		// If any is set, all four optional bytes are present. Each flag tells whether its field is meaningful.
 		if (header->npduNumberFlag == 0 && header->sequenceNumberFlag == 0 && header->extensionHeaderFlag == 0)
 		{
 			if (!extendLayer(sizeof(gtpv1_header), sizeof(gtpv1_header_extra)))
@@ -300,6 +302,8 @@ namespace pcpp
 				return false;
 			}
 			header = getHeader();
+			// Count the optional header only when it is added. Reusing it writes into existing bytes.
+			header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(gtpv1_header_extra));
 		}
 
 		// get the extra header
@@ -313,9 +317,6 @@ namespace pcpp
 		// set N-PDU value
 		header->npduNumberFlag = 1;
 		headerExtra->npduNumber = npduNum;
-
-		// extend GTP length
-		header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(gtpv1_header_extra));
 
 		return true;
 	}
@@ -426,6 +427,9 @@ namespace pcpp
 			header->extensionHeaderFlag = 1;
 			headerExtra->nextExtensionHeader = extensionType;
 		}
+
+		// Refresh the wire length to count the extension and any newly added optional header.
+		computeCalculateFields();
 
 		// create the extension data and return the extension object to the user
 		return GtpV1Layer::GtpExtension::createGtpExtension(
@@ -639,6 +643,55 @@ namespace pcpp
 		}
 
 		return res;
+	}
+
+	const FieldDescriptor GtpV1Layer::SerializedFields::Version{ Layer::SerializedFields::MaxID + 1, "version" };
+	const FieldDescriptor GtpV1Layer::SerializedFields::ProtocolType{ Layer::SerializedFields::MaxID + 2,
+		                                                              "protocolType" };
+	const FieldDescriptor GtpV1Layer::SerializedFields::MessageType{ Layer::SerializedFields::MaxID + 3,
+		                                                             "messageType" };
+	const FieldDescriptor GtpV1Layer::SerializedFields::MessageTypeName{ Layer::SerializedFields::MaxID + 4,
+		                                                                 "messageTypeName" };
+	const FieldDescriptor GtpV1Layer::SerializedFields::MessageLength{ Layer::SerializedFields::MaxID + 5,
+		                                                               "messageLength" };
+	const FieldDescriptor GtpV1Layer::SerializedFields::Teid{ Layer::SerializedFields::MaxID + 6, "teid" };
+	const FieldDescriptor GtpV1Layer::SerializedFields::SequenceNumber{ Layer::SerializedFields::MaxID + 7,
+		                                                                "sequenceNumber" };
+	const FieldDescriptor GtpV1Layer::SerializedFields::NpduNumber{ Layer::SerializedFields::MaxID + 8, "npduNumber" };
+	const FieldDescriptor GtpV1Layer::SerializedFields::Extensions{ Layer::SerializedFields::MaxID + 9, "extensions" };
+	const FieldDescriptor GtpV1Layer::SerializedFields::Extension{ 0, "extension" };
+
+	void GtpV1Layer::serializeLayer(ObjectScope& serializer) const
+	{
+		const gtpv1_header* header = getHeader();
+		serializer.writeField(SerializedFields::Version, header->version);
+		serializer.writeField(SerializedFields::ProtocolType, header->protocolType);
+		serializer.writeField(SerializedFields::MessageType, header->messageType);
+		serializer.writeField(SerializedFields::MessageTypeName, getMessageTypeAsString());
+		serializer.writeField(SerializedFields::MessageLength, be16toh(header->messageLength));
+		serializer.writeHexField(SerializedFields::Teid, be32toh(header->teid));
+
+		uint16_t seqNumber = 0;
+		if (getSequenceNumber(seqNumber))
+		{
+			serializer.writeField(SerializedFields::SequenceNumber, seqNumber);
+		}
+
+		uint8_t npduNum = 0;
+		if (getNpduNumber(npduNum))
+		{
+			serializer.writeField(SerializedFields::NpduNumber, npduNum);
+		}
+
+		uint8_t nextExtType = 0;
+		if (getNextExtensionHeaderType(nextExtType))
+		{
+			auto extensions = serializer.writeArray(SerializedFields::Extensions);
+			for (auto ext = getNextExtension(); !ext.isNull(); ext = ext.getNextExtension())
+			{
+				extensions.writeField(SerializedFields::Extension, ext.getExtensionType());
+			}
+		}
 	}
 
 	std::string GtpV1Layer::toString() const
@@ -987,6 +1040,7 @@ namespace pcpp
 	/// ==========
 
 	GtpV2Layer::GtpV2Layer(GtpV2MessageType messageType, uint32_t sequenceNumber, bool setTeid, uint32_t teid,
+	                       // cppcheck-suppress passedByValue
 	                       bool setMessagePriority, std::bitset<4> messagePriority)
 	{
 		size_t messageLength = sizeof(uint32_t) + (setTeid ? sizeof(uint32_t) : 0);
@@ -1073,7 +1127,8 @@ namespace pcpp
 			return { false, 0 };
 		}
 
-		return { true, be32toh(*reinterpret_cast<uint32_t*>(m_Data + sizeof(gtpv2_basic_header))) };
+		uint32_t value = netToHost<uint32_t>(m_Data + sizeof(gtpv2_basic_header));
+		return { true, value };
 	}
 
 	void GtpV2Layer::setTeid(uint32_t teid)
@@ -1092,7 +1147,7 @@ namespace pcpp
 			header->messageLength = htobe16(be16toh(header->messageLength) + sizeof(uint32_t));
 		}
 
-		reinterpret_cast<uint32_t*>(m_Data + teidOffset)[0] = htobe32(teid);
+		hostToNet<uint32_t>(teid, m_Data + teidOffset);
 
 		header->teidPresent = 1;
 	}
@@ -1126,7 +1181,8 @@ namespace pcpp
 			sequencePos += sizeof(uint32_t);
 		}
 
-		return be32toh(*reinterpret_cast<uint32_t*>(sequencePos)) >> 8;
+		uint32_t value = netToHost<uint32_t>(sequencePos);
+		return value >> 8;
 	}
 
 	void GtpV2Layer::setSequenceNumber(uint32_t sequenceNumber)
@@ -1193,26 +1249,25 @@ namespace pcpp
 	GtpV2InformationElement GtpV2Layer::getFirstInformationElement() const
 	{
 		auto* basePtr = getIEBasePtr();
-		return m_IEReader.getFirstTLVRecord(basePtr, m_Data + getHeaderLen() - basePtr);
+		return m_IEReader.getFirstTLVRecord(basePtr, getIEDataLen(basePtr));
 	}
 
 	GtpV2InformationElement GtpV2Layer::getNextInformationElement(GtpV2InformationElement infoElement) const
 	{
 		auto* basePtr = getIEBasePtr();
-		return m_IEReader.getNextTLVRecord(infoElement, basePtr, m_Data + getHeaderLen() - basePtr);
+		return m_IEReader.getNextTLVRecord(infoElement, basePtr, getIEDataLen(basePtr));
 	}
 
 	GtpV2InformationElement GtpV2Layer::getInformationElement(GtpV2InformationElement::Type infoElementType) const
 	{
 		auto* basePtr = getIEBasePtr();
-		return m_IEReader.getTLVRecord(static_cast<uint32_t>(infoElementType), basePtr,
-		                               m_Data + getHeaderLen() - basePtr);
+		return m_IEReader.getTLVRecord(static_cast<uint32_t>(infoElementType), basePtr, getIEDataLen(basePtr));
 	}
 
 	size_t GtpV2Layer::getInformationElementCount() const
 	{
 		auto* basePtr = getIEBasePtr();
-		return m_IEReader.getTLVRecordCount(basePtr, m_Data + getHeaderLen() - basePtr);
+		return m_IEReader.getTLVRecordCount(basePtr, getIEDataLen(basePtr));
 	}
 
 	GtpV2InformationElement GtpV2Layer::addInformationElement(const GtpV2InformationElementBuilder& infoElementBuilder)
@@ -1359,6 +1414,53 @@ namespace pcpp
 		}
 	}
 
+	const FieldDescriptor GtpV2Layer::SerializedFields::MessageType{ Layer::SerializedFields::MaxID + 1,
+		                                                             "messageType" };
+	const FieldDescriptor GtpV2Layer::SerializedFields::MessageTypeName{ Layer::SerializedFields::MaxID + 2,
+		                                                                 "messageTypeName" };
+	const FieldDescriptor GtpV2Layer::SerializedFields::MessageLength{ Layer::SerializedFields::MaxID + 3,
+		                                                               "messageLength" };
+	const FieldDescriptor GtpV2Layer::SerializedFields::Piggybacking{ Layer::SerializedFields::MaxID + 4,
+		                                                              "piggybacking" };
+	const FieldDescriptor GtpV2Layer::SerializedFields::Teid{ Layer::SerializedFields::MaxID + 5, "teid" };
+	const FieldDescriptor GtpV2Layer::SerializedFields::SequenceNumber{ Layer::SerializedFields::MaxID + 6,
+		                                                                "sequenceNumber" };
+	const FieldDescriptor GtpV2Layer::SerializedFields::MessagePriority{ Layer::SerializedFields::MaxID + 7,
+		                                                                 "messagePriority" };
+	const FieldDescriptor GtpV2Layer::SerializedFields::InformationElements{ Layer::SerializedFields::MaxID + 8,
+		                                                                     "informationElements" };
+	const FieldDescriptor GtpV2Layer::SerializedFields::InformationElement{ 0, "informationElement" };
+
+	void GtpV2Layer::serializeLayer(ObjectScope& serializer) const
+	{
+		serializer.writeField(SerializedFields::MessageType, getHeader()->messageType);
+		serializer.writeField(SerializedFields::MessageTypeName, getMessageType().toString());
+		serializer.writeField(SerializedFields::MessageLength, getMessageLength());
+		serializer.writeField(SerializedFields::Piggybacking, isPiggybacking());
+
+		auto teid = getTeid();
+		if (teid.first)
+		{
+			serializer.writeHexField(SerializedFields::Teid, teid.second);
+		}
+
+		serializer.writeField(SerializedFields::SequenceNumber, getSequenceNumber());
+
+		auto messagePriority = getMessagePriority();
+		if (messagePriority.first)
+		{
+			serializer.writeField(SerializedFields::MessagePriority, messagePriority.second);
+		}
+
+		auto infoElements = serializer.writeArray(SerializedFields::InformationElements);
+		for (auto infoElement = getFirstInformationElement(); infoElement.isNotNull();
+		     infoElement = getNextInformationElement(infoElement))
+		{
+			infoElements.writeField(SerializedFields::InformationElement,
+			                        static_cast<uint8_t>(infoElement.getIEType()));
+		}
+	}
+
 	std::string GtpV2Layer::toString() const
 	{
 		return "GTPv2 Layer, " + getMessageType().toString() + " message";
@@ -1373,6 +1475,14 @@ namespace pcpp
 		}
 
 		return basePtr;
+	}
+
+	size_t GtpV2Layer::getIEDataLen(const uint8_t* basePtr) const
+	{
+		// messageLength may be smaller than the fixed part of the header in malformed packets
+		auto ieOffset = static_cast<size_t>(basePtr - m_Data);
+		auto headerLen = getHeaderLen();
+		return headerLen > ieOffset ? headerLen - ieOffset : 0;
 	}
 
 }  // namespace pcpp

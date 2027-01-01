@@ -490,10 +490,8 @@ namespace pcpp
 	// IFileDevice members
 	// ~~~~~~~~~~~~~~~~~~~
 
-	IFileDevice::IFileDevice(const std::string& fileName)
-	{
-		m_FileName = fileName;
-	}
+	IFileDevice::IFileDevice(const std::string& fileName) : m_FileName(fileName)
+	{}
 
 	std::string IFileDevice::getFileName() const
 	{
@@ -534,7 +532,7 @@ namespace pcpp
 	IFileReaderDevice* IFileReaderDevice::getReader(const std::string& fileName)
 	{
 		const auto extensionPos = fileName.find_last_of('.');
-		const auto fileExtension = extensionPos != std::string::npos ? fileName.substr(extensionPos) : "";
+		const std::string fileExtension = extensionPos != std::string::npos ? fileName.substr(extensionPos) : "";
 
 		if (fileExtension == ".pcapng" || fileExtension == ".zstd" || fileExtension == ".zst")
 			return new PcapNgFileReaderDevice(fileName);
@@ -1092,6 +1090,7 @@ namespace pcpp
 		{
 			if (!writePacket(*packet))
 			{
+				// cppcheck-suppress useStlAlgorithm
 				result = false;
 			}
 		}
@@ -1214,7 +1213,7 @@ namespace pcpp
 
 		uint8_t* myPacketData = new uint8_t[pktHeader.captured_length];
 		memcpy(myPacketData, pktData, pktHeader.captured_length);
-		const LinkLayerType linkType = static_cast<LinkLayerType>(pktHeader.data_link);
+		const LinkLayerType linkType = toLinkLayerType(pktHeader.data_link);
 		if (linkType == LinkLayerType::LINKTYPE_INVALID)
 		{
 			PCPP_LOG_ERROR("Link layer type of raw packet could not be determined");

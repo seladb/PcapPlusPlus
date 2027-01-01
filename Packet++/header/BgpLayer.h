@@ -93,6 +93,28 @@ namespace pcpp
 			return OsiModelApplicationLayer;
 		}
 
+		/// @struct SerializedFields
+		/// Fields written by BgpLayer's serializeLayer(), in addition to
+		/// Layer::SerializedFields.
+		struct SerializedFields : Layer::SerializedFields
+		{
+			/// @return All field descriptors for BgpLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = Layer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ MessageType };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief BGP message type, one of: "OPEN", "UPDATE", "NOTIFICATION", "KEEPALIVE", "ROUTE-REFRESH"
+			static const FieldDescriptor MessageType;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = Layer::SerializedFields::MaxID + 1;
+		};
+
 		/// Calculates the basic BGP fields:
 		/// - Set marker to all ones
 		/// - Set message type value
@@ -100,6 +122,8 @@ namespace pcpp
 		void computeCalculateFields() override;
 
 	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
+
 		// protected c'tors, this class cannot be instantiated by users
 		BgpLayer()
 		{}
@@ -107,9 +131,14 @@ namespace pcpp
 		    : Layer(data, dataLen, prevLayer, packet, BGP)
 		{}
 
-		bgp_common_header* getBasicHeader() const
+		const bgp_common_header* getBasicHeader() const
 		{
-			return reinterpret_cast<bgp_common_header*>(m_Data);
+			return reinterpret_cast<const bgp_common_header*>(m_Data);
+		}
+
+		bgp_common_header* getBasicHeader()
+		{
+			return const_cast<bgp_common_header*>(static_cast<const BgpLayer&>(*this).getBasicHeader());
 		}
 
 		void setBgpFields(size_t messageLen = 0);
@@ -188,12 +217,19 @@ namespace pcpp
 		BgpOpenMessageLayer(uint16_t myAutonomousSystem, uint16_t holdTime, const IPv4Address& bgpId,
 		                    const std::vector<optional_parameter>& optionalParams = std::vector<optional_parameter>());
 
+		/// Get a pointer to the open message data.
+		/// @return A pointer to a bgp_open_message structure containing the data
+		const bgp_open_message* getOpenMsgHeader() const
+		{
+			return reinterpret_cast<const bgp_open_message*>(m_Data);
+		}
+
 		/// Get a pointer to the open message data. Notice this points directly to the data, so any change will modify
 		/// the actual packet data
 		/// @return A pointer to a bgp_open_message structure containing the data
-		bgp_open_message* getOpenMsgHeader() const
+		bgp_open_message* getOpenMsgHeader()
 		{
-			return reinterpret_cast<bgp_open_message*>(m_Data);
+			return const_cast<bgp_open_message*>(static_cast<const BgpOpenMessageLayer&>(*this).getOpenMsgHeader());
 		}
 
 		/// @return The BGP identifier as IPv4Address object
@@ -209,10 +245,10 @@ namespace pcpp
 		/// Get a vector of the optional parameters in the message
 		/// @param[out] optionalParameters The vector where the optional parameters will be written to. This method
 		/// doesn't remove any existing data on this vector before pushing data to it
-		void getOptionalParameters(std::vector<optional_parameter>& optionalParameters);
+		void getOptionalParameters(std::vector<optional_parameter>& optionalParameters) const;
 
 		/// @return The length in [bytes] of the optional parameters data in the message
-		size_t getOptionalParametersLength();
+		size_t getOptionalParametersLength() const;
 
 		/// Set optional parameters in the message. This method will override all existing optional parameters currently
 		/// in the message. If the input is an empty vector all optional parameters will be cleared. This method
@@ -235,6 +271,66 @@ namespace pcpp
 		{
 			return BgpLayer::Open;
 		}
+
+		/// @struct SerializedFields
+		/// Fields written by BgpOpenMessageLayer's serializeLayer(), in addition to
+		/// BgpLayer::SerializedFields.
+		struct SerializedFields : BgpLayer::SerializedFields
+		{
+			/// @return All field descriptors for BgpOpenMessageLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = BgpLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ Version, MyAutonomousSystem, HoldTime, BgpId,
+					                                          OptionalParameters };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief BGP version number
+			static const FieldDescriptor Version;
+
+			/// @brief Autonomous System number of the sender, in host byte order
+			static const FieldDescriptor MyAutonomousSystem;
+
+			/// @brief Hold Timer value proposed by the sender, in host byte order
+			static const FieldDescriptor HoldTime;
+
+			/// @brief BGP identifier of the sender, as an IPv4 address string
+			static const FieldDescriptor BgpId;
+
+			/// @brief Optional parameters as an array of {type, length} objects
+			static const FieldDescriptor OptionalParameters;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = BgpLayer::SerializedFields::MaxID + 5;
+
+			/// @struct OptionalParameterObject
+			/// Fields of a single BGP OPEN optional parameter.
+			struct OptionalParameterObject : ObjectFieldDescriptor<OptionalParameterObject>
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for an optional parameter
+				static std::vector<FieldDescriptor> all()
+				{
+					return { Type, Length };
+				}
+
+				/// @brief Parameter type
+				static const FieldDescriptor Type;
+
+				/// @brief Parameter length, in bytes
+				static const FieldDescriptor Length;
+			};
+
+			/// @brief Single optional parameter element (used as the array item type)
+			static const OptionalParameterObject OptionalParameter;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 
 	private:
 		/// Serializes the optional parameters to a byte array
@@ -324,12 +420,19 @@ namespace pcpp
 		    const std::vector<path_attribute>& pathAttributes = std::vector<path_attribute>(),
 		    const std::vector<prefix_and_ip>& nlri = std::vector<prefix_and_ip>());
 
+		/// Get a pointer to the basic BGP message data.
+		/// @return A pointer to a bgp_common_header structure containing the data
+		const bgp_common_header* getBasicMsgHeader() const
+		{
+			return reinterpret_cast<const bgp_common_header*>(m_Data);
+		}
+
 		/// Get a pointer to the basic BGP message data. Notice this points directly to the data, so any change will
 		/// modify the actual packet data
 		/// @return A pointer to a bgp_common_header structure containing the data
-		bgp_common_header* getBasicMsgHeader() const
+		bgp_common_header* getBasicMsgHeader()
 		{
-			return reinterpret_cast<bgp_common_header*>(m_Data);
+			return const_cast<bgp_common_header*>(static_cast<const BgpUpdateMessageLayer&>(*this).getBasicMsgHeader());
 		}
 
 		/// @return The size in [bytes] of the Withdrawn Routes data
@@ -337,7 +440,7 @@ namespace pcpp
 
 		/// Get a vector of the Withdrawn Routes currently in the message
 		/// @param[out] withdrawnRoutes A reference to a vector the Withdrawn Routes data will be written to
-		void getWithdrawnRoutes(std::vector<prefix_and_ip>& withdrawnRoutes);
+		void getWithdrawnRoutes(std::vector<prefix_and_ip>& withdrawnRoutes) const;
 
 		/// Set Withdrawn Routes in this message. This method will override any existing Withdrawn Routes in the
 		/// message. If the input is an empty vector all Withdrawn Routes will be removed. This method automatically
@@ -358,7 +461,7 @@ namespace pcpp
 
 		/// Get a vector of the Path Attributes currently in the message
 		/// @param[out] pathAttributes A reference to a vector the Path Attributes data will be written to
-		void getPathAttributes(std::vector<path_attribute>& pathAttributes);
+		void getPathAttributes(std::vector<path_attribute>& pathAttributes) const;
 
 		/// Set Path Attributes in this message. This method will override any existing Path Attributes in the message.
 		/// If the input is an empty vector all Path Attributes will be removed. This method automatically sets the
@@ -379,7 +482,7 @@ namespace pcpp
 
 		/// Get a vector of the Network Layer Reachability Info currently in the message
 		/// @param[out] nlri A reference to a vector the NLRI data will be written to
-		void getNetworkLayerReachabilityInfo(std::vector<prefix_and_ip>& nlri);
+		void getNetworkLayerReachabilityInfo(std::vector<prefix_and_ip>& nlri) const;
 
 		/// Set NLRI data in this message. This method will override any existing NLRI data in the message.
 		/// If the input is an empty vector all NLRI data will be removed. This method automatically sets the
@@ -402,8 +505,90 @@ namespace pcpp
 			return BgpLayer::Update;
 		}
 
+		/// @struct SerializedFields
+		/// Fields written by BgpUpdateMessageLayer's serializeLayer(), in addition to
+		/// BgpLayer::SerializedFields.
+		struct SerializedFields : BgpLayer::SerializedFields
+		{
+			/// @return All field descriptors for BgpUpdateMessageLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = BgpLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ WithdrawnRoutes, PathAttributes,
+					                                          NetworkLayerReachabilityInfo };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Withdrawn routes as an array of {prefix, ipAddr} objects
+			static const FieldDescriptor WithdrawnRoutes;
+
+			/// @brief Path attributes as an array of {flags, type, length} objects
+			static const FieldDescriptor PathAttributes;
+
+			/// @brief Network Layer Reachability Information as an array of {prefix, ipAddr} objects
+			static const FieldDescriptor NetworkLayerReachabilityInfo;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = BgpLayer::SerializedFields::MaxID + 3;
+
+			/// @struct PrefixAndIpObject
+			/// Fields of a single IPv4 prefix + address pair.
+			struct PrefixAndIpObject : ObjectFieldDescriptor<PrefixAndIpObject>
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a prefix + IP pair
+				static std::vector<FieldDescriptor> all()
+				{
+					return { Prefix, IpAddr };
+				}
+
+				/// @brief IPv4 address mask (8, 16, 24 or 32)
+				static const FieldDescriptor Prefix;
+
+				/// @brief IPv4 address as a string
+				static const FieldDescriptor IpAddr;
+			};
+
+			/// @brief Single withdrawn route element (used as the array item type)
+			static const PrefixAndIpObject WithdrawnRoute;
+
+			/// @struct PathAttributeObject
+			/// Fields of a single BGP path attribute.
+			struct PathAttributeObject : ObjectFieldDescriptor<PathAttributeObject>
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for a path attribute
+				static std::vector<FieldDescriptor> all()
+				{
+					return { Flags, Type, Length };
+				}
+
+				/// @brief Path attribute flags
+				static const FieldDescriptor Flags;
+
+				/// @brief Path attribute type
+				static const FieldDescriptor Type;
+
+				/// @brief Path attribute length, in bytes
+				static const FieldDescriptor Length;
+			};
+
+			/// @brief Single path attribute element (used as the array item type)
+			static const PathAttributeObject PathAttribute;
+
+			/// @brief Single NLRI element (used as the array item type)
+			static const PrefixAndIpObject Nlri;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
+
 	private:
-		void parsePrefixAndIPData(uint8_t* dataPtr, size_t dataLen, std::vector<prefix_and_ip>& result);
+		void parsePrefixAndIPData(const uint8_t* dataPtr, size_t dataLen, std::vector<prefix_and_ip>& result) const;
 
 		size_t prefixAndIPDataToByteArray(const std::vector<prefix_and_ip>& prefixAndIpData, uint8_t* resultByteArr,
 		                                  size_t maxByteArrSize);
@@ -459,12 +644,20 @@ namespace pcpp
 		/// will remain empty and an error will be printed to log
 		BgpNotificationMessageLayer(uint8_t errorCode, uint8_t errorSubCode, const std::string& notificationData);
 
+		/// Get a pointer to the notification message data.
+		/// @return A pointer to a bgp_notification_message structure containing the data
+		const bgp_notification_message* getNotificationMsgHeader() const
+		{
+			return reinterpret_cast<const bgp_notification_message*>(m_Data);
+		}
+
 		/// Get a pointer to the notification message data. Notice this points directly to the data, so any change will
 		/// modify the actual packet data
 		/// @return A pointer to a bgp_notification_message structure containing the data
-		bgp_notification_message* getNotificationMsgHeader() const
+		bgp_notification_message* getNotificationMsgHeader()
 		{
-			return reinterpret_cast<bgp_notification_message*>(m_Data);
+			return const_cast<bgp_notification_message*>(
+			    static_cast<const BgpNotificationMessageLayer&>(*this).getNotificationMsgHeader());
 		}
 
 		/// @return The size in [bytes] of the notification data. Notification data is a variable-length field used to
@@ -473,7 +666,11 @@ namespace pcpp
 
 		/// @return A pointer to the notification data. Notification data is a variable-length field used to diagnose
 		/// the reason for the BGP NOTIFICATION
-		uint8_t* getNotificationData() const;
+		const uint8_t* getNotificationData() const;
+
+		/// @return A pointer to the notification data. Notification data is a variable-length field used to diagnose
+		/// the reason for the BGP NOTIFICATION
+		uint8_t* getNotificationData();
 
 		/// @return A hex string which represents the notification data. Notification data is a variable-length field
 		/// used to diagnose the reason for the BGP NOTIFICATION
@@ -504,6 +701,34 @@ namespace pcpp
 			return BgpLayer::Notification;
 		}
 
+		/// @struct SerializedFields
+		/// Fields written by BgpNotificationMessageLayer's serializeLayer(), in addition to
+		/// BgpLayer::SerializedFields.
+		struct SerializedFields : BgpLayer::SerializedFields
+		{
+			/// @return All field descriptors for BgpNotificationMessageLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = BgpLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ ErrorCode, ErrorSubCode };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief BGP notification error code
+			static const FieldDescriptor ErrorCode;
+
+			/// @brief BGP notification error sub-code
+			static const FieldDescriptor ErrorSubCode;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = BgpLayer::SerializedFields::MaxID + 2;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
+
 	private:
 		void initMessageData(uint8_t errorCode, uint8_t errorSubCode, const uint8_t* notificationData,
 		                     size_t notificationDataLen);
@@ -530,12 +755,20 @@ namespace pcpp
 		/// A c'tor that creates a new BGP KEEPALIVE message
 		BgpKeepaliveMessageLayer();
 
+		/// Get a pointer to the KeepAlive message data.
+		/// @return A pointer to a bgp_keepalive_message structure containing the data
+		const bgp_keepalive_message* getKeepaliveHeader() const
+		{
+			return reinterpret_cast<const bgp_keepalive_message*>(getBasicHeader());
+		}
+
 		/// Get a pointer to the KeepAlive message data. Notice this points directly to the data, so any change will
 		/// modify the actual packet data
 		/// @return A pointer to a bgp_keepalive_message structure containing the data
-		bgp_keepalive_message* getKeepaliveHeader() const
+		bgp_keepalive_message* getKeepaliveHeader()
 		{
-			return reinterpret_cast<bgp_keepalive_message*>(getBasicHeader());
+			return const_cast<bgp_keepalive_message*>(
+			    static_cast<const BgpKeepaliveMessageLayer&>(*this).getKeepaliveHeader());
 		}
 
 		// implement abstract methods
@@ -544,6 +777,23 @@ namespace pcpp
 		{
 			return BgpLayer::Keepalive;
 		}
+
+		/// @struct SerializedFields
+		/// Fields written by BgpKeepaliveMessageLayer's serializeLayer(), in addition to
+		/// BgpLayer::SerializedFields. A KEEPALIVE message carries only the common BGP
+		/// header, so no message-specific fields are added here.
+		struct SerializedFields : BgpLayer::SerializedFields
+		{
+			/// @return All field descriptors for BgpKeepaliveMessageLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				return BgpLayer::SerializedFields::all();
+			}
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = BgpLayer::SerializedFields::MaxID;
+		};
 	};
 
 	/// @class BgpRouteRefreshMessageLayer
@@ -579,12 +829,20 @@ namespace pcpp
 		/// @param[in] safi The Subsequent Address Family Identifier (SAFI) value to set in the message
 		BgpRouteRefreshMessageLayer(uint16_t afi, uint8_t safi);
 
+		/// Get a pointer to the ROUTE-REFRESH message data.
+		/// @return A pointer to a bgp_route_refresh_message structure containing the data
+		const bgp_route_refresh_message* getRouteRefreshHeader() const
+		{
+			return reinterpret_cast<const bgp_route_refresh_message*>(getBasicHeader());
+		}
+
 		/// Get a pointer to the ROUTE-REFRESH message data. Notice this points directly to the data, so any change will
 		/// modify the actual packet data
 		/// @return A pointer to a bgp_route_refresh_message structure containing the data
-		bgp_route_refresh_message* getRouteRefreshHeader() const
+		bgp_route_refresh_message* getRouteRefreshHeader()
 		{
-			return reinterpret_cast<bgp_route_refresh_message*>(getBasicHeader());
+			return const_cast<bgp_route_refresh_message*>(
+			    static_cast<const BgpRouteRefreshMessageLayer&>(*this).getRouteRefreshHeader());
 		}
 
 		// implement abstract methods
@@ -593,6 +851,34 @@ namespace pcpp
 		{
 			return BgpLayer::RouteRefresh;
 		}
+
+		/// @struct SerializedFields
+		/// Fields written by BgpRouteRefreshMessageLayer's serializeLayer(), in addition to
+		/// BgpLayer::SerializedFields.
+		struct SerializedFields : BgpLayer::SerializedFields
+		{
+			/// @return All field descriptors for BgpRouteRefreshMessageLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = BgpLayer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ Afi, Safi };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @brief Address Family Identifier, in host byte order
+			static const FieldDescriptor Afi;
+
+			/// @brief Subsequent Address Family Identifier, in host byte order
+			static const FieldDescriptor Safi;
+
+			// cppcheck-suppress duplInheritedMember
+			/// Maximum field ID used by the layer.
+			static constexpr uint16_t MaxID = BgpLayer::SerializedFields::MaxID + 2;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 
 }  // namespace pcpp

@@ -131,11 +131,17 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(TruncatedArpAndVlanPayloadTest, "vlan;arp;sll;gre");
 	PTF_RUN_TEST(MplsLayerTest, "mpls");
 	PTF_RUN_TEST(VxlanParsingAndCreationTest, "vxlan");
+	PTF_RUN_TEST(GeneveParsingTest, "geneve");
+	PTF_RUN_TEST(GeneveCreationTest, "geneve");
+	PTF_RUN_TEST(GeneveEditTest, "geneve");
+	PTF_RUN_TEST(GeneveDataValidationTest, "geneve");
+	PTF_RUN_TEST(GeneveOptionTraversalTest, "geneve");
 
 	PTF_RUN_TEST(IPv4PacketCreation, "ipv4");
 	PTF_RUN_TEST(IPv4PacketParsing, "ipv4");
 	PTF_RUN_TEST(IPv4FragmentationTest, "ipv4");
 	PTF_RUN_TEST(IPv4OptionsParsingTest, "ipv4");
+	PTF_RUN_TEST(IPv4OptionsMalformedTest, "ipv4");
 	PTF_RUN_TEST(IPv4OptionsEditTest, "ipv4");
 	PTF_RUN_TEST(IPv4UdpChecksum, "ipv4");
 	PTF_RUN_TEST(IPv4ComputeFieldsInvalidIhl, "ipv4");
@@ -170,6 +176,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(ParsePartialPacketTest, "packet;partial_packet");
 	PTF_RUN_TEST(PacketTrailerTest, "packet;packet_trailer");
 	PTF_RUN_TEST(ResizeLayerTest, "packet;resize");
+	PTF_RUN_TEST(PayloadLayerNullDataTest, "packet;payload");
 	PTF_RUN_TEST(PrintPacketAndLayersTest, "packet;print");
 	PTF_RUN_TEST(ProtocolFamilyMembershipTest, "packet");
 	PTF_RUN_TEST(PacketParseLayerLimitTest, "packet");
@@ -204,6 +211,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(DnsOverTcpParsingTest, "dns");
 	PTF_RUN_TEST(DnsOverTcpCreationTest, "dns");
 	PTF_RUN_TEST(DnsLayerAddDnsKeyTest, "dns");
+	PTF_RUN_TEST(DnsNXDomainTest, "dns");
 
 	PTF_RUN_TEST(DoIpRoutActReqParsing, "doip");
 	PTF_RUN_TEST(DoIpRoutActReqCreation, "doip");
@@ -281,6 +289,16 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(Sll2PacketCreationTest, "sll2");
 
 	PTF_RUN_TEST(NflogPacketParsingTest, "nflog");
+	PTF_RUN_TEST(NflogPacketEditTest, "nflog");
+	PTF_RUN_TEST(NflogPacketPayloadTlvBoundaryTest, "nflog");
+
+	PTF_RUN_TEST(BluetoothHciEventInquiryCompleteTest, "bluetooth_hci");
+	PTF_RUN_TEST(BluetoothHciEventGenericTest, "bluetooth_hci");
+	PTF_RUN_TEST(BluetoothHciEventInvalidDataTest, "bluetooth_hci");
+	PTF_RUN_TEST(BluetoothHciPacketTypeTest, "bluetooth_hci");
+	PTF_RUN_TEST(BluetoothHciEventCreationTest, "bluetooth_hci");
+	PTF_RUN_TEST(BluetoothHciEventEditTest, "bluetooth_hci");
+	PTF_RUN_TEST(BluetoothHciEventEdgeCasesTest, "bluetooth_hci");
 
 	PTF_RUN_TEST(DhcpParsingTest, "dhcp");
 	PTF_RUN_TEST(DhcpCreationTest, "dhcp");
@@ -299,6 +317,7 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(SipRequestLayerEditTest, "sip");
 	PTF_RUN_TEST(SipResponseParseStatusCodeTest, "sip");
 	PTF_RUN_TEST(SipResponseParseVersionCodeTest, "sip");
+	PTF_RUN_TEST(SipResponseParseFirstLineTest, "sip");
 	PTF_RUN_TEST(SipResponseLayerParsingTest, "sip");
 	PTF_RUN_TEST(SipResponseLayerCreationTest, "sip");
 	PTF_RUN_TEST(SipResponseLayerEditTest, "sip");
@@ -322,6 +341,8 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(BgpLayerCreationTest, "bgp");
 	PTF_RUN_TEST(BgpLayerEditTest, "bgp");
 	PTF_RUN_TEST(BgpOpenMalformedOptionalParamsTest, "bgp");
+	PTF_RUN_TEST(BgpMessageTooShortTest, "bgp");
+	PTF_RUN_TEST(BgpUpdateTruncatedRecordsTest, "bgp");
 
 	PTF_RUN_TEST(SSHParsingTest, "ssh");
 	PTF_RUN_TEST(SSHMalformedParsingTest, "ssh");
@@ -329,6 +350,8 @@ int main(int argc, char* argv[])
 	PTF_RUN_TEST(IPSecParsingTest, "ipsec");
 
 	PTF_RUN_TEST(DhcpV6ParsingTest, "dhcp;dhcpv6");
+	PTF_RUN_TEST(DhcpV6RelayMessageParsingTest, "dhcp;dhcpv6");
+	PTF_RUN_TEST(DhcpV6RelayMessageCreationTest, "dhcp;dhcpv6");
 	PTF_RUN_TEST(DhcpV6CreationTest, "dhcp;dhcpv6");
 	PTF_RUN_TEST(DhcpV6EditTest, "dhcp;dhcpv6");
 

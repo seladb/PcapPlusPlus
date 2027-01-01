@@ -7,6 +7,7 @@
 #include "IPv4Layer.h"
 #include "PayloadLayer.h"
 #include "VrrpLayer.h"
+#include <algorithm>
 
 namespace pcpp
 {
@@ -49,7 +50,7 @@ namespace pcpp
 			return UnknownProtocol;
 		}
 
-		auto* vrrpPacketCommon = (vrrp_header*)data;
+		auto* vrrpPacketCommon = reinterpret_cast<vrrp_header*>(data);
 		uint8_t version = vrrpPacketCommon->version;
 		switch (version)
 		{
@@ -183,7 +184,7 @@ namespace pcpp
 		size_t ipAddressLen = getIPAddressLen();
 
 		// check if there are virtual IP address at all
-		if (getHeaderLen() <= VrrpPacketFixedLength + ipAddressLen)
+		if (getHeaderLen() < VrrpPacketFixedLength + ipAddressLen)
 		{
 			return nullptr;
 		}
@@ -191,7 +192,7 @@ namespace pcpp
 		return (m_Data + VrrpPacketFixedLength);
 	}
 
-	uint8_t* VrrpLayer::getNextIPAddressPtr(uint8_t* ipAddressPtr) const
+	uint8_t* VrrpLayer::getNextIPAddressPtr(const uint8_t* ipAddressPtr) const
 	{
 		if (ipAddressPtr == nullptr)
 		{
@@ -220,13 +221,11 @@ namespace pcpp
 			return false;
 		}
 
-		for (auto ipAddress : ipAddresses)
+		if (std::any_of(ipAddresses.begin(), ipAddresses.end(),
+		                [this](const IPAddress& a) { return !isIPAddressValid(a); }))
 		{
-			if (!isIPAddressValid(ipAddress))
-			{
-				PCPP_LOG_ERROR("Cannot add virtual IP address, for IP address is invalid.");
-				return false;
-			}
+			PCPP_LOG_ERROR("Cannot add virtual IP address, for IP address is invalid.");
+			return false;
 		}
 
 		if (getIPAddressesCount() + ipAddresses.size() > VrrpPacketMaxIpAddressCount)
@@ -350,13 +349,13 @@ namespace pcpp
 	{
 		if (getAddressType() == IPAddress::IPv4AddressType)
 		{
-			return IPv4Address(*reinterpret_cast<const uint32_t*>(data));
+			return IPv4Address(data);
 		}
 
 		return IPv6Address(data);
 	}
 
-	bool VrrpLayer::isIPAddressValid(IPAddress& ipAddress) const
+	bool VrrpLayer::isIPAddressValid(const IPAddress& ipAddress) const
 	{
 		if (ipAddress.isIPv6() && (getProtocol() != VRRPv3))
 		{
@@ -489,8 +488,8 @@ namespace pcpp
 		}
 
 		auto vrrpHeader = getVrrpHeader();
-		ScalarBuffer<uint16_t> buffer = {};
-		buffer.buffer = reinterpret_cast<uint16_t*>(vrrpHeader);
+		ScalarBuffer<const uint16_t> buffer = {};
+		buffer.buffer = reinterpret_cast<const uint16_t*>(vrrpHeader);
 		buffer.len = getHeaderLen();
 
 		uint16_t currChecksumValue = vrrpHeader->checksum;
@@ -572,13 +571,13 @@ namespace pcpp
 		uint16_t checksum;
 		if (getAddressType() == IPAddress::IPv4AddressType)
 		{
-			checksum = computePseudoHdrChecksum((uint8_t*)vrrpHeader, getDataLen(), IPAddress::IPv4AddressType,
-			                                    PACKETPP_IPPROTO_VRRP, srcIPAddr, dstIPAddr);
+			checksum = computePseudoHdrChecksum(reinterpret_cast<const uint8_t*>(vrrpHeader), getDataLen(),
+			                                    PACKETPP_IPPROTO_VRRP, srcIPAddr.getIPv4(), dstIPAddr.getIPv4());
 		}
 		else
 		{
-			checksum = computePseudoHdrChecksum((uint8_t*)vrrpHeader, getDataLen(), IPAddress::IPv6AddressType,
-			                                    PACKETPP_IPPROTO_VRRP, srcIPAddr, dstIPAddr);
+			checksum = computePseudoHdrChecksum(reinterpret_cast<const uint8_t*>(vrrpHeader), getDataLen(),
+			                                    PACKETPP_IPPROTO_VRRP, srcIPAddr.getIPv6(), dstIPAddr.getIPv6());
 		}
 
 		vrrpHeader->checksum = currChecksumValue;

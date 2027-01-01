@@ -11,6 +11,7 @@
 #include "../Common/GlobalTestArgs.h"
 #include "../Common/TestUtils.h"
 #include "../Common/PcapFileNamesDef.h"
+#include <chrono>
 #include <array>
 #include <vector>
 #include <iterator>
@@ -22,6 +23,8 @@
 #	include "WinPcapLiveDevice.h"
 #	include <windows.h>
 #endif
+
+using namespace std::chrono_literals;
 
 extern PcapTestArgs PcapTestGlobalArgs;
 
@@ -280,7 +283,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceListSearch)
 {
 #ifdef USE_PCAP
 	pcpp::PcapLiveDevice* liveDev = nullptr;
-	liveDev = pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets.c_str());
+	liveDev = pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets);
 	PTF_ASSERT_NOT_NULL(liveDev);
 
 	std::string devName(liveDev->getName());
@@ -327,7 +330,7 @@ PTF_TEST_CASE(TestPcapLiveDevice)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 20)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		if (packetCount > 0)
 			break;
@@ -393,7 +396,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceClone)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 20)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		if (packetCount > 0)
 			break;
@@ -461,7 +464,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceStatsMode)
 {
 #ifdef USE_PCAP
 	pcpp::PcapLiveDevice* liveDev =
-	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets.c_str());
+	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets);
 	PTF_ASSERT_NOT_NULL(liveDev);
 	PTF_ASSERT_TRUE(liveDev->open());
 	DeviceTeardown devTeardown(liveDev);
@@ -471,7 +474,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceStatsMode)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 6)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		pcpp::PcapStats statistics;
 		liveDev->getStatistics(statistics);
@@ -512,12 +515,15 @@ PTF_TEST_CASE(TestPcapLiveDeviceBlockingMode)
 	configs[1].usePoll = true;
 #	endif
 
+	configs.emplace_back();  // disables immediate mode so libpcap can use TPACKET_V3 batching on Linux
+	configs.back().bufferingMode = pcpp::PcapLiveDevice::BufferingMode::Buffered;
+
 	// test the common behaviour for all configs
 	for (const auto& config : configs)
 	{
 		// open device
 		pcpp::PcapLiveDevice* liveDev =
-		    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets.c_str());
+		    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets);
 		PTF_ASSERT_NOT_NULL(liveDev);
 		PTF_ASSERT_TRUE(liveDev->open(config));
 		DeviceTeardown devTeardown(liveDev);
@@ -544,7 +550,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceBlockingMode)
 		int totalSleepTime = 0;
 		while (totalSleepTime <= 5)
 		{
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			totalSleepTime += 1;
 			if (packetCount > 0)
 				break;
@@ -584,7 +590,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceBlockingMode)
 		totalSleepTime = 0;
 		while (totalSleepTime <= 5)
 		{
-			std::this_thread::sleep_for(std::chrono::seconds(1));
+			std::this_thread::sleep_for(1s);
 			totalSleepTime += 1;
 			if (packetCount > 0)
 				break;
@@ -612,7 +618,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceWithLambda)
 {
 #ifdef USE_PCAP
 	pcpp::PcapLiveDevice* liveDev = nullptr;
-	pcpp::IPv4Address ipToSearch(PcapTestGlobalArgs.ipToSendReceivePackets.c_str());
+	pcpp::IPv4Address ipToSearch(PcapTestGlobalArgs.ipToSendReceivePackets);
 	liveDev = pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(ipToSearch);
 	PTF_ASSERT_NOT_NULL(liveDev);
 	PTF_ASSERT_GREATER_THAN(liveDev->getMtu(), 0);
@@ -632,7 +638,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceWithLambda)
 	int totalSleepTime = 0;
 	while (totalSleepTime <= 20)
 	{
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		std::this_thread::sleep_for(2s);
 		totalSleepTime += 2;
 		if (packetCount > 0)
 			break;
@@ -663,7 +669,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceBlockingModeWithLambda)
 
 	// open device
 	pcpp::PcapLiveDevice* liveDev =
-	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets.c_str());
+	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets);
 	PTF_ASSERT_NOT_NULL(liveDev);
 	PTF_ASSERT_TRUE(liveDev->open());
 	DeviceTeardown devTeardown(liveDev);
@@ -688,7 +694,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceSpecialCfg)
 {
 #ifdef USE_PCAP
 	pcpp::PcapLiveDevice* liveDev =
-	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets.c_str());
+	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets);
 	PTF_ASSERT_NOT_NULL(liveDev);
 
 	// open device in default mode
@@ -708,7 +714,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceSpecialCfg)
 	packetCount = 0;
 
 	// create a non-default configuration with timeout of 10ms and open the device again
-	pcpp::PcapLiveDevice::DeviceConfiguration devConfig(pcpp::PcapLiveDevice::Promiscuous, 10, 2000000);
+	pcpp::PcapLiveDevice::DeviceConfiguration devConfig(pcpp::PcapLiveDevice::Promiscuous, 10, 2'000'000);
 	PTF_ASSERT_TRUE(liveDev->open(devConfig));
 
 	// start capturing in non-default configuration
@@ -725,7 +731,7 @@ PTF_TEST_CASE(TestPcapLiveDeviceSpecialCfg)
 	// Setting direction isn't available on Windows, and setting "outgoing only" isn't available on macOS
 #	if !defined(_WIN32) && !defined(__APPLE__)
 	// create a non-default configuration with only capturing incoming packets and open the device again
-	pcpp::PcapLiveDevice::DeviceConfiguration devConfigWithDirection(pcpp::PcapLiveDevice::Promiscuous, 10, 2000000,
+	pcpp::PcapLiveDevice::DeviceConfiguration devConfigWithDirection(pcpp::PcapLiveDevice::Promiscuous, 10, 2'000'000,
 	                                                                 pcpp::PcapLiveDevice::PCPP_OUT);
 	PTF_ASSERT_TRUE(liveDev->open(devConfigWithDirection));
 
@@ -761,7 +767,7 @@ PTF_TEST_CASE(TestWinPcapLiveDevice)
 {
 #if defined(USE_PCAP) && defined(_WIN32)
 	pcpp::PcapLiveDevice* liveDev =
-	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets.c_str());
+	    pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(PcapTestGlobalArgs.ipToSendReceivePackets);
 	PTF_ASSERT_NOT_NULL(liveDev);
 	PTF_ASSERT_EQUAL(liveDev->getDeviceType(), pcpp::PcapLiveDevice::WinPcapDevice, enum);
 
@@ -770,7 +776,7 @@ PTF_TEST_CASE(TestWinPcapLiveDevice)
 	PTF_ASSERT_EQUAL(defaultDataToCopy, 16000);
 	PTF_ASSERT_TRUE(winPcapLiveDevice->open());
 	DeviceTeardown devTeardown(winPcapLiveDevice);
-	PTF_ASSERT_TRUE(winPcapLiveDevice->setMinAmountOfDataToCopyFromKernelToApplication(100000));
+	PTF_ASSERT_TRUE(winPcapLiveDevice->setMinAmountOfDataToCopyFromKernelToApplication(100'000));
 	int packetCount = 0;
 	int numOfTimeStatsWereInvoked = 0;
 	PTF_ASSERT_TRUE(winPcapLiveDevice->startCapture(&packetArrives, static_cast<void*>(&packetCount), 1, &statsUpdate,
@@ -806,7 +812,7 @@ PTF_TEST_CASE(TestSendPacket)
 {
 #ifdef USE_PCAP
 	pcpp::PcapLiveDevice* liveDev = nullptr;
-	pcpp::IPv4Address ipToSearch(PcapTestGlobalArgs.ipToSendReceivePackets.c_str());
+	pcpp::IPv4Address ipToSearch(PcapTestGlobalArgs.ipToSendReceivePackets);
 	liveDev = pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(ipToSearch);
 	PTF_ASSERT_NOT_NULL(liveDev);
 	PTF_ASSERT_TRUE(liveDev->open());
@@ -882,7 +888,7 @@ PTF_TEST_CASE(TestMtuSize)
 {
 #ifdef USE_PCAP
 	pcpp::PcapLiveDevice* liveDev = nullptr;
-	pcpp::IPv4Address ipToSearch(PcapTestGlobalArgs.ipToSendReceivePackets.c_str());
+	pcpp::IPv4Address ipToSearch(PcapTestGlobalArgs.ipToSendReceivePackets);
 	liveDev = pcpp::PcapLiveDeviceList::getInstance().getDeviceByIp(ipToSearch);
 	PTF_ASSERT_NOT_NULL(liveDev);
 	PTF_ASSERT_TRUE(liveDev->open());
@@ -958,7 +964,7 @@ PTF_TEST_CASE(TestMtuSize)
 		PTF_ASSERT_FALSE(liveDev->sendPacket(largePacket));
 
 		pcpp::RawPacket* rawLargePacketPtr = largePacket.getRawPacket();
-		pcpp::RawPacket& rawLargePacketRef = *rawLargePacketPtr;
+		const pcpp::RawPacket& rawLargePacketRef = *rawLargePacketPtr;
 		PTF_ASSERT_FALSE(liveDev->sendPacket(rawLargePacketRef, true));
 		PTF_ASSERT_FALSE(liveDev->sendPacket(rawLargePacketPtr->getRawData(), rawLargePacketPtr->getRawDataLen(), true,
 		                                     pcpp::LINKTYPE_ETHERNET));
@@ -988,7 +994,7 @@ PTF_TEST_CASE(TestRemoteCapture)
 	    pcpp::PcapRemoteDeviceList::getRemoteDeviceList(remoteDeviceIPAddr, remoteDevicePort);
 	PTF_ASSERT_NOT_NULL(remoteDevices);
 	for (pcpp::PcapRemoteDeviceList::RemoteDeviceListIterator remoteDevIter = remoteDevices->begin();
-	     remoteDevIter != remoteDevices->end(); remoteDevIter++)
+	     remoteDevIter != remoteDevices->end(); ++remoteDevIter)
 	{
 		PTF_ASSERT_FALSE((*remoteDevIter)->getName().empty());
 	}
@@ -1019,7 +1025,7 @@ PTF_TEST_CASE(TestRemoteCapture)
 			break;
 		}
 
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		std::this_thread::sleep_for(1s);
 		totalSleepTime += 1;
 	}
 

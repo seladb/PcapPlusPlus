@@ -153,7 +153,7 @@ void sslPacketArrive(pcpp::RawPacket* packet, pcpp::PcapLiveDevice* dev, void* c
 	SSLPacketArrivedData* data = static_cast<SSLPacketArrivedData*>(cookie);
 
 	// give the packet to the collector
-	data->statsCollector->collectStats(&parsedPacket);
+	data->statsCollector->collectStats(parsedPacket);
 
 	// if needed - write the packet to the output pcap file
 	if (data->pcapWriter != nullptr)
@@ -371,7 +371,7 @@ void analyzeSSLFromPcapFile(const std::string& pcapFileName)
 	while (reader->getNextPacket(rawPacket))
 	{
 		pcpp::Packet parsedPacket(&rawPacket);
-		collector.collectStats(&parsedPacket);
+		collector.collectStats(parsedPacket);
 	}
 
 	// print stats summary
@@ -393,17 +393,14 @@ void analyzeSSLFromLiveTraffic(pcpp::PcapLiveDevice* dev, bool printRatesPeriodi
 		EXIT_WITH_ERROR("Could not open the device");
 
 	// set SSL/TLS ports filter on the live device to capture only SSL/TLS packets
-	std::vector<pcpp::GeneralFilter*> portFilterVec;
+	pcpp::OrFilter orFilter;
 
 	// Detect all ports considered as SSL/TLS traffic and add them to the filter.
 	// The check is made for well known ports because currently SSLLayer does not support customizing of ports
 	// considered as SSL/TLS.
 	for (uint16_t port = 0; port < 1024; ++port)
 		if (pcpp::SSLLayer::isSSLPort(port))
-			portFilterVec.push_back(new pcpp::PortFilter(port, pcpp::SRC_OR_DST));
-
-	// make an OR filter out of all port filters
-	pcpp::OrFilter orFilter(portFilterVec);
+			orFilter.addFilter(pcpp::PortFilter(port, pcpp::SRC_OR_DST));
 
 	// set the filter for the device
 	if (!dev->setFilter(orFilter))
@@ -417,7 +414,7 @@ void analyzeSSLFromLiveTraffic(pcpp::PcapLiveDevice* dev, bool printRatesPeriodi
 	std::unique_ptr<pcpp::PcapFileWriterDevice> pcapWriter;
 	if (savePacketsToFileName != "")
 	{
-		pcapWriter.reset(new pcpp::PcapFileWriterDevice(savePacketsToFileName));
+		pcapWriter = std::make_unique<pcpp::PcapFileWriterDevice>(savePacketsToFileName);
 		if (!pcapWriter->open())
 		{
 			EXIT_WITH_ERROR("Could not open pcap file for writing");

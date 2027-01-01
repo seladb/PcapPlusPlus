@@ -5,6 +5,7 @@
 #include "Packet.h"
 #include "PacketUtils.h"
 #include "Logger.h"
+#include <algorithm>
 #include <sstream>
 #include "EndianPortable.h"
 
@@ -13,14 +14,19 @@ namespace pcpp
 
 	icmp_router_address_structure* icmp_router_advertisement::getRouterAddress(int index) const
 	{
-		if (index < 0 || index >= header->advertisementCount)
+		if (header == nullptr || index < 0 || index >= header->advertisementCount)
 			return nullptr;
 
-		uint8_t* headerAsByteArr = reinterpret_cast<uint8_t*>(header);
-		return reinterpret_cast<icmp_router_address_structure*>(
-		    headerAsByteArr + sizeof(icmp_router_advertisement_hdr) + index * sizeof(icmp_router_address_structure));
+		// advertisementCount is taken from the message and can't be trusted: make sure the entry is actually
+		// present in the layer data
+		size_t addressOffset = sizeof(icmp_router_advertisement_hdr) + index * sizeof(icmp_router_address_structure);
+		if (addressOffset + sizeof(icmp_router_address_structure) > dataLen)
+			return nullptr;
+
+		return reinterpret_cast<icmp_router_address_structure*>(reinterpret_cast<uint8_t*>(header) + addressOffset);
 	}
 
+	// cppcheck-suppress passedByValue
 	void icmp_router_address_structure::setRouterAddress(IPv4Address addr, uint32_t preference)
 	{
 		routerAddress = addr.toInt();
@@ -121,7 +127,7 @@ namespace pcpp
 
 	icmp_echo_request* IcmpLayer::getEchoRequestData()
 	{
-		if (!isMessageOfType(ICMP_ECHO_REQUEST))
+		if (!isMessageOfType(ICMP_ECHO_REQUEST) || m_DataLen < sizeof(icmp_echo_hdr))
 			return nullptr;
 
 		m_EchoData.header = reinterpret_cast<icmp_echo_hdr*>(m_Data);
@@ -142,7 +148,7 @@ namespace pcpp
 
 	icmp_echo_reply* IcmpLayer::getEchoReplyData()
 	{
-		if (!isMessageOfType(ICMP_ECHO_REPLY))
+		if (!isMessageOfType(ICMP_ECHO_REPLY) || m_DataLen < sizeof(icmp_echo_hdr))
 			return nullptr;
 
 		m_EchoData.header = reinterpret_cast<icmp_echo_hdr*>(m_Data);
@@ -286,6 +292,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_redirect*>(m_Data);
 	}
 
+	// cppcheck-suppress passedByValue
 	icmp_redirect* IcmpLayer::setRedirectData(uint8_t code, IPv4Address gatewayAddress, IPv4Layer* ipHeader,
 	                                          Layer* l4Header)
 	{
@@ -319,6 +326,7 @@ namespace pcpp
 			return nullptr;
 
 		m_RouterAdvData.header = reinterpret_cast<icmp_router_advertisement_hdr*>(m_Data);
+		m_RouterAdvData.dataLen = m_DataLen;
 
 		return &m_RouterAdvData;
 	}
@@ -461,6 +469,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_address_mask_request*>(m_Data);
 	}
 
+	// cppcheck-suppress passedByValue
 	icmp_address_mask_request* IcmpLayer::setAddressMaskRequestData(uint16_t id, uint16_t sequence, IPv4Address mask)
 	{
 		if (!cleanIcmpLayer())
@@ -488,6 +497,7 @@ namespace pcpp
 		return reinterpret_cast<icmp_address_mask_reply*>(m_Data);
 	}
 
+	// cppcheck-suppress passedByValue
 	icmp_address_mask_reply* IcmpLayer::setAddressMaskReplyData(uint16_t id, uint16_t sequence, IPv4Address mask)
 	{
 		if (!cleanIcmpLayer())
@@ -640,8 +650,11 @@ namespace pcpp
 			curLayer = curLayer->getNextLayer();
 		}
 
-		ScalarBuffer<uint16_t> buffer;
-		buffer.buffer = reinterpret_cast<uint16_t*>(getIcmpHeader());
+		// a quoted IPv4 header may claim (in its IHL) more bytes than the ICMP message holds
+		icmpLen = (std::min)(icmpLen, m_DataLen);
+
+		ScalarBuffer<const uint16_t> buffer;
+		buffer.buffer = reinterpret_cast<const uint16_t*>(getIcmpHeader());
 		buffer.len = icmpLen;
 		size_t checksum = computeChecksum(&buffer, 1);
 
@@ -848,11 +861,13 @@ namespace pcpp
 		case ICMP_ROUTER_ADV:
 		{
 			auto* adv = getRouterAdvertisementData();
-			if (adv && adv->header)
+			if (adv && adv->header && m_DataLen >= sizeof(icmp_router_advertisement_hdr))
 			{
 				serializer.writeField(SerializedFields::AddressEntrySize, adv->header->addressEntrySize);
 				serializer.writeField(SerializedFields::Lifetime, be16toh(adv->header->lifetime));
 				auto arr = serializer.writeArray(SerializedFields::RouterAddresses);
+
+				// getRouterAddress() returns nullptr for entries that aren't present in the layer data
 				for (int i = 0; i < adv->header->advertisementCount; ++i)
 				{
 					auto* routerAddr = adv->getRouterAddress(i);

@@ -2,6 +2,9 @@
 
 #include "Layer.h"
 
+#include <algorithm>
+#include <iterator>
+
 /// @file
 
 /// @namespace pcpp
@@ -16,17 +19,19 @@ namespace pcpp
 		size_t lastPositionOffset;
 
 		// Returns distance to next IAC
-		size_t distanceToNextIAC(uint8_t* startPos, size_t maxLength);
+		size_t distanceToNextIAC(const uint8_t* startPos, size_t maxLength) const;
 		// Returns length of provided field
-		size_t getFieldLen(uint8_t* startPos, size_t maxLength);
+		size_t getFieldLen(const uint8_t* startPos, size_t maxLength) const;
 		// Get position of next data field
-		uint8_t* getNextDataField(uint8_t* pos, size_t len);
+		const uint8_t* getNextDataField(const uint8_t* pos, size_t len) const;
 		// Get position of next command field
-		uint8_t* getNextCommandField(uint8_t* pos, size_t len);
+		const uint8_t* getNextCommandField(const uint8_t* pos, size_t len) const;
 		// Get options of provided field
-		int16_t getSubCommand(uint8_t* pos, size_t len);
-		// Get data of provided field
+		int16_t getSubCommand(const uint8_t* pos, size_t len) const;
+		// Get non-const data of provided field
 		uint8_t* getCommandData(uint8_t* pos, size_t& slen);
+		// Get data of provided field
+		const uint8_t* getCommandData(const uint8_t* pos, size_t& slen) const;
 
 	public:
 		/// Telnet Command Indicator
@@ -220,20 +225,20 @@ namespace pcpp
 		/// Get the Telnet data as readable string
 		/// @param[in] removeEscapeCharacters Whether non-alphanumerical characters should be removed or not
 		/// @return Full payload as readable string, empty if Telnet packet contains control commands/options.
-		std::string getDataAsString(bool removeEscapeCharacters = true);
+		std::string getDataAsString(bool removeEscapeCharacters = true) const;
 
 		/// Get the total number of detected Telnet commands
 		/// @return size_t The number of Telnet commands
-		size_t getTotalNumberOfCommands();
+		size_t getTotalNumberOfCommands() const;
 
 		/// Returns the number of occurrences of provided command
 		/// @param[in] command Telnet command to count
 		/// @return size_t Number of occurrences of command
-		size_t getNumberOfCommands(TelnetCommand command);
+		size_t getNumberOfCommands(TelnetCommand command) const;
 
 		/// Returns the first command of packet
 		/// @return TelnetCommand First detected command value, TelnetCommandEndOfPacket if there is no command field
-		TelnetCommand getFirstCommand();
+		TelnetCommand getFirstCommand() const;
 
 		/// Returns the next command of packet. Uses an internal iterator. The iterator resets when reached end of
 		/// packet.
@@ -242,17 +247,22 @@ namespace pcpp
 
 		/// Returns the option of current command. Uses an internal iterator. Iterator can be moved with getNextCommand
 		/// @return TelnetOption Option of current command
-		TelnetOption getOption();
+		TelnetOption getOption() const;
 
 		/// Returns the option of provided command. It will return option of first occurrence of the command
 		/// @param[in] command Telnet command to search
 		/// @return TelnetOption Option of the command. Returns TelnetOptionNoOption if the provided command not found.
-		TelnetOption getOption(TelnetCommand command);
+		TelnetOption getOption(TelnetCommand command) const;
 
 		/// Returns the data of current command. Uses an internal iterator. Iterator can be moved with getNextCommand
 		/// @param[out] length Length of the data of current command
 		/// @return uint8_t* Pointer to the data of current command. nullptr if there is no data for this command.
 		uint8_t* getOptionData(size_t& length);
+
+		/// Returns the data of current command. Uses an internal iterator. Iterator can be moved with getNextCommand
+		/// @param[out] length Length of the data of current command
+		/// @return const uint8_t* Pointer to the data of current command. nullptr if there is no data for this command.
+		const uint8_t* getOptionData(size_t& length) const;
 
 		/// Returns the data of provided command. It will return data of first occurrence of the command
 		/// @param[in] command Telnet command to search
@@ -260,6 +270,13 @@ namespace pcpp
 		/// @return uint8_t* Pointer to the data of current command. nullptr if there is no data for this command or if
 		/// can't find the command.
 		uint8_t* getOptionData(TelnetCommand command, size_t& length);
+
+		/// Returns the data of provided command. It will return data of first occurrence of the command
+		/// @param[in] command Telnet command to search
+		/// @param[out] length Length of the data of current command
+		/// @return const uint8_t* Pointer to the data of current command. nullptr if there is no data for this command
+		/// or if can't find the command.
+		const uint8_t* getOptionData(TelnetCommand command, size_t& length) const;
 
 		/// Convert the Telnet Command to readable string
 		/// @param[in] val Value of the command
@@ -311,6 +328,58 @@ namespace pcpp
 
 		/// @return Returns the protocol info as readable string
 		std::string toString() const override;
+
+		/// @struct SerializedFields
+		/// Fields written by TelnetLayer's serializeLayer(), in addition to
+		/// Layer::SerializedFields.
+		struct SerializedFields : Layer::SerializedFields
+		{
+			/// @return All field descriptors for TelnetLayer
+			static std::vector<FieldDescriptor> all()
+			{
+				auto result = Layer::SerializedFields::all();
+				std::initializer_list<FieldDescriptor> extra{ Data, Commands };
+				std::copy(extra.begin(), extra.end(), std::back_inserter(result));
+				return result;
+			}
+
+			/// @struct CommandObject
+			/// Fields describing one element of the Commands array
+			struct CommandObject : ObjectFieldDescriptor<CommandObject>
+			{
+				using ObjectFieldDescriptor::ObjectFieldDescriptor;
+
+				/// @return All field descriptors for one Telnet command
+				static std::vector<FieldDescriptor> all()
+				{
+					return { Command, CommandName, Option, OptionName };
+				}
+
+				/// @brief Telnet command code, written as a number (see TelnetCommand)
+				static const FieldDescriptor Command;
+
+				/// @brief Telnet command as a readable string (see getTelnetCommandAsString())
+				static const FieldDescriptor CommandName;
+
+				/// @brief Telnet option code, written as a number (see TelnetOption). Omitted when the
+				/// command has no option.
+				static const FieldDescriptor Option;
+
+				/// @brief Telnet option as a readable string (see getTelnetOptionAsString()). Omitted when
+				/// the command has no option.
+				static const FieldDescriptor OptionName;
+			};
+
+			/// @brief Telnet user data as a readable string (see getDataAsString()). Empty for
+			/// control-only packets.
+			static const FieldDescriptor Data;
+
+			/// @brief Array of Telnet commands in packet order. Elements are described by CommandObject.
+			static const FieldDescriptor Commands;
+		};
+
+	protected:
+		void serializeLayer(ObjectScope& serializer) const override;
 	};
 
 }  // namespace pcpp
