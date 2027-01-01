@@ -356,7 +356,8 @@ namespace pcpp
 
 		newTag.purgeRecordData();
 
-		getPPPoEHeader()->payloadLength += htobe16(sizeToExtend);
+		pppoe_header* pppoeHdr = getPPPoEHeader();
+		pppoeHdr->payloadLength = htobe16(be16toh(pppoeHdr->payloadLength) + sizeToExtend);
 
 		return PPPoETag(newTagPtr);
 	}
@@ -414,7 +415,8 @@ namespace pcpp
 
 		m_TagReader.changeTLVRecordCount(-1);
 
-		getPPPoEHeader()->payloadLength -= htobe16(tagTotalSize);
+		pppoe_header* pppoeHdr = getPPPoEHeader();
+		pppoeHdr->payloadLength = htobe16(be16toh(pppoeHdr->payloadLength) - tagTotalSize);
 		return true;
 	}
 
