@@ -11,6 +11,10 @@ updates:
       actions-dependencies:
         patterns:
           - "*"
+    ignore:
+      # setup-msys2 v2.34.0+ bundles an MSYS2 snapshot without mingw-w64-i686-make
+      - dependency-name: "msys2/setup-msys2"
+        versions: [">=2.34.0"]
 
   - package-ecosystem: "pip"
     directories:
