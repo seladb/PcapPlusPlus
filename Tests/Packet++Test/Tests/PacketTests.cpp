@@ -1591,8 +1591,10 @@ PTF_TEST_CASE(PacketSerializeTest)
 	}
 }  // PacketSerializeTest
 
-PTF_TEST_CASE(RawPacketRemoveDataBounds)
+PTF_TEST_CASE(RawPacketRemoveDataBoundsTest)
 {
+	SuppressLogs suppressLogs;
+
 	uint8_t buffer[64];
 	memset(buffer, 0xAB, sizeof(buffer));
 
@@ -1626,4 +1628,4 @@ PTF_TEST_CASE(RawPacketRemoveDataBounds)
 	// Valid remove to the end
 	PTF_ASSERT_TRUE(rawPacket.removeData(40, 10));
 	PTF_ASSERT_EQUAL(rawPacket.getRawDataLen(), 40);
-}  // RawPacketRemoveDataBounds
+}  // RawPacketRemoveDataBoundsTest

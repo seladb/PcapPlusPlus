@@ -130,7 +130,7 @@ namespace pcpp
 
 		if (offsetInLayer < 0 || static_cast<size_t>(offsetInLayer) > m_DataLen)
 		{
-			PCPP_LOG_ERROR("Requested offset is larger than data length");
+			PCPP_LOG_ERROR("Requested offset is out of bounds of the layer data");
 			return false;
 		}
 
@@ -159,7 +159,7 @@ namespace pcpp
 		if (offsetInLayer < 0 || static_cast<size_t>(offsetInLayer) > m_DataLen ||
 		    numOfBytesToShorten > m_DataLen - static_cast<size_t>(offsetInLayer))
 		{
-			PCPP_LOG_ERROR("Requested number of bytes to shorten is larger than data length");
+			PCPP_LOG_ERROR("Requested shorten region is out of bounds of the layer data");
 			return false;
 		}
 
