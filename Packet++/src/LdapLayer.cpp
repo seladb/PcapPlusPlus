@@ -318,7 +318,16 @@ namespace pcpp
 
 	std::string LdapLayer::toString() const
 	{
-		auto extendedInfo = getExtendedInfoString();
+		std::string extendedInfo;
+		try
+		{
+			extendedInfo = getExtendedInfoString();
+		}
+		catch (const std::exception&)
+		{
+			// getters throw if the message is malformed, leave out the extended info in this case
+		}
+
 		return "LDAP Layer, " + getLdapOperationType().toString() + (extendedInfo.empty() ? "" : ", " + extendedInfo);
 	}
 

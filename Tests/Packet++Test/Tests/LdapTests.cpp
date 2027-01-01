@@ -4,6 +4,7 @@
 #include "SystemUtils.h"
 #include "LdapLayer.h"
 #include "Serializers.h"
+#include <algorithm>
 #include <sstream>
 #include <cstring>
 
@@ -111,6 +112,24 @@ PTF_TEST_CASE(LdapParsingTest)
 		PTF_ASSERT_TRUE(malformedLdapLayer->tryGet(&pcpp::LdapLayer::getControls, controls));
 		std::vector<pcpp::LdapControl> expectedControls = { { "1.3.6.1.4.1.42.2.27.8.5.1" } };
 		PTF_ASSERT_VECTORS_EQUAL(controls, expectedControls);
+	}
+
+	// toString() of a message whose operation fields are malformed
+	{
+		// The result code is encoded as an OctetString instead of an Enumerated
+		auto malformedResponse = pcpp_tests::loadHexResourceToVector("PacketExamples/ldap_add_response.dat");
+		const std::vector<uint8_t> resultCode = { 0x0a, 0x01, 0x00 };
+		auto resultCodeIt =
+		    std::search(malformedResponse.begin(), malformedResponse.end(), resultCode.begin(), resultCode.end());
+		PTF_ASSERT_TRUE(resultCodeIt != malformedResponse.end());
+		*resultCodeIt = 0x04;
+
+		auto rawPacket1 = pcpp_tests::utils::PacketFactory().createFromBufferNonOwning(malformedResponse);
+		pcpp::Packet malformedResponsePacket(rawPacket1.get());
+
+		auto malformedResponseLayer = malformedResponsePacket.getLayerOfType<pcpp::LdapAddResponseLayer>();
+		PTF_ASSERT_NOT_NULL(malformedResponseLayer);
+		PTF_ASSERT_EQUAL(malformedResponseLayer->toString(), "LDAP Layer, AddResponse");
 	}
 
 	// Multiple LDAP messages in the same packet
