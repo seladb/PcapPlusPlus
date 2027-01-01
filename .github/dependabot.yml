@@ -29,3 +29,6 @@ updates:
       # pytest 9.x is not available on RHEL, the latest supported version is 8.4.2
       - dependency-name: "pytest"
         versions: [">=9"]
+      # PyYAML 6.0.4+ requires Python 3.10+, but RHEL 9.4 uses Python 3.9. The latest supported version is 6.0.3
+      - dependency-name: "pyyaml"
+        versions: [">=6.0.4"]
