@@ -97,6 +97,20 @@ namespace pcpp
 
 	std::unique_ptr<Asn1Record> Asn1Record::decode(const uint8_t* data, size_t dataLen, bool lazy)
 	{
+		return decode(data, dataLen, lazy, 0);
+	}
+
+	std::unique_ptr<Asn1Record> Asn1Record::decode(const uint8_t* data, size_t dataLen, bool lazy, size_t depth)
+	{
+		// Constructed records are decoded recursively, so cap the nesting depth to keep a
+		// crafted record (for example in a TLS certificate or an LDAP message) from
+		// exhausting the stack. Real-world records nest only a few levels deep.
+		static constexpr size_t maxDepth = 64;
+		if (depth > maxDepth)
+		{
+			throw std::invalid_argument("Cannot decode ASN.1 record, nesting depth exceeds the maximum allowed");
+		}
+
 		uint8_t tagLen;
 		auto decodedRecord = decodeTagAndCreateRecord(data, dataLen, tagLen);
 
@@ -110,6 +124,7 @@ namespace pcpp
 			throw std::invalid_argument("Cannot decode ASN.1 record, data doesn't contain the entire record");
 		}
 
+		decodedRecord->m_Depth = depth;
 		uint8_t const* startOfData = data + tagLen + lengthLen;
 		internal::Asn1LoadPolicy policy = lazy ? internal::Asn1LoadPolicy::Lazy : internal::Asn1LoadPolicy::Eager;
 		decodedRecord->setEncodedValue(startOfData, policy);
@@ -534,7 +549,7 @@ namespace pcpp
 
 		while (valueLen > 0)
 		{
-			auto subRecord = Asn1Record::decode(value, valueLen, LazySubRecordDecoding);
+			auto subRecord = Asn1Record::decode(value, valueLen, LazySubRecordDecoding, m_Depth + 1);
 			value += subRecord->getTotalLength();
 			valueLen -= subRecord->getTotalLength();
 

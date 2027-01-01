@@ -203,6 +203,7 @@ namespace pcpp
 
 		size_t m_ValueLength = 0;
 		size_t m_TotalLength = 0;
+		size_t m_Depth = 0;
 
 		Asn1Record() = default;
 		Asn1Record(Asn1TagClass tagClass, bool isConstructed, uint8_t tagType, size_t valueLength, size_t totalLength);
@@ -236,6 +237,8 @@ namespace pcpp
 		friend class Asn1ConstructedRecord;
 
 	private:
+		static std::unique_ptr<Asn1Record> decode(const uint8_t* data, size_t dataLen, bool lazy, size_t depth);
+
 		void setEncodedValue(uint8_t const* dataSource,
 		                     internal::Asn1LoadPolicy loadPolicy = internal::Asn1LoadPolicy::Lazy);
 

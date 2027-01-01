@@ -8,6 +8,8 @@
 #include <functional>
 #include <cstring>
 #include <sstream>
+#include <utility>
+#include <vector>
 
 PTF_TEST_CASE(Asn1DecodingTest)
 {
@@ -698,6 +700,37 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		pcpp::hexStringToByteArray("0a022000", data, 20);
 		PTF_ASSERT_RAISES(pcpp::Asn1Record::decode(data, 3), std::invalid_argument,
 		                  "Cannot decode ASN.1 record, data doesn't contain the entire record");
+	}
+
+	// Deeply nested constructed records are rejected instead of recursing without bound
+	{
+		auto nestedSequence = [](int depth) {
+			std::vector<uint8_t> data = { 0x30, 0x00 };
+			for (int i = 1; i < depth; i++)
+			{
+				std::vector<uint8_t> next = { 0x30 };
+				if (data.size() < 128)
+				{
+					next.push_back(static_cast<uint8_t>(data.size()));
+				}
+				else
+				{
+					next.push_back(0x81);
+					next.push_back(static_cast<uint8_t>(data.size()));
+				}
+				next.insert(next.end(), data.begin(), data.end());
+				data = std::move(next);
+			}
+			return data;
+		};
+
+		auto shallow = nestedSequence(10);
+		auto record = pcpp::Asn1Record::decode(shallow.data(), shallow.size(), false);
+		PTF_ASSERT_EQUAL(record->getTotalLength(), shallow.size());
+
+		auto deep = nestedSequence(100);
+		PTF_ASSERT_RAISES(pcpp::Asn1Record::decode(deep.data(), deep.size(), false), std::invalid_argument,
+		                  "Cannot decode ASN.1 record, nesting depth exceeds the maximum allowed");
 	}
 
 	// Cast as the wrong type
