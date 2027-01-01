@@ -1,6 +1,6 @@
-prefix="@CMAKE_INSTALL_PREFIX@"
-libdir="${prefix}/lib"
-includedir="${prefix}/include"
+prefix="${pcfiledir}/@PCAPPP_PKGCONFIG_REL_PREFIX@"
+libdir="${pcfiledir}/.."
+includedir="${pcfiledir}/@PCAPPP_PKGCONFIG_REL_INCLUDEDIR@"
 
 Name: @PROJECT_NAME@
 Description: @CMAKE_PROJECT_DESCRIPTION@

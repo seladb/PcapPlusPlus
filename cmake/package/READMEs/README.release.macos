@@ -26,15 +26,13 @@ Using PcapPlusPlus in your project:
    `cmake -S . -B build -DPcapPlusPlus_ROOT=<PACKAGE_DIR>`
  - If your application uses Makefiles, you can use pkg-config with `PcapPlusPlus.pc`:
    1. Make sure pkg-config for macOS is installed. If it's not you can install it with Homebrew: https://formulae.brew.sh/formula/pkg-config
-   2. Edit `PcapPlusPlus.pc` and replace `prefix` with the package path, for example:
-      `prefix="<PACKAGE_DIR>"`
-   3. Use pkg-config in your Makefile, for example:
+   2. Use pkg-config in your Makefile, for example:
       ```
       all:
          g++ `pkg-config --cflags PcapPlusPlus` -c -o main.o main.cpp
          g++ -o MyApp main.o `pkg-config --libs PcapPlusPlus`
       ```
-   4. When running `make` remember to set pkg-config path so it can find `PcapPlusPlus.pc`, for example:
+   3. When running `make` remember to set pkg-config path so it can find `PcapPlusPlus.pc`, for example:
       `PKG_CONFIG_PATH=<PACKAGE_DIR>/lib/pkgconfig make`
 
 

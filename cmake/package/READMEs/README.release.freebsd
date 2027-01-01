@@ -26,15 +26,13 @@ Using PcapPlusPlus in your project:
    `cmake -S . -B build -DPcapPlusPlus_ROOT=<PACKAGE_DIR>`
  - If your application uses Makefiles, you can use `pkgconf` (the FreeBSD equivalent for pkg-config) with `PcapPlusPlus.pc`
    1. Make sure you have it installed, otherwise install it with `pkg install pkgconf`
-   2. Edit `PcapPlusPlus.pc` and replace `prefix` with the package path, for example:
-      `prefix="<PACKAGE_DIR>"`
-   3. Use `pkgconf` in your Makefile, for example:
+   2. Use `pkgconf` in your Makefile, for example:
       ```
       all:
          g++ `pkgconf --cflags PcapPlusPlus` -c -o main.o main.cpp
          g++ -o MyApp main.o `pkgconf --libs PcapPlusPlus`
       ```
-   4. When running `make` remember to set `pkgconf` path so it can find `PcapPlusPlus.pc`, for example:
+   3. When running `make` remember to set `pkgconf` path so it can find `PcapPlusPlus.pc`, for example:
       `PKG_CONFIG_PATH=<PACKAGE_DIR>/lib/pkgconfig make`
 
 
