@@ -7,4 +7,4 @@ scapy==2.8.0
 toml==0.10.2
 pytest-rerunfailures==15.1
 cryptography==51.0.1
-PyYAML==6.0.5
+PyYAML==6.0.3
