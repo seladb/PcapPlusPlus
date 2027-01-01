@@ -667,7 +667,7 @@ namespace pcpp
 			return m_Data + sizeof(iphdr);
 		}
 		IPv4Option addOptionAt(const IPv4OptionBuilder& optionBuilder, int offset);
-		void adjustOptionsTrailer(size_t totalOptSize);
+		bool adjustOptionsTrailer(size_t totalOptSize);
 		void initLayer();
 		void initLayerInPacket(bool setTotalLenAsDataLen);
 	};

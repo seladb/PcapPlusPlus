@@ -249,7 +249,10 @@ namespace pcpp
 			return false;
 		}
 
-		adjustTcpOptionTrailer(totalOptSize);
+		if (!adjustTcpOptionTrailer(totalOptSize))
+		{
+			return false;
+		}
 
 		m_OptionReader.changeTLVRecordCount(-1);
 
@@ -298,7 +301,13 @@ namespace pcpp
 
 		newOption.purgeRecordData();
 
-		adjustTcpOptionTrailer(totalOptSize);
+		if (!adjustTcpOptionTrailer(totalOptSize))
+		{
+			// roll back the extension so the layer is not left corrupted
+			shortenLayer(offset, sizeToExtend);
+			PCPP_LOG_ERROR("Could not adjust TcpLayer options trailer");
+			return TcpOption(nullptr);
+		}
 
 		m_OptionReader.changeTLVRecordCount(1);
 
@@ -307,16 +316,26 @@ namespace pcpp
 		return TcpOption(newOptPtr);
 	}
 
-	void TcpLayer::adjustTcpOptionTrailer(const size_t totalOptSize)
+	bool TcpLayer::adjustTcpOptionTrailer(const size_t totalOptSize)
 	{
 		int newNumberOfTrailingBytes = 0;
 		while ((totalOptSize + newNumberOfTrailingBytes) % 4 != 0)
 			newNumberOfTrailingBytes++;
 
 		if (newNumberOfTrailingBytes < m_NumOfTrailingBytes)
-			shortenLayer(sizeof(tcphdr) + totalOptSize, m_NumOfTrailingBytes - newNumberOfTrailingBytes - 1);
+		{
+			if (!shortenLayer(sizeof(tcphdr) + totalOptSize, m_NumOfTrailingBytes - newNumberOfTrailingBytes - 1))
+			{
+				return false;
+			}
+		}
 		else if (newNumberOfTrailingBytes > m_NumOfTrailingBytes)
-			extendLayer(sizeof(tcphdr) + totalOptSize, newNumberOfTrailingBytes - m_NumOfTrailingBytes);
+		{
+			if (!extendLayer(sizeof(tcphdr) + totalOptSize, newNumberOfTrailingBytes - m_NumOfTrailingBytes))
+			{
+				return false;
+			}
+		}
 
 		m_NumOfTrailingBytes = newNumberOfTrailingBytes;
 
@@ -324,6 +343,8 @@ namespace pcpp
 			m_Data[sizeof(tcphdr) + totalOptSize + i] = TcpOptionDummy;
 
 		getTcpHeader()->dataOffset = (sizeof(tcphdr) + totalOptSize + m_NumOfTrailingBytes) / 4;
+
+		return true;
 	}
 
 	uint16_t TcpLayer::calculateChecksum(const bool writeResultToPacket)
@@ -647,7 +668,10 @@ namespace pcpp
 			return false;
 		}
 
-		adjustTcpOptionTrailer(totalOptSize);
+		if (!adjustTcpOptionTrailer(totalOptSize))
+		{
+			return false;
+		}
 
 		m_OptionReader.changeTLVRecordCount(-1);
 

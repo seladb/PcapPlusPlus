@@ -527,7 +527,7 @@ namespace pcpp
 		return m_OptionReader.getTLVRecordCount(getOptionsBasePtr(), getHeaderLen() - sizeof(iphdr));
 	}
 
-	void IPv4Layer::adjustOptionsTrailer(size_t totalOptSize)
+	bool IPv4Layer::adjustOptionsTrailer(size_t totalOptSize)
 	{
 		size_t ipHdrSize = sizeof(iphdr);
 
@@ -536,9 +536,19 @@ namespace pcpp
 			newNumberOfTrailingBytes++;
 
 		if (newNumberOfTrailingBytes < m_NumOfTrailingBytes)
-			shortenLayer(ipHdrSize + totalOptSize, m_NumOfTrailingBytes - newNumberOfTrailingBytes);
+		{
+			if (!shortenLayer(ipHdrSize + totalOptSize, m_NumOfTrailingBytes - newNumberOfTrailingBytes))
+			{
+				return false;
+			}
+		}
 		else if (newNumberOfTrailingBytes > m_NumOfTrailingBytes)
-			extendLayer(ipHdrSize + totalOptSize, newNumberOfTrailingBytes - m_NumOfTrailingBytes);
+		{
+			if (!extendLayer(ipHdrSize + totalOptSize, newNumberOfTrailingBytes - m_NumOfTrailingBytes))
+			{
+				return false;
+			}
+		}
 
 		m_NumOfTrailingBytes = newNumberOfTrailingBytes;
 
@@ -547,6 +557,8 @@ namespace pcpp
 
 		m_TempHeaderExtension = 0;
 		getIPv4Header()->internetHeaderLength = ((ipHdrSize + totalOptSize + m_NumOfTrailingBytes) / 4 & 0x0f);
+
+		return true;
 	}
 
 	IPv4Option IPv4Layer::addOptionAt(const IPv4OptionBuilder& optionBuilder, int offset)
@@ -582,7 +594,14 @@ namespace pcpp
 		// extend or shorten methods need to know the accurate current size of the header. m_TempHeaderExtension will be
 		// added to the length extracted from getIPv4Header()->internetHeaderLength as the temp new size
 		m_TempHeaderExtension = sizeToExtend;
-		adjustOptionsTrailer(totalOptSize);
+		if (!adjustOptionsTrailer(totalOptSize))
+		{
+			// roll back the extension so the layer is not left corrupted
+			shortenLayer(offset, sizeToExtend);
+			m_TempHeaderExtension = 0;
+			PCPP_LOG_ERROR("Could not adjust IPv4Layer options trailer");
+			return IPv4Option(nullptr);
+		}
 		// the adjustOptionsTrailer() adds or removed the trailing bytes and sets getIPv4Header()->internetHeaderLength
 		// to the correct size, so the m_TempHeaderExtension isn't needed anymore
 		m_TempHeaderExtension = 0;
@@ -648,7 +667,11 @@ namespace pcpp
 		// extend or shorten methods need to know the accurate current size of the header. m_TempHeaderExtension will be
 		// added to the length extracted from getIPv4Header()->internetHeaderLength as the temp new size
 		m_TempHeaderExtension = 0 - sizeToShorten;
-		adjustOptionsTrailer(totalOptSize);
+		if (!adjustOptionsTrailer(totalOptSize))
+		{
+			m_TempHeaderExtension = 0;
+			return false;
+		}
 		// the adjustOptionsTrailer() adds or removed the trailing bytes and sets getIPv4Header()->internetHeaderLength
 		// to the correct size, so the m_TempHeaderExtension isn't needed anymore
 		m_TempHeaderExtension = 0;

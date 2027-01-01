@@ -73,6 +73,8 @@ namespace pcpp
 		/// @param[in] newPayload New payload that shall be set
 		/// @param[in] newPayloadLength New length of payload
 		/// @throws std::invalid_argument if newPayload is nullptr and newPayloadLength is not zero
+		/// @throw std::runtime_error if the layer could not be extended or shortened to fit the new data, for
+		/// example when the packet buffer is pre-allocated and full
 		void setPayload(const uint8_t* newPayload, size_t newPayloadLength);
 
 		std::string toString() const override;

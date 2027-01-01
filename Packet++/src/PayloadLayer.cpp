@@ -52,12 +52,18 @@ namespace pcpp
 		if (newPayloadLength < m_DataLen)
 		{
 			// shorten payload layer
-			shortenLayer(newPayloadLength, m_DataLen - newPayloadLength);
+			if (!shortenLayer(newPayloadLength, m_DataLen - newPayloadLength))
+			{
+				throw std::runtime_error("Could not shorten the Payload layer to fit the new payload");
+			}
 		}
 		else if (newPayloadLength > m_DataLen)
 		{
 			// extend payload layer
-			extendLayer(m_DataLen, newPayloadLength - m_DataLen);
+			if (!extendLayer(m_DataLen, newPayloadLength - m_DataLen))
+			{
+				throw std::runtime_error("Could not extend the Payload layer to fit the new payload");
+			}
 		}
 
 		// and copy data to layer

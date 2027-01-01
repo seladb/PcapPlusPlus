@@ -300,6 +300,22 @@ PTF_TEST_CASE(TcpPacketCreation)
 	auto resource1 = pcpp_tests::loadHexResourceToVector("PacketExamples/TcpPacketWithOptions2.dat");
 
 	PTF_ASSERT_BUF_COMPARE(tcpPacket.getRawPacket()->getRawData(), resource1.data(), resource1.size());
+
+	// Adding a 1-byte option to a pre-allocated packet with room for the option
+	// but not for the trailer bytes fails and rolls the layer back unchanged
+	{
+		uint8_t buffer[21] = {};
+		pcpp::TcpLayer preallocatedTcpLayer((uint16_t)80, (uint16_t)44160);
+		pcpp::Packet preallocatedPacket(buffer, sizeof(buffer));
+		PTF_ASSERT_TRUE(preallocatedPacket.addLayer(&preallocatedTcpLayer));
+		PTF_ASSERT_EQUAL(preallocatedTcpLayer.getHeaderLen(), 20);
+		SuppressLogs suppressLogs;
+		PTF_ASSERT_TRUE(
+		    preallocatedTcpLayer.addTcpOption(pcpp::TcpOptionBuilder(pcpp::TcpOptionBuilder::NOP)).isNull());
+		PTF_ASSERT_EQUAL(preallocatedTcpLayer.getHeaderLen(), 20);
+		PTF_ASSERT_EQUAL(preallocatedTcpLayer.getTcpOptionCount(), 0);
+		PTF_ASSERT_EQUAL(preallocatedPacket.getRawPacket()->getRawDataLen(), 20);
+	}
 }  // TcpPacketCreation
 
 PTF_TEST_CASE(TcpPacketCreation2)

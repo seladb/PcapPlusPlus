@@ -333,4 +333,33 @@ PTF_TEST_CASE(SomeIpSdCreationTest)
 
 	PTF_ASSERT_EQUAL(someIpSdPacket2.getRawPacket()->getRawDataLen(), resource2.size() - 46);
 	PTF_ASSERT_BUF_COMPARE(someIpSdPacket2.getRawPacket()->getRawData(), resource2.data() + 46, resource2.size() - 46);
+
+	// addEntry() and addOption() throw if the layer can't be extended, e.g.
+	// when the packet buffer is pre-allocated and full
+	{
+		pcpp::SomeIpSdLayer probe(0xffff, 0x8100, 0, 0x2, 0x1, pcpp::SomeIpLayer::MsgType::NOTIFICATION, 0, 0xc0);
+		std::vector<uint8_t> buffer(probe.getDataLen());
+		pcpp::SomeIpSdLayer preallocatedLayer(0xffff, 0x8100, 0, 0x2, 0x1, pcpp::SomeIpLayer::MsgType::NOTIFICATION, 0,
+		                                      0xc0);
+		pcpp::Packet preallocatedPacket(buffer.data(), buffer.size());
+		PTF_ASSERT_TRUE(preallocatedPacket.addLayer(&preallocatedLayer));
+		SuppressLogs suppressLogs;
+		PTF_ASSERT_RAISES(preallocatedLayer.addEntry(*pEntry), std::runtime_error,
+		                  "Could not extend the SOME/IP-SD layer to fit the new entry");
+		PTF_ASSERT_EQUAL(preallocatedLayer.getNumEntries(), 0);
+
+		// same for an option, in a buffer that fits the entry but not the option
+		pcpp::SomeIpSdLayer probeWithEntry(0xffff, 0x8100, 0, 0x2, 0x1, pcpp::SomeIpLayer::MsgType::NOTIFICATION, 0,
+		                                   0xc0);
+		probeWithEntry.addEntry(*pEntry);
+		std::vector<uint8_t> buffer2(probeWithEntry.getDataLen());
+		pcpp::SomeIpSdLayer preallocatedLayer2(0xffff, 0x8100, 0, 0x2, 0x1, pcpp::SomeIpLayer::MsgType::NOTIFICATION, 0,
+		                                       0xc0);
+		pcpp::Packet preallocatedPacket2(buffer2.data(), buffer2.size());
+		PTF_ASSERT_TRUE(preallocatedPacket2.addLayer(&preallocatedLayer2));
+		uint32_t entryIndex = preallocatedLayer2.addEntry(*pEntry);
+		PTF_ASSERT_RAISES(preallocatedLayer2.addOptionTo(entryIndex, *pOption), std::runtime_error,
+		                  "Could not extend the SOME/IP-SD layer to fit the new option");
+		PTF_ASSERT_EQUAL(preallocatedLayer2.getNumOptions(), 0);
+	}
 }

@@ -660,7 +660,10 @@ namespace pcpp
 	{
 		if (!hasSyncStatus())
 		{
-			extendLayer(SYNC_STATUS_OFFSET, SYNC_STATUS_LEN);
+			if (!extendLayer(SYNC_STATUS_OFFSET, SYNC_STATUS_LEN))
+			{
+				throw std::runtime_error("Could not extend the DoIp layer to fit the sync status field");
+			}
 		}
 		setPayloadLength(OPT_LEN - DOIP_HEADER_LEN);
 		*(m_Data + SYNC_STATUS_OFFSET) = static_cast<uint8_t>(syncStatus);
@@ -678,7 +681,10 @@ namespace pcpp
 			PCPP_LOG_DEBUG("DoIP packet has no syncStatus!");
 			return;
 		}
-		shortenLayer(SYNC_STATUS_OFFSET, SYNC_STATUS_LEN);
+		if (!shortenLayer(SYNC_STATUS_OFFSET, SYNC_STATUS_LEN))
+		{
+			throw std::runtime_error("Could not shorten the DoIp layer to remove the sync status field");
+		}
 		setPayloadLength(FIXED_LEN - DOIP_HEADER_LEN);
 	}
 
@@ -825,7 +831,10 @@ namespace pcpp
 	{
 		if (!hasReservedOem())
 		{
-			extendLayer(RESERVED_OEM_OFFSET, DOIP_RESERVED_OEM_LEN);
+			if (!extendLayer(RESERVED_OEM_OFFSET, DOIP_RESERVED_OEM_LEN))
+			{
+				throw std::runtime_error("Could not extend the DoIp layer to fit the reserved OEM field");
+			}
 		}
 		setPayloadLength(OPT_LEN - DOIP_HEADER_LEN);
 		memcpy((m_Data + RESERVED_OEM_OFFSET), reservedOem.data(), DOIP_RESERVED_OEM_LEN);
@@ -844,7 +853,10 @@ namespace pcpp
 			return;
 		}
 
-		shortenLayer(FIXED_LEN, DOIP_RESERVED_OEM_LEN);
+		if (!shortenLayer(FIXED_LEN, DOIP_RESERVED_OEM_LEN))
+		{
+			throw std::runtime_error("Could not shorten the DoIp layer to remove the reserved OEM field");
+		}
 		setPayloadLength(FIXED_LEN - DOIP_HEADER_LEN);
 		PCPP_LOG_DEBUG("Reserved OEM field has been removed successfully!");
 	}
@@ -975,7 +987,10 @@ namespace pcpp
 	{
 		if (!hasReservedOem())
 		{
-			extendLayer(RESERVED_OEM_OFFSET, DOIP_RESERVED_OEM_LEN);
+			if (!extendLayer(RESERVED_OEM_OFFSET, DOIP_RESERVED_OEM_LEN))
+			{
+				throw std::runtime_error("Could not extend the DoIp layer to fit the reserved OEM field");
+			}
 		}
 		setPayloadLength(OPT_LEN - DOIP_HEADER_LEN);
 		memcpy((m_Data + RESERVED_OEM_OFFSET), reservedOem.data(), DOIP_RESERVED_OEM_LEN);
@@ -994,7 +1009,10 @@ namespace pcpp
 			return;
 		}
 
-		shortenLayer(FIXED_LEN, DOIP_RESERVED_OEM_LEN);
+		if (!shortenLayer(FIXED_LEN, DOIP_RESERVED_OEM_LEN))
+		{
+			throw std::runtime_error("Could not shorten the DoIp layer to remove the reserved OEM field");
+		}
 		setPayloadLength(FIXED_LEN - DOIP_HEADER_LEN);
 		PCPP_LOG_DEBUG("Reserved OEM field has been removed successfully!");
 	}
@@ -1165,7 +1183,10 @@ namespace pcpp
 			PCPP_LOG_DEBUG("DoIP packet has no MaxDataSize field!");
 			return;
 		}
-		shortenLayer(MAX_DATA_SIZE_OFFSET, MAX_DATA_SIZE_LEN);
+		if (!shortenLayer(MAX_DATA_SIZE_OFFSET, MAX_DATA_SIZE_LEN))
+		{
+			throw std::runtime_error("Could not shorten the DoIp layer to remove the max data size field");
+		}
 		setPayloadLength(FIXED_LEN - DOIP_HEADER_LEN);
 		PCPP_LOG_DEBUG("MaxDataSize has been removed successfully!");
 	}
@@ -1184,7 +1205,10 @@ namespace pcpp
 	{
 		if (!hasMaxDataSize())
 		{
-			extendLayer(MAX_DATA_SIZE_OFFSET, MAX_DATA_SIZE_LEN);
+			if (!extendLayer(MAX_DATA_SIZE_OFFSET, MAX_DATA_SIZE_LEN))
+			{
+				throw std::runtime_error("Could not extend the DoIp layer to fit the max data size field");
+			}
 		}
 		uint32_t value = htobe32(data);
 		memcpy(m_Data + MAX_DATA_SIZE_OFFSET, &value, MAX_DATA_SIZE_LEN);
@@ -1368,19 +1392,28 @@ namespace pcpp
 	{
 		const size_t newPayloadLength = DOIP_SOURCE_ADDRESS_LEN + DOIP_TARGET_ADDRESS_LEN + data.size();
 		const size_t currentDiagnosticDataLen = m_DataLen - DIAGNOSTIC_DATA_OFFSET;
-		setPayloadLength(newPayloadLength);
 
 		ptrdiff_t layerExtensionLen =
 		    static_cast<ptrdiff_t>(data.size()) - static_cast<ptrdiff_t>(currentDiagnosticDataLen);
 		if (layerExtensionLen > 0)
 		{
-			extendLayer(DIAGNOSTIC_DATA_OFFSET + currentDiagnosticDataLen, layerExtensionLen);
+			if (!extendLayer(DIAGNOSTIC_DATA_OFFSET + currentDiagnosticDataLen, layerExtensionLen))
+			{
+				throw std::runtime_error("Could not extend the DoIp layer to fit the diagnostic data");
+			}
 		}
 		else if (layerExtensionLen < 0)
 		{
-			shortenLayer(DIAGNOSTIC_DATA_OFFSET + data.size(), (-1 * layerExtensionLen));
+			if (!shortenLayer(DIAGNOSTIC_DATA_OFFSET + data.size(), (-1 * layerExtensionLen)))
+			{
+				throw std::runtime_error("Could not shorten the DoIp layer to fit the diagnostic data");
+			}
 		}
-		memcpy((m_Data + DIAGNOSTIC_DATA_OFFSET), data.data(), data.size());
+		setPayloadLength(newPayloadLength);
+		if (!data.empty())
+		{
+			memcpy((m_Data + DIAGNOSTIC_DATA_OFFSET), data.data(), data.size());
+		}
 	}
 
 	std::string DoIpDiagnosticMessage::getSummary() const
@@ -1437,18 +1470,27 @@ namespace pcpp
 	{
 		const size_t newPayloadLen = FIXED_LEN - DOIP_HEADER_LEN + msg.size();
 		const size_t currentPayloadLen = m_DataLen - PREVIOUS_MSG_OFFSET;
-		setPayloadLength(newPayloadLen);
 
-		int layerExtensionLen = static_cast<int>(msg.size()) - static_cast<int>(currentPayloadLen);
+		ptrdiff_t layerExtensionLen = static_cast<ptrdiff_t>(msg.size()) - static_cast<ptrdiff_t>(currentPayloadLen);
 		if (layerExtensionLen > 0)
 		{
-			extendLayer(PREVIOUS_MSG_OFFSET + currentPayloadLen, layerExtensionLen);
+			if (!extendLayer(PREVIOUS_MSG_OFFSET + currentPayloadLen, layerExtensionLen))
+			{
+				throw std::runtime_error("Could not extend the DoIp layer to fit the previous message");
+			}
 		}
 		else if (layerExtensionLen < 0)
 		{
-			shortenLayer(PREVIOUS_MSG_OFFSET + msg.size(), (-1 * layerExtensionLen));
+			if (!shortenLayer(PREVIOUS_MSG_OFFSET + msg.size(), (-1 * layerExtensionLen)))
+			{
+				throw std::runtime_error("Could not shorten the DoIp layer to fit the previous message");
+			}
 		}
-		memcpy((m_Data + PREVIOUS_MSG_OFFSET), msg.data(), msg.size());
+		setPayloadLength(newPayloadLen);
+		if (!msg.empty())
+		{
+			memcpy((m_Data + PREVIOUS_MSG_OFFSET), msg.data(), msg.size());
+		}
 	}
 
 	void DoIpDiagnosticResponseMessageBase::clearPreviousMessage()
@@ -1458,7 +1500,10 @@ namespace pcpp
 			PCPP_LOG_DEBUG("DoIP packet has no PreviousMessage field!");
 			return;
 		}
-		shortenLayer(FIXED_LEN, (m_DataLen - FIXED_LEN));
+		if (!shortenLayer(FIXED_LEN, (m_DataLen - FIXED_LEN)))
+		{
+			throw std::runtime_error("Could not shorten the DoIp layer to remove the previous message");
+		}
 		setPayloadLength(FIXED_LEN - DOIP_HEADER_LEN);
 		PCPP_LOG_DEBUG("PreviousMessage field has been removed successfully!");
 	}

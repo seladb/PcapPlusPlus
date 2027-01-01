@@ -1107,6 +1107,21 @@ PTF_TEST_CASE(PayloadLayerNullDataTest)
 	PTF_ASSERT_EQUAL(payloadLayer.getDataLen(), 0);
 	PTF_ASSERT_EQUAL(packet.getRawPacket()->getRawDataLen(), 0);
 
+	// setPayload() throws if the layer can't be extended, e.g. when the packet
+	// buffer is pre-allocated and full, and leaves the payload unchanged
+	{
+		uint8_t buffer[4] = {};
+		pcpp::PayloadLayer preallocatedPayload(payload, 4);
+		pcpp::Packet preallocatedPacket(buffer, sizeof(buffer));
+		PTF_ASSERT_TRUE(preallocatedPacket.addLayer(&preallocatedPayload));
+		uint8_t longerPayload[] = { 0x01, 0x02, 0x03, 0x04, 0x05 };
+		SuppressLogs suppressLogs;
+		PTF_ASSERT_RAISES(preallocatedPayload.setPayload(longerPayload, sizeof(longerPayload)), std::runtime_error,
+		                  "Could not extend the Payload layer to fit the new payload");
+		PTF_ASSERT_EQUAL(preallocatedPayload.getDataLen(), 4);
+		PTF_ASSERT_BUF_COMPARE(buffer, payload, 4);
+	}
+
 	// reallocateData(): a raw packet without data, and one whose data must be kept
 	pcpp::RawPacket emptyRawPacket;
 	PTF_ASSERT_TRUE(emptyRawPacket.reallocateData(10));
