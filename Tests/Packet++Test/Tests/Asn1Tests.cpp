@@ -1449,4 +1449,4 @@ PTF_TEST_CASE(Asn1ObjectIdentifierTest)
 		PTF_ASSERT_RAISES(pcpp::Asn1Record::decode(data, dataLen), std::invalid_argument,
 		                  "Cannot decode ASN.1 record, indefinite length is not supported");
 	}
-} // Asn1ObjectIdentifierTest
+}  // Asn1ObjectIdentifierTest

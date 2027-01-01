@@ -802,47 +802,47 @@ namespace pcpp
 		std::vector<uint32_t> components;
 
 		auto readComponent = [&]() -> uint32_t {
-		uint32_t value = 0;
+			uint32_t value = 0;
+			while (currentByteIndex < dataLen)
+			{
+				uint8_t byte = data[currentByteIndex++];
+				// Reject values that would overflow uint32_t when shifted.
+				if (value > (std::numeric_limits<uint32_t>::max() >> 7))
+				{
+					throw std::invalid_argument("Malformed OID: component out of uint32_t range");
+				}
+				value = (value << 7) | (byte & 0x7f);
+				if ((byte & 0x80) == 0)
+				{
+					return value;
+				}
+			}
+			throw std::invalid_argument("Malformed OID: Incomplete component at end of data");
+		};
+
+		// The first subidentifier is also base-128 encoded and packs the
+		// first two arcs: arc0 * 40 + arc1, where arc0 is at most 2.
+		uint32_t firstSubidentifier = readComponent();
+		if (firstSubidentifier < 40)
+		{
+			components.push_back(0);
+			components.push_back(firstSubidentifier);
+		}
+		else if (firstSubidentifier < 80)
+		{
+			components.push_back(1);
+			components.push_back(firstSubidentifier - 40);
+		}
+		else
+		{
+			components.push_back(2);
+			components.push_back(firstSubidentifier - 80);
+		}
+
 		while (currentByteIndex < dataLen)
 		{
-			uint8_t byte = data[currentByteIndex++];
-			// Reject values that would overflow uint32_t when shifted.
-			if (value > (std::numeric_limits<uint32_t>::max() >> 7))
-			{
-				throw std::invalid_argument("Malformed OID: component out of uint32_t range");
-			}
-			value = (value << 7) | (byte & 0x7f);
-			if ((byte & 0x80) == 0)
-			{
-				return value;
-			}
+			components.push_back(readComponent());
 		}
-		throw std::invalid_argument("Malformed OID: Incomplete component at end of data");
-	};
-
-	// The first subidentifier is also base-128 encoded and packs the
-	// first two arcs: arc0 * 40 + arc1, where arc0 is at most 2.
-	uint32_t firstSubidentifier = readComponent();
-	if (firstSubidentifier < 40)
-	{
-		components.push_back(0);
-		components.push_back(firstSubidentifier);
-	}
-	else if (firstSubidentifier < 80)
-	{
-		components.push_back(1);
-		components.push_back(firstSubidentifier - 40);
-	}
-	else
-	{
-		components.push_back(2);
-		components.push_back(firstSubidentifier - 80);
-	}
-
-	while (currentByteIndex < dataLen)
-	{
-		components.push_back(readComponent());
-	}
 
 		m_Components = components;
 	}
@@ -927,14 +927,14 @@ namespace pcpp
 		std::vector<uint8_t> encoded;
 
 		// The first subidentifier packs the first two arcs and is encoded
-	// in base-128 like every other component, not truncated to one byte.
-	std::vector<uint32_t> subidentifiers;
-	subidentifiers.push_back(m_Components[0] * 40 + m_Components[1]);
-	subidentifiers.insert(subidentifiers.end(), m_Components.begin() + 2, m_Components.end());
+		// in base-128 like every other component, not truncated to one byte.
+		std::vector<uint32_t> subidentifiers;
+		subidentifiers.push_back(m_Components[0] * 40 + m_Components[1]);
+		subidentifiers.insert(subidentifiers.end(), m_Components.begin() + 2, m_Components.end());
 
-	// Encode all subidentifiers using base-128 encoding
-	for (uint32_t currentComponent : subidentifiers)
-	{
+		// Encode all subidentifiers using base-128 encoding
+		for (uint32_t currentComponent : subidentifiers)
+		{
 			std::vector<uint8_t> temp;
 
 			// At least one byte must be generated even if value is 0
