@@ -397,6 +397,13 @@ namespace pcpp
 		}
 
 		uint8_t actualLengthBytes = data[0] & 0x7F;
+
+		// 0x80 is the BER indefinite length form. It is not valid DER and the
+		// decoder has no end-of-content handling, so reject it explicitly.
+		if (actualLengthBytes == 0)
+		{
+			throw std::invalid_argument("Cannot decode ASN.1 record, indefinite length is not supported");
+		}
 		const uint8_t* actualLengthData = data + 1;
 
 		if (dataLen < static_cast<size_t>(actualLengthBytes) + 1)
@@ -794,35 +801,47 @@ namespace pcpp
 		size_t currentByteIndex = 0;
 		std::vector<uint32_t> components;
 
-		uint8_t firstByte = data[currentByteIndex++];
-		// Decode the first byte: first_component * 40 + second_component
-		components.push_back(static_cast<uint32_t>(firstByte / 40));
-		components.push_back(static_cast<uint32_t>(firstByte % 40));
-
-		uint32_t currentComponentValue = 0;
-		bool componentStarted = false;
-
-		// Process remaining bytes using base-128 encoding
-		while (currentByteIndex < dataLen)
-		{
-			uint8_t byte = data[currentByteIndex++];
-
-			// Shift previous bits left by 7 and append lower 7 bits
-			currentComponentValue = (currentComponentValue << 7) | (byte & 0x7f);
-			componentStarted = true;
-
-			// If the MSB is 0, this is the final byte of the current value
-			if ((byte & 0x80) == 0)
+		auto readComponent = [&]() -> uint32_t {
+			uint32_t value = 0;
+			while (currentByteIndex < dataLen)
 			{
-				components.push_back(currentComponentValue);
-				currentComponentValue = 0;
-				componentStarted = false;
+				uint8_t byte = data[currentByteIndex++];
+				// Reject values that would overflow uint32_t when shifted.
+				if (value > (std::numeric_limits<uint32_t>::max() >> 7))
+				{
+					throw std::invalid_argument("Malformed OID: component out of uint32_t range");
+				}
+				value = (value << 7) | (byte & 0x7f);
+				if ((byte & 0x80) == 0)
+				{
+					return value;
+				}
 			}
+			throw std::invalid_argument("Malformed OID: Incomplete component at end of data");
+		};
+
+		// The first subidentifier is also base-128 encoded and packs the
+		// first two arcs: arc0 * 40 + arc1, where arc0 is at most 2.
+		uint32_t firstSubidentifier = readComponent();
+		if (firstSubidentifier < 40)
+		{
+			components.push_back(0);
+			components.push_back(firstSubidentifier);
+		}
+		else if (firstSubidentifier < 80)
+		{
+			components.push_back(1);
+			components.push_back(firstSubidentifier - 40);
+		}
+		else
+		{
+			components.push_back(2);
+			components.push_back(firstSubidentifier - 80);
 		}
 
-		if (componentStarted)
+		while (currentByteIndex < dataLen)
 		{
-			throw std::invalid_argument("Malformed OID: Incomplete component at end of data");
+			components.push_back(readComponent());
 		}
 
 		m_Components = components;
@@ -907,15 +926,15 @@ namespace pcpp
 
 		std::vector<uint8_t> encoded;
 
-		// Encode the first two components into one byte
-		uint32_t firstComponent = m_Components[0];
-		uint32_t secondComponent = m_Components[1];
-		encoded.push_back(static_cast<uint8_t>(firstComponent * 40 + secondComponent));
+		// The first subidentifier packs the first two arcs and is encoded
+		// in base-128 like every other component, not truncated to one byte.
+		std::vector<uint32_t> subidentifiers;
+		subidentifiers.push_back(m_Components[0] * 40 + m_Components[1]);
+		subidentifiers.insert(subidentifiers.end(), m_Components.begin() + 2, m_Components.end());
 
-		// Encode remaining components using base-128 encoding
-		for (size_t i = 2; i < m_Components.size(); ++i)
+		// Encode all subidentifiers using base-128 encoding
+		for (uint32_t currentComponent : subidentifiers)
 		{
-			uint32_t currentComponent = m_Components[i];
 			std::vector<uint8_t> temp;
 
 			// At least one byte must be generated even if value is 0
