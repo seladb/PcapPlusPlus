@@ -1,19 +1,20 @@
 // GCOVR_EXCL_START
+#ifdef USE_PF_RING
 
-#define LOG_MODULE PcapLogModulePfRingDevice
+#	define LOG_MODULE PcapLogModulePfRingDevice
 
-#include "PfRingDevice.h"
-#include "EthLayer.h"
-#include "VlanLayer.h"
-#include "Logger.h"
-#include <errno.h>
-#include <pfring.h>
-#include <pthread.h>
-#include <chrono>
-#include <algorithm>
-#include <vector>
+#	include "PfRingDevice.h"
+#	include "EthLayer.h"
+#	include "VlanLayer.h"
+#	include "Logger.h"
+#	include <errno.h>
+#	include <pfring.h>
+#	include <pthread.h>
+#	include <chrono>
+#	include <algorithm>
+#	include <vector>
 
-#define DEFAULT_PF_RING_SNAPLEN 1600
+#	define DEFAULT_PF_RING_SNAPLEN 1600
 
 namespace pcpp
 {
@@ -981,5 +982,6 @@ namespace pcpp
 	}
 
 }  // namespace pcpp
+#endif  // USE_PF_RING
 
 // GCOVR_EXCL_STOP

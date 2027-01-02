@@ -1,13 +1,15 @@
-#define LOG_MODULE PcapLogModuleRemoteDevice
+#ifdef PCPP_HAS_PCAP_REMOTE_SUPPORT
 
-#include "PcapRemoteDeviceList.h"
-#include "Logger.h"
-#include "IpUtils.h"
-#include "PcapUtils.h"
-#include "IpAddressUtils.h"
-#include "pcap.h"
-#include <array>
-#include <ws2tcpip.h>
+#	define LOG_MODULE PcapLogModuleRemoteDevice
+
+#	include "PcapRemoteDeviceList.h"
+#	include "Logger.h"
+#	include "IpUtils.h"
+#	include "PcapUtils.h"
+#	include "IpAddressUtils.h"
+#	include "pcap.h"
+#	include <array>
+#	include <ws2tcpip.h>
 
 namespace pcpp
 {
@@ -189,3 +191,5 @@ namespace pcpp
 		return it != m_DeviceList.end() ? *it : nullptr;
 	}
 }  // namespace pcpp
+
+#endif  // PCPP_HAS_PCAP_REMOTE_SUPPORT
