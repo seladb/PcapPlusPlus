@@ -176,9 +176,9 @@ namespace pcpp
 			auto record = decodeAsn1Data(rawData, rawDataBytes);
 			auto keyIdentifier =
 			    castRecordAs<Asn1OctetStringRecord>(record.get(), "Subject Key Identifier", "Key Identifier")
-			        ->getValue();
-			return std::unique_ptr<X509SubjectKeyIdentifierDataDecoder>(
-			    new X509SubjectKeyIdentifierDataDecoder(keyIdentifier));
+			        ->getVecValue();
+			return std::unique_ptr<X509SubjectKeyIdentifierDataDecoder>(new X509SubjectKeyIdentifierDataDecoder(
+			    byteArrayToHexString(keyIdentifier.data(), keyIdentifier.size())));
 		}
 
 		std::unique_ptr<X509KeyUsageDataDecoder> X509KeyUsageDataDecoder::create(const std::string& rawData)

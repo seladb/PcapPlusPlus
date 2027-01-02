@@ -202,6 +202,9 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(record->getTotalLength(), 19);
 		PTF_ASSERT_EQUAL(record->getValueLength(), 17);
 		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1OctetStringRecord>()->getValue(), "subschemaSubentry");
+		std::string expectedValue = "subschemaSubentry";
+		PTF_ASSERT_VECTORS_EQUAL(record->castAs<pcpp::Asn1OctetStringRecord>()->getVecValue(),
+		                         std::vector<uint8_t>(expectedValue.begin(), expectedValue.end()));
 		PTF_ASSERT_EQUAL(record->toString(), "OctetString, Length: 2+17, Value: subschemaSubentry");
 	}
 
@@ -217,7 +220,19 @@ PTF_TEST_CASE(Asn1DecodingTest)
 		PTF_ASSERT_EQUAL(record->getTotalLength(), 10);
 		PTF_ASSERT_EQUAL(record->getValueLength(), 8);
 		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1OctetStringRecord>()->getValue(), "3006020201f40400");
+		std::vector<uint8_t> expectedValue = { 0x30, 0x06, 0x02, 0x02, 0x01, 0xf4, 0x04, 0x00 };
+		PTF_ASSERT_VECTORS_EQUAL(record->castAs<pcpp::Asn1OctetStringRecord>()->getVecValue(), expectedValue);
 		PTF_ASSERT_EQUAL(record->toString(), "OctetString, Length: 2+8, Value: 3006020201f40400");
+	}
+
+	// OctetString with empty value
+	{
+		uint8_t data[20];
+		auto dataLen = pcpp::hexStringToByteArray("0400", data, 20);
+		auto record = pcpp::Asn1Record::decode(data, dataLen);
+
+		PTF_ASSERT_EQUAL(record->castAs<pcpp::Asn1OctetStringRecord>()->getValue(), "");
+		PTF_ASSERT_TRUE(record->castAs<pcpp::Asn1OctetStringRecord>()->getVecValue().empty());
 	}
 
 	// UTF8String

@@ -225,6 +225,22 @@ PTF_TEST_CASE(CryptoKeyDecodingTest)
 		}
 	}
 
+	// PKCS#8 Ed25519 private key with printable bytes only
+	{
+		auto privateKey = pcpp::PKCS8PrivateKey::fromDER(
+		    "302e020100300506032b6570042204204142434445464748494a4b4c4d4e4f505152535455565758595a303132333435");
+		auto privateKeyData = privateKey->getPrivateKeyAs<pcpp::PKCS8PrivateKey::Ed25519PrivateKeyData>();
+		PTF_ASSERT_NOT_NULL(privateKeyData);
+		PTF_ASSERT_EQUAL(privateKeyData->getPrivateKey(),
+		                 "4142434445464748494a4b4c4d4e4f505152535455565758595a303132333435");
+	}
+
+	// EC private key with printable bytes only
+	{
+		auto ecPrivateKey = pcpp::ECPrivateKey::fromDER("300d02010104084142434445464748");
+		PTF_ASSERT_EQUAL(ecPrivateKey->getPrivateKey(), "4142434445464748");
+	}
+
 	// PKCS#8 unsupported private key
 	{
 		std::vector<uint8_t> privateKeyBytes = {
@@ -306,6 +322,16 @@ PTF_TEST_CASE(CryptoKeyInvalidDataTest)
 	{
 		PTF_ASSERT_RAISES(pcpp::RSAPrivateKey::fromPEMFile("PacketExamples/RSAPublicKey.pem"), std::invalid_argument,
 		                  "Unexpected BEGIN label in PEM - expected 'RSA PRIVATE KEY' but got 'RSA PUBLIC KEY'");
+	}
+
+	// Malformed hex string
+	{
+		std::vector<std::string> malformedHexStrings = { "3003020101z0", "300302010", "3" };
+		for (const auto& malformedHex : malformedHexStrings)
+		{
+			PTF_ASSERT_RAISES(pcpp::RSAPublicKey::fromDER(malformedHex), std::invalid_argument,
+			                  "DER data is not a valid hex string");
+		}
 	}
 
 	// Invalid ASN.1 root

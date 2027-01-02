@@ -129,7 +129,7 @@ namespace pcpp
 			/// @return A unique pointer to an instance of X509SubjectKeyIdentifierDataDecoder
 			static std::unique_ptr<X509SubjectKeyIdentifierDataDecoder> create(const std::string& rawData);
 
-			/// @return The subject key identifier value
+			/// @return The subject key identifier value as a hex string
 			const std::string& getKeyIdentifier() const
 			{
 				return m_KeyIdentifier;
@@ -247,7 +247,7 @@ namespace pcpp
 		friend class X509Extension;
 
 	public:
-		/// @return The subject key identifier value
+		/// @return The subject key identifier value as a hex string
 		std::string getKeyIdentifier() const
 		{
 			return m_KeyIdentifier;

@@ -426,6 +426,31 @@ PTF_TEST_CASE(X509ExtensionDataTest)
 		                 "9b9dcac58952129eff05e58637f09d6ace2d0a96");
 	}
 
+	// Extension data and SubjectKeyIdentifier with printable bytes only
+	{
+		std::string dataBeforeExtensionValue =
+		    "3082010e3081c1a0030201020214283c4642303a207d3252acc93fde28a3be53d2c1300506032b657030163114301206035504030c0b6578616d706c652e636f6d301e170d3235303731363036353735345a170d3236303731363036353735345a30163114301206035504030c0b6578616d706c652e636f6d302a300506032b6570032100929aa980b434df25d72a989042b527f7ad34a40f221be06c6adb1c19c5950b7ca321301f301d0603551d0e0416";
+		std::string dataAfterExtensionValue =
+		    "300506032b6570034100ec2612468af716fae16cefaa2c42ce1f544c535f5b0033cbdcbbf7e0bdae213c53c027be9a63c59bd53003cd78174ece077b3f69fcbe5d34f64471dc25a54f08";
+
+		std::string keyIdentifier = "4142434445464748494a4b4c4d4e4f5051525354";
+		auto x509Certificate =
+		    pcpp::X509Certificate::fromDER(dataBeforeExtensionValue + "0414" + keyIdentifier + dataAfterExtensionValue);
+		auto extension = x509Certificate->getExtension(pcpp::X509ExtensionType::SubjectKeyIdentifier);
+		PTF_ASSERT_NOT_NULL(extension);
+		PTF_ASSERT_EQUAL(extension->getRawDataAsHexString(), "0414" + keyIdentifier);
+		auto extensionDataPtr = extension->getData();
+		PTF_ASSERT_EQUAL(extensionDataPtr->castAs<pcpp::X509SubjectKeyIdentifierExtension>()->getKeyIdentifier(),
+		                 keyIdentifier);
+
+		std::string printableValue = "4142434445464748494a4b4c4d4e4f50515253545556";
+		x509Certificate =
+		    pcpp::X509Certificate::fromDER(dataBeforeExtensionValue + printableValue + dataAfterExtensionValue);
+		extension = x509Certificate->getExtension(pcpp::X509ExtensionType::SubjectKeyIdentifier);
+		PTF_ASSERT_NOT_NULL(extension);
+		PTF_ASSERT_EQUAL(extension->getRawDataAsHexString(), printableValue);
+	}
+
 	// KeyUsage - 1 bit exists
 	{
 		auto x509Certificate = pcpp::X509Certificate::fromDERFile("PacketExamples/x509_cert_chatgpt.der");
