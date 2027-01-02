@@ -91,6 +91,19 @@ PTF_TEST_CASE(RadiusLayerParsingTest)
 
 	radiusLayer = radiusPacket3.getLayerOfType<pcpp::RadiusLayer>();
 	PTF_ASSERT_NULL(radiusLayer);
+
+	// an attribute that declares a length of 1, which doesn't cover its own type and length bytes
+	auto rawPacket4 = createPacketFromHexResource("PacketExamples/radius_wrong_attr_len.dat");
+	pcpp::Packet radiusPacket4(rawPacket4.get());
+
+	radiusLayer = radiusPacket4.getLayerOfType<pcpp::RadiusLayer>();
+	PTF_ASSERT_NOT_NULL(radiusLayer);
+	PTF_ASSERT_EQUAL(radiusLayer->getAttributeCount(), 1);
+	radiusAttr = radiusLayer->getAttribute(1);
+	PTF_ASSERT_FALSE(radiusAttr.isNull());
+	PTF_ASSERT_EQUAL(radiusAttr.getTotalSize(), 1);
+	PTF_ASSERT_EQUAL(radiusAttr.getDataSize(), 0);
+	PTF_ASSERT_EQUAL(radiusAttr.getValueAs<uint32_t>(), 0);
 }  // RadiusLayerParsingTest
 
 PTF_TEST_CASE(RadiusLayerCreationTest)
