@@ -8,6 +8,7 @@
 #include "UdpLayer.h"
 #include "IcmpV6Layer.h"
 #include "PayloadLayer.h"
+#include "PacketTrailerLayer.h"
 #include "Packet.h"
 #include "SystemUtils.h"
 
@@ -318,6 +319,34 @@ PTF_TEST_CASE(IPv6ExtensionsTest)
 	PTF_ASSERT_EQUAL(ipv6Layer->getExtensionCount(), 0);
 	PTF_ASSERT_NULL(ipv6Layer->getExtensionOfType<pcpp::IPv6HopByHopHeader>());
 	PTF_ASSERT_EQUAL(ipv6Layer->getHeaderLen(), sizeof(pcpp::ip6_hdr));
+
+	// the IPv6 payload length already includes the extensions, so bytes after it belong to the packet trailer
+	auto hopByHopWithTrailer = pcpp_tests::loadHexResourceToVector("PacketExamples/ipv6_options_hop_by_hop.dat");
+	const std::vector<uint8_t> trailer = { 0xde, 0xad, 0xbe, 0xef };
+	hopByHopWithTrailer.insert(hopByHopWithTrailer.end(), trailer.begin(), trailer.end());
+	pcpp::RawPacket rawPacketWithTrailer(hopByHopWithTrailer.data(), static_cast<int>(hopByHopWithTrailer.size()),
+	                                     timeval{}, false);
+	pcpp::Packet ipv6WithTrailer(&rawPacketWithTrailer);
+	ipv6Layer = ipv6WithTrailer.getLayerOfType<pcpp::IPv6Layer>();
+	PTF_ASSERT_NOT_NULL(ipv6Layer);
+	PTF_ASSERT_EQUAL(ipv6Layer->getExtensionCount(), 1);
+	PTF_ASSERT_EQUAL(ipv6Layer->getHeaderLen(), 48);
+	PTF_ASSERT_EQUAL(ipv6Layer->getDataLen(), 76);
+	PTF_ASSERT_EQUAL(ipv6Layer->getNextLayer()->getDataLen(), 28);
+	auto* trailerLayer = ipv6WithTrailer.getLayerOfType<pcpp::PacketTrailerLayer>();
+	PTF_ASSERT_NOT_NULL(trailerLayer);
+	PTF_ASSERT_EQUAL(trailerLayer->getTrailerDataAsHexString(), "deadbeef");
+
+	// a payload length that is too small for the extensions doesn't cut them out of the layer
+	hopByHopWithTrailer[18] = 0;
+	hopByHopWithTrailer[19] = 0;
+	pcpp::RawPacket rawPacketZeroLength(hopByHopWithTrailer.data(), static_cast<int>(hopByHopWithTrailer.size()),
+	                                    timeval{}, false);
+	pcpp::Packet ipv6ZeroLength(&rawPacketZeroLength);
+	ipv6Layer = ipv6ZeroLength.getLayerOfType<pcpp::IPv6Layer>();
+	PTF_ASSERT_NOT_NULL(ipv6Layer);
+	PTF_ASSERT_EQUAL(ipv6Layer->getExtensionCount(), 1);
+	PTF_ASSERT_EQUAL(ipv6Layer->getDataLen(), ipv6Layer->getHeaderLen());
 
 	// creation of Destination extension
 	pcpp::EthLayer newEthLayer(*ipv6Dest.getLayerOfType<pcpp::EthLayer>());
