@@ -45,6 +45,14 @@ namespace pcpp
 		return *this;
 	}
 
+	void Layer::moveData(uint8_t* newData)
+	{
+		const uint8_t* oldData = m_Data;
+		m_Data = newData;
+		if (oldData != nullptr && oldData != newData)
+			onDataMoved(oldData, newData);
+	}
+
 	bool Layer::isMemberOfProtocolFamily(ProtocolTypeFamily protocolTypeFamily) const
 	{
 		return m_Protocol != UnknownProtocol && internal::protoFamilyContainsProtocol(protocolTypeFamily, m_Protocol);

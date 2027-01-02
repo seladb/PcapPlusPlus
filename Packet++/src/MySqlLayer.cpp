@@ -496,6 +496,14 @@ namespace pcpp
 		return it != messages.end() ? *it : nullptr;
 	}
 
+	void MySqlLayer::onDataMoved(const uint8_t* oldData, uint8_t* newData)
+	{
+		for (auto* message : m_Messages)
+		{
+			message->m_Data = internal::rebasePointer(message->m_Data, oldData, newData);
+		}
+	}
+
 	std::string MySqlLayer::toString() const
 	{
 		const auto& messages = getMySqlMessages();

@@ -218,6 +218,14 @@ namespace pcpp
 		return m_Parameter.get();
 	}
 
+	void S7CommLayer::onDataMoved(const uint8_t* oldData, uint8_t* newData)
+	{
+		if (m_Parameter)
+		{
+			m_Parameter->m_Data = internal::rebasePointer(m_Parameter->m_Data, oldData, newData);
+		}
+	}
+
 	size_t S7CommLayer::getS7commHeaderLength() const
 	{
 		if (getS7commHeader()->msgType == 0x03)

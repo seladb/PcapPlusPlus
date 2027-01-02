@@ -1,15 +1,18 @@
 #include "../TestDefinition.h"
 #include "../Utils/TestUtils.h"
 #include "EndianPortable.h"
+#include "GeneralUtils.h"
 #include "Packet.h"
 #include "SSLLayer.h"
 #include "Serializers.h"
 #include "SystemUtils.h"
+#include "TcpLayer.h"
 #include "Logger.h"
 #include <algorithm>
 #include <fstream>
 #include <memory>
 #include <sstream>
+#include <string>
 #include <vector>
 
 using pcpp_tests::utils::createPacketFromHexResource;
@@ -995,3 +998,59 @@ PTF_TEST_CASE(ServerHelloTLSFingerprintTest)
 	PTF_ASSERT_EQUAL(tlsFingerprint.toString(), "771,49195,23-65281-11-35-16");
 	PTF_ASSERT_EQUAL(tlsFingerprint.toMD5(), "eca9b8f0f3eae50309eaf901cb822d9b");
 }  // ServerHelloTLSFingerprintTest
+
+PTF_TEST_CASE(SSLHandshakeEditPacketTest)
+{
+	const std::vector<std::string> resources = { "PacketExamples/SSL-ClientHello1.dat",
+		                                         "PacketExamples/SSL-MultipleRecords3.dat" };
+	for (const auto& resource : resources)
+	{
+		auto rawPacket = createPacketFromHexResource(resource);
+		auto packet = std::make_unique<pcpp::Packet>(rawPacket.get());
+
+		auto* tcpLayer = packet->getLayerOfType<pcpp::TcpLayer>();
+		PTF_ASSERT_NOT_NULL(tcpLayer);
+		auto* handshakeLayer = packet->getLayerOfType<pcpp::SSLHandshakeLayer>();
+		PTF_ASSERT_NOT_NULL(handshakeLayer);
+		auto* message = handshakeLayer->getHandshakeMessageAt(0);
+		PTF_ASSERT_NOT_NULL(message);
+		const std::string expectedJson = serializeToJson(handshakeLayer);
+
+		auto* certificateMessage = handshakeLayer->getHandshakeMessageOfType<pcpp::SSLCertificateMessage>();
+		auto* certificate = certificateMessage == nullptr ? nullptr : certificateMessage->getCertificate(0);
+		std::string expectedCertificate;
+		if (certificate != nullptr)
+		{
+			expectedCertificate = pcpp::byteArrayToHexString(certificate->getData(), certificate->getDataLength());
+			PTF_ASSERT_NOT_NULL(certificate->getRootAsn1Record());
+		}
+
+		auto verifyMessages = [&]() {
+			PTF_ASSERT_TRUE(handshakeLayer->getHandshakeMessageAt(0) == message);
+			PTF_ASSERT_EQUAL(serializeToJson(handshakeLayer), expectedJson);
+			if (certificate != nullptr)
+			{
+				PTF_ASSERT_EQUAL(pcpp::byteArrayToHexString(certificate->getData(), certificate->getDataLength()),
+				                 expectedCertificate);
+				PTF_ASSERT_EQUAL(certificate->getRootAsn1Record()->getSubRecords().size(), 3);
+			}
+		};
+
+		// Reallocates the packet data
+		PTF_ASSERT_TRUE(
+		    tcpLayer->addTcpOption(pcpp::TcpOptionBuilder(pcpp::TcpOptionEnumType::Mss, static_cast<uint16_t>(1460)))
+		        .isNotNull());
+		verifyMessages();
+
+		// Moves the data inside the same buffer
+		PTF_ASSERT_TRUE(tcpLayer->removeAllTcpOptions());
+		verifyMessages();
+
+		// Moves the data to a buffer that belongs to the layer
+		PTF_ASSERT_TRUE(packet->detachLayer(handshakeLayer));
+		std::unique_ptr<pcpp::SSLHandshakeLayer> detachedLayer(handshakeLayer);
+		packet.reset();
+		rawPacket.reset();
+		verifyMessages();
+	}
+}  // SSLHandshakeEditPacketTest

@@ -313,7 +313,9 @@ namespace pcpp
 		allocData(encodedData.size(), false);
 		std::copy(encodedData.begin(), encodedData.end(), m_Data);
 		m_Protocol = LDAP;
-		m_Asn1Record = Asn1Record::decode(m_Data, m_DataLen, true);
+		// Don't use lazy decoding, as it keeps a pointer to m_Data which is replaced once the layer is added to a
+		// packet
+		m_Asn1Record = Asn1Record::decode(m_Data, m_DataLen, false);
 	}
 
 	std::string LdapLayer::toString() const

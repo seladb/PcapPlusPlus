@@ -858,3 +858,42 @@ PTF_TEST_CASE(MySqlInvalidDataTest)
 		PTF_ASSERT_EQUAL(errorMessage->getSqlState(), "");
 	}
 }
+
+PTF_TEST_CASE(MySqlEditPacketTest)
+{
+	pcpp_tests::utils::PacketFactory factory(pcpp::LINKTYPE_NULL);
+
+	auto rawPacket = createPacketFromHexResource("PacketExamples/mysql_server.dat", factory);
+	pcpp::Packet packet(rawPacket.get());
+
+	auto* tcpLayer = packet.getLayerOfType<pcpp::TcpLayer>();
+	PTF_ASSERT_NOT_NULL(tcpLayer);
+	auto* layer = packet.getLayerOfType<pcpp::MySqlLayer>();
+	PTF_ASSERT_NOT_NULL(layer);
+
+	auto serializeToJson = [](const pcpp::Layer& layer) {
+		std::ostringstream output;
+		pcpp::JsonSerializer serializer(output);
+		layer.serialize(serializer);
+		return output.str();
+	};
+
+	const auto& messages = layer->getMySqlMessages();
+	PTF_ASSERT_GREATER_THAN(messages.size(), 0);
+	const auto* message = messages.at(0);
+	const auto expectedPayload = message->getRawPayload();
+	const auto expectedJson = serializeToJson(*layer);
+
+	// Reallocates the packet data
+	PTF_ASSERT_TRUE(
+	    tcpLayer->addTcpOption(pcpp::TcpOptionBuilder(pcpp::TcpOptionEnumType::Mss, static_cast<uint16_t>(1460)))
+	        .isNotNull());
+	PTF_ASSERT_TRUE(layer->getMySqlMessages().at(0) == message);
+	PTF_ASSERT_TRUE(message->getRawPayload() == expectedPayload);
+	PTF_ASSERT_EQUAL(serializeToJson(*layer), expectedJson);
+
+	// Moves the data inside the same buffer
+	PTF_ASSERT_TRUE(tcpLayer->removeAllTcpOptions());
+	PTF_ASSERT_TRUE(message->getRawPayload() == expectedPayload);
+	PTF_ASSERT_EQUAL(serializeToJson(*layer), expectedJson);
+}  // MySqlEditPacketTest

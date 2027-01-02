@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <cstdint>
 #include "ProtocolType.h"
 #include "Serializers.h"
 #include <ostream>
@@ -34,6 +35,17 @@ namespace pcpp
 
 	namespace internal
 	{
+		/// @brief Translate a pointer into a buffer to the same offset in the buffer's new location.
+		/// @param[in] ptr A pointer into the buffer at its old location. It's only used to calculate the offset.
+		/// @param[in] oldData The old address of the buffer. It's only used to calculate the offset.
+		/// @param[in] newData The new address of the buffer.
+		/// @return A pointer to the same offset in the new location.
+		inline uint8_t* rebasePointer(const uint8_t* ptr, const uint8_t* oldData, uint8_t* newData)
+		{
+			// The old buffer may have been freed, so calculate the offset without doing pointer arithmetic on it
+			return newData + (reinterpret_cast<std::uintptr_t>(ptr) - reinterpret_cast<std::uintptr_t>(oldData));
+		}
+
 		/// @brief Holds information about a Layer's data and object ownership.
 		struct LayerAllocationInfo
 		{
@@ -268,6 +280,9 @@ namespace pcpp
 	private:
 		internal::LayerAllocationInfo m_AllocationInfo;
 
+		/// Set the address of the layer's data and let the layer update any pointer it keeps into it
+		void moveData(uint8_t* newData);
+
 	protected:
 		Layer() : m_Data(nullptr), m_DataLen(0), m_Protocol(UnknownProtocol), m_NextLayer(nullptr), m_PrevLayer(nullptr)
 		{}
@@ -319,6 +334,17 @@ namespace pcpp
 		/// @throws std::runtime_error if the layer already has allocated data.
 		/// @throws std::logic_error if the layer is attached to a Packet (not yet supported).
 		void allocData(size_t dataLen, bool zeroInit = true);
+
+		/// @brief Called after the layer's data was moved to a different address, for example because the packet buffer
+		/// was reallocated or because a lower layer was extended or shortened.
+		///
+		/// The content of the layer isn't changed, only its location. Layers that keep pointers into their own data
+		/// must override this method and update them, as the old pointers may refer to a buffer that was already freed.
+		///
+		/// @param[in] oldData The previous address of the layer's data. It must not be dereferenced.
+		/// @param[in] newData The current address of the layer's data.
+		virtual void onDataMoved(const uint8_t* oldData, uint8_t* newData)
+		{}
 
 		virtual bool extendLayer(int offsetInLayer, size_t numOfBytesToExtend);
 		virtual bool shortenLayer(int offsetInLayer, size_t numOfBytesToShorten);

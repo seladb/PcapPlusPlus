@@ -208,6 +208,7 @@ namespace pcpp
 
 	protected:
 		void serializeLayer(ObjectScope& serializer) const override;
+		void onDataMoved(const uint8_t* oldData, uint8_t* newData) override;
 
 	private:
 		s7commhdr* getS7commHeader() const

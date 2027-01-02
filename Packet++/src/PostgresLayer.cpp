@@ -1195,6 +1195,14 @@ namespace pcpp
 		return it != messages.end() ? *it : nullptr;
 	}
 
+	void PostgresLayer::onDataMoved(const uint8_t* oldData, uint8_t* newData)
+	{
+		for (auto* message : m_Messages)
+		{
+			message->m_Data = internal::rebasePointer(message->m_Data, oldData, newData);
+		}
+	}
+
 	std::string PostgresLayer::toString() const
 	{
 		const auto& messages = getPostgresMessages();

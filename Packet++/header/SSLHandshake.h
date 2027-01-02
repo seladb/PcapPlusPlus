@@ -280,6 +280,8 @@ namespace pcpp
 	/// the certificate
 	class SSLx509Certificate
 	{
+		friend class SSLCertificateMessage;
+
 	public:
 		/// C'tor for this class
 		/// @param[in] data The raw data of the certificate
@@ -393,6 +395,19 @@ namespace pcpp
 		/// @param[in] extensions The extensions to serialize
 		static void serializeExtensions(ObjectScope& object, const FieldDescriptor& field,
 		                                const PointerVector<SSLExtension>& extensions);
+
+		/// Called after the data of the containing layer was moved to a different address. The default implementation
+		/// updates the pointer to the message data. Derived classes that keep other pointers into the layer data
+		/// override it and call the base implementation
+		/// @param[in] oldData The previous address of the layer data. It must not be dereferenced
+		/// @param[in] newData The current address of the layer data
+		virtual void onDataMoved(const uint8_t* oldData, uint8_t* newData);
+
+		/// Update the data pointers of a list of extensions after the data of the containing layer was moved
+		/// @param[in] extensions The extensions to update
+		/// @param[in] oldData The previous address of the layer data. It must not be dereferenced
+		/// @param[in] newData The current address of the layer data
+		static void moveExtensions(PointerVector<SSLExtension>& extensions, const uint8_t* oldData, uint8_t* newData);
 
 		uint8_t* m_Data;
 		size_t m_DataLen;
@@ -543,6 +558,7 @@ namespace pcpp
 	protected:
 		const FieldDescriptor& getSerializedObjectDescriptor() const override;
 		void serializeMessage(ObjectScope& object) const override;
+		void onDataMoved(const uint8_t* oldData, uint8_t* newData) override;
 
 	private:
 		PointerVector<SSLExtension> m_ExtensionList;
@@ -681,6 +697,7 @@ namespace pcpp
 	protected:
 		const FieldDescriptor& getSerializedObjectDescriptor() const override;
 		void serializeMessage(ObjectScope& object) const override;
+		void onDataMoved(const uint8_t* oldData, uint8_t* newData) override;
 
 	private:
 		PointerVector<SSLExtension> m_ExtensionList;
@@ -724,6 +741,7 @@ namespace pcpp
 	protected:
 		const FieldDescriptor& getSerializedObjectDescriptor() const override;
 		void serializeMessage(ObjectScope& object) const override;
+		void onDataMoved(const uint8_t* oldData, uint8_t* newData) override;
 
 	private:
 		PointerVector<SSLx509Certificate> m_CertificateList;

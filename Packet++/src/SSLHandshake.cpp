@@ -1535,7 +1535,8 @@ namespace pcpp
 
 		if (m_Asn1Record == nullptr)
 		{
-			m_Asn1Record = Asn1Record::decode(m_Data, m_DataLen);
+			// Don't use lazy decoding, as it keeps a pointer to m_Data which may be moved when the packet is edited
+			m_Asn1Record = Asn1Record::decode(m_Data, m_DataLen, false);
 		}
 
 		return m_Asn1Record->castAs<Asn1SequenceRecord>();
@@ -1637,6 +1638,20 @@ namespace pcpp
 		ssl_tls_handshake_layer* handshakeLayer = reinterpret_cast<ssl_tls_handshake_layer*>(m_Data);
 		size_t len = sizeof(ssl_tls_handshake_layer) + be16toh(handshakeLayer->length2);
 		return len <= m_DataLen;
+	}
+
+	void SSLHandshakeMessage::onDataMoved(const uint8_t* oldData, uint8_t* newData)
+	{
+		m_Data = internal::rebasePointer(m_Data, oldData, newData);
+	}
+
+	void SSLHandshakeMessage::moveExtensions(PointerVector<SSLExtension>& extensions, const uint8_t* oldData,
+	                                         uint8_t* newData)
+	{
+		for (auto* extension : extensions)
+		{
+			extension->m_RawData = internal::rebasePointer(extension->m_RawData, oldData, newData);
+		}
 	}
 
 	const FieldDescriptor& SSLHandshakeMessage::getSerializedObjectDescriptor() const
@@ -1992,6 +2007,12 @@ namespace pcpp
 		return std::pair<std::string, std::string>(str, md5(str));
 	}
 
+	void SSLClientHelloMessage::onDataMoved(const uint8_t* oldData, uint8_t* newData)
+	{
+		SSLHandshakeMessage::onDataMoved(oldData, newData);
+		moveExtensions(m_ExtensionList, oldData, newData);
+	}
+
 	const FieldDescriptor& SSLClientHelloMessage::getSerializedObjectDescriptor() const
 	{
 		return HandshakeFields::ClientHelloMessage;
@@ -2285,6 +2306,12 @@ namespace pcpp
 		return std::pair<std::string, std::string>(str, md5(str));
 	}
 
+	void SSLServerHelloMessage::onDataMoved(const uint8_t* oldData, uint8_t* newData)
+	{
+		SSLHandshakeMessage::onDataMoved(oldData, newData);
+		moveExtensions(m_ExtensionList, oldData, newData);
+	}
+
 	const FieldDescriptor& SSLServerHelloMessage::getSerializedObjectDescriptor() const
 	{
 		return HandshakeFields::ServerHelloMessage;
@@ -2381,6 +2408,15 @@ namespace pcpp
 		}
 
 		return const_cast<SSLx509Certificate*>(m_CertificateList.at(index));
+	}
+
+	void SSLCertificateMessage::onDataMoved(const uint8_t* oldData, uint8_t* newData)
+	{
+		SSLHandshakeMessage::onDataMoved(oldData, newData);
+		for (auto* certificate : m_CertificateList)
+		{
+			certificate->m_Data = internal::rebasePointer(certificate->m_Data, oldData, newData);
+		}
 	}
 
 	const FieldDescriptor& SSLCertificateMessage::getSerializedObjectDescriptor() const
