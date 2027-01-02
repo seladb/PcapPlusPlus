@@ -688,8 +688,10 @@ namespace pcpp
 
 		std::string X509Extension::getValue() const
 		{
-			return getSubRecordAndCast<Asn1OctetStringRecord>(m_Root, m_ExtensionValueOffset, "Extension Value")
-			    ->getValue();
+			auto vecValue =
+			    getSubRecordAndCast<Asn1OctetStringRecord>(m_Root, m_ExtensionValueOffset, "Extension Value")
+			        ->getVecValue();
+			return byteArrayToHexString(vecValue.data(), vecValue.size());
 		}
 
 		std::vector<X509Extension> X509Extensions::getExtensions() const

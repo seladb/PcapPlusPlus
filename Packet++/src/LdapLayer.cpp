@@ -676,10 +676,8 @@ namespace pcpp
 		}
 		if (authRecord->getSubRecords().size() > saslCredentialsIndex)
 		{
-			auto credentialsAsString =
-			    authRecord->getSubRecords().at(saslCredentialsIndex)->castAs<Asn1OctetStringRecord>()->getValue();
-			credentials.resize(credentialsAsString.size() / 2);
-			hexStringToByteArray(credentialsAsString, credentials.data(), credentials.size());
+			credentials =
+			    authRecord->getSubRecords().at(saslCredentialsIndex)->castAs<Asn1OctetStringRecord>()->getVecValue();
 		}
 
 		return { mechanism, credentials };

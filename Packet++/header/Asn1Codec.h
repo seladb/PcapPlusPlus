@@ -587,6 +587,15 @@ namespace pcpp
 		explicit Asn1OctetStringRecord(const std::string& value) : Asn1StringRecord(value)
 		{}
 
+		/// Get the raw bytes of this record. Unlike getValue(), which returns plain text if all bytes are printable and
+		/// a hex string otherwise, the result doesn't depend on the content
+		/// @return The byte vector value of this record
+		std::vector<uint8_t> getVecValue() const
+		{
+			decodeValueIfNeeded();
+			return encodeValue();
+		}
+
 	protected:
 		void decodeValue(uint8_t const* data) const override;
 		std::vector<uint8_t> encodeValue() const override;

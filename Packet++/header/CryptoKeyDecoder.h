@@ -7,6 +7,7 @@
 #include <string>
 #include <memory>
 #include <utility>
+#include <vector>
 
 /// @namespace pcpp
 /// @brief The main namespace for the PcapPlusPlus lib
@@ -102,7 +103,7 @@ namespace pcpp
 			/// @return The version of the EC private key
 			uint8_t getVersion() const;
 
-			/// @return The private key itself
+			/// @return The private key itself as a hex string
 			std::string getPrivateKey() const;
 
 			/// @return The parameters of the EC private key
@@ -333,7 +334,7 @@ namespace pcpp
 			}
 
 		protected:
-			explicit PrivateKeyData(const std::string& rawData);
+			explicit PrivateKeyData(std::vector<uint8_t> rawData);
 
 			Asn1SequenceRecord* getRoot() const
 			{
@@ -351,7 +352,7 @@ namespace pcpp
 		class RSAPrivateKeyData : public PrivateKeyData, public internal::RSAPrivateKeyDataView
 		{
 			friend class PKCS8PrivateKey;
-			explicit RSAPrivateKeyData(const std::string& rawData);
+			explicit RSAPrivateKeyData(std::vector<uint8_t> rawData);
 		};
 
 		/// @class ECPrivateKeyData
@@ -361,7 +362,7 @@ namespace pcpp
 		class ECPrivateKeyData : public PrivateKeyData, public internal::ECPrivateKeyDataView
 		{
 			friend class PKCS8PrivateKey;
-			explicit ECPrivateKeyData(const std::string& rawData);
+			explicit ECPrivateKeyData(std::vector<uint8_t> rawData);
 		};
 
 		/// @class Ed25519PrivateKeyData
@@ -371,10 +372,10 @@ namespace pcpp
 		class Ed25519PrivateKeyData : public PrivateKeyData
 		{
 			friend class PKCS8PrivateKey;
-			explicit Ed25519PrivateKeyData(const std::string& rawData);
+			explicit Ed25519PrivateKeyData(std::vector<uint8_t> rawData);
 
 		public:
-			/// @return The Ed25519 private key
+			/// @return The Ed25519 private key as a hex string
 			std::string getPrivateKey() const;
 		};
 

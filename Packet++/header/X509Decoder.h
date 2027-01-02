@@ -515,7 +515,7 @@ namespace pcpp
 			bool isCritical() const;
 
 			/// Gets the value of this extension
-			/// @return The extension value as a string
+			/// @return The extension value as a hex string
 			std::string getValue() const;
 
 		private:

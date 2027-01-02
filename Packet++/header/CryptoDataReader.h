@@ -7,6 +7,7 @@
 #include <string>
 #include <memory>
 #include <fstream>
+#include <stdexcept>
 
 /// @namespace pcpp
 /// @brief The main namespace for the PcapPlusPlus lib
@@ -37,12 +38,17 @@ namespace pcpp
 			/// Creates a decoder from a hex string containing DER-encoded data
 			/// @param[in] derData Hex string containing DER-encoded data
 			/// @return A unique pointer to the created decoder
+			/// @throws std::invalid_argument exception if the string is not a valid hex string
 			/// @throws An exception if the data is not a valid ASN.1 record
 			static std::unique_ptr<CryptoDecoder> fromDER(const std::string& derData)
 			{
 				size_t derDataBufferLen = derData.length() / 2;
 				auto derDataBuffer = std::make_unique<uint8_t[]>(derDataBufferLen);
-				hexStringToByteArray(derData, derDataBuffer.get(), derDataBufferLen);
+				if (derData.length() % 2 != 0 ||
+				    hexStringToByteArray(derData, derDataBuffer.get(), derDataBufferLen) != derDataBufferLen)
+				{
+					throw std::invalid_argument("DER data is not a valid hex string");
+				}
 				return std::unique_ptr<CryptoDecoder>(new CryptoDecoder(std::move(derDataBuffer), derDataBufferLen));
 			}
 
